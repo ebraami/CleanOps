@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 1120 560">
+
+  <defs>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #475569; }
+      .h2 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .h2-white { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1E293B; }
+      .muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #64748B; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; fill: #0F172A; }
+      .mono-sm { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .badge { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+      .edge-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #1E293B; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+<rect width="1120" height="560" fill="#F8FAFC"/>
+<text x="40" y="42" class="title">CleanOps V1 — Report Lifecycle State Machine</text>
+<text x="40" y="65" class="subtitle">Every transition appends an immutable row to status_history and validates allowed transitions (409 Conflict otherwise)</text>
+<circle cx="65" cy="215" r="14" fill="#0F172A"/>
+<line x1="79" y1="215" x2="140" y2="215" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="110" y="195" text-anchor="middle" class="edge-label">Citizen</text>
+<text x="110" y="236" text-anchor="middle" class="mono-sm">POST /reports</text>
+<rect x="140" y="170" width="175" height="92" rx="14" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.5" filter="url(#shadow)"/>
+<text x="227.5" y="200" text-anchor="middle" class="h2" fill="#2563EB">SUBMITTED</text>
+<text x="227.5" y="222" text-anchor="middle" class="muted">Report saved +</text>
+<text x="227.5" y="238" text-anchor="middle" class="muted">BEFORE photo linked</text>
+<rect x="410" y="170" width="200" height="92" rx="14" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2.5" filter="url(#shadow)"/>
+<text x="510.0" y="200" text-anchor="middle" class="h2" fill="#7C3AED">ANALYZED</text>
+<text x="510.0" y="222" text-anchor="middle" class="muted">AI scored (0-10) + class</text>
+<text x="510.0" y="238" text-anchor="middle" class="muted">(flags no_waste_detected)</text>
+<rect x="410" y="345" width="200" height="92" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="2.5" filter="url(#shadow)"/>
+<text x="510.0" y="375" text-anchor="middle" class="h2" fill="#D97706">PENDING_AI</text>
+<text x="510.0" y="397" text-anchor="middle" class="muted">Fallback if AI offline;</text>
+<text x="510.0" y="413" text-anchor="middle" class="muted">still visible to staff!</text>
+<rect x="700" y="170" width="180" height="92" rx="14" fill="#F0FDFA" stroke="#0D9488" stroke-width="2.5" filter="url(#shadow)"/>
+<text x="790.0" y="200" text-anchor="middle" class="h2" fill="#0D9488">IN_PROGRESS</text>
+<text x="790.0" y="222" text-anchor="middle" class="muted">Crew assigned /</text>
+<text x="790.0" y="238" text-anchor="middle" class="muted">cleaning started</text>
+<rect x="940" y="170" width="150" height="92" rx="14" fill="#ECFDF5" stroke="#059669" stroke-width="2.5" filter="url(#shadow)"/>
+<text x="1015.0" y="200" text-anchor="middle" class="h2" fill="#059669">RESOLVED</text>
+<text x="1015.0" y="222" text-anchor="middle" class="muted">AFTER proof photo</text>
+<text x="1015.0" y="238" text-anchor="middle" class="muted">verified &amp;amp; closed</text>
+<line x1="315" y1="215" x2="410" y2="215" stroke="#7C3AED" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="362" y="205" text-anchor="middle" class="edge-label">AI OK</text>
+<path d="M 228 262 L 228 391 L 410 391" fill="none" stroke="#D97706" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrow-orange)"/>
+<text x="320" y="382" text-anchor="middle" class="edge-label">AI timeout / error</text>
+<line x1="510" y1="345" x2="510" y2="262" stroke="#7C3AED" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<text x="558" y="308" class="muted">AI retry succeeds</text>
+<line x1="610" y1="215" x2="700" y2="215" stroke="#059669" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+<text x="655" y="198" text-anchor="middle" class="edge-label">Staff</text>
+<text x="655" y="236" text-anchor="middle" class="mono-sm">/handle</text>
+<path d="M 610 391 L 790 391 L 790 262" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+<text x="700" y="382" text-anchor="middle" class="edge-label">Staff /handle</text>
+<line x1="880" y1="215" x2="940" y2="215" stroke="#059669" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+<text x="910" y="198" text-anchor="middle" class="edge-label">Staff</text>
+<text x="910" y="236" text-anchor="middle" class="mono-sm">/resolve</text>
+<rect x="40" y="465" width="1050" height="72" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="58" y="490" class="h2">Key Rules for Backend Validation:</text>
+<text x="58" y="512" class="body">• Never reject a citizen report if AI detects nothing (flag no_waste_detected and move to ANALYZED with LOW severity).</text>
+<text x="58" y="530" class="body">• /resolve MUST require a non-empty afterImageUrl (saved as AFTER in images). Invalid transitions return HTTP 409 Conflict.</text>
+</svg>
