@@ -15,12 +15,14 @@ import os
 import time
 import uuid
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Protocol, Union
 
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 logger = logging.getLogger("cleanstreet.pipeline")
 
+DEFAULT_MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "yolov8n_cleanops_best.pt"
 SEVERITY_MIN, SEVERITY_MAX = 0.0, 10.0
 LEVELS = ("LOW", "MEDIUM", "HIGH", "CRITICAL")
 
@@ -88,9 +90,9 @@ class Detector(Protocol):
 
 
 class YoloDetector:
-    def __init__(self, model_path: str = "yolov8n.pt", conf: float = 0.25):
+    def __init__(self, model_path: Union[str, os.PathLike] = DEFAULT_MODEL_PATH, conf: float = 0.25):
         from ultralytics import YOLO  # lazy import: heavy dependency
-        self.model = YOLO(model_path)
+        self.model = YOLO(str(model_path))
         self.conf = conf
 
     def detect(self, image: Image.Image) -> List[Dict[str, Any]]:
@@ -119,10 +121,10 @@ class PipelineError(Exception):
 # --------------------------------------------------------------------------
 class SeverityPipeline:
     def __init__(self, detector: Optional[Detector] = None,
-                 model_path: str = "yolov8n.pt", conf: float = 0.25,
+                 model_path: Union[str, os.PathLike] = DEFAULT_MODEL_PATH, conf: float = 0.25,
                  severity_fn=None, tau_det: float = TAU_DET):
         self._detector = detector
-        self._model_path = model_path
+        self._model_path = str(model_path)
         self._conf = conf
         self._severity_fn = severity_fn or calculate_severity
         self._tau_det = tau_det
@@ -155,7 +157,7 @@ class SeverityPipeline:
             raise
         except (UnidentifiedImageError, OSError, SyntaxError, ValueError) as e:
             raise PipelineError("CORRUPTED_IMAGE", f"Cannot decode image: {e}")
-        img = img.convert("RGB")
+        img = ImageOps.exif_transpose(img).convert("RGB")
         if img.width == 0 or img.height == 0:
             raise PipelineError("EMPTY_IMAGE", "Image has zero size.")
         return img

@@ -61,9 +61,12 @@ class StubModel:
         return [_FakeResult(keep, source.size)]
 
 
-def make_client(detections=(), loader=None, **settings_overrides):
+def make_client(detections=(), loader=None, url_fetcher=None, **settings_overrides):
     settings = inference_app.Settings(model_path=Path("stub_model.pt"), **settings_overrides)
-    app = inference_app.create_app(settings, model_loader=loader or (lambda path: StubModel(list(detections))))
+    kwargs = {"model_loader": loader or (lambda path: StubModel(list(detections)))}
+    if url_fetcher is not None:
+        kwargs["url_fetcher"] = url_fetcher
+    app = inference_app.create_app(settings, **kwargs)
     return TestClient(app)
 
 
@@ -132,7 +135,8 @@ def test_detect_returns_valid_json_schema():
     assert parsed.image.width == 640 and parsed.image.height == 480
     assert parsed.summary.detection_count == 2 == len(parsed.detections)
     assert parsed.inference_ms >= 0
-    assert set(body) == {"image", "model", "detections", "summary", "report_flags", "inference_ms"}
+    assert set(body) == {"image", "model", "detections", "summary", "severity", "report_flags", "inference_ms"}
+    assert set(body["severity"]) == {"score", "level", "dominant_class", "worst_hazard_class"}
     assert set(body["detections"][0]) == {"id", "class_id", "class_name", "confidence", "bbox", "bbox_normalized",
                                           "area_px", "coverage_ratio", "flags"}
     assert body["model"] == {"name": "stub_model", "conf_threshold": 0.25, "iou_threshold": 0.7,
@@ -177,7 +181,22 @@ def test_no_detections_is_a_valid_response():
     body = r.json()
     assert body["detections"] == [] and body["summary"]["detection_count"] == 0
     assert body["summary"]["total_coverage_ratio"] == 0.0 and body["summary"]["class_counts"] == {}
+    assert body["severity"] == {"score": 0.0, "level": "LOW", "dominant_class": None, "worst_hazard_class": None}
     assert body["report_flags"] == ["no_waste_detected"]
+
+
+def test_severity_uses_union_coverage_and_worst_hazard():
+    # Two overlapping boxes: Plastic (0.9 conf, hazard 0.4) and Glass (0.8 conf, hazard 0.8)
+    # Union area on 640x480 = 17500 / 307200 ~= 0.056966
+    # Expected score = 0.056966 * 5.0 + 0.8 * 3.0 + 2 * 0.4 = 0.2848 + 2.4 + 0.8 = 3.48 -> MEDIUM
+    dets = [(100, 100, 200, 200, 0.90, 0), (150, 150, 250, 250, 0.80, 2)]
+    with make_client(dets) as client:
+        body = upload(client, png_bytes(640, 480)).json()
+    sev = body["severity"]
+    assert sev["worst_hazard_class"] == "glass"
+    assert sev["dominant_class"] == "Plastic"
+    assert sev["score"] == pytest.approx(3.48, abs=0.01)
+    assert sev["level"] == "MEDIUM"
 
 
 def test_low_confidence_flag_and_cutoff():
@@ -276,10 +295,40 @@ def test_inference_error_returns_500_without_leaking_details():
     assert r.json()["detail"] == "Inference failed"
 
 
-def test_openapi_documents_both_endpoints():
+def test_openapi_documents_all_endpoints():
     with make_client() as client:
         paths = client.get("/openapi.json").json()["paths"]
-    assert "/health" in paths and "/api/v1/detect" in paths
+    assert "/health" in paths and "/api/v1/detect" in paths and "/api/v1/detect-url" in paths
+
+
+# --------------------------------------------------------------------------- #
+# /api/v1/detect-url
+# --------------------------------------------------------------------------- #
+def test_detect_url_returns_same_contract_and_severity():
+    img = png_bytes(640, 480)
+    with make_client(TWO_BOXES, url_fetcher=lambda url, limit, timeout: img) as client:
+        r = client.post("/api/v1/detect-url", json={"image_url": "https://storage.example.com/report.png"})
+    assert r.status_code == 200
+    parsed = inference_app.DetectResponse.model_validate(r.json())
+    assert parsed.summary.detection_count == 2
+    assert parsed.severity.dominant_class == "Plastic"
+    assert parsed.severity.score > 0
+
+
+@pytest.mark.parametrize("bad_url", ["ftp://example.com/a.png", "file:///etc/passwd", "not-a-url"])
+def test_detect_url_rejects_invalid_scheme(bad_url):
+    with make_client() as client:
+        r = client.post("/api/v1/detect-url", json={"image_url": bad_url})
+    assert r.status_code == 400
+
+
+def test_detect_url_propagates_fetch_errors():
+    def broken_fetch(url, limit, timeout):
+        raise inference_app.ImageDecodeError(502, "Remote image fetch failed with status 404")
+
+    with make_client(url_fetcher=broken_fetch) as client:
+        r = client.post("/api/v1/detect-url", json={"image_url": "https://example.com/missing.png"})
+    assert r.status_code == 502
 
 
 # --------------------------------------------------------------------------- #

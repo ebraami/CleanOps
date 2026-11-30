@@ -14,6 +14,9 @@ This module has no dependencies outside the Python standard library.
 """
 
 HAZARD_WEIGHTS = {
+    # Active 5-class YOLOv8n mapping: Glass -> glass, Organic/Trash -> organic,
+    # Metal -> metal, Plastic -> plastic, Paper/Cardboard -> paper.
+    # 'battery' is reserved for future dataset expansion.
     'battery': 1.0,
     'glass': 0.8,
     'organic': 0.6,

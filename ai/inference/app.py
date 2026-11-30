@@ -6,8 +6,9 @@ Run (from the repository root):
     # interactive docs: http://localhost:8000/docs
 
 Endpoints
-    GET  /health           liveness + model status (200 when the model is loaded, 503 otherwise)
-    POST /api/v1/detect    multipart/form-data, field "file" = JPEG / PNG / WebP image
+    GET  /health              liveness + model status (200 when the model is loaded, 503 otherwise)
+    POST /api/v1/detect       multipart/form-data, field "file" = JPEG / PNG / WebP image
+    POST /api/v1/detect-url   application/json, {"image_url": "https://..."} -> same DetectResponse
 
 Configuration (environment variables, all optional)
     MODEL_PATH            trained weights                       (default: ai/models/yolov8n_cleanops_best.pt)
@@ -26,18 +27,32 @@ from __future__ import annotations
 import io
 import logging
 import os
+import sys
 import threading
 import time
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Literal, Optional
+from urllib.parse import urlparse
 
+import httpx
 import numpy as np
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from PIL import Image, ImageOps
 from pydantic import BaseModel, ConfigDict, Field
+
+try:
+    from ai.inference.pipeline import HAZARD_WEIGHTS, map_label_to_class
+    from ai.inference.severity_calculator import calculate_severity
+except ImportError:
+    _inference_dir = str(Path(__file__).resolve().parent)
+    if _inference_dir not in sys.path:
+        sys.path.insert(0, _inference_dir)
+    from pipeline import HAZARD_WEIGHTS, map_label_to_class
+    from severity_calculator import calculate_severity
 
 logger = logging.getLogger("cleanops.inference")
 
@@ -119,6 +134,19 @@ class Summary(BaseModel):
     class_counts: dict[str, int]
 
 
+class SeverityInfo(BaseModel):
+    score: float = Field(ge=0, le=10, description="Rule-weighted severity score (0.0 - 10.0)")
+    level: Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+    dominant_class: Optional[str] = Field(
+        default=None, description="Most frequent detected CleanOps class (ties broken by highest confidence)")
+    worst_hazard_class: Optional[str] = Field(
+        default=None, description="Mapped severity material class with the highest hazard weight")
+
+
+class DetectUrlRequest(BaseModel):
+    image_url: str = Field(..., min_length=1, description="HTTP or HTTPS URL of a JPEG / PNG / WebP image")
+
+
 class ModelInfo(BaseModel):
     name: str
     conf_threshold: float
@@ -132,6 +160,7 @@ class DetectResponse(BaseModel):
     model: ModelInfo
     detections: list[Detection]
     summary: Summary
+    severity: SeverityInfo
     report_flags: list[Literal["no_waste_detected", "dense_scene"]] = Field(
         default_factory=list,
         description="`no_waste_detected`: no box reached the confidence cut-off. "
@@ -241,14 +270,36 @@ def build_response(result: Any, image_size: tuple[int, int], settings: Settings,
     if len(detections) >= settings.max_det:
         report_flags.append("dense_scene")
 
+    total_coverage = round(min(union_area(xyxy) / image_area, 1.0), 6)
+
+    if detections:
+        # Detections are already sorted highest-confidence first, so max() keeps highest-confidence tie-break
+        dominant_class = max(class_counts, key=lambda cls_name: class_counts[cls_name])
+        mapped_classes = [map_label_to_class(d.class_name) for d in detections]
+        worst_hazard_class = max(mapped_classes, key=lambda c: HAZARD_WEIGHTS.get(c, 0.3))
+        sev_raw = calculate_severity(
+            bbox_area_ratio=total_coverage,
+            waste_class=worst_hazard_class,
+            item_count=len(detections),
+        )
+        severity = SeverityInfo(
+            score=sev_raw["severity_score"],
+            level=sev_raw["severity_level"],
+            dominant_class=dominant_class,
+            worst_hazard_class=worst_hazard_class,
+        )
+    else:
+        severity = SeverityInfo(score=0.0, level="LOW", dominant_class=None, worst_hazard_class=None)
+
     return DetectResponse(
         image=ImageInfo(width=width, height=height),
         model=ModelInfo(name=settings.model_path.stem, conf_threshold=settings.conf_threshold,
                         iou_threshold=settings.iou_threshold, max_det=settings.max_det, imgsz=settings.imgsz),
         detections=detections,
         summary=Summary(detection_count=len(detections),
-                        total_coverage_ratio=round(min(union_area(xyxy) / image_area, 1.0), 6),
+                        total_coverage_ratio=total_coverage,
                         class_counts=class_counts),
+        severity=severity,
         report_flags=report_flags,
         inference_ms=round(inference_ms, 1),
     )
@@ -258,6 +309,55 @@ def build_response(result: Any, image_size: tuple[int, int], settings: Settings,
 # Application factory
 # --------------------------------------------------------------------------- #
 ModelLoader = Callable[[Path], Any]
+UrlFetcher = Callable[[str, int, float], bytes]
+
+
+def default_url_fetcher(url: str, max_bytes: int, timeout_s: float = 10.0) -> bytes:
+    """Download remote image bytes safely, enforcing content-type and byte limits."""
+    try:
+        with httpx.stream("GET", url, follow_redirects=True, timeout=timeout_s) as resp:
+            if resp.status_code >= 400:
+                raise ImageDecodeError(502, f"Remote image fetch failed with status {resp.status_code}")
+            content_type = (resp.headers.get("content-type") or "").split(";")[0].strip().lower()
+            if content_type and not (content_type.startswith("image/") or content_type == "application/octet-stream"):
+                raise ImageDecodeError(415, f"Unsupported remote content type '{content_type}'")
+            buf = bytearray()
+            for chunk in resp.iter_bytes(chunk_size=65_536):
+                buf.extend(chunk)
+                if len(buf) > max_bytes:
+                    raise ImageDecodeError(413, f"Remote image is larger than {max_bytes // (1024 * 1024):g} MB")
+            if not buf:
+                raise ImageDecodeError(400, "Remote image is empty")
+            return bytes(buf)
+    except ImageDecodeError:
+        raise
+    except httpx.HTTPError as exc:
+        raise ImageDecodeError(502, f"Could not fetch image URL: {type(exc).__name__}") from exc
+
+
+def _run_inference(data: bytes, settings: Settings, state: Any) -> DetectResponse:
+    """Decode bytes, run thread-safe YOLO prediction, and return unified DetectResponse."""
+    try:
+        image = decode_image(data, settings.max_image_pixels)
+    except ImageDecodeError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    try:
+        with state.lock:
+            started = time.perf_counter()
+            results = state.model.predict(
+                source=image, conf=settings.conf_threshold, iou=settings.iou_threshold,
+                imgsz=settings.imgsz, max_det=settings.max_det, verbose=False)
+            inference_ms = (time.perf_counter() - started) * 1000
+        response = build_response(results[0], image.size, settings, inference_ms)
+    except Exception:
+        logger.exception("Inference failed")
+        raise HTTPException(status_code=500, detail="Inference failed")
+
+    logger.info("detect: %dx%d -> %d detections, severity=%.2f (%s) in %.0f ms",
+                image.width, image.height, response.summary.detection_count,
+                response.severity.score, response.severity.level, inference_ms)
+    return response
 
 
 def default_model_loader(path: Path) -> Any:
@@ -272,7 +372,11 @@ def _class_names(model: Any) -> list[str]:
     return [str(v) for v in (names.values() if isinstance(names, dict) else names)]
 
 
-def create_app(settings: Optional[Settings] = None, model_loader: ModelLoader = default_model_loader) -> FastAPI:
+def create_app(
+    settings: Optional[Settings] = None,
+    model_loader: ModelLoader = default_model_loader,
+    url_fetcher: UrlFetcher = default_url_fetcher,
+) -> FastAPI:
     settings = settings or Settings.from_env()
 
     @asynccontextmanager
@@ -295,11 +399,17 @@ def create_app(settings: Optional[Settings] = None, model_loader: ModelLoader = 
         app.state.model = None
 
     app = FastAPI(
-        title="CleanOps Waste Detection Inference Service",
-        description="YOLOv8 waste detection for CleanStreet AI. Upload a street photo, get bounding boxes, "
-                    "classes, confidences and image-coverage ratios as JSON.",
+        title="CleanOps Waste Detection & Severity Inference Service",
+        description="YOLOv8 waste detection + severity scoring for CleanStreet AI. Upload a street photo or pass an image URL "
+                    "to get bounding boxes, classes, confidences, union coverage ratios, and 0-10 severity score as JSON.",
         version=API_VERSION,
         lifespan=lifespan,
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_methods=["*"],
+        allow_headers=["*"],
     )
 
     @app.get("/health", response_model=HealthResponse, responses={503: {"model": HealthResponse}}, tags=["health"])
@@ -342,26 +452,39 @@ def create_app(settings: Optional[Settings] = None, model_loader: ModelLoader = 
         if not data:
             raise HTTPException(status_code=400, detail="Empty file")
 
+        return _run_inference(data, settings, state)
+
+    @app.post(
+        "/api/v1/detect-url",
+        response_model=DetectResponse,
+        tags=["detection"],
+        summary="Detect waste and compute severity from a remote image URL",
+        responses={
+            400: {"description": "Invalid URL, empty body, or invalid image"},
+            413: {"description": "Remote file or image too large"},
+            415: {"description": "Remote content type is not an image"},
+            500: {"description": "Inference failed"},
+            502: {"description": "Could not download image from URL"},
+            503: {"description": "Model is not loaded"},
+        },
+    )
+    def detect_url(request: Request, body: DetectUrlRequest):
+        state = request.app.state
+        if state.model is None:
+            raise HTTPException(status_code=503, detail="Model is not loaded")
+
+        raw_url = body.image_url.strip()
+        parsed = urlparse(raw_url)
+        if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
+            raise HTTPException(status_code=400, detail="image_url must be a valid http or https URL")
+
+        limit = int(settings.max_upload_mb * 1024 * 1024)
         try:
-            image = decode_image(data, settings.max_image_pixels)
+            data = url_fetcher(raw_url, limit, 10.0)
         except ImageDecodeError as exc:
             raise HTTPException(status_code=exc.status_code, detail=exc.detail)
 
-        try:
-            with state.lock:
-                started = time.perf_counter()
-                results = state.model.predict(
-                    source=image, conf=settings.conf_threshold, iou=settings.iou_threshold,
-                    imgsz=settings.imgsz, max_det=settings.max_det, verbose=False)
-                inference_ms = (time.perf_counter() - started) * 1000
-            response = build_response(results[0], image.size, settings, inference_ms)
-        except Exception:
-            logger.exception("Inference failed")
-            raise HTTPException(status_code=500, detail="Inference failed")
-
-        logger.info("detect: %dx%d -> %d detections in %.0f ms", image.width, image.height,
-                    response.summary.detection_count, inference_ms)
-        return response
+        return _run_inference(data, settings, state)
 
     return app
 
