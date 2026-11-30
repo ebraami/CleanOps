@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="620" viewBox="0 0 1220 620">
+
+  <defs>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #475569; }
+      .h2 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .h2-white { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1E293B; }
+      .body-bold { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #0F172A; }
+      .muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #64748B; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; fill: #0F172A; }
+      .mono-sm { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .badge { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+      .edge-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #1E293B; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+<rect width="1220" height="620" fill="#F8FAFC"/>
+<text x="40" y="42" class="title">CleanOps — Algorithmic Priority Ranking &amp; Geospatial Hotspot Engine</text>
+<text x="40" y="65" class="subtitle">Advisory decision-support ranking (AI assists, human operator decides) + spatial duplicate grouping</text>
+<rect x="40" y="110" width="270" height="130" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="110" width="270" height="36" rx="12" fill="#7C3AED"/>
+<rect x="40" y="134" width="270" height="12" fill="#7C3AED"/>
+<text x="175.0" y="133" text-anchor="middle" class="h2-white">1. AI Severity (40%)</text>
+<text x="56" y="170" class="body">s = severity_score / 10</text>
+<text x="56" y="191" class="body">From YOLOv8n + hazard</text>
+<text x="56" y="212" class="body">Normalized 0.0 -&gt; 1.0</text>
+<line x1="175" y1="240" x2="175" y2="285" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="330" y="110" width="270" height="130" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+<rect x="330" y="110" width="270" height="36" rx="12" fill="#D97706"/>
+<rect x="330" y="134" width="270" height="12" fill="#D97706"/>
+<text x="465.0" y="133" text-anchor="middle" class="h2-white">2. Repeat Density (25%)</text>
+<text x="346" y="170" class="body">r = min(1, R / 5)</text>
+<text x="346" y="191" class="body">Reports within 50m / 30d</text>
+<text x="346" y="212" class="body">Matches Hotspot trigger</text>
+<line x1="465" y1="240" x2="465" y2="285" stroke="#D97706" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="620" y="110" width="270" height="130" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
+<rect x="620" y="110" width="270" height="36" rx="12" fill="#2563EB"/>
+<rect x="620" y="134" width="270" height="12" fill="#2563EB"/>
+<text x="755.0" y="133" text-anchor="middle" class="h2-white">3. Report Age (20%)</text>
+<text x="636" y="170" class="body">g = min(1, age_hours / 48)</text>
+<text x="636" y="191" class="body">Prevents old tickets</text>
+<text x="636" y="212" class="body">from starving in queue</text>
+<line x1="755" y1="240" x2="755" y2="285" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="910" y="110" width="270" height="130" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+<rect x="910" y="110" width="270" height="36" rx="12" fill="#059669"/>
+<rect x="910" y="134" width="270" height="12" fill="#059669"/>
+<text x="1045.0" y="133" text-anchor="middle" class="h2-white">4. Location Risk (15%)</text>
+<text x="926" y="170" class="body">l = 1.0 School/Hospital</text>
+<text x="926" y="191" class="body">l = 0.6 Residential</text>
+<text x="926" y="212" class="body">l = 0.3 Other / Default</text>
+<line x1="1045" y1="240" x2="1045" y2="285" stroke="#059669" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="285" width="1140" height="105" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" filter="url(#shadow)"/>
+<text x="610" y="318" text-anchor="middle" class="h2">Combined Priority Score:   P = 100 × ( 0.40·s + 0.25·r + 0.20·g + 0.15·l )</text>
+<text x="610" y="346" text-anchor="middle" class="mono">Bands:  0-24 LOW   |   25-49 MEDIUM   |   50-74 HIGH   |   75-100 URGENT</text>
+<text x="610" y="372" text-anchor="middle" class="muted">Tie-breaker: equal priority scores sort oldest-first. Operators can manually override with an audited reason.</text>
+<rect x="40" y="425" width="550" height="165" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="425" width="550" height="36" rx="12" fill="#0F766E"/>
+<rect x="40" y="449" width="550" height="12" fill="#0F766E"/>
+<text x="315.0" y="448" text-anchor="middle" class="h2-white">Geospatial Hotspot &amp; Duplicate Suggestion (PostGIS)</text>
+<text x="56" y="485" class="body">• Each report stores (latitude, longitude) + PostGIS geography(Point, 4326)</text>
+<text x="56" y="506" class="body">• ST_DWithin(location, new_point, 50m) detects nearby open reports</text>
+<text x="56" y="527" class="body">• Groups &gt;= 5 nearby reports as a Hotspot Incident for supervisor view</text>
+<text x="56" y="548" class="body">• Duplicates are SUGGESTED to the operator — never silently deleted</text>
+<rect x="630" y="425" width="550" height="165" rx="12" fill="#FFFFFF" stroke="#475569" stroke-width="2" filter="url(#shadow)"/>
+<rect x="630" y="425" width="550" height="36" rx="12" fill="#475569"/>
+<rect x="630" y="449" width="550" height="12" fill="#475569"/>
+<text x="905.0" y="448" text-anchor="middle" class="h2-white">Term 1 vs. Term 2 Implementation Scope</text>
+<text x="646" y="485" class="body">• Term 1 (Dec 20 MVP): Queue orders by AI severity_score DESC, created_at ASC</text>
+<text x="646" y="506" class="body">  (simple, fast, 100% deterministic for main flow demo)</text>
+<text x="646" y="527" class="body">• Term 2 (Final Delivery): Full PostGIS GIST spatial clustering, OSM zone</text>
+<text x="646" y="548" class="body">  sensitivity weights, SLA overdue flags, and Area Burden Heatmaps</text>
+</svg>

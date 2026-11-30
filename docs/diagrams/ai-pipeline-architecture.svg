@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="680" viewBox="0 0 1280 680">
+
+  <defs>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #475569; }
+      .h2 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .h2-white { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1E293B; }
+      .body-bold { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #0F172A; }
+      .muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #64748B; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; fill: #0F172A; }
+      .mono-sm { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .badge { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+      .edge-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #1E293B; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+<rect width="1280" height="680" fill="#F8FAFC"/>
+<text x="40" y="42" class="title">CleanOps V1 — AI Waste Detection &amp; Severity Scoring Pipeline</text>
+<text x="40" y="65" class="subtitle">Actual implemented inference flow in ai/inference/app.py + pipeline.py + severity_calculator.py</text>
+<rect x="35" y="110" width="215" height="220" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
+<rect x="35" y="110" width="215" height="36" rx="12" fill="#2563EB"/>
+<rect x="35" y="134" width="215" height="12" fill="#2563EB"/>
+<text x="142.5" y="133" text-anchor="middle" class="h2-white">1. Input &amp; Guard</text>
+<text x="51" y="170" class="body">POST /api/v1/detect</text>
+<text x="51" y="191" class="body">  (multipart file)</text>
+<text x="51" y="212" class="body">POST /api/v1/detect-url</text>
+<text x="51" y="233" class="body">  ({ image_url })</text>
+<text x="51" y="254" class="body">• Validate HTTP/HTTPS</text>
+<text x="51" y="275" class="body">• Max 10 MB / 50M px</text>
+<text x="51" y="296" class="body">• EXIF auto-rotate</text>
+<text x="51" y="317" class="body">• Convert to RGB</text>
+<rect x="285" y="110" width="230" height="220" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+<rect x="285" y="110" width="230" height="36" rx="12" fill="#7C3AED"/>
+<rect x="285" y="134" width="230" height="12" fill="#7C3AED"/>
+<text x="400.0" y="133" text-anchor="middle" class="h2-white">2. YOLOv8n Model</text>
+<text x="301" y="170" class="body">yolov8n_cleanops_best.pt</text>
+<text x="301" y="191" class="body">• imgsz = 640</text>
+<text x="301" y="212" class="body">• conf &gt;= 0.25</text>
+<text x="301" y="233" class="body">• NMS IoU = 0.70</text>
+<text x="301" y="254" class="body">• max_det = 100</text>
+<text x="301" y="275" class="body">5 Trained Classes:</text>
+<text x="301" y="296" class="body">  Plastic, Paper/Cardboard,</text>
+<text x="301" y="317" class="body">  Glass, Metal, Organic</text>
+<rect x="550" y="110" width="230" height="220" rx="12" fill="#FFFFFF" stroke="#0D9488" stroke-width="2" filter="url(#shadow)"/>
+<rect x="550" y="110" width="230" height="36" rx="12" fill="#0D9488"/>
+<rect x="550" y="134" width="230" height="12" fill="#0D9488"/>
+<text x="665.0" y="133" text-anchor="middle" class="h2-white">3. Union Coverage</text>
+<text x="566" y="170" class="body">build_response()</text>
+<text x="566" y="191" class="body">• Sort by conf DESC</text>
+<text x="566" y="212" class="body">• Clip boxes to bounds</text>
+<text x="566" y="233" class="body">• Flag conf &lt; 0.50 as</text>
+<text x="566" y="254" class="body">  'low_det_conf'</text>
+<text x="566" y="275" class="body">• Exact union_area():</text>
+<text x="566" y="296" class="body">  counts overlapping</text>
+<text x="566" y="317" class="body">  boxes ONLY ONCE</text>
+<rect x="815" y="110" width="220" height="220" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+<rect x="815" y="110" width="220" height="36" rx="12" fill="#D97706"/>
+<rect x="815" y="134" width="220" height="12" fill="#D97706"/>
+<text x="925.0" y="133" text-anchor="middle" class="h2-white">4. Hazard &amp; Score</text>
+<text x="831" y="170" class="body">severity_calculator.py</text>
+<text x="831" y="191" class="body">• Map class -&gt; hazard:</text>
+<text x="831" y="212" class="body">  glass(0.8), organic(0.6),</text>
+<text x="831" y="233" class="body">  metal(0.5), plastic(0.4),</text>
+<text x="831" y="254" class="body">  paper(0.2)</text>
+<text x="831" y="275" class="body">• Pick worst_hazard</text>
+<text x="831" y="296" class="body">• Count capped at 5</text>
+<text x="831" y="317" class="body">• Clamp score [0, 10]</text>
+<rect x="1070" y="110" width="175" height="220" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+<rect x="1070" y="110" width="175" height="36" rx="12" fill="#059669"/>
+<rect x="1070" y="134" width="175" height="12" fill="#059669"/>
+<text x="1157.5" y="133" text-anchor="middle" class="h2-white">5. JSON Output</text>
+<text x="1086" y="170" class="body">DetectResponse:</text>
+<text x="1086" y="191" class="body">• detections[]</text>
+<text x="1086" y="212" class="body">• summary:</text>
+<text x="1086" y="233" class="body">  total_coverage_ratio</text>
+<text x="1086" y="254" class="body">• severity:</text>
+<text x="1086" y="275" class="body">  score (0.0 - 10.0)</text>
+<text x="1086" y="296" class="body">  level (LOW..CRIT)</text>
+<text x="1086" y="317" class="body">  dominant_class</text>
+<line x1="250" y1="220" x2="285" y2="220" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="515" y1="220" x2="550" y2="220" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="780" y1="220" x2="815" y2="220" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="1035" y1="220" x2="1070" y2="220" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="35" y="365" width="600" height="280" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+<rect x="35" y="365" width="600" height="36" rx="12" fill="#D97706"/>
+<rect x="35" y="389" width="600" height="12" fill="#D97706"/>
+<text x="55" y="388" class="h2-white">Severity Scoring Formula &amp; Band Thresholds</text>
+<text x="55" y="428" class="mono">raw = (total_coverage_ratio * 5.0) + (hazard * 3.0) + (min(count, 5) * 0.4)</text>
+<text x="55" y="450" class="mono">score = round(clamp(raw, 0.0, 10.0), 2)</text>
+<text x="55" y="472" class="body">• Coverage weight: up to 5.0 pts (fraction of image covered, overlap-free)</text>
+<text x="55" y="494" class="body">• Hazard weight:   up to 3.0 pts (worst detected material hazard)</text>
+<text x="55" y="516" class="body">• Item count:      up to 2.0 pts (0.4 per item, capped at 5 items)</text>
+<text x="55" y="538" class="body"></text>
+<text x="55" y="560" class="mono">Bands: [0-2.49] LOW | [2.5-4.99] MEDIUM | [5.0-7.49] HIGH | [7.5-10] CRITICAL</text>
+<text x="55" y="582" class="body"></text>
+<text x="55" y="604" class="body">Human-in-the-Loop Edge Case: If 0 boxes detected -&gt; report_flags = ['no_waste_detected'],</text>
+<text x="55" y="626" class="body">severity = { score: 0.0, level: 'LOW' }. Reports are NEVER auto-rejected by AI.</text>
+<rect x="665" y="365" width="580" height="280" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+<rect x="665" y="365" width="580" height="36" rx="12" fill="#7C3AED"/>
+<rect x="665" y="389" width="580" height="12" fill="#7C3AED"/>
+<text x="685" y="388" class="h2-white">Term 1 Baseline Evaluation (607 Test Images / 1,821 Instances)</text>
+<text x="685" y="428" class="mono">Overall Metrics:  Precision 53.69%  |  Recall 42.57%  |  mAP@50 42.14%  |  F1 47.49%</text>
+<text x="685" y="450" class="body"></text>
+<text x="685" y="472" class="body">Per-Class mAP@50:</text>
+<text x="685" y="494" class="body">• Plastic:         65.13%  (943 instances — strongest coverage)</text>
+<text x="685" y="516" class="body">• Metal:           63.39%  (156 instances — 70.78% Precision)</text>
+<text x="685" y="538" class="body">• Paper/Cardboard: 54.27%  (153 instances)</text>
+<text x="685" y="560" class="body">• Organic/Trash:   17.24%  (525 instances — low recall on tiny litter)</text>
+<text x="685" y="582" class="body">• Glass:           10.67%  (44 instances — underrepresented in TACO)</text>
+<text x="685" y="604" class="body"></text>
+<text x="685" y="626" class="body">Term 2 Roadmap: Collect local Egyptian street waste images (Glass/Organic) + fine-tune YOLOv8s.</text>
+</svg>

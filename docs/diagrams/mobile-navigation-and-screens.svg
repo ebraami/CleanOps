@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="720" viewBox="0 0 1240 720">
+
+  <defs>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #475569; }
+      .h2 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .h2-white { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1E293B; }
+      .body-bold { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #0F172A; }
+      .muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #64748B; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; fill: #0F172A; }
+      .mono-sm { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .badge { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+      .edge-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #1E293B; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+<rect width="1240" height="720" fill="#F8FAFC"/>
+<text x="40" y="42" class="title">CleanOps V1 — Flutter Mobile App Navigation &amp; Screen Flow</text>
+<text x="40" y="65" class="subtitle">Role-based mobile screens mapped directly to Spring Boot API endpoints &amp; Firebase Storage</text>
+<rect x="40" y="110" width="210" height="130" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="110" width="210" height="36" rx="12" fill="#0F172A"/>
+<rect x="40" y="134" width="210" height="12" fill="#0F172A"/>
+<text x="145.0" y="133" text-anchor="middle" class="h2-white">Splash / Token Check</text>
+<text x="56" y="170" class="body">• Check secure storage</text>
+<text x="56" y="191" class="body">• Valid JWT -&gt; Role Router</text>
+<text x="56" y="212" class="body">• No JWT -&gt; Login Screen</text>
+<rect x="290" y="110" width="250" height="130" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
+<rect x="290" y="110" width="250" height="36" rx="12" fill="#2563EB"/>
+<rect x="290" y="134" width="250" height="12" fill="#2563EB"/>
+<text x="415.0" y="133" text-anchor="middle" class="h2-white">Login / Signup Screens</text>
+<text x="306" y="170" class="body">• POST /api/v1/auth/login</text>
+<text x="306" y="191" class="body">• POST /api/v1/auth/signup</text>
+<text x="306" y="212" class="body">• Save JWT + user.role</text>
+<rect x="585" y="110" width="215" height="130" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+<rect x="585" y="110" width="215" height="36" rx="12" fill="#059669"/>
+<rect x="585" y="134" width="215" height="12" fill="#059669"/>
+<text x="692.5" y="133" text-anchor="middle" class="h2-white">Role Router</text>
+<text x="601" y="170" class="body">Routes by user.role:</text>
+<text x="601" y="191" class="body">• CITIZEN -&gt; Citizen Home</text>
+<text x="601" y="212" class="body">• TEAM_MEMBER / OPERATOR</text>
+<text x="601" y="233" class="body">  -&gt; Staff Task Queue</text>
+<line x1="250" y1="175" x2="290" y2="175" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="540" y1="175" x2="585" y2="175" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+<rect x="40" y="280" width="560" height="405" rx="14" fill="#EFF6FF" stroke="#2563EB" stroke-width="2" stroke-dasharray="6,4"/>
+<text x="60" y="308" class="h2" fill="#1D4ED8">CITIZEN FLOW (Resident Screens)</text>
+<rect x="60" y="325" width="240" height="150" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
+<rect x="60" y="325" width="240" height="36" rx="12" fill="#2563EB"/>
+<rect x="60" y="349" width="240" height="12" fill="#2563EB"/>
+<text x="180.0" y="348" text-anchor="middle" class="h2-white">Citizen Home &amp; My Reports</text>
+<text x="76" y="385" class="body">• GET /api/v1/reports/mine</text>
+<text x="76" y="406" class="body">• Status badges (ANALYZED,</text>
+<text x="76" y="427" class="body">  IN_PROGRESS, RESOLVED)</text>
+<text x="76" y="448" class="body">• Floating '+' Report button</text>
+<rect x="340" y="325" width="240" height="150" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+<rect x="340" y="325" width="240" height="36" rx="12" fill="#D97706"/>
+<rect x="340" y="349" width="240" height="12" fill="#D97706"/>
+<text x="460.0" y="348" text-anchor="middle" class="h2-white">Create Report Screen</text>
+<text x="356" y="385" class="body">1. Pick/Capture Photo</text>
+<text x="356" y="406" class="body">2. Get GPS (Geolocator)</text>
+<text x="356" y="427" class="body">3. Upload -&gt; Firebase URL</text>
+<text x="356" y="448" class="body">4. POST /api/v1/reports</text>
+<rect x="195" y="510" width="260" height="150" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+<rect x="195" y="510" width="260" height="36" rx="12" fill="#7C3AED"/>
+<rect x="195" y="534" width="260" height="12" fill="#7C3AED"/>
+<text x="325.0" y="533" text-anchor="middle" class="h2-white">Report Detail &amp; Proof</text>
+<text x="211" y="570" class="body">• GET /api/v1/reports/{id}</text>
+<text x="211" y="591" class="body">• Shows AI class &amp; severity</text>
+<text x="211" y="612" class="body">• BEFORE vs AFTER photos</text>
+<text x="211" y="633" class="body">• Full status_history timeline</text>
+<line x1="300" y1="400" x2="340" y2="400" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+<line x1="180" y1="475" x2="255" y2="510" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
+<line x1="460" y1="475" x2="395" y2="510" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
+<rect x="640" y="280" width="560" height="405" rx="14" fill="#ECFDF5" stroke="#059669" stroke-width="2" stroke-dasharray="6,4"/>
+<text x="660" y="308" class="h2" fill="#047857">STAFF FLOW (Team Member / Operator Screens)</text>
+<rect x="660" y="325" width="250" height="150" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+<rect x="660" y="325" width="250" height="36" rx="12" fill="#059669"/>
+<rect x="660" y="349" width="250" height="12" fill="#059669"/>
+<text x="785.0" y="348" text-anchor="middle" class="h2-white">Prioritized Task Queue</text>
+<text x="676" y="385" class="body">• GET /api/v1/reports</text>
+<text x="676" y="406" class="body">• Sorted by severity DESC</text>
+<text x="676" y="427" class="body">• Filter by status chip</text>
+<text x="676" y="448" class="body">• Shows severity color badge</text>
+<rect x="940" y="325" width="240" height="150" rx="12" fill="#FFFFFF" stroke="#0D9488" stroke-width="2" filter="url(#shadow)"/>
+<rect x="940" y="325" width="240" height="36" rx="12" fill="#0D9488"/>
+<rect x="940" y="349" width="240" height="12" fill="#0D9488"/>
+<text x="1060.0" y="348" text-anchor="middle" class="h2-white">Handle Job Screen</text>
+<text x="956" y="385" class="body">• View GPS map / BEFORE img</text>
+<text x="956" y="406" class="body">• Tap 'Start Handling':</text>
+<text x="956" y="427" class="body">  POST /reports/{id}/handle</text>
+<text x="956" y="448" class="body">• Moves -&gt; IN_PROGRESS</text>
+<rect x="795" y="510" width="260" height="150" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+<rect x="795" y="510" width="260" height="36" rx="12" fill="#7C3AED"/>
+<rect x="795" y="534" width="260" height="12" fill="#7C3AED"/>
+<text x="925.0" y="533" text-anchor="middle" class="h2-white">Solve &amp; Upload Proof</text>
+<text x="811" y="570" class="body">1. Capture AFTER photo</text>
+<text x="811" y="591" class="body">2. Upload -&gt; Firebase URL</text>
+<text x="811" y="612" class="body">3. POST /reports/{id}/resolve</text>
+<text x="811" y="633" class="body">4. Moves -&gt; RESOLVED</text>
+<line x1="910" y1="400" x2="940" y2="400" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+<line x1="1060" y1="475" x2="985" y2="510" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
+<path d="M 640 240 L 640 262 L 320 262 L 320 280" fill="none" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+<path d="M 745 240 L 745 262 L 920 262 L 920 280" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+</svg>

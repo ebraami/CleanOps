@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="740" viewBox="0 0 1240 740">
+
+  <defs>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #475569; }
+      .h2 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .h2-white { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1E293B; }
+      .body-bold { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #0F172A; }
+      .muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #64748B; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; fill: #0F172A; }
+      .mono-sm { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .badge { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+      .edge-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #1E293B; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+<rect width="1240" height="740" fill="#F8FAFC"/>
+<text x="40" y="42" class="title">CleanOps V1 — System Context &amp; Scope Boundaries</text>
+<text x="40" y="65" class="subtitle">External actors &amp; cloud dependencies vs. internal system boundary, plus Term 1 vs. Term 2 scope</text>
+<rect x="330" y="95" width="580" height="445" rx="18" fill="#ECFDF5" stroke="#059669" stroke-width="2.5" stroke-dasharray="8,5"/>
+<rect x="470" y="80" width="300" height="30" rx="15" fill="#059669"/>
+<text x="620" y="100" text-anchor="middle" class="h2-white">CLEANOPS SYSTEM BOUNDARY</text>
+<rect x="360" y="130" width="245" height="165" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
+<rect x="360" y="130" width="245" height="36" rx="12" fill="#2563EB"/>
+<rect x="360" y="154" width="245" height="12" fill="#2563EB"/>
+<text x="482.5" y="153" text-anchor="middle" class="h2-white">Mobile Presentation</text>
+<text x="376" y="190" class="body">Flutter Android Application</text>
+<text x="376" y="211" class="body">• Citizen reporting UI</text>
+<text x="376" y="232" class="body">• Worker / Operator queue</text>
+<text x="376" y="253" class="body">• Role-based navigation</text>
+<text x="376" y="274" class="body">• Local GPS + Camera capture</text>
+<rect x="635" y="130" width="245" height="165" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+<rect x="635" y="130" width="245" height="36" rx="12" fill="#059669"/>
+<rect x="635" y="154" width="245" height="12" fill="#059669"/>
+<text x="757.5" y="153" text-anchor="middle" class="h2-white">Spring Boot Core API</text>
+<text x="651" y="190" class="body">Java 17 Modular Monolith</text>
+<text x="651" y="211" class="body">• BCrypt + JWT Auth</text>
+<text x="651" y="232" class="body">• RBAC enforcement</text>
+<text x="651" y="253" class="body">• Report lifecycle &amp; audit</text>
+<text x="651" y="274" class="body">• AI orchestration client</text>
+<rect x="360" y="335" width="245" height="175" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+<rect x="360" y="335" width="245" height="36" rx="12" fill="#7C3AED"/>
+<rect x="360" y="359" width="245" height="12" fill="#7C3AED"/>
+<text x="482.5" y="358" text-anchor="middle" class="h2-white">AI Vision Engine</text>
+<text x="376" y="395" class="body">Python FastAPI + YOLOv8n</text>
+<text x="376" y="416" class="body">• 5 waste classes detection</text>
+<text x="376" y="437" class="body">• Overlap-free union area</text>
+<text x="376" y="458" class="body">• 0-10 severity scoring</text>
+<text x="376" y="479" class="body">• no_waste_detected guard</text>
+<rect x="635" y="335" width="245" height="175" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#shadow)"/>
+<rect x="635" y="335" width="245" height="36" rx="12" fill="#0F766E"/>
+<rect x="635" y="359" width="245" height="12" fill="#0F766E"/>
+<text x="757.5" y="358" text-anchor="middle" class="h2-white">Data Persistence</text>
+<text x="651" y="395" class="body">PostgreSQL (+ PostGIS)</text>
+<text x="651" y="416" class="body">• 7 relational tables</text>
+<text x="651" y="437" class="body">• Immutable status_history</text>
+<text x="651" y="458" class="body">• Stores Firebase URLs only</text>
+<text x="651" y="479" class="body">• Never stores image bytes</text>
+<line x1="605" y1="210" x2="635" y2="210" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+<line x1="757" y1="295" x2="757" y2="335" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+<path d="M 635 255 L 620 255 L 620 420 L 605 420" fill="none" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
+<rect x="35" y="120" width="235" height="115" rx="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2" filter="url(#shadow)"/>
+<rect x="35" y="120" width="235" height="36" rx="12" fill="#1D4ED8"/>
+<rect x="35" y="144" width="235" height="12" fill="#1D4ED8"/>
+<text x="152.5" y="143" text-anchor="middle" class="h2-white">Citizen (Resident)</text>
+<text x="51" y="180" class="body">• Signs up / logs in</text>
+<text x="51" y="201" class="body">• Captures geotagged waste</text>
+<text x="51" y="222" class="body">• Tracks report status</text>
+<rect x="35" y="260" width="235" height="115" rx="12" fill="#FFFFFF" stroke="#0D9488" stroke-width="2" filter="url(#shadow)"/>
+<rect x="35" y="260" width="235" height="36" rx="12" fill="#0D9488"/>
+<rect x="35" y="284" width="235" height="12" fill="#0D9488"/>
+<text x="152.5" y="283" text-anchor="middle" class="h2-white">Field Team Member</text>
+<text x="51" y="320" class="body">• Views prioritized tasks</text>
+<text x="51" y="341" class="body">• Marks IN_PROGRESS</text>
+<text x="51" y="362" class="body">• Uploads AFTER proof</text>
+<rect x="35" y="400" width="235" height="115" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#shadow)"/>
+<rect x="35" y="400" width="235" height="36" rx="12" fill="#0F766E"/>
+<rect x="35" y="424" width="235" height="12" fill="#0F766E"/>
+<text x="152.5" y="423" text-anchor="middle" class="h2-white">Municipal Operator</text>
+<text x="51" y="460" class="body">• Triages &amp; assigns work</text>
+<text x="51" y="481" class="body">• Overrides AI priority</text>
+<text x="51" y="502" class="body">• Verifies final closure</text>
+<line x1="270" y1="177" x2="360" y2="210" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="270" y1="317" x2="360" y2="210" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="270" y1="457" x2="360" y2="210" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="970" y="125" width="235" height="130" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+<rect x="970" y="125" width="235" height="36" rx="12" fill="#D97706"/>
+<rect x="970" y="149" width="235" height="12" fill="#D97706"/>
+<text x="1087.5" y="148" text-anchor="middle" class="h2-white">Firebase Storage</text>
+<text x="986" y="185" class="body">External Object Storage</text>
+<text x="986" y="206" class="body">• Hosts BEFORE &amp; AFTER</text>
+<text x="986" y="227" class="body">  image binaries</text>
+<text x="986" y="248" class="body">• Exposes HTTPS URLs</text>
+<rect x="970" y="285" width="235" height="115" rx="12" fill="#FFFFFF" stroke="#475569" stroke-width="2" filter="url(#shadow)"/>
+<rect x="970" y="285" width="235" height="36" rx="12" fill="#475569"/>
+<rect x="970" y="309" width="235" height="12" fill="#475569"/>
+<text x="1087.5" y="308" text-anchor="middle" class="h2-white">Device GPS / OS</text>
+<text x="986" y="345" class="body">• Latitude / Longitude</text>
+<text x="986" y="366" class="body">• Camera / Gallery</text>
+<text x="986" y="387" class="body">• EXIF orientation tag</text>
+<rect x="970" y="425" width="235" height="115" rx="12" fill="#FFFFFF" stroke="#64748B" stroke-width="2" filter="url(#shadow)"/>
+<rect x="970" y="425" width="235" height="36" rx="12" fill="#64748B"/>
+<rect x="970" y="449" width="235" height="12" fill="#64748B"/>
+<text x="1087.5" y="448" text-anchor="middle" class="h2-white">OSM / GIS (Optional)</text>
+<text x="986" y="485" class="body">• Sensitive zone lookup</text>
+<text x="986" y="506" class="body">• PostGIS hotspot radius</text>
+<line x1="880" y1="190" x2="970" y2="190" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-orange)"/>
+<line x1="880" y1="420" x2="970" y2="220" stroke="#D97706" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-orange)"/>
+<rect x="35" y="565" width="570" height="145" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="1.8"/>
+<text x="55" y="592" class="h2" fill="#059669">IN-SCOPE — Term 1 Gate (Nov 30 – Dec 20)</text>
+<text x="55" y="618" class="body">• Backend JWT Auth (BCrypt) + Role-Based Access Control (RBAC)</text>
+<text x="55" y="639" class="body">• Main flow: Report -&gt; AI YOLOv8n + Severity -&gt; See -&gt; Handle -&gt; Solve</text>
+<text x="55" y="660" class="body">• Firebase Storage URLs + PostgreSQL 7-table relational schema + Audit log</text>
+<text x="55" y="681" class="body">• Human-in-the-loop rule: AI never auto-rejects or auto-closes reports</text>
+<rect x="635" y="565" width="570" height="145" rx="12" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+<text x="655" y="592" class="h2" fill="#475569">OUT-OF-SCOPE / Term 2 Enhancements</text>
+<text x="655" y="618" class="body">• Physical waste collection, truck routing optimization &amp; fleet telemetry</text>
+<text x="655" y="639" class="body">• Local Egyptian dataset retraining (Glass / Organic recall boost) + YOLOv8s</text>
+<text x="655" y="660" class="body">• On-device TFLite quantization, FCM push notifications &amp; multi-tenancy</text>
+<text x="655" y="681" class="body">• Automated duplicate merging (Term 1 only suggests; operator decides)</text>
+</svg>

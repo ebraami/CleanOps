@@ -95,16 +95,16 @@
 <rect x="448" y="162" width="26" height="15" rx="3" fill="#DBEAFE"/>
 <text x="461" y="173" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
 <text x="480" y="174" class="mono">user_id</text>
-<text x="828" y="174" text-anchor="end" class="mono-sm">uuid -&gt; users(id)</text>
+<text x="828" y="174" text-anchor="end" class="mono-sm">uuid -> users(id)</text>
 <rect x="448" y="184" width="26" height="15" rx="3" fill="#DBEAFE"/>
 <text x="461" y="195" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
 <text x="480" y="196" class="mono">category_id</text>
-<text x="828" y="196" text-anchor="end" class="mono-sm">bigint -&gt; categories(id) NULL</text>
+<text x="828" y="196" text-anchor="end" class="mono-sm">bigint -> categories(id) NULL</text>
 <rect x="442" y="204" width="396" height="22" fill="#F8FAFC"/>
 <rect x="448" y="206" width="26" height="15" rx="3" fill="#DBEAFE"/>
 <text x="461" y="217" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
 <text x="480" y="218" class="mono">assigned_to</text>
-<text x="828" y="218" text-anchor="end" class="mono-sm">uuid -&gt; users(id) NULL</text>
+<text x="828" y="218" text-anchor="end" class="mono-sm">uuid -> users(id) NULL</text>
 <text x="480" y="240" class="mono">latitude</text>
 <text x="828" y="240" text-anchor="end" class="mono-sm">double precision NOT NULL</text>
 <rect x="442" y="248" width="396" height="22" fill="#F8FAFC"/>
@@ -144,7 +144,7 @@
 <rect x="938" y="162" width="26" height="15" rx="3" fill="#DBEAFE"/>
 <text x="951" y="173" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
 <text x="970" y="174" class="mono">report_id</text>
-<text x="1268" y="174" text-anchor="end" class="mono-sm">bigint -&gt; reports(id)</text>
+<text x="1268" y="174" text-anchor="end" class="mono-sm">bigint -> reports(id)</text>
 <text x="970" y="196" class="mono">storage_url</text>
 <text x="1268" y="196" text-anchor="end" class="mono-sm">text NOT NULL (Firebase URL)</text>
 <rect x="932" y="204" width="346" height="22" fill="#F8FAFC"/>
@@ -164,11 +164,11 @@
 <rect x="938" y="377" width="26" height="15" rx="3" fill="#DBEAFE"/>
 <text x="951" y="388" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
 <text x="970" y="389" class="mono">report_id</text>
-<text x="1268" y="389" text-anchor="end" class="mono-sm">bigint -&gt; reports(id)</text>
+<text x="1268" y="389" text-anchor="end" class="mono-sm">bigint -> reports(id)</text>
 <rect x="938" y="399" width="26" height="15" rx="3" fill="#DBEAFE"/>
 <text x="951" y="410" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
 <text x="970" y="411" class="mono">changed_by</text>
-<text x="1268" y="411" text-anchor="end" class="mono-sm">uuid -&gt; users(id) NULL</text>
+<text x="1268" y="411" text-anchor="end" class="mono-sm">uuid -> users(id) NULL</text>
 <rect x="932" y="419" width="346" height="22" fill="#F8FAFC"/>
 <text x="970" y="433" class="mono">status</text>
 <text x="1268" y="433" text-anchor="end" class="mono-sm">varchar(50) NOT NULL</text>
@@ -189,11 +189,11 @@
 <rect x="938" y="602" width="26" height="15" rx="3" fill="#DBEAFE"/>
 <text x="951" y="613" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
 <text x="970" y="614" class="mono">report_id</text>
-<text x="1268" y="614" text-anchor="end" class="mono-sm">bigint UNIQUE -&gt; reports(id)</text>
+<text x="1268" y="614" text-anchor="end" class="mono-sm">bigint UNIQUE -> reports(id)</text>
 <rect x="938" y="624" width="26" height="15" rx="3" fill="#DBEAFE"/>
 <text x="951" y="635" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
 <text x="970" y="636" class="mono">team_id</text>
-<text x="1268" y="636" text-anchor="end" class="mono-sm">bigint -&gt; cleaning_teams(id)</text>
+<text x="1268" y="636" text-anchor="end" class="mono-sm">bigint -> cleaning_teams(id)</text>
 <rect x="932" y="644" width="346" height="22" fill="#F8FAFC"/>
 <text x="970" y="658" class="mono">assigned_at</text>
 <text x="1268" y="658" text-anchor="end" class="mono-sm">timestamptz NOT NULL</text>
@@ -218,5 +218,5 @@
 <text x="458" y="602" class="body">3. AI Fields: Populate severity_score, severity_level,</text>
 <text x="458" y="621" class="body">   and dominant_class from POST /api/v1/detect-url.</text>
 <text x="458" y="640" class="body">4. Audit: Insert a status_history row on EVERY change</text>
-<text x="458" y="659" class="body">   (SUBMITTED -&gt; ANALYZED -&gt; IN_PROGRESS -&gt; RESOLVED).</text>
+<text x="458" y="659" class="body">   (SUBMITTED -> ANALYZED -> IN_PROGRESS -> RESOLVED).</text>
 </svg>

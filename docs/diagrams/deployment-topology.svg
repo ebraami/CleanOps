@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="640" viewBox="0 0 1220 640">
+
+  <defs>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #475569; }
+      .h2 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .h2-white { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1E293B; }
+      .body-bold { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #0F172A; }
+      .muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #64748B; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; fill: #0F172A; }
+      .mono-sm { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .badge { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+      .edge-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #1E293B; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+<rect width="1220" height="640" fill="#F8FAFC"/>
+<text x="40" y="42" class="title">CleanOps V1 — Live Server Deployment &amp; Infrastructure Topology</text>
+<text x="40" y="65" class="subtitle">Containerized Docker deployment for Term 1 Demo + local laptop fallback configuration</text>
+<rect x="40" y="150" width="230" height="180" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="150" width="230" height="36" rx="12" fill="#2563EB"/>
+<rect x="40" y="174" width="230" height="12" fill="#2563EB"/>
+<text x="155.0" y="173" text-anchor="middle" class="h2-white">Mobile Clients</text>
+<text x="56" y="210" class="body">Android APK (Flutter)</text>
+<text x="56" y="231" class="body">• Uses BASE_URL env config</text>
+<text x="56" y="252" class="body">• Primary: Live VM HTTPS</text>
+<text x="56" y="273" class="body">• Backup: Local LAN IP</text>
+<text x="56" y="294" class="body">  (for offline defense room)</text>
+<rect x="335" y="105" width="530" height="445" rx="16" fill="#F1F5F9" stroke="#0F172A" stroke-width="2" stroke-dasharray="8,5"/>
+<text x="355" y="132" class="h2">Live Cloud Server / Azure VM (Docker Compose)</text>
+<rect x="365" y="155" width="470" height="95" rx="12" fill="#FFFFFF" stroke="#334155" stroke-width="2" filter="url(#shadow)"/>
+<rect x="365" y="155" width="470" height="36" rx="12" fill="#334155"/>
+<rect x="365" y="179" width="470" height="12" fill="#334155"/>
+<text x="600.0" y="178" text-anchor="middle" class="h2-white">Reverse Proxy / TLS (Nginx or Caddy)</text>
+<text x="381" y="215" class="body">HTTPS :443 -&gt; forwards /api/v1/* &amp; /health to cleanops-backend:8080</text>
+<text x="381" y="236" class="body">Keeps cleanops-ai (:8000) private on internal Docker network</text>
+<rect x="365" y="280" width="225" height="235" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+<rect x="365" y="280" width="225" height="36" rx="12" fill="#059669"/>
+<rect x="365" y="304" width="225" height="12" fill="#059669"/>
+<text x="477.5" y="303" text-anchor="middle" class="h2-white">cleanops-backend</text>
+<text x="381" y="340" class="body">Java 17 Spring Boot JAR</text>
+<text x="381" y="361" class="body">Port: 8080</text>
+<text x="381" y="382" class="body">Env Secrets (not in Git):</text>
+<text x="381" y="403" class="body">• DB_URL / USER / PASS</text>
+<text x="381" y="424" class="body">• JWT_SECRET</text>
+<text x="381" y="445" class="body">• AI_SERVICE_URL=</text>
+<text x="381" y="466" class="body">  http://cleanops-ai:8000</text>
+<text x="381" y="487" class="body">• FIREBASE_CREDENTIALS</text>
+<rect x="610" y="280" width="225" height="235" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+<rect x="610" y="280" width="225" height="36" rx="12" fill="#7C3AED"/>
+<rect x="610" y="304" width="225" height="12" fill="#7C3AED"/>
+<text x="722.5" y="303" text-anchor="middle" class="h2-white">cleanops-ai (ai/Dockerfile)</text>
+<text x="626" y="340" class="body">Python 3.12 + Uvicorn</text>
+<text x="626" y="361" class="body">Port: 8000 (internal)</text>
+<text x="626" y="382" class="body">Bundled Artifacts:</text>
+<text x="626" y="403" class="body">• app.py + pipeline.py</text>
+<text x="626" y="424" class="body">• severity_calculator.py</text>
+<text x="626" y="445" class="body">• yolov8n_cleanops_best.pt</text>
+<text x="626" y="466" class="body">• CPU PyTorch + Ultralytics</text>
+<rect x="930" y="140" width="250" height="175" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#shadow)"/>
+<rect x="930" y="140" width="250" height="36" rx="12" fill="#0F766E"/>
+<rect x="930" y="164" width="250" height="12" fill="#0F766E"/>
+<text x="1055.0" y="163" text-anchor="middle" class="h2-white">Managed PostgreSQL</text>
+<text x="946" y="200" class="body">Cloud Postgres (Neon /</text>
+<text x="946" y="221" class="body">Supabase / RDS) :5432</text>
+<text x="946" y="242" class="body">• SSL/TLS required</text>
+<text x="946" y="263" class="body">• Runs schema_v1.sql</text>
+<text x="946" y="284" class="body">• Daily automated backups</text>
+<rect x="930" y="355" width="250" height="175" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+<rect x="930" y="355" width="250" height="36" rx="12" fill="#D97706"/>
+<rect x="930" y="379" width="250" height="12" fill="#D97706"/>
+<text x="1055.0" y="378" text-anchor="middle" class="h2-white">Firebase Storage</text>
+<text x="946" y="415" class="body">Google Cloud Bucket</text>
+<text x="946" y="436" class="body">• Stores BEFORE / AFTER</text>
+<text x="946" y="457" class="body">  waste images</text>
+<text x="946" y="478" class="body">• Accessed via signed /</text>
+<text x="946" y="499" class="body">  HTTPS download URLs</text>
+<line x1="270" y1="205" x2="365" y2="205" stroke="#2563EB" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+<text x="317" y="194" text-anchor="middle" class="edge-label">HTTPS</text>
+<line x1="477" y1="250" x2="477" y2="280" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="590" y1="395" x2="610" y2="395" stroke="#7C3AED" stroke-width="2.5" marker-end="url(#arrow-purple)"/>
+<path d="M 590 302 L 598 302 L 598 265 L 895 265 L 895 225 L 930 225" fill="none" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+<text x="895" y="214" text-anchor="middle" class="muted">JDBC SSL</text>
+<line x1="835" y1="435" x2="930" y2="435" stroke="#D97706" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow-orange)"/>
+<path d="M 155 330 L 155 585 L 1055 585 L 1055 530" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-orange)"/>
+<text x="605" y="605" text-anchor="middle" class="edge-label">Direct Photo Upload -> Firebase Storage HTTPS URL</text>
+</svg>

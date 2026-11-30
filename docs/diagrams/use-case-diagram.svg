@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="820" viewBox="0 0 1240 820">
+
+  <defs>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #475569; }
+      .h2 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .h2-white { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1E293B; }
+      .body-bold { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #0F172A; }
+      .muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #64748B; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; fill: #0F172A; }
+      .mono-sm { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .badge { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+      .edge-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #1E293B; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+<rect width="1240" height="820" fill="#F8FAFC"/>
+<text x="40" y="42" class="title">CleanOps V1 — UML Use Case Diagram</text>
+<text x="40" y="65" class="subtitle">Actors, role capabilities, system boundary, and &lt;&lt;include&gt;&gt; / &lt;&lt;extend&gt;&gt; relationships</text>
+<rect x="260" y="95" width="700" height="695" rx="16" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" filter="url(#shadow)"/>
+<text x="610" y="124" text-anchor="middle" class="h2">CleanOps Smart Waste Management Platform</text>
+<line x1="260" y1="138" x2="960" y2="138" stroke="#E2E8F0" stroke-width="1.5"/>
+<circle cx="115" cy="190" r="16" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+<line x1="115" y1="206" x2="115" y2="242" stroke="#2563EB" stroke-width="2.5"/>
+<line x1="93" y1="220" x2="137" y2="220" stroke="#2563EB" stroke-width="2.5"/>
+<line x1="115" y1="242" x2="99" y2="266" stroke="#2563EB" stroke-width="2.5"/>
+<line x1="115" y1="242" x2="131" y2="266" stroke="#2563EB" stroke-width="2.5"/>
+<text x="115" y="286" text-anchor="middle" class="body-bold">Citizen</text>
+<text x="115" y="302" text-anchor="middle" class="muted">(CITIZEN)</text>
+<circle cx="115" cy="420" r="16" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.5"/>
+<line x1="115" y1="436" x2="115" y2="472" stroke="#0D9488" stroke-width="2.5"/>
+<line x1="93" y1="450" x2="137" y2="450" stroke="#0D9488" stroke-width="2.5"/>
+<line x1="115" y1="472" x2="99" y2="496" stroke="#0D9488" stroke-width="2.5"/>
+<line x1="115" y1="472" x2="131" y2="496" stroke="#0D9488" stroke-width="2.5"/>
+<text x="115" y="516" text-anchor="middle" class="body-bold">Field Team</text>
+<text x="115" y="532" text-anchor="middle" class="muted">(TEAM_MEMBER)</text>
+<circle cx="115" cy="635" r="16" fill="#FFFFFF" stroke="#059669" stroke-width="2.5"/>
+<line x1="115" y1="651" x2="115" y2="687" stroke="#059669" stroke-width="2.5"/>
+<line x1="93" y1="665" x2="137" y2="665" stroke="#059669" stroke-width="2.5"/>
+<line x1="115" y1="687" x2="99" y2="711" stroke="#059669" stroke-width="2.5"/>
+<line x1="115" y1="687" x2="131" y2="711" stroke="#059669" stroke-width="2.5"/>
+<text x="115" y="731" text-anchor="middle" class="body-bold">Operator / Admin</text>
+<text x="115" y="747" text-anchor="middle" class="muted">(OPERATOR)</text>
+<rect x="1015" y="220" width="195" height="110" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+<rect x="1015" y="220" width="195" height="36" rx="12" fill="#D97706"/>
+<rect x="1015" y="244" width="195" height="12" fill="#D97706"/>
+<text x="1112.5" y="243" text-anchor="middle" class="h2-white">Firebase Storage</text>
+<text x="1031" y="280" class="body">&lt;&lt;external system&gt;&gt;</text>
+<text x="1031" y="301" class="body">Image binary hosting</text>
+<text x="1031" y="322" class="body">(BEFORE / AFTER)</text>
+<rect x="1015" y="420" width="195" height="120" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+<rect x="1015" y="420" width="195" height="36" rx="12" fill="#7C3AED"/>
+<rect x="1015" y="444" width="195" height="12" fill="#7C3AED"/>
+<text x="1112.5" y="443" text-anchor="middle" class="h2-white">AI Vision Service</text>
+<text x="1031" y="480" class="body">&lt;&lt;external service&gt;&gt;</text>
+<text x="1031" y="501" class="body">FastAPI + YOLOv8n</text>
+<text x="1031" y="522" class="body">Detection &amp; Severity</text>
+<ellipse cx="465" cy="185" rx="130" ry="26" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+<text x="465" y="189" text-anchor="middle" class="body-bold">Sign Up &amp; Login (JWT)</text>
+<ellipse cx="465" cy="265" rx="135" ry="28" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+<text x="465" y="269" text-anchor="middle" class="body-bold">Submit Waste Report</text>
+<ellipse cx="780" cy="235" rx="130" ry="26" fill="#FFF7ED" stroke="#D97706" stroke-width="2"/>
+<text x="780" y="239" text-anchor="middle" class="body-bold">Upload Photo (BEFORE)</text>
+<ellipse cx="780" cy="325" rx="135" ry="28" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2"/>
+<text x="780" y="329" text-anchor="middle" class="body-bold">Detect &amp; Score Severity</text>
+<ellipse cx="465" cy="350" rx="135" ry="26" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+<text x="465" y="354" text-anchor="middle" class="body-bold">Track My Reports &amp; Timeline</text>
+<ellipse cx="465" cy="455" rx="135" ry="26" fill="#F0FDFA" stroke="#0D9488" stroke-width="2"/>
+<text x="465" y="459" text-anchor="middle" class="body-bold">View Ranked Report Queue</text>
+<ellipse cx="465" cy="535" rx="135" ry="26" fill="#F0FDFA" stroke="#0D9488" stroke-width="2"/>
+<text x="465" y="539" text-anchor="middle" class="body-bold">Handle Report (IN_PROGRESS)</text>
+<ellipse cx="465" cy="615" rx="135" ry="26" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+<text x="465" y="619" text-anchor="middle" class="body-bold">Resolve With Proof (SOLVED)</text>
+<ellipse cx="780" cy="615" rx="130" ry="26" fill="#FFF7ED" stroke="#D97706" stroke-width="2"/>
+<text x="780" y="619" text-anchor="middle" class="body-bold">Upload Proof (AFTER)</text>
+<ellipse cx="465" cy="705" rx="145" ry="26" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+<text x="465" y="709" text-anchor="middle" class="body-bold">Assign Team / Override Priority</text>
+<ellipse cx="780" cy="705" rx="135" ry="26" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+<text x="780" y="709" text-anchor="middle" class="body-bold">View Hotspot Analytics</text>
+<line x1="150" y1="230" x2="335" y2="185" stroke="#2563EB" stroke-width="1.8"/>
+<line x1="150" y1="230" x2="335" y2="265" stroke="#2563EB" stroke-width="1.8"/>
+<line x1="150" y1="230" x2="335" y2="350" stroke="#2563EB" stroke-width="1.8"/>
+<line x1="150" y1="460" x2="330" y2="185" stroke="#0D9488" stroke-width="1.8"/>
+<line x1="150" y1="460" x2="330" y2="455" stroke="#0D9488" stroke-width="1.8"/>
+<line x1="150" y1="460" x2="330" y2="535" stroke="#0D9488" stroke-width="1.8"/>
+<line x1="150" y1="460" x2="330" y2="615" stroke="#0D9488" stroke-width="1.8"/>
+<line x1="150" y1="675" x2="330" y2="455" stroke="#059669" stroke-width="1.8"/>
+<line x1="150" y1="675" x2="330" y2="535" stroke="#059669" stroke-width="1.8"/>
+<line x1="150" y1="675" x2="330" y2="615" stroke="#059669" stroke-width="1.8"/>
+<line x1="150" y1="675" x2="330" y2="705" stroke="#059669" stroke-width="1.8"/>
+<path d="M 150 695 L 150 755 L 780 755 L 780 731" fill="none" stroke="#059669" stroke-width="1.6" stroke-dasharray="4,3"/>
+<line x1="600" y1="255" x2="650" y2="238" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<text x="625" y="238" text-anchor="middle" class="muted">&lt;&lt;include&gt;&gt;</text>
+<line x1="595" y1="278" x2="650" y2="318" stroke="#7C3AED" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-purple)"/>
+<text x="640" y="294" text-anchor="middle" class="muted">&lt;&lt;include&gt;&gt;</text>
+<line x1="600" y1="615" x2="650" y2="615" stroke="#D97706" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-orange)"/>
+<text x="625" y="605" text-anchor="middle" class="muted">&lt;&lt;include&gt;&gt;</text>
+<line x1="910" y1="235" x2="1015" y2="265" stroke="#D97706" stroke-width="1.8"/>
+<line x1="910" y1="615" x2="1015" y2="305" stroke="#D97706" stroke-width="1.8"/>
+<line x1="915" y1="325" x2="1015" y2="470" stroke="#7C3AED" stroke-width="1.8"/>
+</svg>
