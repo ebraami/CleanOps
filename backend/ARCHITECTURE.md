@@ -1,143 +1,150 @@
 # CleanOps Backend Architecture
 
-This is the proposed backend folder guide for CleanOps using Java, Spring Boot, PostgreSQL, Firebase Authentication, and Firebase Storage.
+This guide describes the intended backend structure for CleanOps. The backend owns sign-up and login. Firebase is used only to store image files.
 
-## Architecture decision
+## Architecture style
 
-Use a modular monolith: one Spring Boot application and one deployment, organized by business feature. Keep one Maven project while the team is small. Feature packages are logical modules, not separate Maven modules. Add folders when their first real class is ready; do not create empty placeholders.
+Use a modular monolith: one Spring Boot application and one deployment, organized into clear feature packages. These packages are code boundaries inside one Maven project; they are not separate Maven modules or microservices.
 
-## Proposed source tree
+The current repository still contains Firebase-token authentication code. This guide describes the target design after replacing that authentication flow with backend-managed authentication.
+
+## Proposed Java package structure
 
     backend/
     ├── pom.xml
-    ├── migrations/                         Existing SQL location; see Database
-    ├── tests/
-    │   └── cleanops_api.postman_collection.json
+    ├── migrations/
+    │   └── 01_init_users.sql
     └── src/
         ├── main/
         │   ├── java/com/cleanops/
         │   │   ├── CleanOpsApplication.java
-        │   │   ├── config/
-        │   │   │   ├── FirebaseAdminConfig.java
-        │   │   │   └── WebConfig.java
+        │   │   ├── auth/
+        │   │   │   ├── controller/AuthController.java
+        │   │   │   ├── service/AuthService.java
+        │   │   │   └── dto/
+        │   │   │       ├── request/
+        │   │   │       │   ├── SignupRequest.java
+        │   │   │       │   └── LoginRequest.java
+        │   │   │       └── response/
+        │   │   │           ├── AuthResponse.java
+        │   │   │           ├── UserResponse.java
+        │   │   │           └── ErrorResponse.java
+        │   │   ├── user/
+        │   │   │   ├── entity/
+        │   │   │   │   ├── User.java
+        │   │   │   │   └── UserRole.java
+        │   │   │   └── repository/UserRepository.java
         │   │   ├── security/
-        │   │   │   ├── FirebaseAuthenticationFilter.java
-        │   │   │   ├── FirebaseUserPrincipal.java
-        │   │   │   └── SecurityConfig.java
-        │   │   ├── common/error/
-        │   │   │   ├── ApiError.java
-        │   │   │   └── GlobalExceptionHandler.java
-        │   │   ├── identity/
-        │   │   │   ├── controller/UserController.java
-        │   │   │   ├── dto/UserProfileRequest.java
-        │   │   │   ├── dto/UserResponse.java
-        │   │   │   ├── entity/User.java
-        │   │   │   ├── entity/UserRole.java
-        │   │   │   ├── repository/UserRepository.java
-        │   │   │   └── service/UserProfileService.java
-        │   │   ├── report/
-        │   │   │   ├── controller/ReportController.java
-        │   │   │   ├── dto/CreateReportRequest.java
-        │   │   │   ├── dto/ReportResponse.java
-        │   │   │   ├── entity/Report.java
-        │   │   │   ├── entity/ReportStatus.java
-        │   │   │   ├── repository/ReportRepository.java
-        │   │   │   └── service/ReportService.java
-        │   │   ├── media/
-        │   │   │   ├── controller/
-        │   │   │   ├── dto/
-        │   │   │   ├── service/
-        │   │   │   └── storage/
-        │   │   │       ├── ObjectStorage.java
-        │   │   │       └── firebase/FirebaseObjectStorage.java
-        │   │   └── ai/                      Only if backend calls an AI service
-        │   │       ├── client/
-        │   │       ├── dto/
-        │   │       └── service/
+        │   │   │   ├── SecurityConfig.java
+        │   │   │   ├── JwtService.java
+        │   │   │   └── JwtAuthenticationFilter.java
+        │   │   ├── exception/
+        │   │   │   ├── GlobalExceptionHandler.java
+        │   │   │   └── DuplicateResourceException.java
+        │   │   └── media/                  # Firebase Storage integration only
         │   └── resources/
-        │       ├── application.properties
-        │       ├── application-local.properties
-        │       └── db/migration/
-        │           ├── V1__create_users.sql
-        │           └── V2__create_reports.sql
+        │       └── application.properties
         └── test/
-            ├── java/com/cleanops/
-            │   ├── identity/
-            │   ├── report/
-            │   └── security/
-            └── resources/application-test.properties
+            └── java/com/cleanops/
 
-## Folder responsibilities
+Create folders when their first real class is ready. Do not add empty placeholder folders.
 
-- config: application-wide setup, Firebase Admin initialization, and CORS.
-- security: Firebase ID-token verification, the authenticated principal, and route access rules.
-- common/error: shared API error format and exception mapping; keep this small.
-- identity: the CleanOps profile and application role stored in PostgreSQL.
-- report: report creation, ownership, location, status changes, and queries.
-- media: upload coordination and the Firebase Storage adapter.
-- ai: calls to an AI service, only if this integration belongs in the backend.
-- resources: Spring configuration and database migration scripts.
-- src/test: automated tests arranged by feature.
-- tests: manual API artifacts such as Postman collections.
+## Responsibility of each package
 
-Inside a feature, controllers handle HTTP, DTOs define request/response shapes, services implement use cases and business rules, entities represent persisted records, and repositories access PostgreSQL. Controllers should call services and should not return JPA entities directly.
+- auth/controller: HTTP endpoints for sign-up and login.
+- auth/service: validates credentials, creates user accounts, checks login credentials, and requests JWT creation.
+- auth/dto: request and response formats. Do not expose the JPA entity directly.
+- user/entity: PostgreSQL user record and role.
+- user/repository: database queries for users, including lookup by normalized email.
+- security: BCrypt password encoder configuration, JWT creation/validation, and route rules.
+- exception: consistent JSON errors for invalid input, duplicate email, and invalid credentials.
+- media: Firebase Storage client code for image files; it does not authenticate application users.
+- resources: Spring configuration. Keep secrets out of source control.
+- test: tests for auth services, controllers, and security.
+
+## Sign-up and login API contract
+
+### Sign-up
+
+    POST /api/v1/auth/signup
+    Content-Type: application/json
+
+Request:
+
+    {
+      "name": "User Name",
+      "email": "user@example.com",
+      "password": "a-strong-password"
+    }
+
+On success, return HTTP 201 Created with an AuthResponse containing an access token and the public user fields.
+
+### Login
+
+    POST /api/v1/auth/login
+    Content-Type: application/json
+
+Request:
+
+    {
+      "email": "user@example.com",
+      "password": "a-strong-password"
+    }
+
+On success, return HTTP 200 OK with the same AuthResponse shape as sign-up.
+
+Example success response:
+
+    {
+      "accessToken": "signed-jwt",
+      "tokenType": "Bearer",
+      "expiresIn": 3600,
+      "user": {
+        "id": "user-uuid",
+        "name": "User Name",
+        "email": "user@example.com",
+        "role": "CITIZEN"
+      }
+    }
+
+Expected errors: HTTP 400 for invalid fields, HTTP 409 when the email is already registered, and HTTP 401 for invalid login credentials. Use a generic login error so the response does not reveal whether an email exists.
 
 ## Authentication flow
 
-Firebase Authentication handles email/password sign-up and login in Flutter. Firebase returns an ID token. Flutter sends it to protected Spring endpoints:
+1. Flutter sends sign-up or login JSON to Spring Boot over HTTPS.
+2. For sign-up, Spring validates the request, normalizes the email, hashes the password with BCrypt, and stores the user in PostgreSQL.
+3. For login, Spring loads the user by email and compares the submitted password with the stored password hash using Spring Security's PasswordEncoder.
+4. Spring issues a short-lived signed JWT. Flutter stores it using platform-appropriate secure storage and sends it on later protected API requests:
 
-    Authorization: Bearer <Firebase-ID-token>
+       Authorization: Bearer <access-token>
 
-Spring Security verifies the token with Firebase Admin. The verified Firebase UID identifies the caller; identity stores the associated profile and role in PostgreSQL.
+5. Spring Security validates the JWT signature and expiry before allowing protected requests.
 
-Do not add a second password store, JwtService, or backend login/signup endpoints for this design. Firebase issues and signs the ID token; the backend verifies it.
+Never store or log plaintext passwords. Never put the JWT signing secret in Git; load it from an environment variable. Do not accept a role from the sign-up request; assign the default role on the server.
 
-Suggested profile endpoints:
+## Data ownership
 
-    POST /api/v1/users/me    Create or synchronize profile after Firebase sign-up
-    GET  /api/v1/users/me    Read the signed-in user's profile
+PostgreSQL stores the user ID, name, normalized unique email, password hash, role, and creation time. Store only the password hash, never the original password.
 
-## Data storage and report flow
+Firebase Storage stores image objects only. If the backend accepts image uploads, it authenticates the caller with the backend JWT and writes the object using server-side Firebase credentials. Do not allow unauthenticated public writes to the bucket. The Java sign-up/login flow does not use Firebase Authentication.
 
-PostgreSQL stores structured values such as user attributes, report description, coordinates, status, timestamps, and Firebase object paths. It does not store image bytes or passwords.
+## Database migration note
 
-Firebase Storage stores image objects. Keep the bucket private and restrict access with Storage rules. A report can reference a path like:
-
-    reports/{firebaseUid}/{reportId}/photo.jpg
-
-Validate image type and size, and have the backend check report ownership when attaching an image path. For direct Flutter-to-Storage upload, create or reserve the report ID first, upload the image, then send its storage path to the API.
-
-Suggested report endpoints (agree on the request/response contract with Flutter):
-
-    POST  /api/v1/reports
-    GET   /api/v1/reports
-    GET   /api/v1/reports/{reportId}
-    POST  /api/v1/reports/{reportId}/media
-
-## Database and configuration
-
-The repository currently has a top-level migrations folder. The conventional Spring Boot Flyway location is src/main/resources/db/migration. When adopting Flyway, review and move existing SQL deliberately, add the Flyway dependency, and avoid maintaining two migration locations.
-
-Keep PostgreSQL and Firebase Admin credentials out of Git. Supply them through environment variables or a deployment secret manager. Never put a Firebase service-account JSON file in Flutter assets or commit it. Use a local/test profile for H2 if desired and PostgreSQL for shared development or production.
+The current users migration contains a Firebase UID column. The backend-managed account design needs a password_hash column and no longer identifies users by Firebase UID. Update the schema through a reviewed migration before running the new sign-up/login code against PostgreSQL. Do not silently rely on an old database schema.
 
 ## Dependency rules
 
-1. Controllers call feature services, not repositories or Firebase SDKs.
-2. Services own use cases and authorization checks.
-3. Repositories access PostgreSQL; the Firebase adapter accesses Storage.
-4. Reports store object paths, not image bytes or Firebase SDK objects.
-5. Keep feature dependencies one-way; avoid circular dependencies.
-6. Keep common code limited to genuinely shared infrastructure.
-7. Use the same base package, com.cleanops, as CleanOpsApplication.java so Spring component scanning finds the features.
+1. Controllers call services; they do not contain business logic or call repositories directly.
+2. AuthService uses UserRepository and PasswordEncoder; JwtService handles token creation.
+3. Security validates the backend-issued JWT, not a Firebase ID token.
+4. User roles are assigned and checked by the backend.
+5. Keep this as one deployable Spring Boot application while the team is small; split Maven modules only when there is a concrete need.
 
-## Suggested implementation order
+## Implementation order
 
-1. Confirm user roles and the report lifecycle.
-2. Finish Firebase token verification and profile endpoints.
-3. Define report DTOs and status rules.
-4. Implement report persistence and ownership checks.
-5. Add image upload/path attachment and Firebase Storage rules.
-6. Add AI integration after the report-and-image flow works end to end.
-7. Add tests for important success and failure cases.
-
-Keep these boundaries as packages first. Split them into Maven modules only when independent builds or team ownership justify the extra complexity.
+1. Add a password hash field and a database migration.
+2. Add sign-up and login request/response DTOs.
+3. Implement BCrypt hashing and credential verification in AuthService.
+4. Add JWT issuance and JWT validation in Spring Security.
+5. Expose the two public auth routes and return consistent errors.
+6. Connect Flutter to these request and response contracts.
