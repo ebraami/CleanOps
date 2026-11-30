@@ -10,13 +10,12 @@ CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 -- Optional for spatial hotspot queries (Semester 2 / PostGIS-enabled Postgres):
 -- CREATE EXTENSION IF NOT EXISTS postgis;
 
--- 1. USERS (Supports Spring Boot JWT auth via password_hash, or optional firebase_uid)
+-- 1. USERS (Backend-managed BCrypt + JWT auth; Firebase is Storage-only)
 CREATE TABLE IF NOT EXISTS public.users (
     id            UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
     name          VARCHAR(255) NOT NULL,
     email         VARCHAR(255) UNIQUE NOT NULL,
-    password_hash VARCHAR(255),
-    firebase_uid  VARCHAR(128) UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
     role          VARCHAR(50)  NOT NULL DEFAULT 'CITIZEN',
     created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     CONSTRAINT check_user_role

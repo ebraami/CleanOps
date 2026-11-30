@@ -33,7 +33,7 @@
 <rect width="1320" height="860" fill="#F8FAFC"/>
 <text x="40" y="42" class="title">CleanOps V1 — PostgreSQL Database ERD</text>
 <text x="40" y="65" class="subtitle">7 core tables aligned with Spring Boot + Firebase Storage URLs + FastAPI YOLOv8n AI outputs</text>
-<rect x="40" y="100" width="310" height="198" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="100" width="310" height="176" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
 <rect x="40" y="100" width="310" height="34" rx="10" fill="#2563EB"/>
 <rect x="40" y="124" width="310" height="10" fill="#2563EB"/>
 <text x="54" y="122" class="h2-white">users</text>
@@ -50,16 +50,12 @@
 <text x="338" y="196" text-anchor="end" class="mono-sm">varchar(255) NOT NULL</text>
 <rect x="42" y="204" width="306" height="22" fill="#F8FAFC"/>
 <text x="80" y="218" class="mono">password_hash</text>
-<text x="338" y="218" text-anchor="end" class="mono-sm">varchar(255)</text>
-<rect x="48" y="228" width="26" height="15" rx="3" fill="#E2E8F0"/>
-<text x="61" y="239" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#334155">UQ</text>
-<text x="80" y="240" class="mono">firebase_uid</text>
-<text x="338" y="240" text-anchor="end" class="mono-sm">varchar(128) NULL</text>
+<text x="338" y="218" text-anchor="end" class="mono-sm">varchar(255) NOT NULL</text>
+<text x="80" y="240" class="mono">role</text>
+<text x="338" y="240" text-anchor="end" class="mono-sm">CITIZEN|TEAM_MEMBER|OPERATOR|ADMIN</text>
 <rect x="42" y="248" width="306" height="22" fill="#F8FAFC"/>
-<text x="80" y="262" class="mono">role</text>
-<text x="338" y="262" text-anchor="end" class="mono-sm">CITIZEN|TEAM_MEMBER|OPERATOR|ADMIN</text>
-<text x="80" y="284" class="mono">created_at</text>
-<text x="338" y="284" text-anchor="end" class="mono-sm">timestamptz NOT NULL</text>
+<text x="80" y="262" class="mono">created_at</text>
+<text x="338" y="262" text-anchor="end" class="mono-sm">timestamptz NOT NULL</text>
 <rect x="40" y="360" width="310" height="88" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="2" filter="url(#shadow)"/>
 <rect x="40" y="360" width="310" height="34" rx="10" fill="#0D9488"/>
 <rect x="40" y="384" width="310" height="10" fill="#0D9488"/>
@@ -217,11 +213,10 @@
 <text x="640" y="622" text-anchor="middle" class="edge-label">1 : N (performs)</text>
 <rect x="440" y="510" width="400" height="190" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
 <text x="458" y="538" class="h2">Implementation Notes for Backend</text>
-<text x="458" y="564" class="body">1. Auth mode: Use password_hash for Spring Boot JWT,</text>
-<text x="458" y="583" class="body">   or firebase_uid if keeping Firebase Auth (pick 1).</text>
-<text x="458" y="602" class="body">2. Images: Store ONLY Firebase HTTPS URLs in images.</text>
-<text x="458" y="621" class="body">3. AI Fields: Populate severity_score, severity_level,</text>
-<text x="458" y="640" class="body">   and dominant_class from POST /api/v1/detect-url.</text>
-<text x="458" y="659" class="body">4. Audit: Insert a status_history row on EVERY change</text>
-<text x="458" y="678" class="body">   (SUBMITTED -&gt; ANALYZED -&gt; IN_PROGRESS -&gt; RESOLVED).</text>
+<text x="458" y="564" class="body">1. Auth: Backend-managed BCrypt + JWT (no firebase_uid).</text>
+<text x="458" y="583" class="body">2. Images: Store ONLY Firebase HTTPS URLs in images.</text>
+<text x="458" y="602" class="body">3. AI Fields: Populate severity_score, severity_level,</text>
+<text x="458" y="621" class="body">   and dominant_class from POST /api/v1/detect-url.</text>
+<text x="458" y="640" class="body">4. Audit: Insert a status_history row on EVERY change</text>
+<text x="458" y="659" class="body">   (SUBMITTED -&gt; ANALYZED -&gt; IN_PROGRESS -&gt; RESOLVED).</text>
 </svg>

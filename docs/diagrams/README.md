@@ -27,8 +27,8 @@ Ready-to-run PostgreSQL DDL: [`schema_v1.sql`](./schema_v1.sql)
 | Action | Method & Path | Allowed Roles | Key Behavior |
 |---|---|---|---|
 | **Health** | `GET /health` | Public | Liveness check (`200 OK`) |
-| **Register** | `POST /api/v1/auth/register` | Public | Hash password, force `CITIZEN`, return JWT |
-| **Login** | `POST /api/v1/auth/login` | Public | Verify credentials, return JWT + role |
+| **Sign-up** | `POST /api/v1/auth/signup` | Public | Hash password (BCrypt), force `CITIZEN`, return `AuthResponse` (`accessToken`, `user`) |
+| **Login** | `POST /api/v1/auth/login` | Public | Verify password, return `AuthResponse` (`accessToken`, `expiresIn`, `user`) |
 | **Profile** | `GET /api/v1/users/me` | All authenticated | Return logged-in user profile + role |
 | **Report** | `POST /api/v1/reports` | `CITIZEN` | Save `SUBMITTED` + `BEFORE` URL → call AI `/api/v1/detect-url` → `ANALYZED` (or `PENDING_AI` if AI fails) |
 | **See (Own)** | `GET /api/v1/reports/mine` | `CITIZEN` | List caller's reports with images & status |

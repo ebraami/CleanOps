@@ -55,16 +55,16 @@
 <line x1="1150" y1="136" x2="1150" y2="875" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="6,5"/>
 <rect x="25" y="155" width="1230" height="110" rx="8" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="5,3"/>
 <rect x="25" y="155" width="210" height="22" rx="4" fill="#2563EB"/>
-<text x="34" y="170" class="badge">1. AUTH (LOGIN / REGISTER)</text>
+<text x="34" y="170" class="badge">1. AUTH (SIGNUP / LOGIN)</text>
 <line x1="110" y1="195" x2="640" y2="195" stroke="#2563EB" stroke-width="2"  marker-end="url(#arrow)"/>
 <rect x="230.0" y="176" width="290" height="16" rx="3" fill="#F8FAFC"/>
-<text x="375.0" y="188" text-anchor="middle" class="mono-sm">POST /api/v1/auth/login (or /register)</text>
+<text x="375.0" y="188" text-anchor="middle" class="mono-sm">POST /api/v1/auth/login (or /signup)</text>
 <line x1="640" y1="225" x2="910" y2="225" stroke="#059669" stroke-width="2"  marker-end="url(#arrow)"/>
 <rect x="630.0" y="206" width="290" height="16" rx="3" fill="#F8FAFC"/>
-<text x="775.0" y="218" text-anchor="middle" class="mono-sm">Verify user &amp; load role from users table</text>
+<text x="775.0" y="218" text-anchor="middle" class="mono-sm">Verify BCrypt password &amp; load role from users</text>
 <line x1="640" y1="250" x2="110" y2="250" stroke="#2563EB" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
 <rect x="230.0" y="231" width="290" height="16" rx="3" fill="#F8FAFC"/>
-<text x="375.0" y="243" text-anchor="middle" class="mono-sm">200 OK { token (JWT), role, user }</text>
+<text x="375.0" y="243" text-anchor="middle" class="mono-sm">200 OK { accessToken, tokenType, user }</text>
 <rect x="25" y="280" width="1230" height="235" rx="8" fill="none" stroke="#D97706" stroke-width="1.5" stroke-dasharray="5,3"/>
 <rect x="25" y="280" width="210" height="22" rx="4" fill="#D97706"/>
 <text x="34" y="295" class="badge">2. REPORT + AI SCORING (CITIZEN)</text>

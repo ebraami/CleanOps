@@ -68,10 +68,10 @@
 <text x="565" y="170" text-anchor="middle" class="h2-white">Java 17 Spring Boot API (:8080)</text>
 <rect x="382" y="195" width="95" height="24" rx="6" fill="#D1FAE5"/>
 <text x="390" y="211" class="mono" font-weight="700">security/</text>
-<text x="488" y="211" class="body">JwtAuthFilter + Role Enforcement</text>
+<text x="488" y="211" class="body">JwtService + JwtAuthenticationFilter</text>
 <rect x="382" y="229" width="95" height="24" rx="6" fill="#D1FAE5"/>
-<text x="390" y="245" class="mono" font-weight="700">identity/</text>
-<text x="488" y="245" class="body">POST /auth/register, /login, GET /users/me</text>
+<text x="390" y="245" class="mono" font-weight="700">auth/</text>
+<text x="488" y="245" class="body">POST /auth/signup, /login (BCrypt + JWT)</text>
 <rect x="382" y="263" width="95" height="24" rx="6" fill="#D1FAE5"/>
 <text x="390" y="279" class="mono" font-weight="700">report/</text>
 <text x="488" y="279" class="body">POST /reports, GET /mine, GET /reports</text>
