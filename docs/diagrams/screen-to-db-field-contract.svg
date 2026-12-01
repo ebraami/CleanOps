@@ -40,39 +40,39 @@
 <rect x="40" y="95" width="1280" height="178" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
 <rect x="40" y="95" width="1280" height="32" rx="10" fill="#2563EB"/>
 <rect x="40" y="117" width="1280" height="10" fill="#2563EB"/>
-<text x="58" y="116" class="h2-white">1. Auth — Signup &amp; Login Screens (All Roles)</text>
+<text x="58" y="116" class="h2-white">1. Auth — 3 Signup Screens &amp; Shared Login</text>
 <text x="55" y="143" class="muted" font-weight="700">Screen / Source</text>
 <text x="225" y="143" class="muted" font-weight="700">UI Input Label</text>
 <text x="425" y="143" class="muted" font-weight="700">API JSON / Form Key</text>
 <text x="650" y="143" class="muted" font-weight="700">Validation / Business Rule</text>
 <text x="960" y="143" class="muted" font-weight="700">PostgreSQL Table.Column</text>
-<text x="55" y="167" class="body">Signup Screen</text>
-<text x="225" y="167" class="body-bold">Name *</text>
-<text x="425" y="167" class="mono-sm">name</text>
-<text x="650" y="167" class="body">NotBlank, max 255</text>
-<text x="960" y="167" class="mono-sm">users.name</text>
+<text x="55" y="167" class="body">All 3 Signups / Login</text>
+<text x="225" y="167" class="body-bold">Name, Email, Password *</text>
+<text x="425" y="167" class="mono-sm">name, email, password</text>
+<text x="650" y="167" class="body">Valid email, min 8 chars -&gt; BCrypt</text>
+<text x="960" y="167" class="mono-sm">users.name, email, password_hash</text>
 <rect x="48" y="176" width="1264" height="22" fill="#F8FAFC"/>
-<text x="55" y="191" class="body">Signup / Login</text>
-<text x="225" y="191" class="body-bold">Email *</text>
-<text x="425" y="191" class="mono-sm">email</text>
-<text x="650" y="191" class="body">Valid Email, unique, lowercase</text>
-<text x="960" y="191" class="mono-sm">users.email</text>
-<text x="55" y="215" class="body">Signup / Login</text>
-<text x="225" y="215" class="body-bold">Password *</text>
-<text x="425" y="215" class="mono-sm">password</text>
-<text x="650" y="215" class="body">Min 8 chars -&gt; BCrypt hash</text>
-<text x="960" y="215" class="mono-sm">users.password_hash</text>
+<text x="55" y="191" class="body">(Server / Route)</text>
+<text x="225" y="191" class="body-bold">Role &amp; Account Status</text>
+<text x="425" y="191" class="mono-sm">role, accountStatus</text>
+<text x="650" y="191" class="body">Citizen=ACTIVE; Staff=PENDING_APPROVAL</text>
+<text x="960" y="191" class="mono-sm">users.role, account_status</text>
+<text x="55" y="215" class="body">Operator Signup</text>
+<text x="225" y="215" class="body-bold">Phone, Company &amp; Area *</text>
+<text x="425" y="215" class="mono-sm">phone, companyName, serviceArea</text>
+<text x="650" y="215" class="body">Creates PENDING company application</text>
+<text x="960" y="215" class="mono-sm">companies.*, users.company_id</text>
 <rect x="48" y="224" width="1264" height="22" fill="#F8FAFC"/>
-<text x="55" y="239" class="body">(Server Forced)</text>
-<text x="225" y="239" class="body-bold">Role (not in UI!)</text>
-<text x="425" y="239" class="mono-sm">user.role</text>
-<text x="650" y="239" class="body">Always forced CITIZEN on signup</text>
-<text x="960" y="239" class="mono-sm">users.role</text>
-<text x="55" y="263" class="body">Staff Admin Seed</text>
-<text x="225" y="263" class="body-bold">Team &amp; Phone</text>
-<text x="425" y="263" class="mono-sm">teamId / phone</text>
-<text x="650" y="263" class="body">Nullable (TEAM_MEMBER only)</text>
-<text x="960" y="263" class="mono-sm">users.team_id, phone</text>
+<text x="55" y="239" class="body">Team Member Signup</text>
+<text x="225" y="239" class="body-bold">Phone &amp; Company Code *</text>
+<text x="425" y="239" class="mono-sm">phone, companyCode</text>
+<text x="650" y="239" class="body">Links company_id; waiting for Operator</text>
+<text x="960" y="239" class="mono-sm">users.company_id, team_id, phone</text>
+<text x="55" y="263" class="body">Shared Login</text>
+<text x="225" y="263" class="body-bold">Email &amp; Password *</text>
+<text x="425" y="263" class="mono-sm">email, password</text>
+<text x="650" y="263" class="body">Verifies BCrypt &amp; account_status=ACTIVE</text>
+<text x="960" y="263" class="mono-sm">JWT { role, teamId } -&gt; Role Router</text>
 <rect x="40" y="295" width="1280" height="154" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
 <rect x="40" y="295" width="1280" height="32" rx="10" fill="#059669"/>
 <rect x="40" y="317" width="1280" height="10" fill="#059669"/>
@@ -84,8 +84,8 @@
 <text x="960" y="343" class="muted" font-weight="700">PostgreSQL Table.Column</text>
 <text x="55" y="367" class="body">Create Report</text>
 <text x="225" y="367" class="body-bold">Waste Photo *</text>
-<text x="425" y="367" class="mono-sm">image (file / URL)</text>
-<text x="650" y="367" class="body">JPEG/PNG/WebP &lt;= 10 MB</text>
+<text x="425" y="367" class="mono-sm">imageUrl (Firebase URL)</text>
+<text x="650" y="367" class="body">HTTPS URL uploaded by Flutter</text>
 <text x="960" y="367" class="mono-sm">images.storage_url ('BEFORE')</text>
 <rect x="48" y="376" width="1264" height="22" fill="#F8FAFC"/>
 <text x="55" y="391" class="body">Create Report</text>
@@ -102,7 +102,7 @@
 <text x="55" y="439" class="body">(AI Auto-Filled)</text>
 <text x="225" y="439" class="body-bold">Category &amp; Severity</text>
 <text x="425" y="439" class="mono-sm">severity.*, dominantClass</text>
-<text x="650" y="439" class="body">Returned by AI /detect (0-10)</text>
+<text x="650" y="439" class="body">Returned by AI /detect-url (0-10)</text>
 <text x="960" y="439" class="mono-sm">reports.category_id, severity_*</text>
 <rect x="40" y="475" width="1280" height="154" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#shadow)"/>
 <rect x="40" y="475" width="1280" height="32" rx="10" fill="#0F766E"/>
@@ -152,8 +152,8 @@
 <rect x="48" y="736" width="1264" height="22" fill="#F8FAFC"/>
 <text x="55" y="751" class="body">Solve Screen</text>
 <text x="225" y="751" class="body-bold">After Cleanup Photo *</text>
-<text x="425" y="751" class="mono-sm">afterImage (file / URL)</text>
-<text x="650" y="751" class="body">Mandatory proof JPEG/PNG/WebP</text>
+<text x="425" y="751" class="mono-sm">afterImageUrl (Firebase)</text>
+<text x="650" y="751" class="body">Mandatory HTTPS proof URL</text>
 <text x="960" y="751" class="mono-sm">images.storage_url ('AFTER')</text>
 <text x="55" y="775" class="body">Solve Screen</text>
 <text x="225" y="775" class="body-bold">Completion Note</text>

@@ -68,8 +68,8 @@
 <text x="135" y="317" text-anchor="middle" class="h2" fill="#059669">Backend (Spring Boot)</text>
 <text x="135" y="339" text-anchor="middle" class="muted">(George, Mariam M., Team)</text>
 <rect x="250" y="277" width="240" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
-<text x="262" y="311" class="body">Auth (/signup, /login, JWT)</text>
-<text x="262" y="331" class="body">+ 7-table Postgres migrations</text>
+<text x="262" y="311" class="body">Auth (3 signups, /login, JWT)</text>
+<text x="262" y="331" class="body">+ 8-table Postgres migrations</text>
 <rect x="505" y="277" width="245" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
 <text x="517" y="311" class="body">POST /reports (photo + AI)</text>
 <text x="517" y="331" class="body">&amp; GET /reports/mine + queue</text>
@@ -83,7 +83,7 @@
 <text x="135" y="429" text-anchor="middle" class="h2" fill="#2563EB">Mobile (Flutter)</text>
 <text x="135" y="451" text-anchor="middle" class="muted">(Mobile Team)</text>
 <rect x="250" y="389" width="240" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
-<text x="262" y="423" class="body">Push Login/Signup to GitHub</text>
+<text x="262" y="423" class="body">Push 3 Signups/Login to GitHub</text>
 <text x="262" y="443" class="body">&amp; wire JWT + Role Router</text>
 <rect x="505" y="389" width="245" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
 <text x="517" y="423" class="body">Citizen Home, Create Report</text>
@@ -98,7 +98,7 @@
 <text x="135" y="541" text-anchor="middle" class="h2" fill="#D97706">Docs, QA &amp; Gate</text>
 <text x="135" y="563" text-anchor="middle" class="muted">(Ebraam + All Tracks)</text>
 <rect x="250" y="501" width="240" height="96" rx="10" fill="#ECFDF5" stroke="#CBD5E1" stroke-width="1.5"/>
-<text x="262" y="535" class="body-bold">LOCKED: 16 Diagrams + ERD</text>
+<text x="262" y="535" class="body-bold">LOCKED: 17 Diagrams + ERD</text>
 <text x="262" y="555" class="body">+ Field Contract on main</text>
 <rect x="505" y="501" width="245" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
 <text x="517" y="535" class="body">Clean duplicate docs names</text>

@@ -37,14 +37,14 @@
 <text x="110" y="109" text-anchor="middle" class="h2-white">Citizen / Staff</text>
 <text x="110" y="126" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" fill="#E2E8F0">(Flutter)</text>
 <line x1="110" y1="136" x2="110" y2="875" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="6,5"/>
-<rect x="290" y="88" width="170" height="48" rx="10" fill="#059669" filter="url(#shadow)"/>
-<text x="375" y="109" text-anchor="middle" class="h2-white">Spring Boot API</text>
-<text x="375" y="126" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" fill="#E2E8F0">(:8080)</text>
-<line x1="375" y1="136" x2="375" y2="875" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="6,5"/>
-<rect x="565" y="88" width="170" height="48" rx="10" fill="#D97706" filter="url(#shadow)"/>
-<text x="650" y="109" text-anchor="middle" class="h2-white">Object Storage</text>
-<text x="650" y="126" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" fill="#E2E8F0">(Firebase / S3)</text>
-<line x1="650" y1="136" x2="650" y2="875" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="6,5"/>
+<rect x="275" y="88" width="170" height="48" rx="10" fill="#D97706" filter="url(#shadow)"/>
+<text x="360" y="109" text-anchor="middle" class="h2-white">Firebase Storage</text>
+<text x="360" y="126" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" fill="#E2E8F0">(Image URLs Only)</text>
+<line x1="360" y1="136" x2="360" y2="875" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="6,5"/>
+<rect x="555" y="88" width="170" height="48" rx="10" fill="#059669" filter="url(#shadow)"/>
+<text x="640" y="109" text-anchor="middle" class="h2-white">Spring Boot API</text>
+<text x="640" y="126" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" fill="#E2E8F0">(:8080)</text>
+<line x1="640" y1="136" x2="640" y2="875" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="6,5"/>
 <rect x="825" y="88" width="170" height="48" rx="10" fill="#0F766E" filter="url(#shadow)"/>
 <text x="910" y="109" text-anchor="middle" class="h2-white">PostgreSQL</text>
 <text x="910" y="126" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" fill="#E2E8F0">(:5432)</text>
@@ -54,69 +54,72 @@
 <text x="1150" y="126" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" fill="#E2E8F0">(:8000)</text>
 <line x1="1150" y1="136" x2="1150" y2="875" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="6,5"/>
 <rect x="25" y="155" width="1230" height="110" rx="8" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="5,3"/>
-<rect x="25" y="155" width="250" height="22" rx="4" fill="#2563EB"/>
-<text x="34" y="170" class="badge">1. AUTH (SIGNUP / LOGIN)</text>
-<line x1="110" y1="195" x2="375" y2="195" stroke="#2563EB" stroke-width="2"  marker-end="url(#arrow)"/>
-<rect x="94.5" y="176" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="242.5" y="188" text-anchor="middle" class="mono-sm">POST /api/v1/auth/login (or /signup)</text>
-<line x1="375" y1="225" x2="910" y2="225" stroke="#059669" stroke-width="2"  marker-end="url(#arrow)"/>
-<rect x="494.5" y="206" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="642.5" y="218" text-anchor="middle" class="mono-sm">Verify BCrypt password &amp; load role + team_id</text>
-<line x1="375" y1="250" x2="110" y2="250" stroke="#2563EB" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-<rect x="94.5" y="231" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="242.5" y="243" text-anchor="middle" class="mono-sm">200 OK { accessToken, tokenType, user }</text>
+<rect x="25" y="155" width="290" height="22" rx="4" fill="#2563EB"/>
+<text x="34" y="170" class="badge">1. AUTH (3 SIGNUPS + SHARED LOGIN)</text>
+<line x1="110" y1="195" x2="640" y2="195" stroke="#2563EB" stroke-width="2"  marker-end="url(#arrow)"/>
+<rect x="227.0" y="176" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="375.0" y="188" text-anchor="middle" class="mono-sm">POST /auth/signup (or /operator, /team-member, /login)</text>
+<line x1="640" y1="225" x2="910" y2="225" stroke="#059669" stroke-width="2"  marker-end="url(#arrow)"/>
+<rect x="627.0" y="206" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="775.0" y="218" text-anchor="middle" class="mono-sm">Verify BCrypt &amp; account_status == ACTIVE (+ role, team_id)</text>
+<line x1="640" y1="250" x2="110" y2="250" stroke="#2563EB" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="227.0" y="231" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="375.0" y="243" text-anchor="middle" class="mono-sm">200/201 { accessToken, user } or 202 PENDING_APPROVAL</text>
 <rect x="25" y="280" width="1230" height="235" rx="8" fill="none" stroke="#D97706" stroke-width="1.5" stroke-dasharray="5,3"/>
-<rect x="25" y="280" width="250" height="22" rx="4" fill="#D97706"/>
+<rect x="25" y="280" width="290" height="22" rx="4" fill="#D97706"/>
 <text x="34" y="295" class="badge">2. REPORT + AI SCORING (CITIZEN)</text>
-<line x1="110" y1="320" x2="375" y2="320" stroke="#2563EB" stroke-width="2"  marker-end="url(#arrow)"/>
-<rect x="94.5" y="301" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="242.5" y="313" text-anchor="middle" class="mono-sm">POST /api/v1/reports (multipart photo + GPS)</text>
-<line x1="375" y1="350" x2="650" y2="350" stroke="#D97706" stroke-width="2"  marker-end="url(#arrow)"/>
-<rect x="364.5" y="331" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="512.5" y="343" text-anchor="middle" class="mono-sm">Upload BEFORE photo -&gt; returns HTTPS URL</text>
-<line x1="375" y1="380" x2="910" y2="380" stroke="#059669" stroke-width="2"  marker-end="url(#arrow)"/>
-<rect x="494.5" y="361" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="642.5" y="373" text-anchor="middle" class="mono-sm">INSERT reports (SUBMITTED), images (BEFORE), history</text>
-<line x1="375" y1="410" x2="1150" y2="410" stroke="#7C3AED" stroke-width="2"  marker-end="url(#arrow)"/>
-<rect x="614.5" y="391" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="762.5" y="403" text-anchor="middle" class="mono-sm">POST /api/v1/detect (bytes or image_url)</text>
-<line x1="1150" y1="440" x2="375" y2="440" stroke="#7C3AED" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-<rect x="614.5" y="421" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="762.5" y="433" text-anchor="middle" class="mono-sm">200 { severity.score, level, dominant_class, flags }</text>
-<line x1="375" y1="470" x2="910" y2="470" stroke="#059669" stroke-width="2"  marker-end="url(#arrow)"/>
-<rect x="494.5" y="451" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="642.5" y="463" text-anchor="middle" class="mono-sm">UPDATE reports -&gt; ANALYZED (or PENDING_AI on fail)</text>
-<line x1="375" y1="498" x2="110" y2="498" stroke="#2563EB" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-<rect x="94.5" y="479" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="242.5" y="491" text-anchor="middle" class="mono-sm">201 Created { report + AI severity }</text>
+<line x1="110" y1="320" x2="360" y2="320" stroke="#D97706" stroke-width="2"  marker-end="url(#arrow)"/>
+<rect x="87.0" y="301" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="235.0" y="313" text-anchor="middle" class="mono-sm">Upload BEFORE photo to Firebase Storage</text>
+<line x1="360" y1="350" x2="110" y2="350" stroke="#D97706" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="87.0" y="331" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="235.0" y="343" text-anchor="middle" class="mono-sm">Returns HTTPS imageUrl</text>
+<line x1="110" y1="380" x2="640" y2="380" stroke="#2563EB" stroke-width="2"  marker-end="url(#arrow)"/>
+<rect x="227.0" y="361" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="375.0" y="373" text-anchor="middle" class="mono-sm">POST /api/v1/reports { lat, lng, desc, imageUrl }</text>
+<line x1="640" y1="410" x2="910" y2="410" stroke="#059669" stroke-width="2"  marker-end="url(#arrow)"/>
+<rect x="627.0" y="391" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="775.0" y="403" text-anchor="middle" class="mono-sm">INSERT reports (SUBMITTED), images (BEFORE), history</text>
+<line x1="640" y1="440" x2="1150" y2="440" stroke="#7C3AED" stroke-width="2"  marker-end="url(#arrow)"/>
+<rect x="747.0" y="421" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="895.0" y="433" text-anchor="middle" class="mono-sm">POST /api/v1/detect-url { image_url } (15s timeout)</text>
+<line x1="1150" y1="470" x2="640" y2="470" stroke="#7C3AED" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="747.0" y="451" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="895.0" y="463" text-anchor="middle" class="mono-sm">200 { severity.score, level, dominant_class, flags }</text>
+<line x1="640" y1="500" x2="910" y2="500" stroke="#059669" stroke-width="2"  marker-end="url(#arrow)"/>
+<rect x="627.0" y="481" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="775.0" y="493" text-anchor="middle" class="mono-sm">UPDATE reports -&gt; ANALYZED (or PENDING_AI on fail)</text>
 <rect x="25" y="530" width="1230" height="160" rx="8" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="5,3"/>
-<rect x="25" y="530" width="250" height="22" rx="4" fill="#059669"/>
+<rect x="25" y="530" width="290" height="22" rx="4" fill="#059669"/>
 <text x="34" y="545" class="badge">3. DISPATCH &amp; HANDLE (OPERATOR -&gt; TEAM)</text>
-<line x1="110" y1="570" x2="375" y2="570" stroke="#059669" stroke-width="2"  marker-end="url(#arrow)"/>
-<rect x="94.5" y="551" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="242.5" y="563" text-anchor="middle" class="mono-sm">Operator: GET /reports -&gt; POST /reports/{id}/assign</text>
-<line x1="375" y1="600" x2="910" y2="600" stroke="#059669" stroke-width="2"  marker-end="url(#arrow)"/>
-<rect x="494.5" y="581" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="642.5" y="593" text-anchor="middle" class="mono-sm">INSERT assignments (team_id, note) + history</text>
-<line x1="110" y1="635" x2="375" y2="635" stroke="#0D9488" stroke-width="2"  marker-end="url(#arrow)"/>
-<rect x="94.5" y="616" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="242.5" y="628" text-anchor="middle" class="mono-sm">Team: GET /team/assignments -&gt; POST /{id}/handle</text>
-<line x1="375" y1="668" x2="910" y2="668" stroke="#059669" stroke-width="2"  marker-end="url(#arrow)"/>
-<rect x="494.5" y="649" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="642.5" y="661" text-anchor="middle" class="mono-sm">UPDATE -&gt; IN_PROGRESS + INSERT status_history</text>
-<rect x="25" y="705" width="1230" height="165" rx="8" fill="none" stroke="#7C3AED" stroke-width="1.5" stroke-dasharray="5,3"/>
-<rect x="25" y="705" width="250" height="22" rx="4" fill="#7C3AED"/>
+<line x1="110" y1="570" x2="640" y2="570" stroke="#059669" stroke-width="2"  marker-end="url(#arrow)"/>
+<rect x="227.0" y="551" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="375.0" y="563" text-anchor="middle" class="mono-sm">Operator: GET /reports -&gt; POST /reports/{id}/assign</text>
+<line x1="640" y1="600" x2="910" y2="600" stroke="#059669" stroke-width="2"  marker-end="url(#arrow)"/>
+<rect x="627.0" y="581" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="775.0" y="593" text-anchor="middle" class="mono-sm">INSERT assignments (team_id, note) + history</text>
+<line x1="110" y1="635" x2="640" y2="635" stroke="#0D9488" stroke-width="2"  marker-end="url(#arrow)"/>
+<rect x="227.0" y="616" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="375.0" y="628" text-anchor="middle" class="mono-sm">Team: GET /team/assignments -&gt; POST /{id}/handle</text>
+<line x1="640" y1="668" x2="910" y2="668" stroke="#059669" stroke-width="2"  marker-end="url(#arrow)"/>
+<rect x="627.0" y="649" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="775.0" y="661" text-anchor="middle" class="mono-sm">UPDATE -&gt; IN_PROGRESS + INSERT status_history</text>
+<rect x="25" y="705" width="1230" height="175" rx="8" fill="none" stroke="#7C3AED" stroke-width="1.5" stroke-dasharray="5,3"/>
+<rect x="25" y="705" width="290" height="22" rx="4" fill="#7C3AED"/>
 <text x="34" y="720" class="badge">4. SOLVE &amp; TRACK (TEAM -&gt; CITIZEN)</text>
-<line x1="110" y1="745" x2="375" y2="745" stroke="#7C3AED" stroke-width="2"  marker-end="url(#arrow)"/>
-<rect x="94.5" y="726" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="242.5" y="738" text-anchor="middle" class="mono-sm">Team: POST /reports/{id}/resolve (AFTER photo + note)</text>
-<line x1="375" y1="778" x2="650" y2="778" stroke="#D97706" stroke-width="2"  marker-end="url(#arrow)"/>
-<rect x="364.5" y="759" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="512.5" y="771" text-anchor="middle" class="mono-sm">Upload AFTER proof photo -&gt; returns HTTPS URL</text>
-<line x1="375" y1="812" x2="910" y2="812" stroke="#059669" stroke-width="2"  marker-end="url(#arrow)"/>
-<rect x="494.5" y="793" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="642.5" y="805" text-anchor="middle" class="mono-sm">INSERT images(AFTER) + UPDATE -&gt; RESOLVED + history</text>
-<line x1="375" y1="845" x2="110" y2="845" stroke="#2563EB" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-<rect x="94.5" y="826" width="296" height="16" rx="3" fill="#F8FAFC"/>
-<text x="242.5" y="838" text-anchor="middle" class="mono-sm">Citizen GET /api/v1/reports/mine sees RESOLVED + proof</text>
+<line x1="110" y1="742" x2="360" y2="742" stroke="#D97706" stroke-width="2"  marker-end="url(#arrow)"/>
+<rect x="87.0" y="723" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="235.0" y="735" text-anchor="middle" class="mono-sm">Upload AFTER proof photo to Firebase Storage</text>
+<line x1="360" y1="772" x2="110" y2="772" stroke="#D97706" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="87.0" y="753" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="235.0" y="765" text-anchor="middle" class="mono-sm">Returns afterImageUrl</text>
+<line x1="110" y1="804" x2="640" y2="804" stroke="#7C3AED" stroke-width="2"  marker-end="url(#arrow)"/>
+<rect x="227.0" y="785" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="375.0" y="797" text-anchor="middle" class="mono-sm">POST /api/v1/reports/{id}/resolve { afterImageUrl, note }</text>
+<line x1="640" y1="835" x2="910" y2="835" stroke="#059669" stroke-width="2"  marker-end="url(#arrow)"/>
+<rect x="627.0" y="816" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="775.0" y="828" text-anchor="middle" class="mono-sm">INSERT images(AFTER) + UPDATE -&gt; RESOLVED + history</text>
+<line x1="640" y1="865" x2="110" y2="865" stroke="#2563EB" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="227.0" y="846" width="296" height="16" rx="3" fill="#F8FAFC"/>
+<text x="375.0" y="858" text-anchor="middle" class="mono-sm">Citizen GET /api/v1/reports/mine sees RESOLVED + proof</text>
 </svg>

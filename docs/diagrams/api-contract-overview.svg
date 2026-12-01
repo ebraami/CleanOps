@@ -37,34 +37,38 @@
 <rect width="1320" height="800" fill="#F8FAFC"/>
 <text x="40" y="42" class="title">CleanOps V1 — Complete REST API Contract Cheatsheet</text>
 <text x="40" y="65" class="subtitle">Authoritative endpoint surface connecting Flutter Mobile, Spring Boot (:8080), and FastAPI AI (:8000)</text>
-<rect x="40" y="95" width="600" height="195" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="95" width="600" height="215" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
 <rect x="40" y="95" width="600" height="34" rx="12" fill="#2563EB"/>
 <rect x="40" y="117" width="600" height="12" fill="#2563EB"/>
-<text x="56" y="117" class="h2-white">1. Public &amp; Identity Endpoints (Spring Boot :8080)</text>
-<rect x="54" y="139" width="48" height="20" rx="4" fill="#059669"/>
-<text x="78" y="153" text-anchor="middle" class="badge">GET</text>
-<text x="112" y="153" class="mono" font-weight="700">/health</text>
-<text x="54" y="167" class="muted">Public liveness check -&gt; { status: 'UP' }</text>
+<text x="56" y="117" class="h2-white">1. Auth &amp; Identity Endpoints (Spring Boot :8080)</text>
+<rect x="54" y="139" width="48" height="20" rx="4" fill="#2563EB"/>
+<text x="78" y="153" text-anchor="middle" class="badge">POST</text>
+<text x="112" y="153" class="mono" font-weight="700">/api/v1/auth/signup</text>
+<text x="54" y="167" class="muted">Citizen signup -&gt; ACTIVE immediately -&gt; 201 AuthResponse</text>
 <rect x="54" y="171" width="48" height="20" rx="4" fill="#2563EB"/>
 <text x="78" y="185" text-anchor="middle" class="badge">POST</text>
-<text x="112" y="185" class="mono" font-weight="700">/api/v1/auth/signup</text>
-<text x="54" y="199" class="muted">{ name, email, password } -&gt; 201 AuthResponse (role=CITIZEN)</text>
+<text x="112" y="185" class="mono" font-weight="700">/api/v1/auth/signup/operator</text>
+<text x="54" y="199" class="muted">Operator/Company application -&gt; 202 PENDING_APPROVAL</text>
 <rect x="54" y="203" width="48" height="20" rx="4" fill="#2563EB"/>
 <text x="78" y="217" text-anchor="middle" class="badge">POST</text>
-<text x="112" y="217" class="mono" font-weight="700">/api/v1/auth/login</text>
-<text x="54" y="231" class="muted">{ email, password } -&gt; 200 { accessToken, expiresIn, user }</text>
-<rect x="54" y="235" width="48" height="20" rx="4" fill="#059669"/>
-<text x="78" y="249" text-anchor="middle" class="badge">GET</text>
-<text x="112" y="249" class="mono" font-weight="700">/api/v1/users/me</text>
-<text x="54" y="263" class="muted">Bearer JWT -&gt; caller profile + role + teamId</text>
-<rect x="680" y="95" width="600" height="195" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+<text x="112" y="217" class="mono" font-weight="700">/api/v1/auth/signup/team-member</text>
+<text x="54" y="231" class="muted">Crew application (companyCode) -&gt; 202 PENDING_APPROVAL</text>
+<rect x="54" y="235" width="48" height="20" rx="4" fill="#2563EB"/>
+<text x="78" y="249" text-anchor="middle" class="badge">POST</text>
+<text x="112" y="249" class="mono" font-weight="700">/api/v1/auth/login</text>
+<text x="54" y="263" class="muted">Shared login -&gt; checks ACTIVE (403 if pending) -&gt; JWT</text>
+<rect x="54" y="267" width="48" height="20" rx="4" fill="#059669"/>
+<text x="78" y="281" text-anchor="middle" class="badge">GET</text>
+<text x="112" y="281" class="mono" font-weight="700">/api/v1/users/me</text>
+<text x="54" y="295" class="muted">Bearer JWT -&gt; caller profile + role + teamId</text>
+<rect x="680" y="95" width="600" height="215" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
 <rect x="680" y="95" width="600" height="34" rx="12" fill="#059669"/>
 <rect x="680" y="117" width="600" height="12" fill="#059669"/>
 <text x="696" y="117" class="h2-white">2. Citizen Report Endpoints (Role: CITIZEN)</text>
 <rect x="694" y="139" width="48" height="20" rx="4" fill="#2563EB"/>
 <text x="718" y="153" text-anchor="middle" class="badge">POST</text>
 <text x="752" y="153" class="mono" font-weight="700">/api/v1/reports</text>
-<text x="694" y="167" class="muted">Multipart (photo + lat + lng + desc) -&gt; saves &amp; runs AI -&gt; 201 Report</text>
+<text x="694" y="167" class="muted">{ lat, lng, desc, imageUrl } -&gt; saves &amp; calls AI /detect-url</text>
 <rect x="694" y="171" width="48" height="20" rx="4" fill="#059669"/>
 <text x="718" y="185" text-anchor="middle" class="badge">GET</text>
 <text x="752" y="185" class="mono" font-weight="700">/api/v1/reports/mine</text>
@@ -73,42 +77,46 @@
 <text x="718" y="217" text-anchor="middle" class="badge">GET</text>
 <text x="752" y="217" class="mono" font-weight="700">/api/v1/reports/{id}</text>
 <text x="694" y="231" class="muted">Single report detail + AI severity + status_history timeline</text>
-<rect x="40" y="320" width="600" height="225" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#shadow)"/>
-<rect x="40" y="320" width="600" height="34" rx="12" fill="#0F766E"/>
-<rect x="40" y="342" width="600" height="12" fill="#0F766E"/>
-<text x="56" y="342" class="h2-white">3. Operator Dispatch Endpoints (Role: OPERATOR / ADMIN)</text>
-<rect x="54" y="364" width="48" height="20" rx="4" fill="#059669"/>
-<text x="78" y="378" text-anchor="middle" class="badge">GET</text>
-<text x="112" y="378" class="mono" font-weight="700">/api/v1/reports?status=...</text>
-<text x="54" y="392" class="muted">Ranked queue sorted by severity_score DESC, created_at ASC</text>
-<rect x="54" y="396" width="48" height="20" rx="4" fill="#059669"/>
-<text x="78" y="410" text-anchor="middle" class="badge">GET</text>
-<text x="112" y="410" class="mono" font-weight="700">/api/v1/teams</text>
-<text x="54" y="424" class="muted">List cleaning teams (id, name, area) for assignment dropdown</text>
-<rect x="54" y="428" width="48" height="20" rx="4" fill="#2563EB"/>
-<text x="78" y="442" text-anchor="middle" class="badge">POST</text>
-<text x="112" y="442" class="mono" font-weight="700">/api/v1/reports/{id}/assign</text>
-<text x="54" y="456" class="muted">{ teamId, note? } -&gt; assigns team + logs ASSIGNED/IN_PROGRESS</text>
-<rect x="54" y="460" width="48" height="20" rx="4" fill="#2563EB"/>
-<text x="78" y="474" text-anchor="middle" class="badge">POST</text>
-<text x="112" y="474" class="mono" font-weight="700">/api/v1/reports/{id}/priority</text>
-<text x="54" y="488" class="muted">{ severityScore, reason } -&gt; audited manual priority override</text>
-<rect x="680" y="320" width="600" height="225" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
-<rect x="680" y="320" width="600" height="34" rx="12" fill="#D97706"/>
-<rect x="680" y="342" width="600" height="12" fill="#D97706"/>
-<text x="696" y="342" class="h2-white">4. Field Team Execution Endpoints (Role: TEAM_MEMBER / OPERATOR)</text>
-<rect x="694" y="364" width="48" height="20" rx="4" fill="#059669"/>
-<text x="718" y="378" text-anchor="middle" class="badge">GET</text>
-<text x="752" y="378" class="mono" font-weight="700">/api/v1/team/assignments</text>
-<text x="694" y="392" class="muted">Jobs assigned to caller's cleaning_team (scoped by users.team_id)</text>
-<rect x="694" y="396" width="48" height="20" rx="4" fill="#2563EB"/>
-<text x="718" y="410" text-anchor="middle" class="badge">POST</text>
-<text x="752" y="410" class="mono" font-weight="700">/api/v1/reports/{id}/handle</text>
-<text x="694" y="424" class="muted">{ note? } -&gt; marks IN_PROGRESS + appends status_history</text>
-<rect x="694" y="428" width="48" height="20" rx="4" fill="#2563EB"/>
-<text x="718" y="442" text-anchor="middle" class="badge">POST</text>
-<text x="752" y="442" class="mono" font-weight="700">/api/v1/reports/{id}/resolve</text>
-<text x="694" y="456" class="muted">Multipart (afterPhoto + note?) -&gt; saves AFTER img -&gt; RESOLVED</text>
+<rect x="694" y="235" width="48" height="20" rx="4" fill="#059669"/>
+<text x="718" y="249" text-anchor="middle" class="badge">GET</text>
+<text x="752" y="249" class="mono" font-weight="700">/health</text>
+<text x="694" y="263" class="muted">Public server liveness probe -&gt; { status: 'UP' }</text>
+<rect x="40" y="340" width="600" height="205" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="340" width="600" height="34" rx="12" fill="#0F766E"/>
+<rect x="40" y="362" width="600" height="12" fill="#0F766E"/>
+<text x="56" y="362" class="h2-white">3. Operator Dispatch Endpoints (Role: OPERATOR)</text>
+<rect x="54" y="384" width="48" height="20" rx="4" fill="#059669"/>
+<text x="78" y="398" text-anchor="middle" class="badge">GET</text>
+<text x="112" y="398" class="mono" font-weight="700">/api/v1/reports?status=...</text>
+<text x="54" y="412" class="muted">Ranked queue sorted by severity_score DESC, created_at ASC</text>
+<rect x="54" y="416" width="48" height="20" rx="4" fill="#059669"/>
+<text x="78" y="430" text-anchor="middle" class="badge">GET</text>
+<text x="112" y="430" class="mono" font-weight="700">/api/v1/teams</text>
+<text x="54" y="444" class="muted">List cleaning teams (id, name, area) for assignment dropdown</text>
+<rect x="54" y="448" width="48" height="20" rx="4" fill="#2563EB"/>
+<text x="78" y="462" text-anchor="middle" class="badge">POST</text>
+<text x="112" y="462" class="mono" font-weight="700">/api/v1/reports/{id}/assign</text>
+<text x="54" y="476" class="muted">{ teamId, note? } -&gt; assigns team + logs history</text>
+<rect x="54" y="480" width="48" height="20" rx="4" fill="#2563EB"/>
+<text x="78" y="494" text-anchor="middle" class="badge">POST</text>
+<text x="112" y="494" class="mono" font-weight="700">/api/v1/reports/{id}/priority</text>
+<text x="54" y="508" class="muted">{ severityScore, reason } -&gt; audited manual priority override</text>
+<rect x="680" y="340" width="600" height="205" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+<rect x="680" y="340" width="600" height="34" rx="12" fill="#D97706"/>
+<rect x="680" y="362" width="600" height="12" fill="#D97706"/>
+<text x="696" y="362" class="h2-white">4. Field Team Execution Endpoints (Role: TEAM_MEMBER / OPERATOR)</text>
+<rect x="694" y="384" width="48" height="20" rx="4" fill="#059669"/>
+<text x="718" y="398" text-anchor="middle" class="badge">GET</text>
+<text x="752" y="398" class="mono" font-weight="700">/api/v1/team/assignments</text>
+<text x="694" y="412" class="muted">Jobs assigned to caller's cleaning_team (scoped by users.team_id)</text>
+<rect x="694" y="416" width="48" height="20" rx="4" fill="#2563EB"/>
+<text x="718" y="430" text-anchor="middle" class="badge">POST</text>
+<text x="752" y="430" class="mono" font-weight="700">/api/v1/reports/{id}/handle</text>
+<text x="694" y="444" class="muted">{ note? } -&gt; marks IN_PROGRESS + appends status_history</text>
+<rect x="694" y="448" width="48" height="20" rx="4" fill="#2563EB"/>
+<text x="718" y="462" text-anchor="middle" class="badge">POST</text>
+<text x="752" y="462" class="mono" font-weight="700">/api/v1/reports/{id}/resolve</text>
+<text x="694" y="476" class="muted">{ afterImageUrl, note? } -&gt; saves AFTER URL -&gt; RESOLVED</text>
 <rect x="40" y="575" width="1240" height="190" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
 <rect x="40" y="575" width="1240" height="34" rx="12" fill="#7C3AED"/>
 <rect x="40" y="597" width="1240" height="12" fill="#7C3AED"/>

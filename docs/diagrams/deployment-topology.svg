@@ -104,6 +104,7 @@
 <line x1="590" y1="395" x2="610" y2="395" stroke="#7C3AED" stroke-width="2.5" marker-end="url(#arrow-purple)"/>
 <path d="M 590 302 L 598 302 L 598 265 L 895 265 L 895 225 L 930 225" fill="none" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrow-green)"/>
 <text x="895" y="214" text-anchor="middle" class="muted">JDBC SSL</text>
-<path d="M 590 480 L 895 480 L 895 435 L 930 435" fill="none" stroke="#D97706" stroke-width="2.2" marker-end="url(#arrow-orange)"/>
-<text x="770" y="472" text-anchor="middle" class="muted">Server-Authenticated Upload (Admin SDK / S3)</text>
+<line x1="835" y1="435" x2="930" y2="435" stroke="#D97706" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow-orange)"/>
+<path d="M 155 330 L 155 585 L 1055 585 L 1055 530" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-orange)"/>
+<text x="605" y="605" text-anchor="middle" class="edge-label">Flutter Photo Upload -&gt; Firebase Storage HTTPS URL -&gt; Spring Boot &amp; AI /detect-url</text>
 </svg>

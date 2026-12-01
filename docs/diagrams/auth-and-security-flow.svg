@@ -43,28 +43,28 @@
 <rect x="40" y="95" width="360" height="260" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
 <rect x="40" y="95" width="360" height="36" rx="12" fill="#2563EB"/>
 <rect x="40" y="119" width="360" height="12" fill="#2563EB"/>
-<text x="220.0" y="118" text-anchor="middle" class="h2-white">1. Sign-Up Flow (Public)</text>
-<text x="56" y="155" class="body">POST /api/v1/auth/signup</text>
-<text x="56" y="176" class="body">Body: { name, email, password }</text>
-<text x="56" y="197" class="body"></text>
-<text x="56" y="218" class="body">Backend Security Rules:</text>
-<text x="56" y="239" class="body">• Normalize email (trim + lowercase)</text>
-<text x="56" y="260" class="body">• Reject duplicate email -&gt; 409 Conflict</text>
-<text x="56" y="281" class="body">• Hash password with BCryptPasswordEncoder</text>
-<text x="56" y="302" class="body">• ALWAYS force role = CITIZEN on server</text>
-<text x="56" y="323" class="body">• Issue signed JWT -&gt; 201 Created</text>
+<text x="220.0" y="118" text-anchor="middle" class="h2-white">1. 3-Role Signup Endpoints</text>
+<text x="56" y="155" class="body">• POST /auth/signup -&gt; CITIZEN (ACTIVE)</text>
+<text x="56" y="176" class="body">• POST /auth/signup/operator -&gt; PENDING</text>
+<text x="56" y="197" class="body">  (saves companies + PENDING_APPROVAL)</text>
+<text x="56" y="218" class="body">• POST /auth/signup/team-member -&gt; PENDING</text>
+<text x="56" y="239" class="body">  (links companyCode; PENDING_APPROVAL)</text>
+<text x="56" y="260" class="body"></text>
+<text x="56" y="281" class="body">Security Rules:</text>
+<text x="56" y="302" class="body">• BCrypt password hashing on server</text>
+<text x="56" y="323" class="body">• Never accept arbitrary role from client</text>
 <rect x="440" y="95" width="360" height="260" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
 <rect x="440" y="95" width="360" height="36" rx="12" fill="#059669"/>
 <rect x="440" y="119" width="360" height="12" fill="#059669"/>
-<text x="620.0" y="118" text-anchor="middle" class="h2-white">2. Login Flow (Public)</text>
+<text x="620.0" y="118" text-anchor="middle" class="h2-white">2. Login &amp; Approval Gate</text>
 <text x="456" y="155" class="body">POST /api/v1/auth/login</text>
 <text x="456" y="176" class="body">Body: { email, password }</text>
 <text x="456" y="197" class="body"></text>
 <text x="456" y="218" class="body">Backend Security Rules:</text>
-<text x="456" y="239" class="body">• Load user by normalized email</text>
-<text x="456" y="260" class="body">• Verify raw password vs password_hash</text>
-<text x="456" y="281" class="body">• Generic 401 Unauthorized on mismatch</text>
-<text x="456" y="302" class="body">  (never reveal if email exists)</text>
+<text x="456" y="239" class="body">• Verify raw password vs password_hash</text>
+<text x="456" y="260" class="body">• Generic 401 on credential mismatch</text>
+<text x="456" y="281" class="body">• Enforce account_status == ACTIVE</text>
+<text x="456" y="302" class="body">  (403 if PENDING_APPROVAL or REJECTED)</text>
 <text x="456" y="323" class="body">• Return { accessToken, expiresIn, user }</text>
 <rect x="840" y="95" width="360" height="260" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
 <rect x="840" y="95" width="360" height="36" rx="12" fill="#7C3AED"/>

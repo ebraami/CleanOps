@@ -1,54 +1,58 @@
-# CleanOps V1 — Screen-to-API-to-Database Field Contract
+# CleanOps — Screen-to-API-to-Database Field Contract
 
-**Purpose:** Single Source of Truth so **UI/UX, Flutter, Backend, and DB** agree on every single input field, validation rule, API JSON key, and PostgreSQL column before implementation.
+**Purpose:** Single Source of Truth so **UI/UX, Flutter, Backend, and DB** agree on every input field, validation rule, API JSON key, and PostgreSQL column before implementation.
 
-**Design Rules:**
-1. **Minimal Signup Friction:** Citizens only enter `name`, `email`, and `password`. No home `address` (reports use GPS), and `phone` is optional for staff coordination only.
-2. **No Orphan Fields:** Every DB column has a documented UI screen, AI service, or server producer.
-3. **3-Role Linkage:** `TEAM_MEMBER` accounts carry `users.team_id` linking them to a `cleaning_teams` row and operational area; Operators dispatch with `assignments.note` and Crews report progress/completion in `status_history.note`.
+**Final Architecture Rules:**
+1. **3 Dashboards + 3 Signup Flows in Term 1:** Citizens, Operators, and Team Members each have a dedicated signup screen (`Citizen` → immediately `ACTIVE`; `Operator` and `Team Member` → saved cleanly as `PENDING_APPROVAL` so no submission flow is cut off). Demo Operator & Team accounts are pre-activated (`ACTIVE`) for Term 1 Gate testing.
+2. **Term 2 Expansion:** In-app **Admin Review Dashboard** (approve/reject companies, email notifications, team/company analytics) and **Operator Crew Approval UI**.
+3. **Media Flow (Firebase URLs Only):** Flutter uploads photos directly to **Firebase Storage**, gets an HTTPS download URL, and sends `imageUrl` / `afterImageUrl` to Spring Boot. Spring Boot saves the URL in PostgreSQL `images` and passes `{"image_url": "..."}` to FastAPI AI (`POST /api/v1/detect-url`).
 
 ---
 
-## 1. Signup Screen (`POST /api/v1/auth/signup`)
+## 1A. Citizen Signup Screen (`POST /api/v1/auth/signup`) — `ACTIVE` Immediately
 | UI Input | Required | API JSON Key | Validation Rule | DB Column |
 |---|---|---|---|---|
 | Full Name | Yes | `name` | Non-blank, max 255 chars | `users.name` |
 | Email | Yes | `email` | Valid email, trimmed & lowercased, unique (`409` on duplicate) | `users.email` |
-| Password | Yes | `password` | Min 8 chars; hashed via BCrypt on server (never stored/logged plain) | `users.password_hash` |
-| *(Not in UI)* | Server | `user.role` | Forced `"CITIZEN"` on signup (client role ignored) | `users.role` |
+| Password | Yes | `password` | Min 8 chars; hashed via BCrypt on server | `users.password_hash` |
+| *(Server Forced)* | Server | `user.role`, `accountStatus` | Forced `CITIZEN` and `ACTIVE` | `users.role`, `users.account_status` |
 
-## 2. Login Screen (`POST /api/v1/auth/login`)
+## 1B. Operator / Company Signup (`POST /api/v1/auth/signup/operator`) — Saved as `PENDING_APPROVAL`
+| UI Input | Required | API JSON Key | Validation Rule | DB Column |
+|---|---|---|---|---|
+| Manager Name | Yes | `name` | Non-blank, max 255 | `users.name` |
+| Work Email | Yes | `email` | Valid unique email | `users.email` |
+| Password | Yes | `password` | Min 8 chars (BCrypt) | `users.password_hash` |
+| Contact Phone | Yes | `phone` | Valid phone string | `users.phone` |
+| Company Name | Yes | `companyName` | Non-blank, max 180 | `companies.name` |
+| Service Area | Yes | `serviceArea` | Non-blank, max 150 | `companies.service_area` |
+| *(Server Set)* | Auto | `accountStatus` | Saved `PENDING_APPROVAL` (`202 Accepted` confirmation screen) | `users.account_status`, `companies.status` |
+
+## 1C. Team Member Signup (`POST /api/v1/auth/signup/team-member`) — Saved as `PENDING_APPROVAL`
+| UI Input | Required | API JSON Key | Validation Rule | DB Column |
+|---|---|---|---|---|
+| Full Name | Yes | `name` | Non-blank, max 255 | `users.name` |
+| Email | Yes | `email` | Valid unique email | `users.email` |
+| Password | Yes | `password` | Min 8 chars (BCrypt) | `users.password_hash` |
+| Phone | Yes | `phone` | Valid phone string | `users.phone` |
+| Company Code | Yes | `companyCode` | Must match an approved `companies.invite_code` | `users.company_id` (`PENDING_APPROVAL`) |
+
+## 2. Shared Login Screen (`POST /api/v1/auth/login`) — All Roles
 | UI Input | Required | API JSON Key | Validation Rule | DB Column |
 |---|---|---|---|---|
 | Email | Yes | `email` | Non-blank, trimmed & lowercased | `users.email` |
-| Password | Yes | `password` | Verified against `password_hash` (`401` generic error on mismatch) | `users.password_hash` |
+| Password | Yes | `password` | Verified against `password_hash` (`401` on mismatch; `403` if `PENDING_APPROVAL` / `REJECTED`) | `users.password_hash`, `users.account_status` |
 
-**Response (`200` / `201`):**
-```json
-{
-  "accessToken": "<jwt>",
-  "tokenType": "Bearer",
-  "expiresIn": 3600,
-  "user": {
-    "id": "uuid",
-    "name": "Jane Doe",
-    "email": "jane@cleanops.org",
-    "role": "CITIZEN",
-    "teamId": null
-  }
-}
-```
+## 3. Citizen Create Report Screen (`POST /api/v1/reports` — Role: `CITIZEN`)
+*Flutter uploads photo to Firebase Storage first, then sends JSON with `imageUrl`.*
 
-## 3. Create Report Screen (`POST /api/v1/reports` — Role: `CITIZEN`)
-*Sent as `multipart/form-data` with Bearer JWT so Spring Boot stores the photo securely via Object Storage and calls AI.*
-
-| UI Input | Required | Form / Part Key | Validation Rule | DB Column |
+| UI Input | Required | API JSON Key | Validation Rule | DB Column |
 |---|---|---|---|---|
-| Waste Photo | Yes | `image` (file) | `image/jpeg`, `image/png`, `image/webp` ≤ 10 MB | `images.storage_url` (`type='BEFORE'`) |
+| Waste Photo | Yes | `imageUrl` | Valid HTTPS Firebase Storage URL | `images.storage_url` (`type='BEFORE'`) |
 | GPS Latitude | Yes | `latitude` | Double in `[-90.0, 90.0]` | `reports.latitude` |
 | GPS Longitude | Yes | `longitude` | Double in `[-180.0, 180.0]` | `reports.longitude` |
-| Description / Note | No | `description` | Optional text, max 1000 chars | `reports.description` |
-| *(AI Output)* | Auto | `severityScore`, `severityLevel`, `dominantClass` | Returned by AI `/api/v1/detect`; fallback `PENDING_AI` if AI down | `reports.severity_score`, `severity_level`, `dominant_class`, `category_id` |
+| Notes (Optional) | No | `description` | Optional text, max 1000 chars | `reports.description` |
+| *(AI Auto-Filled)* | Auto | `severity.*`, `dominantClass` | Returned by AI `/api/v1/detect-url`; fallback `PENDING_AI` if AI down | `reports.severity_score`, `severity_level`, `dominant_class`, `category_id` |
 
 ## 4. Operator Dispatch Modal (`POST /api/v1/reports/{id}/assign` — Role: `OPERATOR`)
 | UI Input | Required | API JSON Key | Validation Rule | DB Column |
@@ -63,36 +67,16 @@
 |---|---|---|---|---|
 | Status Note | No | `note` | Valid only when status is `ANALYZED` / `PENDING_AI` (`409` otherwise) | `reports.current_status = 'IN_PROGRESS'`, `status_history.note` |
 
-### Resolve With Proof (`POST /api/v1/reports/{id}/resolve`, `multipart/form-data`)
-| UI Input | Required | Form / Part Key | Validation Rule | DB Column |
+### Resolve With Proof (`POST /api/v1/reports/{id}/resolve`)
+| UI Input | Required | API JSON Key | Validation Rule | DB Column |
 |---|---|---|---|---|
-| After Cleanup Photo | Yes | `afterImage` (file) | Mandatory completion proof (`image/*` ≤ 10 MB) | `images.storage_url` (`type='AFTER'`) |
+| After Cleanup Photo | Yes | `afterImageUrl` | Mandatory HTTPS Firebase Storage proof URL | `images.storage_url` (`type='AFTER'`) |
 | Completion Note | No | `note` | Optional crew remarks | `status_history.note`, `assignments.completed_at`, `reports.current_status = 'RESOLVED'` |
 
 ---
 
-## 6. Term 2 Onboarding & Approval Contracts (Planned Expansion)
-*Designed now so Term 1 database & auth remain forward-compatible; UI & approval endpoints ship in Term 2.*
-
-### Operator / Company Application (`POST /api/v1/auth/signup/operator`)
-| UI Input | Required | API JSON Key | Validation Rule | DB Column |
-|---|---|---|---|---|
-| Manager Name | Yes | `name` | Non-blank, max 255 | `users.name` |
-| Work Email | Yes | `email` | Unique email | `users.email` |
-| Password | Yes | `password` | Min 8 chars (BCrypt) | `users.password_hash` |
-| Contact Phone | Yes | `phone` | Valid phone | `users.phone` |
-| Company Name | Yes | `companyName` | Non-blank, max 180 | `companies.name` |
-| Service Area | Yes | `serviceArea` | Non-blank, max 150 | `companies.service_area` |
-| *(Server Set)* | Auto | `accountStatus` | `PENDING_APPROVAL` until Admin approves | `users.account_status`, `companies.status` |
-
-### Admin Company Review (`POST /api/v1/admin/companies/{id}/decision` — Role: `ADMIN`)
+## 6. Term 2 Admin Approval Endpoint (`POST /api/v1/admin/companies/{id}/decision` — Role: `ADMIN`)
 | UI Input | Required | API JSON Key | Validation Rule | DB Column |
 |---|---|---|---|---|
 | Decision | Yes | `decision` | `APPROVE` \| `REJECT` | `companies.status`, `users.account_status` |
 | Rejection Reason | If REJECT | `rejectionReason` | Mandatory when `decision=REJECT` | `companies.rejection_reason` |
-
-### Team Member Crew Join (`POST /api/v1/auth/signup/team-member`)
-| UI Input | Required | API JSON Key | Validation Rule | DB Column |
-|---|---|---|---|---|
-| Name, Email, Password, Phone | Yes | `name, email, password, phone` | Standard user rules | `users.*` |
-| Company Invite Code | Yes | `companyCode` | Must match approved `companies.invite_code` | `users.company_id` (`PENDING_APPROVAL` until Operator assigns `team_id`) |

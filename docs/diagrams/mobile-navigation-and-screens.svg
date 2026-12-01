@@ -50,10 +50,10 @@
 <rect x="290" y="110" width="250" height="130" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
 <rect x="290" y="110" width="250" height="36" rx="12" fill="#2563EB"/>
 <rect x="290" y="134" width="250" height="12" fill="#2563EB"/>
-<text x="415.0" y="133" text-anchor="middle" class="h2-white">Login / Signup Screens</text>
-<text x="306" y="170" class="body">• POST /api/v1/auth/login</text>
-<text x="306" y="191" class="body">• POST /api/v1/auth/signup</text>
-<text x="306" y="212" class="body">• Save JWT + user.role</text>
+<text x="415.0" y="133" text-anchor="middle" class="h2-white">Login &amp; 3 Signup Pages</text>
+<text x="306" y="170" class="body">• Shared Login (/auth/login)</text>
+<text x="306" y="191" class="body">• Citizen / Operator / Team</text>
+<text x="306" y="212" class="body">  Signup screens (T1 submission)</text>
 <rect x="585" y="110" width="215" height="130" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
 <rect x="585" y="110" width="215" height="36" rx="12" fill="#059669"/>
 <rect x="585" y="134" width="215" height="12" fill="#059669"/>
@@ -80,8 +80,8 @@
 <text x="460.0" y="348" text-anchor="middle" class="h2-white">Create Report Screen</text>
 <text x="356" y="385" class="body">1. Pick/Capture Photo</text>
 <text x="356" y="406" class="body">2. Get GPS (Geolocator)</text>
-<text x="356" y="427" class="body">3. POST /api/v1/reports</text>
-<text x="356" y="448" class="body">   (multipart + JWT)</text>
+<text x="356" y="427" class="body">3. Upload -&gt; Firebase URL</text>
+<text x="356" y="448" class="body">4. POST /reports { imageUrl }</text>
 <rect x="195" y="510" width="260" height="150" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
 <rect x="195" y="510" width="260" height="36" rx="12" fill="#7C3AED"/>
 <rect x="195" y="534" width="260" height="12" fill="#7C3AED"/>
@@ -116,8 +116,8 @@
 <rect x="795" y="534" width="260" height="12" fill="#7C3AED"/>
 <text x="925.0" y="533" text-anchor="middle" class="h2-white">Team: Solve w/ Proof</text>
 <text x="811" y="570" class="body">1. Capture AFTER photo</text>
-<text x="811" y="591" class="body">2. Add completion note</text>
-<text x="811" y="612" class="body">3. POST /reports/{id}/resolve</text>
+<text x="811" y="591" class="body">2. Upload -&gt; Firebase URL</text>
+<text x="811" y="612" class="body">3. POST /resolve { afterUrl }</text>
 <text x="811" y="633" class="body">4. Moves -&gt; RESOLVED</text>
 <line x1="910" y1="400" x2="940" y2="400" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
 <line x1="1060" y1="475" x2="985" y2="510" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
