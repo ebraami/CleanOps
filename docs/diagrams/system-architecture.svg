@@ -32,77 +32,77 @@
 
 <rect width="1200" height="740" fill="#F8FAFC"/>
 <text x="40" y="45" class="title">CleanOps V1 — System Architecture</text>
-<text x="40" y="68" class="subtitle">Flutter Mobile + Java Spring Boot Monolith + PostgreSQL + Firebase Storage (URLs Only) + FastAPI YOLOv8n AI</text>
-<rect x="30" y="118" width="270" height="575" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2" stroke-dasharray="6,4"/>
-<text x="46" y="142" class="edge-label" fill="#334155">1. CLIENT LAYER</text>
-<rect x="340" y="118" width="450" height="575" rx="14" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="2" stroke-dasharray="6,4"/>
-<text x="356" y="142" class="edge-label" fill="#334155">2. SPRING BOOT BACKEND &amp; DATA</text>
-<rect x="830" y="118" width="340" height="255" rx="14" fill="#FFF7ED" stroke="#FDBA74" stroke-width="2" stroke-dasharray="6,4"/>
-<text x="846" y="142" class="edge-label" fill="#334155">3. FIREBASE (MEDIA URLS ONLY)</text>
+<text x="40" y="68" class="subtitle">Flutter Mobile + Java Spring Boot Monolith + PostgreSQL + Object Storage (Backend-Proxied) + FastAPI YOLOv8n AI</text>
+<rect x="30" y="105" width="270" height="588" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2" stroke-dasharray="6,4"/>
+<text x="46" y="129" class="edge-label" fill="#334155">1. CLIENT LAYER</text>
+<rect x="340" y="105" width="450" height="588" rx="14" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="2" stroke-dasharray="6,4"/>
+<text x="356" y="129" class="edge-label" fill="#334155">2. SPRING BOOT BACKEND &amp; DATA</text>
+<rect x="830" y="105" width="340" height="265" rx="14" fill="#FFF7ED" stroke="#FDBA74" stroke-width="2" stroke-dasharray="6,4"/>
+<text x="846" y="129" class="edge-label" fill="#334155">3. OBJECT STORAGE (MEDIA ONLY)</text>
 <rect x="830" y="405" width="340" height="288" rx="14" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="2" stroke-dasharray="6,4"/>
 <text x="846" y="429" class="edge-label" fill="#334155">4. AI INFERENCE SERVICE</text>
-<rect x="55" y="155" width="220" height="230" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
-<rect x="55" y="155" width="220" height="38" rx="12" fill="#2563EB"/>
-<rect x="55" y="181" width="220" height="12" fill="#2563EB"/>
-<text x="165" y="179" text-anchor="middle" class="h2-white">Flutter Mobile App</text>
-<text x="72" y="216" class="body">• Login / Signup (JWT)</text>
-<text x="72" y="238" class="body">• Create Report (Photo + GPS)</text>
-<text x="72" y="260" class="body">• My Reports (See Status)</text>
-<text x="72" y="282" class="body">• Worker / Operator View:</text>
-<text x="72" y="304" class="body">  - Ranked Queue (by Severity)</text>
-<text x="72" y="326" class="body">  - Handle (IN_PROGRESS)</text>
-<text x="72" y="348" class="body">  - Solve (AFTER Photo)</text>
-<rect x="45" y="410" width="240" height="150" rx="12" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5" filter="url(#shadow)"/>
-<text x="60" y="435" class="h2">Supported Roles</text>
-<text x="60" y="463" class="mono" font-weight="700">CITIZEN</text>
-<text x="148" y="463" class="muted">Submit &amp; track reports</text>
-<text x="60" y="487" class="mono" font-weight="700">TEAM_MEMBER</text>
-<text x="148" y="487" class="muted">Handle &amp; solve jobs</text>
-<text x="60" y="511" class="mono" font-weight="700">OPERATOR</text>
-<text x="148" y="511" class="muted">Triage &amp; monitor all</text>
-<text x="60" y="535" class="mono" font-weight="700">ADMIN</text>
-<text x="148" y="535" class="muted">System configuration</text>
-<rect x="365" y="155" width="400" height="285" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
-<rect x="365" y="155" width="400" height="40" rx="12" fill="#059669"/>
-<rect x="365" y="183" width="400" height="12" fill="#059669"/>
-<text x="565" y="180" text-anchor="middle" class="h2-white">Java 17 Spring Boot API (:8080)</text>
-<rect x="382" y="205" width="95" height="24" rx="6" fill="#D1FAE5"/>
-<text x="390" y="221" class="mono" font-weight="700">security/</text>
-<text x="488" y="221" class="body">JwtService + JwtAuthenticationFilter</text>
-<rect x="382" y="239" width="95" height="24" rx="6" fill="#D1FAE5"/>
-<text x="390" y="255" class="mono" font-weight="700">auth/</text>
-<text x="488" y="255" class="body">POST /auth/signup, /login (BCrypt + JWT)</text>
-<rect x="382" y="273" width="95" height="24" rx="6" fill="#D1FAE5"/>
-<text x="390" y="289" class="mono" font-weight="700">report/</text>
-<text x="488" y="289" class="body">POST /reports, GET /mine, GET /reports</text>
-<rect x="382" y="307" width="95" height="24" rx="6" fill="#D1FAE5"/>
-<text x="390" y="323" class="mono" font-weight="700">workflow/</text>
-<text x="488" y="323" class="body">POST /handle (IN_PROGRESS), /resolve (RESOLVED)</text>
-<rect x="382" y="341" width="95" height="24" rx="6" fill="#D1FAE5"/>
-<text x="390" y="357" class="mono" font-weight="700">ai/</text>
-<text x="488" y="357" class="body">AiClient -> calls FastAPI /api/v1/detect-url</text>
-<rect x="382" y="375" width="95" height="24" rx="6" fill="#D1FAE5"/>
-<text x="390" y="391" class="mono" font-weight="700">health/</text>
-<text x="488" y="391" class="body">GET /health (public liveness probe)</text>
+<rect x="55" y="145" width="220" height="235" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
+<rect x="55" y="145" width="220" height="38" rx="12" fill="#2563EB"/>
+<rect x="55" y="171" width="220" height="12" fill="#2563EB"/>
+<text x="165" y="169" text-anchor="middle" class="h2-white">Flutter Mobile App</text>
+<text x="70" y="206" class="body">• Signup / Login (JWT)</text>
+<text x="70" y="228" class="body">• Citizen: Photo + GPS Report</text>
+<text x="70" y="250" class="body">• Citizen: My Reports &amp; Proof</text>
+<text x="70" y="272" class="body">• Operator: Ranked Queue +</text>
+<text x="70" y="294" class="body">  Assign Cleaning Team + Note</text>
+<text x="70" y="316" class="body">• Team Member: My Team Jobs</text>
+<text x="70" y="338" class="body">  -&gt; Handle -&gt; Solve (AFTER img)</text>
+<rect x="45" y="405" width="240" height="155" rx="12" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="60" y="430" class="h2">3 Primary Roles (+ Admin)</text>
+<text x="60" y="458" class="mono" font-weight="700">CITIZEN</text>
+<text x="148" y="458" class="muted">Submit &amp; track reports</text>
+<text x="60" y="482" class="mono" font-weight="700">OPERATOR</text>
+<text x="148" y="482" class="muted">Triage &amp; assign teams</text>
+<text x="60" y="506" class="mono" font-weight="700">TEAM_MEMBER</text>
+<text x="148" y="506" class="muted">Execute &amp; upload proof</text>
+<text x="60" y="530" class="mono" font-weight="700">ADMIN</text>
+<text x="148" y="530" class="muted">Team &amp; system setup</text>
+<rect x="365" y="145" width="400" height="295" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+<rect x="365" y="145" width="400" height="40" rx="12" fill="#059669"/>
+<rect x="365" y="173" width="400" height="12" fill="#059669"/>
+<text x="565" y="170" text-anchor="middle" class="h2-white">Java 17 Spring Boot API (:8080)</text>
+<rect x="382" y="195" width="92" height="24" rx="6" fill="#D1FAE5"/>
+<text x="390" y="211" class="mono" font-weight="700">security/</text>
+<text x="484" y="211" class="body">JwtService + JwtAuthenticationFilter</text>
+<rect x="382" y="231" width="92" height="24" rx="6" fill="#D1FAE5"/>
+<text x="390" y="247" class="mono" font-weight="700">auth/</text>
+<text x="484" y="247" class="body">POST /auth/signup, /login (BCrypt + JWT)</text>
+<rect x="382" y="267" width="92" height="24" rx="6" fill="#D1FAE5"/>
+<text x="390" y="283" class="mono" font-weight="700">report/</text>
+<text x="484" y="283" class="body">POST /reports (multipart), GET /mine, /reports</text>
+<rect x="382" y="303" width="92" height="24" rx="6" fill="#D1FAE5"/>
+<text x="390" y="319" class="mono" font-weight="700">dispatch/</text>
+<text x="484" y="319" class="body">POST /assign, /handle, /resolve (AFTER img)</text>
+<rect x="382" y="339" width="92" height="24" rx="6" fill="#D1FAE5"/>
+<text x="390" y="355" class="mono" font-weight="700">media/</text>
+<text x="484" y="355" class="body">Authenticated upload -&gt; Storage URL</text>
+<rect x="382" y="375" width="92" height="24" rx="6" fill="#D1FAE5"/>
+<text x="390" y="391" class="mono" font-weight="700">ai/</text>
+<text x="484" y="391" class="body">AiClient -&gt; FastAPI /detect or /detect-url</text>
 <rect x="365" y="480" width="400" height="190" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#shadow)"/>
 <rect x="365" y="480" width="400" height="38" rx="12" fill="#0F766E"/>
 <rect x="365" y="506" width="400" height="12" fill="#0F766E"/>
 <text x="565" y="504" text-anchor="middle" class="h2-white">PostgreSQL + PostGIS (:5432)</text>
 <text x="382" y="540" class="body">7 Core Tables (No raw image bytes stored):</text>
-<text x="382" y="561" class="body">• users, categories, cleaning_teams</text>
-<text x="382" y="582" class="body">• reports (GPS + AI severity_score, level, dominant_class)</text>
-<text x="382" y="603" class="body">• images (BEFORE / AFTER Firebase Storage URLs)</text>
-<text x="382" y="624" class="body">• status_history (append-only audit trail)</text>
-<text x="382" y="645" class="body">• assignments (report -> team tracking)</text>
-<rect x="855" y="155" width="290" height="195" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
-<rect x="855" y="155" width="290" height="38" rx="12" fill="#D97706"/>
-<rect x="855" y="181" width="290" height="12" fill="#D97706"/>
-<text x="1000" y="179" text-anchor="middle" class="h2-white">Firebase Storage (Cloud)</text>
-<text x="872" y="218" class="body">Used ONLY for binary image hosting:</text>
-<text x="872" y="241" class="body">1. Flutter uploads BEFORE / AFTER photo</text>
-<text x="872" y="264" class="body">2. Returns HTTPS download imageUrl</text>
-<text x="872" y="287" class="body">3. Flutter sends URL to Spring Boot</text>
-<text x="872" y="310" class="body">4. AI downloads image via imageUrl</text>
+<text x="382" y="561" class="body">• users (with nullable team_id for TEAM_MEMBER)</text>
+<text x="382" y="582" class="body">• cleaning_teams, categories</text>
+<text x="382" y="603" class="body">• reports (GPS + AI severity_score, level, dominant_class)</text>
+<text x="382" y="624" class="body">• images (BEFORE / AFTER URLs), assignments (+ note)</text>
+<text x="382" y="645" class="body">• status_history (append-only audit trail + note)</text>
+<rect x="855" y="145" width="290" height="195" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+<rect x="855" y="145" width="290" height="38" rx="12" fill="#D97706"/>
+<rect x="855" y="171" width="290" height="12" fill="#D97706"/>
+<text x="1000" y="169" text-anchor="middle" class="h2-white">Object Storage (Firebase / S3)</text>
+<text x="872" y="208" class="body">Private media bucket (server-authenticated):</text>
+<text x="872" y="231" class="body">1. Flutter sends photo to Spring Boot (JWT)</text>
+<text x="872" y="254" class="body">2. Spring validates &amp; uploads via Admin SDK</text>
+<text x="872" y="277" class="body">3. Stores HTTPS URL in PostgreSQL images</text>
+<text x="872" y="300" class="body">4. Bucket stays private (no open writes)</text>
 <rect x="855" y="450" width="290" height="220" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
 <rect x="855" y="450" width="290" height="38" rx="12" fill="#7C3AED"/>
 <rect x="855" y="476" width="290" height="12" fill="#7C3AED"/>
@@ -114,21 +114,22 @@
 <text x="872" y="598" class="body">  (Plastic, Paper, Glass, Metal, Organic)</text>
 <text x="872" y="620" class="body">• Computes overlap-free union_area</text>
 <text x="872" y="642" class="body">  + 0-10 severity score &amp; level</text>
-<line x1="275" y1="275" x2="365" y2="275" stroke="#2563EB" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
-<rect x="281" y="242" width="78" height="28" rx="4" fill="#FFFFFF"/>
-<text x="320" y="255" text-anchor="middle" class="edge-label">HTTPS REST</text>
-<text x="320" y="267" text-anchor="middle" class="muted">Bearer JWT</text>
-<path d="M 165 155 L 165 92 L 1070 92 L 1070 155" fill="none" stroke="#D97706" stroke-width="2.5" marker-end="url(#arrow-orange)"/>
-<rect x="460" y="79" width="265" height="22" rx="4" fill="#FFFBEB" stroke="#FCD34D"/>
-<text x="592" y="94" text-anchor="middle" class="edge-label">Upload photo -&gt; returns HTTPS imageUrl</text>
+<line x1="275" y1="265" x2="365" y2="265" stroke="#2563EB" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+<rect x="279" y="232" width="82" height="28" rx="4" fill="#FFFFFF"/>
+<text x="320" y="245" text-anchor="middle" class="edge-label">HTTPS + JWT</text>
+<text x="320" y="257" text-anchor="middle" class="muted">JSON/Media</text>
+<line x1="765" y1="240" x2="855" y2="240" stroke="#D97706" stroke-width="2.5" marker-end="url(#arrow-orange)"/>
+<rect x="768" y="210" width="84" height="26" rx="4" fill="#FFFFFF"/>
+<text x="810" y="222" text-anchor="middle" class="edge-label">Admin SDK</text>
+<text x="810" y="234" text-anchor="middle" class="muted">Store img</text>
 <line x1="565" y1="440" x2="565" y2="480" stroke="#059669" stroke-width="2.5" marker-end="url(#arrow-green)"/>
 <text x="575" y="465" class="edge-label">Spring Data JPA / JDBC</text>
 <path d="M 765 370 L 810 370 L 810 545 L 855 545" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
 <rect x="748" y="445" width="124" height="32" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
-<text x="810" y="459" text-anchor="middle" class="edge-label">POST /detect-url</text>
-<text x="810" y="472" text-anchor="middle" class="muted">{ "image_url": ... }</text>
-<line x1="1000" y1="450" x2="1000" y2="350" stroke="#D97706" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow-orange)"/>
-<rect x="920" y="381" width="160" height="20" rx="4" fill="#FFFFFF"/>
-<text x="1000" y="395" text-anchor="middle" class="muted">HTTP GET image bytes</text>
+<text x="810" y="459" text-anchor="middle" class="edge-label">POST /detect</text>
+<text x="810" y="472" text-anchor="middle" class="muted">or /detect-url</text>
+<line x1="1000" y1="450" x2="1000" y2="340" stroke="#D97706" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow-orange)"/>
+<rect x="920" y="376" width="160" height="20" rx="4" fill="#FFFFFF"/>
+<text x="1000" y="390" text-anchor="middle" class="muted">Optional URL fetch</text>
 <text x="40" y="718" class="muted">Deployment: 2 Docker containers (Spring Boot :8080 + FastAPI AI :8000) + Managed PostgreSQL + Firebase Storage</text>
 </svg>

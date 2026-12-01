@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760">
+
+  <defs>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #475569; }
+      .h2 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .h2-white { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1E293B; }
+      .body-bold { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #0F172A; }
+      .muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #64748B; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; fill: #0F172A; }
+      .mono-sm { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .badge { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+      .edge-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #1E293B; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+<rect width="1280" height="760" fill="#F8FAFC"/>
+<text x="40" y="42" class="title">CleanOps V1 — Level-1 Data Flow Diagram (DFD)</text>
+<text x="40" y="65" class="subtitle">External actors, core processing nodes, data flows, and persistent data stores</text>
+<rect x="40" y="120" width="165" height="58" rx="4" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5" filter="url(#shadow)"/>
+<text x="122.5" y="154.0" text-anchor="middle" class="h2" fill="#2563EB">CITIZEN</text>
+<rect x="40" y="355" width="165" height="58" rx="4" fill="#FFFFFF" stroke="#059669" stroke-width="2.5" filter="url(#shadow)"/>
+<text x="122.5" y="389.0" text-anchor="middle" class="h2" fill="#059669">OPERATOR</text>
+<rect x="40" y="585" width="165" height="58" rx="4" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.5" filter="url(#shadow)"/>
+<text x="122.5" y="619.0" text-anchor="middle" class="h2" fill="#0D9488">TEAM MEMBER</text>
+<circle cx="380" cy="150" r="66" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5" filter="url(#shadow)"/>
+<line x1="322" y1="134" x2="438" y2="134" stroke="#2563EB" stroke-width="1.2"/>
+<text x="380" y="128" text-anchor="middle" class="mono" font-weight="700">1.0</text>
+<text x="380" y="156" text-anchor="middle" class="body-bold">Authenticate &amp;</text>
+<text x="380" y="173" text-anchor="middle" class="body-bold">Issue JWT</text>
+<circle cx="380" cy="340" r="72" fill="#FFFFFF" stroke="#059669" stroke-width="2.5" filter="url(#shadow)"/>
+<line x1="316" y1="324" x2="444" y2="324" stroke="#059669" stroke-width="1.2"/>
+<text x="380" y="318" text-anchor="middle" class="mono" font-weight="700">2.0</text>
+<text x="380" y="346" text-anchor="middle" class="body-bold">Ingest Report &amp;</text>
+<text x="380" y="363" text-anchor="middle" class="body-bold">Store Media</text>
+<circle cx="660" cy="235" r="72" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5" filter="url(#shadow)"/>
+<line x1="596" y1="219" x2="724" y2="219" stroke="#7C3AED" stroke-width="1.2"/>
+<text x="660" y="213" text-anchor="middle" class="mono" font-weight="700">3.0</text>
+<text x="660" y="241" text-anchor="middle" class="body-bold">AI Detection &amp;</text>
+<text x="660" y="258" text-anchor="middle" class="body-bold">Severity Score</text>
+<circle cx="660" cy="445" r="72" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.5" filter="url(#shadow)"/>
+<line x1="596" y1="429" x2="724" y2="429" stroke="#0D9488" stroke-width="1.2"/>
+<text x="660" y="423" text-anchor="middle" class="mono" font-weight="700">4.0</text>
+<text x="660" y="451" text-anchor="middle" class="body-bold">Assign Team &amp;</text>
+<text x="660" y="468" text-anchor="middle" class="body-bold">Update Status</text>
+<circle cx="660" cy="625" r="68" fill="#FFFFFF" stroke="#059669" stroke-width="2.5" filter="url(#shadow)"/>
+<line x1="600" y1="609" x2="720" y2="609" stroke="#059669" stroke-width="1.2"/>
+<text x="660" y="603" text-anchor="middle" class="mono" font-weight="700">5.0</text>
+<text x="660" y="631" text-anchor="middle" class="body-bold">Verify Proof &amp;</text>
+<text x="660" y="648" text-anchor="middle" class="body-bold">Close Ticket</text>
+<rect x="950" y="120" width="285" height="48" fill="#FFFFFF" stroke="none"/>
+<line x1="950" y1="120" x2="1235" y2="120" stroke="#2563EB" stroke-width="2"/>
+<line x1="950" y1="168" x2="1235" y2="168" stroke="#2563EB" stroke-width="2"/>
+<line x1="950" y1="120" x2="950" y2="168" stroke="#2563EB" stroke-width="2"/>
+<line x1="995" y1="120" x2="995" y2="168" stroke="#2563EB" stroke-width="2"/>
+<text x="972" y="149.0" text-anchor="middle" class="mono" font-weight="700">D1</text>
+<text x="1010" y="149.0" class="body-bold">Users &amp; Cleaning Teams</text>
+<rect x="950" y="225" width="285" height="48" fill="#FFFFFF" stroke="none"/>
+<line x1="950" y1="225" x2="1235" y2="225" stroke="#D97706" stroke-width="2"/>
+<line x1="950" y1="273" x2="1235" y2="273" stroke="#D97706" stroke-width="2"/>
+<line x1="950" y1="225" x2="950" y2="273" stroke="#D97706" stroke-width="2"/>
+<line x1="995" y1="225" x2="995" y2="273" stroke="#D97706" stroke-width="2"/>
+<text x="972" y="254.0" text-anchor="middle" class="mono" font-weight="700">D2</text>
+<text x="1010" y="254.0" class="body-bold">Object Storage (Images)</text>
+<rect x="950" y="340" width="285" height="48" fill="#FFFFFF" stroke="none"/>
+<line x1="950" y1="340" x2="1235" y2="340" stroke="#059669" stroke-width="2"/>
+<line x1="950" y1="388" x2="1235" y2="388" stroke="#059669" stroke-width="2"/>
+<line x1="950" y1="340" x2="950" y2="388" stroke="#059669" stroke-width="2"/>
+<line x1="995" y1="340" x2="995" y2="388" stroke="#059669" stroke-width="2"/>
+<text x="972" y="369.0" text-anchor="middle" class="mono" font-weight="700">D3</text>
+<text x="1010" y="369.0" class="body-bold">Reports &amp; Categories</text>
+<rect x="950" y="460" width="285" height="48" fill="#FFFFFF" stroke="none"/>
+<line x1="950" y1="460" x2="1235" y2="460" stroke="#0F766E" stroke-width="2"/>
+<line x1="950" y1="508" x2="1235" y2="508" stroke="#0F766E" stroke-width="2"/>
+<line x1="950" y1="460" x2="950" y2="508" stroke="#0F766E" stroke-width="2"/>
+<line x1="995" y1="460" x2="995" y2="508" stroke="#0F766E" stroke-width="2"/>
+<text x="972" y="489.0" text-anchor="middle" class="mono" font-weight="700">D4</text>
+<text x="1010" y="489.0" class="body-bold">Assignments</text>
+<rect x="950" y="585" width="285" height="48" fill="#FFFFFF" stroke="none"/>
+<line x1="950" y1="585" x2="1235" y2="585" stroke="#7C3AED" stroke-width="2"/>
+<line x1="950" y1="633" x2="1235" y2="633" stroke="#7C3AED" stroke-width="2"/>
+<line x1="950" y1="585" x2="950" y2="633" stroke="#7C3AED" stroke-width="2"/>
+<line x1="995" y1="585" x2="995" y2="633" stroke="#7C3AED" stroke-width="2"/>
+<text x="972" y="614.0" text-anchor="middle" class="mono" font-weight="700">D5</text>
+<text x="1010" y="614.0" class="body-bold">Status History Audit</text>
+<line x1="205" y1="149" x2="314" y2="149" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+<text x="260" y="138" text-anchor="middle" class="muted">Credentials</text>
+<line x1="446" y1="144" x2="950" y2="144" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<text x="690" y="134" text-anchor="middle" class="muted">Verify / Read Role &amp; team_id</text>
+<path d="M 122 178 L 122 315 L 308 315" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+<text x="220" y="305" text-anchor="middle" class="muted">Photo + GPS + Desc</text>
+<path d="M 452 325 L 540 325 L 540 249 L 950 249" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-orange)"/>
+<text x="790" y="264" text-anchor="middle" class="muted">BEFORE Image URL</text>
+<line x1="442" y1="304" x2="594" y2="256" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
+<text x="505" y="268" text-anchor="middle" class="muted">Image</text>
+<path d="M 732 235 L 860 235 L 860 355 L 950 355" fill="none" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
+<text x="845" y="325" text-anchor="middle" class="muted">Severity + Class</text>
+<line x1="452" y1="355" x2="950" y2="372" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+<text x="770" y="352" text-anchor="middle" class="muted">Report Metadata</text>
+<line x1="205" y1="384" x2="588" y2="438" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+<text x="380" y="426" text-anchor="middle" class="muted">Assign Team + Instructions</text>
+<line x1="732" y1="455" x2="950" y2="484" stroke="#0F766E" stroke-width="2" marker-end="url(#arrow-green)"/>
+<line x1="720" y1="485" x2="950" y2="600" stroke="#7C3AED" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-purple)"/>
+<path d="M 205 600 L 540 600 L 598 480" fill="none" stroke="#0D9488" stroke-width="2" marker-end="url(#arrow-green)"/>
+<text x="380" y="590" text-anchor="middle" class="muted">Start Handling (IN_PROGRESS)</text>
+<line x1="205" y1="625" x2="592" y2="625" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+<text x="380" y="645" text-anchor="middle" class="muted">AFTER Proof Photo + Completion Note</text>
+<path d="M 728 625 L 890 625 L 890 264 L 950 264" fill="none" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrow-orange)"/>
+<line x1="728" y1="612" x2="950" y2="612" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
+<text x="40" y="725" class="muted">Notation: Rectangles = External Entities | Circles = System Processes | Open-Ended Bars = Persistent Data Stores</text>
+</svg>

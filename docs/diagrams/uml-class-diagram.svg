@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="860" viewBox="0 0 1360 860">
+
+  <defs>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #475569; }
+      .h2 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .h2-white { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1E293B; }
+      .body-bold { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #0F172A; }
+      .muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #64748B; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; fill: #0F172A; }
+      .mono-sm { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .badge { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+      .edge-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #1E293B; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+<rect width="1360" height="860" fill="#F8FAFC"/>
+<text x="40" y="42" class="title">CleanOps V1 — UML Domain Class Diagram</text>
+<text x="40" y="65" class="subtitle">Java Spring Boot entities, enums, attributes, behaviors, and object multiplicities</text>
+<rect x="40" y="95" width="250" height="158" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="95" width="250" height="44" rx="8" fill="#475569"/>
+<rect x="40" y="131" width="250" height="8" fill="#475569"/>
+<text x="165.0" y="111" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#E2E8F0">&lt;&lt;enumeration&gt;&gt;</text>
+<text x="165.0" y="129" text-anchor="middle" class="h2-white">UserRole</text>
+<text x="52" y="157" class="mono-sm">CITIZEN</text>
+<text x="52" y="175" class="mono-sm">TEAM_MEMBER</text>
+<text x="52" y="193" class="mono-sm">OPERATOR</text>
+<text x="52" y="211" class="mono-sm">ADMIN</text>
+<line x1="40" y1="223" x2="290" y2="223" stroke="#475569" stroke-width="1.2"/>
+<text x="52" y="241" class="mono-sm">+ isStaff(): boolean</text>
+<rect x="40" y="265" width="250" height="194" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="265" width="250" height="44" rx="8" fill="#475569"/>
+<rect x="40" y="301" width="250" height="8" fill="#475569"/>
+<text x="165.0" y="281" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#E2E8F0">&lt;&lt;enumeration&gt;&gt;</text>
+<text x="165.0" y="299" text-anchor="middle" class="h2-white">ReportStatus</text>
+<text x="52" y="327" class="mono-sm">SUBMITTED</text>
+<text x="52" y="345" class="mono-sm">ANALYZED</text>
+<text x="52" y="363" class="mono-sm">PENDING_AI</text>
+<text x="52" y="381" class="mono-sm">IN_PROGRESS</text>
+<text x="52" y="399" class="mono-sm">RESOLVED</text>
+<text x="52" y="417" class="mono-sm">REOPENED</text>
+<line x1="40" y1="429" x2="290" y2="429" stroke="#475569" stroke-width="1.2"/>
+<text x="52" y="447" class="mono-sm">+ canTransitionTo(s): boolean</text>
+<rect x="40" y="485" width="250" height="158" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="485" width="250" height="44" rx="8" fill="#0D9488"/>
+<rect x="40" y="521" width="250" height="8" fill="#0D9488"/>
+<text x="165.0" y="501" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#E2E8F0">&lt;&lt;entity&gt;&gt;</text>
+<text x="165.0" y="519" text-anchor="middle" class="h2-white">CleaningTeam</text>
+<text x="52" y="547" class="mono-sm">- id: Long</text>
+<text x="52" y="565" class="mono-sm">- name: String</text>
+<text x="52" y="583" class="mono-sm">- area: String</text>
+<text x="52" y="601" class="mono-sm">- active: Boolean</text>
+<line x1="40" y1="613" x2="290" y2="613" stroke="#0D9488" stroke-width="1.2"/>
+<text x="52" y="631" class="mono-sm">+ getMembers(): List&lt;User&gt;</text>
+<rect x="355" y="95" width="290" height="248" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
+<rect x="355" y="95" width="290" height="44" rx="8" fill="#2563EB"/>
+<rect x="355" y="131" width="290" height="8" fill="#2563EB"/>
+<text x="500.0" y="111" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#E2E8F0">&lt;&lt;entity&gt;&gt;</text>
+<text x="500.0" y="129" text-anchor="middle" class="h2-white">User</text>
+<text x="367" y="157" class="mono-sm">- id: UUID</text>
+<text x="367" y="175" class="mono-sm">- name: String</text>
+<text x="367" y="193" class="mono-sm">- email: String</text>
+<text x="367" y="211" class="mono-sm">- passwordHash: String</text>
+<text x="367" y="229" class="mono-sm">- phone: String (optional)</text>
+<text x="367" y="247" class="mono-sm">- role: UserRole</text>
+<text x="367" y="265" class="mono-sm">- team: CleaningTeam (nullable)</text>
+<text x="367" y="283" class="mono-sm">- createdAt: Instant</text>
+<line x1="355" y1="295" x2="645" y2="295" stroke="#2563EB" stroke-width="1.2"/>
+<text x="367" y="313" class="mono-sm">+ isCitizen(): boolean</text>
+<text x="367" y="331" class="mono-sm">+ belongsToTeam(teamId): boolean</text>
+<rect x="355" y="390" width="290" height="122" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2" filter="url(#shadow)"/>
+<rect x="355" y="390" width="290" height="44" rx="8" fill="#0D9488"/>
+<rect x="355" y="426" width="290" height="8" fill="#0D9488"/>
+<text x="500.0" y="406" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#E2E8F0">&lt;&lt;entity&gt;&gt;</text>
+<text x="500.0" y="424" text-anchor="middle" class="h2-white">Category</text>
+<text x="367" y="452" class="mono-sm">- id: Long</text>
+<text x="367" y="470" class="mono-sm">- name: String</text>
+<line x1="355" y1="482" x2="645" y2="482" stroke="#0D9488" stroke-width="1.2"/>
+<text x="367" y="500" class="mono-sm">+ matchesAiClass(label): Category</text>
+<rect x="715" y="95" width="325" height="356" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+<rect x="715" y="95" width="325" height="44" rx="8" fill="#059669"/>
+<rect x="715" y="131" width="325" height="8" fill="#059669"/>
+<text x="877.5" y="111" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#E2E8F0">&lt;&lt;aggregate root&gt;&gt;</text>
+<text x="877.5" y="129" text-anchor="middle" class="h2-white">Report</text>
+<text x="727" y="157" class="mono-sm">- id: Long</text>
+<text x="727" y="175" class="mono-sm">- reporter: User</text>
+<text x="727" y="193" class="mono-sm">- category: Category</text>
+<text x="727" y="211" class="mono-sm">- latitude: Double</text>
+<text x="727" y="229" class="mono-sm">- longitude: Double</text>
+<text x="727" y="247" class="mono-sm">- description: String</text>
+<text x="727" y="265" class="mono-sm">- severityScore: BigDecimal (0-10)</text>
+<text x="727" y="283" class="mono-sm">- severityLevel: SeverityLevel</text>
+<text x="727" y="301" class="mono-sm">- dominantClass: String</text>
+<text x="727" y="319" class="mono-sm">- aiStatus: AiStatus</text>
+<text x="727" y="337" class="mono-sm">- reportFlags: String</text>
+<text x="727" y="355" class="mono-sm">- currentStatus: ReportStatus</text>
+<text x="727" y="373" class="mono-sm">- createdAt: Instant</text>
+<text x="727" y="391" class="mono-sm">- updatedAt: Instant</text>
+<line x1="715" y1="403" x2="1040" y2="403" stroke="#059669" stroke-width="1.2"/>
+<text x="727" y="421" class="mono-sm">+ applyAiResult(score, level, cls)</text>
+<text x="727" y="439" class="mono-sm">+ transitionTo(status, actor, note)</text>
+<rect x="1095" y="95" width="230" height="176" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+<rect x="1095" y="95" width="230" height="44" rx="8" fill="#D97706"/>
+<rect x="1095" y="131" width="230" height="8" fill="#D97706"/>
+<text x="1210.0" y="111" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#E2E8F0">&lt;&lt;entity&gt;&gt;</text>
+<text x="1210.0" y="129" text-anchor="middle" class="h2-white">ImageRecord</text>
+<text x="1107" y="157" class="mono-sm">- id: Long</text>
+<text x="1107" y="175" class="mono-sm">- report: Report</text>
+<text x="1107" y="193" class="mono-sm">- storageUrl: String</text>
+<text x="1107" y="211" class="mono-sm">- imageType: ImageType</text>
+<text x="1107" y="229" class="mono-sm">- uploadedAt: Instant</text>
+<line x1="1095" y1="241" x2="1325" y2="241" stroke="#D97706" stroke-width="1.2"/>
+<text x="1107" y="259" class="mono-sm">+ isCompletionProof(): boolean</text>
+<rect x="1095" y="290" width="230" height="194" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+<rect x="1095" y="290" width="230" height="44" rx="8" fill="#7C3AED"/>
+<rect x="1095" y="326" width="230" height="8" fill="#7C3AED"/>
+<text x="1210.0" y="306" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#E2E8F0">&lt;&lt;audit entity&gt;&gt;</text>
+<text x="1210.0" y="324" text-anchor="middle" class="h2-white">StatusHistory</text>
+<text x="1107" y="352" class="mono-sm">- id: Long</text>
+<text x="1107" y="370" class="mono-sm">- report: Report</text>
+<text x="1107" y="388" class="mono-sm">- changedBy: User</text>
+<text x="1107" y="406" class="mono-sm">- status: ReportStatus</text>
+<text x="1107" y="424" class="mono-sm">- note: String</text>
+<text x="1107" y="442" class="mono-sm">- changedAt: Instant</text>
+<line x1="1095" y1="454" x2="1325" y2="454" stroke="#7C3AED" stroke-width="1.2"/>
+<text x="1107" y="472" class="mono-sm">+ createEntry(report, actor, s)</text>
+<rect x="715" y="505" width="325" height="212" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#shadow)"/>
+<rect x="715" y="505" width="325" height="44" rx="8" fill="#0F766E"/>
+<rect x="715" y="541" width="325" height="8" fill="#0F766E"/>
+<text x="877.5" y="521" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#E2E8F0">&lt;&lt;entity&gt;&gt;</text>
+<text x="877.5" y="539" text-anchor="middle" class="h2-white">Assignment</text>
+<text x="727" y="567" class="mono-sm">- id: Long</text>
+<text x="727" y="585" class="mono-sm">- report: Report (unique)</text>
+<text x="727" y="603" class="mono-sm">- team: CleaningTeam</text>
+<text x="727" y="621" class="mono-sm">- assignedBy: User (Operator)</text>
+<text x="727" y="639" class="mono-sm">- note: String (instructions)</text>
+<text x="727" y="657" class="mono-sm">- assignedAt: Instant</text>
+<text x="727" y="675" class="mono-sm">- completedAt: Instant (nullable)</text>
+<line x1="715" y1="687" x2="1040" y2="687" stroke="#0F766E" stroke-width="1.2"/>
+<text x="727" y="705" class="mono-sm">+ markCompleted(): void</text>
+<rect x="1095" y="505" width="230" height="194" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+<rect x="1095" y="505" width="230" height="44" rx="8" fill="#7C3AED"/>
+<rect x="1095" y="541" width="230" height="8" fill="#7C3AED"/>
+<text x="1210.0" y="521" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#E2E8F0">&lt;&lt;value object / DTO&gt;&gt;</text>
+<text x="1210.0" y="539" text-anchor="middle" class="h2-white">AiAnalysisResult</text>
+<text x="1107" y="567" class="mono-sm">- detectionCount: int</text>
+<text x="1107" y="585" class="mono-sm">- totalCoverageRatio: double</text>
+<text x="1107" y="603" class="mono-sm">- severityScore: double</text>
+<text x="1107" y="621" class="mono-sm">- severityLevel: String</text>
+<text x="1107" y="639" class="mono-sm">- dominantClass: String</text>
+<text x="1107" y="657" class="mono-sm">- reportFlags: List&lt;String&gt;</text>
+<line x1="1095" y1="669" x2="1325" y2="669" stroke="#7C3AED" stroke-width="1.2"/>
+<text x="1107" y="687" class="mono-sm">+ isNoWasteDetected(): boolean</text>
+<line x1="645" y1="165" x2="715" y2="165" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+<text x="680" y="155" text-anchor="middle" class="edge-label">1 : *</text>
+<path d="M 645 435 L 680 435 L 680 230 L 715 230" fill="none" stroke="#0D9488" stroke-width="2" marker-end="url(#arrow-green)"/>
+<text x="680" y="340" text-anchor="middle" class="edge-label">1 : *</text>
+<path d="M 290 545 L 325 545 L 325 255 L 355 255" fill="none" stroke="#0D9488" stroke-width="2" marker-end="url(#arrow-green)"/>
+<text x="325" y="425" text-anchor="middle" class="edge-label">0..1 : *</text>
+<line x1="290" y1="585" x2="715" y2="585" stroke="#0F766E" stroke-width="2" marker-end="url(#arrow-green)"/>
+<text x="502" y="575" text-anchor="middle" class="edge-label">1 : * (executes)</text>
+<line x1="877" y1="450" x2="877" y2="505" stroke="#0F766E" stroke-width="2" marker-end="url(#arrow-green)"/>
+<text x="905" y="483" class="edge-label">1 : 0..1</text>
+<line x1="1040" y1="165" x2="1095" y2="165" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-orange)"/>
+<text x="1067" y="155" text-anchor="middle" class="edge-label">1 : *</text>
+<path d="M 1040 345 L 1095 345" fill="none" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
+<text x="1067" y="335" text-anchor="middle" class="edge-label">1 : *</text>
+<path d="M 1040 420 L 1068 420 L 1068 565 L 1095 565" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-purple)"/>
+<rect x="40" y="745" width="1285" height="85" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="60" y="772" class="h2">Domain Alignment Notes (Backend + Mobile + AI):</text>
+<text x="60" y="795" class="body">• User.team is NULL for CITIZEN and OPERATOR accounts, and populated with a CleaningTeam FK for TEAM_MEMBER accounts.</text>
+<text x="60" y="815" class="body">• Assignment.note carries Operator dispatch instructions; StatusHistory.note carries Crew progress/completion notes.</text>
+</svg>

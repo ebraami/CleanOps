@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="800" viewBox="0 0 1320 800">
+
+  <defs>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #475569; }
+      .h2 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .h2-white { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1E293B; }
+      .body-bold { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #0F172A; }
+      .muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #64748B; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; fill: #0F172A; }
+      .mono-sm { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .badge { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+      .edge-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #1E293B; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+<rect width="1320" height="800" fill="#F8FAFC"/>
+<text x="40" y="42" class="title">CleanOps V1 — Complete REST API Contract Cheatsheet</text>
+<text x="40" y="65" class="subtitle">Authoritative endpoint surface connecting Flutter Mobile, Spring Boot (:8080), and FastAPI AI (:8000)</text>
+<rect x="40" y="95" width="600" height="195" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="95" width="600" height="34" rx="12" fill="#2563EB"/>
+<rect x="40" y="117" width="600" height="12" fill="#2563EB"/>
+<text x="56" y="117" class="h2-white">1. Public &amp; Identity Endpoints (Spring Boot :8080)</text>
+<rect x="54" y="139" width="48" height="20" rx="4" fill="#059669"/>
+<text x="78" y="153" text-anchor="middle" class="badge">GET</text>
+<text x="112" y="153" class="mono" font-weight="700">/health</text>
+<text x="54" y="167" class="muted">Public liveness check -&gt; { status: 'UP' }</text>
+<rect x="54" y="171" width="48" height="20" rx="4" fill="#2563EB"/>
+<text x="78" y="185" text-anchor="middle" class="badge">POST</text>
+<text x="112" y="185" class="mono" font-weight="700">/api/v1/auth/signup</text>
+<text x="54" y="199" class="muted">{ name, email, password } -&gt; 201 AuthResponse (role=CITIZEN)</text>
+<rect x="54" y="203" width="48" height="20" rx="4" fill="#2563EB"/>
+<text x="78" y="217" text-anchor="middle" class="badge">POST</text>
+<text x="112" y="217" class="mono" font-weight="700">/api/v1/auth/login</text>
+<text x="54" y="231" class="muted">{ email, password } -&gt; 200 { accessToken, expiresIn, user }</text>
+<rect x="54" y="235" width="48" height="20" rx="4" fill="#059669"/>
+<text x="78" y="249" text-anchor="middle" class="badge">GET</text>
+<text x="112" y="249" class="mono" font-weight="700">/api/v1/users/me</text>
+<text x="54" y="263" class="muted">Bearer JWT -&gt; caller profile + role + teamId</text>
+<rect x="680" y="95" width="600" height="195" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+<rect x="680" y="95" width="600" height="34" rx="12" fill="#059669"/>
+<rect x="680" y="117" width="600" height="12" fill="#059669"/>
+<text x="696" y="117" class="h2-white">2. Citizen Report Endpoints (Role: CITIZEN)</text>
+<rect x="694" y="139" width="48" height="20" rx="4" fill="#2563EB"/>
+<text x="718" y="153" text-anchor="middle" class="badge">POST</text>
+<text x="752" y="153" class="mono" font-weight="700">/api/v1/reports</text>
+<text x="694" y="167" class="muted">Multipart (photo + lat + lng + desc) -&gt; saves &amp; runs AI -&gt; 201 Report</text>
+<rect x="694" y="171" width="48" height="20" rx="4" fill="#059669"/>
+<text x="718" y="185" text-anchor="middle" class="badge">GET</text>
+<text x="752" y="185" class="mono" font-weight="700">/api/v1/reports/mine</text>
+<text x="694" y="199" class="muted">List caller's submitted reports with BEFORE/AFTER URLs &amp; status</text>
+<rect x="694" y="203" width="48" height="20" rx="4" fill="#059669"/>
+<text x="718" y="217" text-anchor="middle" class="badge">GET</text>
+<text x="752" y="217" class="mono" font-weight="700">/api/v1/reports/{id}</text>
+<text x="694" y="231" class="muted">Single report detail + AI severity + status_history timeline</text>
+<rect x="40" y="320" width="600" height="225" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="320" width="600" height="34" rx="12" fill="#0F766E"/>
+<rect x="40" y="342" width="600" height="12" fill="#0F766E"/>
+<text x="56" y="342" class="h2-white">3. Operator Dispatch Endpoints (Role: OPERATOR / ADMIN)</text>
+<rect x="54" y="364" width="48" height="20" rx="4" fill="#059669"/>
+<text x="78" y="378" text-anchor="middle" class="badge">GET</text>
+<text x="112" y="378" class="mono" font-weight="700">/api/v1/reports?status=...</text>
+<text x="54" y="392" class="muted">Ranked queue sorted by severity_score DESC, created_at ASC</text>
+<rect x="54" y="396" width="48" height="20" rx="4" fill="#059669"/>
+<text x="78" y="410" text-anchor="middle" class="badge">GET</text>
+<text x="112" y="410" class="mono" font-weight="700">/api/v1/teams</text>
+<text x="54" y="424" class="muted">List cleaning teams (id, name, area) for assignment dropdown</text>
+<rect x="54" y="428" width="48" height="20" rx="4" fill="#2563EB"/>
+<text x="78" y="442" text-anchor="middle" class="badge">POST</text>
+<text x="112" y="442" class="mono" font-weight="700">/api/v1/reports/{id}/assign</text>
+<text x="54" y="456" class="muted">{ teamId, note? } -&gt; assigns team + logs ASSIGNED/IN_PROGRESS</text>
+<rect x="54" y="460" width="48" height="20" rx="4" fill="#2563EB"/>
+<text x="78" y="474" text-anchor="middle" class="badge">POST</text>
+<text x="112" y="474" class="mono" font-weight="700">/api/v1/reports/{id}/priority</text>
+<text x="54" y="488" class="muted">{ severityScore, reason } -&gt; audited manual priority override</text>
+<rect x="680" y="320" width="600" height="225" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+<rect x="680" y="320" width="600" height="34" rx="12" fill="#D97706"/>
+<rect x="680" y="342" width="600" height="12" fill="#D97706"/>
+<text x="696" y="342" class="h2-white">4. Field Team Execution Endpoints (Role: TEAM_MEMBER / OPERATOR)</text>
+<rect x="694" y="364" width="48" height="20" rx="4" fill="#059669"/>
+<text x="718" y="378" text-anchor="middle" class="badge">GET</text>
+<text x="752" y="378" class="mono" font-weight="700">/api/v1/team/assignments</text>
+<text x="694" y="392" class="muted">Jobs assigned to caller's cleaning_team (scoped by users.team_id)</text>
+<rect x="694" y="396" width="48" height="20" rx="4" fill="#2563EB"/>
+<text x="718" y="410" text-anchor="middle" class="badge">POST</text>
+<text x="752" y="410" class="mono" font-weight="700">/api/v1/reports/{id}/handle</text>
+<text x="694" y="424" class="muted">{ note? } -&gt; marks IN_PROGRESS + appends status_history</text>
+<rect x="694" y="428" width="48" height="20" rx="4" fill="#2563EB"/>
+<text x="718" y="442" text-anchor="middle" class="badge">POST</text>
+<text x="752" y="442" class="mono" font-weight="700">/api/v1/reports/{id}/resolve</text>
+<text x="694" y="456" class="muted">Multipart (afterPhoto + note?) -&gt; saves AFTER img -&gt; RESOLVED</text>
+<rect x="40" y="575" width="1240" height="190" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="575" width="1240" height="34" rx="12" fill="#7C3AED"/>
+<rect x="40" y="597" width="1240" height="12" fill="#7C3AED"/>
+<text x="56" y="597" class="h2-white">5. Internal AI Inference Service (FastAPI :8000 — Already Live &amp; Tested!)</text>
+<rect x="54" y="619" width="48" height="20" rx="4" fill="#059669"/>
+<text x="78" y="633" text-anchor="middle" class="badge">GET</text>
+<text x="112" y="633" class="mono" font-weight="700">/health</text>
+<text x="54" y="647" class="muted">Returns { status: 'ok', model_loaded: true, classes: [Plastic, Paper/Cardboard, Glass, Metal, Organic/Trash] }</text>
+<rect x="54" y="651" width="48" height="20" rx="4" fill="#2563EB"/>
+<text x="78" y="665" text-anchor="middle" class="badge">POST</text>
+<text x="112" y="665" class="mono" font-weight="700">/api/v1/detect</text>
+<text x="54" y="679" class="muted">Multipart image upload -&gt; returns detections[], summary.total_coverage_ratio, severity.{score, level, dominant_class}</text>
+<rect x="54" y="683" width="48" height="20" rx="4" fill="#2563EB"/>
+<text x="78" y="697" text-anchor="middle" class="badge">POST</text>
+<text x="112" y="697" class="mono" font-weight="700">/api/v1/detect-url</text>
+<text x="54" y="711" class="muted">JSON { image_url } -&gt; downloads image safely &amp; returns identical DetectResponse JSON</text>
+</svg>

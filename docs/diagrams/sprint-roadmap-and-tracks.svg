@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="660" viewBox="0 0 1280 660">
+
+  <defs>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #475569; }
+      .h2 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .h2-white { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1E293B; }
+      .body-bold { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #0F172A; }
+      .muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #64748B; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; fill: #0F172A; }
+      .mono-sm { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .badge { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+      .edge-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #1E293B; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+<rect width="1280" height="660" fill="#F8FAFC"/>
+<text x="40" y="42" class="title">CleanOps — 20-Day Execution Roadmap (Nov 30 → Dec 20) &amp; Sem-1 Gate</text>
+<text x="40" y="65" class="subtitle">Parallel sprint plan across all 4 tracks so main flow code + documentation finish cleanly before final exams</text>
+<rect x="250" y="100" width="240" height="48" rx="8" fill="#2563EB"/>
+<text x="370.0" y="121" text-anchor="middle" class="h2-white">SPRINT 1 (Nov 30 – Dec 5)</text>
+<text x="370.0" y="139" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" fill="#E2E8F0">Foundation &amp; Contracts</text>
+<rect x="505" y="100" width="245" height="48" rx="8" fill="#059669"/>
+<text x="627.5" y="121" text-anchor="middle" class="h2-white">SPRINT 2 (Dec 6 – Dec 12)</text>
+<text x="627.5" y="139" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" fill="#E2E8F0">Report + See + AI Live</text>
+<rect x="765" y="100" width="245" height="48" rx="8" fill="#D97706"/>
+<text x="887.5" y="121" text-anchor="middle" class="h2-white">SPRINT 3 (Dec 13 – Dec 17)</text>
+<text x="887.5" y="139" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" fill="#E2E8F0">Assign + Handle + Solve</text>
+<rect x="1025" y="100" width="225" height="48" rx="8" fill="#7C3AED"/>
+<text x="1137.5" y="121" text-anchor="middle" class="h2-white">SPRINT 4 (Dec 18 – Dec 20)</text>
+<text x="1137.5" y="139" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" fill="#E2E8F0">Freeze &amp; Sem-1 Gate</text>
+<rect x="35" y="165" width="200" height="96" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+<text x="135" y="205" text-anchor="middle" class="h2" fill="#7C3AED">AI &amp; Data</text>
+<text x="135" y="227" text-anchor="middle" class="muted">(Menna, Catherine, Meray)</text>
+<rect x="250" y="165" width="240" height="96" rx="10" fill="#ECFDF5" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="262" y="199" class="body-bold">DONE: App + Severity wired,</text>
+<text x="262" y="219" class="body">/detect-url, Dockerfile (104/104)</text>
+<rect x="505" y="165" width="245" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="517" y="199" class="body">Meray: Test 25 real street</text>
+<text x="517" y="219" class="body">photos -&gt; save Gate proof</text>
+<rect x="765" y="165" width="245" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="777" y="199" class="body">Menna &amp; Catherine: Tune conf</text>
+<text x="777" y="219" class="body">&amp; verify Docker on server</text>
+<rect x="1025" y="165" width="225" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="1037" y="199" class="body">Live AI :8000 smoke check</text>
+<text x="1037" y="219" class="body">&amp; Gate eval slides ready</text>
+<rect x="35" y="277" width="200" height="96" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+<text x="135" y="317" text-anchor="middle" class="h2" fill="#059669">Backend (Spring Boot)</text>
+<text x="135" y="339" text-anchor="middle" class="muted">(George, Mariam M., Team)</text>
+<rect x="250" y="277" width="240" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="262" y="311" class="body">Auth (/signup, /login, JWT)</text>
+<text x="262" y="331" class="body">+ 7-table Postgres migrations</text>
+<rect x="505" y="277" width="245" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="517" y="311" class="body">POST /reports (photo + AI)</text>
+<text x="517" y="331" class="body">&amp; GET /reports/mine + queue</text>
+<rect x="765" y="277" width="245" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="777" y="311" class="body">POST /assign, /handle,</text>
+<text x="777" y="331" class="body">/resolve (AFTER proof + log)</text>
+<rect x="1025" y="277" width="225" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="1037" y="311" class="body">Untrack target/, Dockerfile,</text>
+<text x="1037" y="331" class="body">Postman &amp; MockMvc green</text>
+<rect x="35" y="389" width="200" height="96" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
+<text x="135" y="429" text-anchor="middle" class="h2" fill="#2563EB">Mobile (Flutter)</text>
+<text x="135" y="451" text-anchor="middle" class="muted">(Mobile Team)</text>
+<rect x="250" y="389" width="240" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="262" y="423" class="body">Push Login/Signup to GitHub</text>
+<text x="262" y="443" class="body">&amp; wire JWT + Role Router</text>
+<rect x="505" y="389" width="245" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="517" y="423" class="body">Citizen Home, Create Report</text>
+<text x="517" y="443" class="body">(Camera+GPS), Report Detail</text>
+<rect x="765" y="389" width="245" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="777" y="423" class="body">Operator Assign + Crew</text>
+<text x="777" y="443" class="body">Handle &amp; Solve w/ Proof</text>
+<rect x="1025" y="389" width="225" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="1037" y="423" class="body">Release test APK pointing</text>
+<text x="1037" y="443" class="body">to live server + LAN backup</text>
+<rect x="35" y="501" width="200" height="96" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+<text x="135" y="541" text-anchor="middle" class="h2" fill="#D97706">Docs, QA &amp; Gate</text>
+<text x="135" y="563" text-anchor="middle" class="muted">(Ebraam + All Tracks)</text>
+<rect x="250" y="501" width="240" height="96" rx="10" fill="#ECFDF5" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="262" y="535" class="body-bold">LOCKED: 16 Diagrams + ERD</text>
+<text x="262" y="555" class="body">+ Field Contract on main</text>
+<rect x="505" y="501" width="245" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="517" y="535" class="body">Clean duplicate docs names</text>
+<text x="517" y="555" class="body">((1), (2), docs/docs/)</text>
+<rect x="765" y="501" width="245" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="777" y="535" class="body">E2E integration test:</text>
+<text x="777" y="555" class="body">Login-&gt;Report-&gt;Assign-&gt;Solve</text>
+<rect x="1025" y="501" width="225" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="1037" y="535" class="body">Tag v1.0-sem1-gate &amp;</text>
+<text x="1037" y="555" class="body">freeze before Finals!</text>
+<text x="35" y="635" class="muted">Academic Rule: Term 1 delivers the full working vertical slice + Gate docs by Dec 20. Term 2 adds local retraining, PostGIS hotspots, &amp; route optimization.</text>
+</svg>

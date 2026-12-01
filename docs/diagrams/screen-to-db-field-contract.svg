@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="880" viewBox="0 0 1360 880">
+
+  <defs>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #475569; }
+      .h2 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .h2-white { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1E293B; }
+      .body-bold { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #0F172A; }
+      .muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #64748B; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; fill: #0F172A; }
+      .mono-sm { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .badge { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+      .edge-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #1E293B; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+<rect width="1360" height="880" fill="#F8FAFC"/>
+<text x="40" y="42" class="title">CleanOps V1 — Screen-to-API-to-Database Field Contract</text>
+<text x="40" y="65" class="subtitle">Zero-mismatch blueprint: every UI form field maps 1-to-1 to an API JSON key, validation rule, and PostgreSQL column</text>
+<rect x="40" y="95" width="1280" height="178" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="95" width="1280" height="32" rx="10" fill="#2563EB"/>
+<rect x="40" y="117" width="1280" height="10" fill="#2563EB"/>
+<text x="58" y="116" class="h2-white">1. Auth — Signup &amp; Login Screens (All Roles)</text>
+<text x="55" y="143" class="muted" font-weight="700">Screen / Source</text>
+<text x="225" y="143" class="muted" font-weight="700">UI Input Label</text>
+<text x="425" y="143" class="muted" font-weight="700">API JSON / Form Key</text>
+<text x="650" y="143" class="muted" font-weight="700">Validation / Business Rule</text>
+<text x="960" y="143" class="muted" font-weight="700">PostgreSQL Table.Column</text>
+<text x="55" y="167" class="body">Signup Screen</text>
+<text x="225" y="167" class="body-bold">Name *</text>
+<text x="425" y="167" class="mono-sm">name</text>
+<text x="650" y="167" class="body">NotBlank, max 255</text>
+<text x="960" y="167" class="mono-sm">users.name</text>
+<rect x="48" y="176" width="1264" height="22" fill="#F8FAFC"/>
+<text x="55" y="191" class="body">Signup / Login</text>
+<text x="225" y="191" class="body-bold">Email *</text>
+<text x="425" y="191" class="mono-sm">email</text>
+<text x="650" y="191" class="body">Valid Email, unique, lowercase</text>
+<text x="960" y="191" class="mono-sm">users.email</text>
+<text x="55" y="215" class="body">Signup / Login</text>
+<text x="225" y="215" class="body-bold">Password *</text>
+<text x="425" y="215" class="mono-sm">password</text>
+<text x="650" y="215" class="body">Min 8 chars -&gt; BCrypt hash</text>
+<text x="960" y="215" class="mono-sm">users.password_hash</text>
+<rect x="48" y="224" width="1264" height="22" fill="#F8FAFC"/>
+<text x="55" y="239" class="body">(Server Forced)</text>
+<text x="225" y="239" class="body-bold">Role (not in UI!)</text>
+<text x="425" y="239" class="mono-sm">user.role</text>
+<text x="650" y="239" class="body">Always forced CITIZEN on signup</text>
+<text x="960" y="239" class="mono-sm">users.role</text>
+<text x="55" y="263" class="body">Staff Admin Seed</text>
+<text x="225" y="263" class="body-bold">Team &amp; Phone</text>
+<text x="425" y="263" class="mono-sm">teamId / phone</text>
+<text x="650" y="263" class="body">Nullable (TEAM_MEMBER only)</text>
+<text x="960" y="263" class="mono-sm">users.team_id, phone</text>
+<rect x="40" y="295" width="1280" height="154" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="295" width="1280" height="32" rx="10" fill="#059669"/>
+<rect x="40" y="317" width="1280" height="10" fill="#059669"/>
+<text x="58" y="316" class="h2-white">2. Citizen — Create Report Screen (POST /api/v1/reports)</text>
+<text x="55" y="343" class="muted" font-weight="700">Screen / Source</text>
+<text x="225" y="343" class="muted" font-weight="700">UI Input Label</text>
+<text x="425" y="343" class="muted" font-weight="700">API JSON / Form Key</text>
+<text x="650" y="343" class="muted" font-weight="700">Validation / Business Rule</text>
+<text x="960" y="343" class="muted" font-weight="700">PostgreSQL Table.Column</text>
+<text x="55" y="367" class="body">Create Report</text>
+<text x="225" y="367" class="body-bold">Waste Photo *</text>
+<text x="425" y="367" class="mono-sm">image (file / URL)</text>
+<text x="650" y="367" class="body">JPEG/PNG/WebP &lt;= 10 MB</text>
+<text x="960" y="367" class="mono-sm">images.storage_url ('BEFORE')</text>
+<rect x="48" y="376" width="1264" height="22" fill="#F8FAFC"/>
+<text x="55" y="391" class="body">Create Report</text>
+<text x="225" y="391" class="body-bold">GPS Location *</text>
+<text x="425" y="391" class="mono-sm">latitude, longitude</text>
+<text x="650" y="391" class="body">lat [-90,90], lng [-180,180]</text>
+<text x="960" y="391" class="mono-sm">reports.latitude, longitude</text>
+<text x="55" y="415" class="body">Create Report</text>
+<text x="225" y="415" class="body-bold">Notes (Optional)</text>
+<text x="425" y="415" class="mono-sm">description</text>
+<text x="650" y="415" class="body">Optional text, max 1000 chars</text>
+<text x="960" y="415" class="mono-sm">reports.description</text>
+<rect x="48" y="424" width="1264" height="22" fill="#F8FAFC"/>
+<text x="55" y="439" class="body">(AI Auto-Filled)</text>
+<text x="225" y="439" class="body-bold">Category &amp; Severity</text>
+<text x="425" y="439" class="mono-sm">severity.*, dominantClass</text>
+<text x="650" y="439" class="body">Returned by AI /detect (0-10)</text>
+<text x="960" y="439" class="mono-sm">reports.category_id, severity_*</text>
+<rect x="40" y="475" width="1280" height="154" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="475" width="1280" height="32" rx="10" fill="#0F766E"/>
+<rect x="40" y="497" width="1280" height="10" fill="#0F766E"/>
+<text x="58" y="496" class="h2-white">3. Operator — Triage &amp; Assign Team Modal (POST /api/v1/reports/{id}/assign)</text>
+<text x="55" y="523" class="muted" font-weight="700">Screen / Source</text>
+<text x="225" y="523" class="muted" font-weight="700">UI Input Label</text>
+<text x="425" y="523" class="muted" font-weight="700">API JSON / Form Key</text>
+<text x="650" y="523" class="muted" font-weight="700">Validation / Business Rule</text>
+<text x="960" y="523" class="muted" font-weight="700">PostgreSQL Table.Column</text>
+<text x="55" y="547" class="body">Assign Modal</text>
+<text x="225" y="547" class="body-bold">Select Cleaning Team *</text>
+<text x="425" y="547" class="mono-sm">teamId</text>
+<text x="650" y="547" class="body">Must exist in cleaning_teams</text>
+<text x="960" y="547" class="mono-sm">assignments.team_id</text>
+<rect x="48" y="556" width="1264" height="22" fill="#F8FAFC"/>
+<text x="55" y="571" class="body">Assign Modal</text>
+<text x="225" y="571" class="body-bold">Dispatch Instructions</text>
+<text x="425" y="571" class="mono-sm">note</text>
+<text x="650" y="571" class="body">Optional text for field crew</text>
+<text x="960" y="571" class="mono-sm">assignments.note</text>
+<text x="55" y="595" class="body">Assign Modal</text>
+<text x="225" y="595" class="body-bold">Priority Override (Opt)</text>
+<text x="425" y="595" class="mono-sm">priorityOverride</text>
+<text x="650" y="595" class="body">0-10 + overrideReason if changed</text>
+<text x="960" y="595" class="mono-sm">reports.severity_score</text>
+<rect x="48" y="604" width="1264" height="22" fill="#F8FAFC"/>
+<text x="55" y="619" class="body">(Server Auto-Set)</text>
+<text x="225" y="619" class="body-bold">Assigned By &amp; Time</text>
+<text x="425" y="619" class="mono-sm">assignedBy</text>
+<text x="650" y="619" class="body">From Operator JWT + NOW()</text>
+<text x="960" y="619" class="mono-sm">assignments.assigned_by, assigned_at</text>
+<rect x="40" y="655" width="1280" height="154" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="655" width="1280" height="32" rx="10" fill="#7C3AED"/>
+<rect x="40" y="677" width="1280" height="10" fill="#7C3AED"/>
+<text x="58" y="676" class="h2-white">4. Team Member — Handle &amp; Solve Screens (/handle and /resolve)</text>
+<text x="55" y="703" class="muted" font-weight="700">Screen / Source</text>
+<text x="225" y="703" class="muted" font-weight="700">UI Input Label</text>
+<text x="425" y="703" class="muted" font-weight="700">API JSON / Form Key</text>
+<text x="650" y="703" class="muted" font-weight="700">Validation / Business Rule</text>
+<text x="960" y="703" class="muted" font-weight="700">PostgreSQL Table.Column</text>
+<text x="55" y="727" class="body">Job Detail</text>
+<text x="225" y="727" class="body-bold">Start Work Button</text>
+<text x="425" y="727" class="mono-sm">note (optional)</text>
+<text x="650" y="727" class="body">Requires status ANALYZED/ASSIGNED</text>
+<text x="960" y="727" class="mono-sm">reports.current_status = IN_PROGRESS</text>
+<rect x="48" y="736" width="1264" height="22" fill="#F8FAFC"/>
+<text x="55" y="751" class="body">Solve Screen</text>
+<text x="225" y="751" class="body-bold">After Cleanup Photo *</text>
+<text x="425" y="751" class="mono-sm">afterImage (file / URL)</text>
+<text x="650" y="751" class="body">Mandatory proof JPEG/PNG/WebP</text>
+<text x="960" y="751" class="mono-sm">images.storage_url ('AFTER')</text>
+<text x="55" y="775" class="body">Solve Screen</text>
+<text x="225" y="775" class="body-bold">Completion Note</text>
+<text x="425" y="775" class="mono-sm">note</text>
+<text x="650" y="775" class="body">Optional crew remarks</text>
+<text x="960" y="775" class="mono-sm">status_history.note + completed_at</text>
+<rect x="48" y="784" width="1264" height="22" fill="#F8FAFC"/>
+<text x="55" y="799" class="body">(Audit Trigger)</text>
+<text x="225" y="799" class="body-bold">Every Transition</text>
+<text x="425" y="799" class="mono-sm">status + changedBy</text>
+<text x="650" y="799" class="body">Appended automatically by server</text>
+<text x="960" y="799" class="mono-sm">status_history.*</text>
+<text x="40" y="858" class="muted">Rule: No UI input is invented without a DB target, and no DB column is added without a UI or Server producer. See docs/diagrams/FIELD_CONTRACT.md.</text>
+</svg>

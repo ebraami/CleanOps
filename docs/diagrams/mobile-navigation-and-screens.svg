@@ -80,8 +80,8 @@
 <text x="460.0" y="348" text-anchor="middle" class="h2-white">Create Report Screen</text>
 <text x="356" y="385" class="body">1. Pick/Capture Photo</text>
 <text x="356" y="406" class="body">2. Get GPS (Geolocator)</text>
-<text x="356" y="427" class="body">3. Upload -&gt; Firebase URL</text>
-<text x="356" y="448" class="body">4. POST /api/v1/reports</text>
+<text x="356" y="427" class="body">3. POST /api/v1/reports</text>
+<text x="356" y="448" class="body">   (multipart + JWT)</text>
 <rect x="195" y="510" width="260" height="150" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
 <rect x="195" y="510" width="260" height="36" rx="12" fill="#7C3AED"/>
 <rect x="195" y="534" width="260" height="12" fill="#7C3AED"/>
@@ -94,29 +94,29 @@
 <line x1="180" y1="475" x2="255" y2="510" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
 <line x1="460" y1="475" x2="395" y2="510" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
 <rect x="640" y="280" width="560" height="405" rx="14" fill="#ECFDF5" stroke="#059669" stroke-width="2" stroke-dasharray="6,4"/>
-<text x="660" y="308" class="h2" fill="#047857">STAFF FLOW (Team Member / Operator Screens)</text>
+<text x="660" y="308" class="h2" fill="#047857">OPERATOR &amp; TEAM FLOW (3-Role Dispatch -&gt; Solve)</text>
 <rect x="660" y="325" width="250" height="150" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
 <rect x="660" y="325" width="250" height="36" rx="12" fill="#059669"/>
 <rect x="660" y="349" width="250" height="12" fill="#059669"/>
-<text x="785.0" y="348" text-anchor="middle" class="h2-white">Prioritized Task Queue</text>
-<text x="676" y="385" class="body">• GET /api/v1/reports</text>
-<text x="676" y="406" class="body">• Sorted by severity DESC</text>
-<text x="676" y="427" class="body">• Filter by status chip</text>
-<text x="676" y="448" class="body">• Shows severity color badge</text>
+<text x="785.0" y="348" text-anchor="middle" class="h2-white">Operator: Triage &amp; Assign</text>
+<text x="676" y="385" class="body">• GET /api/v1/reports (ranked)</text>
+<text x="676" y="406" class="body">• Select CleaningTeam + note</text>
+<text x="676" y="427" class="body">• POST /reports/{id}/assign</text>
+<text x="676" y="448" class="body">• Monitors crew progress</text>
 <rect x="940" y="325" width="240" height="150" rx="12" fill="#FFFFFF" stroke="#0D9488" stroke-width="2" filter="url(#shadow)"/>
 <rect x="940" y="325" width="240" height="36" rx="12" fill="#0D9488"/>
 <rect x="940" y="349" width="240" height="12" fill="#0D9488"/>
-<text x="1060.0" y="348" text-anchor="middle" class="h2-white">Handle Job Screen</text>
-<text x="956" y="385" class="body">• View GPS map / BEFORE img</text>
-<text x="956" y="406" class="body">• Tap 'Start Handling':</text>
-<text x="956" y="427" class="body">  POST /reports/{id}/handle</text>
-<text x="956" y="448" class="body">• Moves -&gt; IN_PROGRESS</text>
+<text x="1060.0" y="348" text-anchor="middle" class="h2-white">Team: My Jobs &amp; Handle</text>
+<text x="956" y="385" class="body">• GET /api/v1/team/assignments</text>
+<text x="956" y="406" class="body">• Sees Operator note &amp; GPS</text>
+<text x="956" y="427" class="body">• Tap 'Start Handling':</text>
+<text x="956" y="448" class="body">  POST /reports/{id}/handle</text>
 <rect x="795" y="510" width="260" height="150" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
 <rect x="795" y="510" width="260" height="36" rx="12" fill="#7C3AED"/>
 <rect x="795" y="534" width="260" height="12" fill="#7C3AED"/>
-<text x="925.0" y="533" text-anchor="middle" class="h2-white">Solve &amp; Upload Proof</text>
+<text x="925.0" y="533" text-anchor="middle" class="h2-white">Team: Solve w/ Proof</text>
 <text x="811" y="570" class="body">1. Capture AFTER photo</text>
-<text x="811" y="591" class="body">2. Upload -&gt; Firebase URL</text>
+<text x="811" y="591" class="body">2. Add completion note</text>
 <text x="811" y="612" class="body">3. POST /reports/{id}/resolve</text>
 <text x="811" y="633" class="body">4. Moves -&gt; RESOLVED</text>
 <line x1="910" y1="400" x2="940" y2="400" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
