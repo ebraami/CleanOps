@@ -13,7 +13,7 @@ Every diagram is provided as both a crisp **vector `.svg`** (for GitHub/web) and
 
 ---
 
-## Complete Diagram Catalog (16 Diagrams)
+## Complete Diagram Catalog (17 Diagrams)
 
 | # | Diagram | Target Audience | SVG | PNG |
 |---|---|---|---|---|
@@ -33,6 +33,7 @@ Every diagram is provided as both a crisp **vector `.svg`** (for GitHub/web) and
 | 14 | **Flutter Mobile Navigation & Screen Map** (3 Roles) | UI/UX / Mobile | [`mobile-navigation-and-screens.svg`](./mobile-navigation-and-screens.svg) | [`png`](./png/mobile-navigation-and-screens.png) |
 | 15 | **Live Server Deployment Topology** (Docker Compose + Cloud) | DevOps / Gate | [`deployment-topology.svg`](./deployment-topology.svg) | [`png`](./png/deployment-topology.png) |
 | 16 | **20-Day Sprint Roadmap & Track Ownership** (Nov 30 → Dec 20) | Team Leader / All | [`sprint-roadmap-and-tracks.svg`](./sprint-roadmap-and-tracks.svg) | [`png`](./png/sprint-roadmap-and-tracks.png) |
+| 17 | **4-Role Onboarding & Approval Architecture** (Term 1 vs Term 2) | Gate / Product | [`onboarding-and-approval-flow.svg`](./onboarding-and-approval-flow.svg) | [`png`](./png/onboarding-and-approval-flow.png) |
 
 ---
 
@@ -85,3 +86,6 @@ Every diagram is provided as both a crisp **vector `.svg`** (for GitHub/web) and
 
 ### 16 · 20-Day Sprint Roadmap & Track Ownership
 ![Sprint Roadmap](./sprint-roadmap-and-tracks.svg)
+
+### 17 · 4-Role Onboarding & Approval Architecture (Term 1 vs Term 2)
+![Onboarding and Approval Flow](./onboarding-and-approval-flow.svg)

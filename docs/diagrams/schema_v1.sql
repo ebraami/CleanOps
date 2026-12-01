@@ -11,30 +11,49 @@ CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 -- Optional for spatial hotspot queries (Semester 2 / PostGIS-enabled Postgres):
 -- CREATE EXTENSION IF NOT EXISTS postgis;
 
--- 1. CLEANING_TEAMS (Created before users so TEAM_MEMBER can reference team_id)
+-- 1. COMPANIES (Term 2 Multi-Company Onboarding & Admin Approval — forward-compatible)
+CREATE TABLE IF NOT EXISTS public.companies (
+    id               BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name             VARCHAR(180) NOT NULL,
+    service_area     VARCHAR(150) NOT NULL,
+    invite_code      VARCHAR(32)  UNIQUE NOT NULL,
+    status           VARCHAR(30)  NOT NULL DEFAULT 'APPROVED'
+        CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
+    reviewed_by      UUID,
+    rejection_reason TEXT,
+    created_at       TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+
+-- 2. CLEANING_TEAMS (Created before users so TEAM_MEMBER can reference team_id)
 CREATE TABLE IF NOT EXISTS public.cleaning_teams (
-    id     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name   VARCHAR(150) NOT NULL,
-    area   VARCHAR(150) NOT NULL,
-    active BOOLEAN      NOT NULL DEFAULT TRUE
+    id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    company_id BIGINT       REFERENCES public.companies(id) ON DELETE SET NULL,
+    name       VARCHAR(150) NOT NULL,
+    area       VARCHAR(150) NOT NULL,
+    active     BOOLEAN      NOT NULL DEFAULT TRUE
 );
 
--- 2. USERS (Backend-managed BCrypt + JWT auth; team_id nullable for CITIZEN/OPERATOR)
+-- 3. USERS (Term 1: Citizen public signup + seeded ACTIVE staff; Term 2: PENDING_APPROVAL onboarding)
 CREATE TABLE IF NOT EXISTS public.users (
-    id            UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
-    name          VARCHAR(255) NOT NULL,
-    email         VARCHAR(255) UNIQUE NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    phone         VARCHAR(30),                                   -- Optional (staff coordination)
-    role          VARCHAR(50)  NOT NULL DEFAULT 'CITIZEN',
-    team_id       BIGINT       REFERENCES public.cleaning_teams(id) ON DELETE SET NULL,
-    created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    id             UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    name           VARCHAR(255) NOT NULL,
+    email          VARCHAR(255) UNIQUE NOT NULL,
+    password_hash  VARCHAR(255) NOT NULL,
+    phone          VARCHAR(30),                                   -- Optional (staff coordination)
+    role           VARCHAR(50)  NOT NULL DEFAULT 'CITIZEN',
+    account_status VARCHAR(30)  NOT NULL DEFAULT 'ACTIVE',
+    company_id     BIGINT       REFERENCES public.companies(id) ON DELETE SET NULL,
+    team_id        BIGINT       REFERENCES public.cleaning_teams(id) ON DELETE SET NULL,
+    created_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     CONSTRAINT check_user_role
-        CHECK (role IN ('CITIZEN', 'TEAM_MEMBER', 'OPERATOR', 'ADMIN'))
+        CHECK (role IN ('CITIZEN', 'TEAM_MEMBER', 'OPERATOR', 'ADMIN')),
+    CONSTRAINT check_user_account_status
+        CHECK (account_status IN ('ACTIVE', 'PENDING_APPROVAL', 'REJECTED'))
 );
 
-CREATE INDEX IF NOT EXISTS idx_users_email   ON public.users(email);
-CREATE INDEX IF NOT EXISTS idx_users_team_id ON public.users(team_id);
+CREATE INDEX IF NOT EXISTS idx_users_email      ON public.users(email);
+CREATE INDEX IF NOT EXISTS idx_users_company_id ON public.users(company_id);
+CREATE INDEX IF NOT EXISTS idx_users_team_id    ON public.users(team_id);
 
 -- 3. CATEGORIES (Seeded to match the 5 trained YOLOv8n waste classes)
 CREATE TABLE IF NOT EXISTS public.categories (

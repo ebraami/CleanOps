@@ -37,42 +37,45 @@
 <rect width="1360" height="860" fill="#F8FAFC"/>
 <text x="40" y="42" class="title">CleanOps V1 — UML Domain Class Diagram</text>
 <text x="40" y="65" class="subtitle">Java Spring Boot entities, enums, attributes, behaviors, and object multiplicities</text>
-<rect x="40" y="95" width="250" height="158" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="95" width="250" height="176" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="2" filter="url(#shadow)"/>
 <rect x="40" y="95" width="250" height="44" rx="8" fill="#475569"/>
 <rect x="40" y="131" width="250" height="8" fill="#475569"/>
-<text x="165.0" y="111" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#E2E8F0">&lt;&lt;enumeration&gt;&gt;</text>
-<text x="165.0" y="129" text-anchor="middle" class="h2-white">UserRole</text>
-<text x="52" y="157" class="mono-sm">CITIZEN</text>
-<text x="52" y="175" class="mono-sm">TEAM_MEMBER</text>
-<text x="52" y="193" class="mono-sm">OPERATOR</text>
-<text x="52" y="211" class="mono-sm">ADMIN</text>
-<line x1="40" y1="223" x2="290" y2="223" stroke="#475569" stroke-width="1.2"/>
-<text x="52" y="241" class="mono-sm">+ isStaff(): boolean</text>
-<rect x="40" y="265" width="250" height="194" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="2" filter="url(#shadow)"/>
-<rect x="40" y="265" width="250" height="44" rx="8" fill="#475569"/>
-<rect x="40" y="301" width="250" height="8" fill="#475569"/>
-<text x="165.0" y="281" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#E2E8F0">&lt;&lt;enumeration&gt;&gt;</text>
-<text x="165.0" y="299" text-anchor="middle" class="h2-white">ReportStatus</text>
-<text x="52" y="327" class="mono-sm">SUBMITTED</text>
-<text x="52" y="345" class="mono-sm">ANALYZED</text>
-<text x="52" y="363" class="mono-sm">PENDING_AI</text>
-<text x="52" y="381" class="mono-sm">IN_PROGRESS</text>
-<text x="52" y="399" class="mono-sm">RESOLVED</text>
-<text x="52" y="417" class="mono-sm">REOPENED</text>
-<line x1="40" y1="429" x2="290" y2="429" stroke="#475569" stroke-width="1.2"/>
-<text x="52" y="447" class="mono-sm">+ canTransitionTo(s): boolean</text>
-<rect x="40" y="485" width="250" height="158" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2" filter="url(#shadow)"/>
-<rect x="40" y="485" width="250" height="44" rx="8" fill="#0D9488"/>
-<rect x="40" y="521" width="250" height="8" fill="#0D9488"/>
-<text x="165.0" y="501" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#E2E8F0">&lt;&lt;entity&gt;&gt;</text>
-<text x="165.0" y="519" text-anchor="middle" class="h2-white">CleaningTeam</text>
-<text x="52" y="547" class="mono-sm">- id: Long</text>
-<text x="52" y="565" class="mono-sm">- name: String</text>
-<text x="52" y="583" class="mono-sm">- area: String</text>
-<text x="52" y="601" class="mono-sm">- active: Boolean</text>
-<line x1="40" y1="613" x2="290" y2="613" stroke="#0D9488" stroke-width="1.2"/>
-<text x="52" y="631" class="mono-sm">+ getMembers(): List&lt;User&gt;</text>
-<rect x="355" y="95" width="290" height="248" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
+<text x="165.0" y="111" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#E2E8F0">&lt;&lt;enumerations&gt;&gt;</text>
+<text x="165.0" y="129" text-anchor="middle" class="h2-white">UserRole &amp; AccountStatus</text>
+<text x="52" y="157" class="mono-sm">Role: CITIZEN | TEAM_MEMBER</text>
+<text x="52" y="175" class="mono-sm">      OPERATOR | ADMIN</text>
+<text x="52" y="193" class="mono-sm">Status: ACTIVE (Term 1)</text>
+<text x="52" y="211" class="mono-sm">        PENDING_APPROVAL [T2]</text>
+<text x="52" y="229" class="mono-sm">        REJECTED [T2]</text>
+<line x1="40" y1="241" x2="290" y2="241" stroke="#475569" stroke-width="1.2"/>
+<text x="52" y="259" class="mono-sm">+ isStaff(): boolean</text>
+<rect x="40" y="290" width="250" height="212" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="290" width="250" height="44" rx="8" fill="#475569"/>
+<rect x="40" y="326" width="250" height="8" fill="#475569"/>
+<text x="165.0" y="306" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#E2E8F0">&lt;&lt;tenant entity&gt;&gt;</text>
+<text x="165.0" y="324" text-anchor="middle" class="h2-white">Company [Term 2]</text>
+<text x="52" y="352" class="mono-sm">- id: Long</text>
+<text x="52" y="370" class="mono-sm">- name: String</text>
+<text x="52" y="388" class="mono-sm">- serviceArea: String</text>
+<text x="52" y="406" class="mono-sm">- inviteCode: String</text>
+<text x="52" y="424" class="mono-sm">- status: ApprovalStatus</text>
+<text x="52" y="442" class="mono-sm">- reviewedBy: User (Admin)</text>
+<text x="52" y="460" class="mono-sm">- rejectionReason: String</text>
+<line x1="40" y1="472" x2="290" y2="472" stroke="#475569" stroke-width="1.2"/>
+<text x="52" y="490" class="mono-sm">+ approve(admin): void</text>
+<rect x="40" y="520" width="250" height="176" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="520" width="250" height="44" rx="8" fill="#0D9488"/>
+<rect x="40" y="556" width="250" height="8" fill="#0D9488"/>
+<text x="165.0" y="536" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#E2E8F0">&lt;&lt;entity&gt;&gt;</text>
+<text x="165.0" y="554" text-anchor="middle" class="h2-white">CleaningTeam</text>
+<text x="52" y="582" class="mono-sm">- id: Long</text>
+<text x="52" y="600" class="mono-sm">- company: Company [T2]</text>
+<text x="52" y="618" class="mono-sm">- name: String</text>
+<text x="52" y="636" class="mono-sm">- area: String</text>
+<text x="52" y="654" class="mono-sm">- active: Boolean</text>
+<line x1="40" y1="666" x2="290" y2="666" stroke="#0D9488" stroke-width="1.2"/>
+<text x="52" y="684" class="mono-sm">+ getMembers(): List&lt;User&gt;</text>
+<rect x="355" y="95" width="290" height="284" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
 <rect x="355" y="95" width="290" height="44" rx="8" fill="#2563EB"/>
 <rect x="355" y="131" width="290" height="8" fill="#2563EB"/>
 <text x="500.0" y="111" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#E2E8F0">&lt;&lt;entity&gt;&gt;</text>
@@ -83,11 +86,13 @@
 <text x="367" y="211" class="mono-sm">- passwordHash: String</text>
 <text x="367" y="229" class="mono-sm">- phone: String (optional)</text>
 <text x="367" y="247" class="mono-sm">- role: UserRole</text>
-<text x="367" y="265" class="mono-sm">- team: CleaningTeam (nullable)</text>
-<text x="367" y="283" class="mono-sm">- createdAt: Instant</text>
-<line x1="355" y1="295" x2="645" y2="295" stroke="#2563EB" stroke-width="1.2"/>
-<text x="367" y="313" class="mono-sm">+ isCitizen(): boolean</text>
-<text x="367" y="331" class="mono-sm">+ belongsToTeam(teamId): boolean</text>
+<text x="367" y="265" class="mono-sm">- accountStatus: AccountStatus</text>
+<text x="367" y="283" class="mono-sm">- company: Company (nullable)</text>
+<text x="367" y="301" class="mono-sm">- team: CleaningTeam (nullable)</text>
+<text x="367" y="319" class="mono-sm">- createdAt: Instant</text>
+<line x1="355" y1="331" x2="645" y2="331" stroke="#2563EB" stroke-width="1.2"/>
+<text x="367" y="349" class="mono-sm">+ isActive(): boolean</text>
+<text x="367" y="367" class="mono-sm">+ belongsToTeam(teamId): boolean</text>
 <rect x="355" y="390" width="290" height="122" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2" filter="url(#shadow)"/>
 <rect x="355" y="390" width="290" height="44" rx="8" fill="#0D9488"/>
 <rect x="355" y="426" width="290" height="8" fill="#0D9488"/>

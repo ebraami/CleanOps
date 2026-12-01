@@ -136,9 +136,9 @@
 <text x="55" y="660" class="body">• Firebase Storage URLs + PostgreSQL 7-table relational schema + Audit log</text>
 <text x="55" y="681" class="body">• Human-in-the-loop rule: AI never auto-rejects or auto-closes reports</text>
 <rect x="635" y="565" width="570" height="145" rx="12" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
-<text x="655" y="592" class="h2" fill="#475569">OUT-OF-SCOPE / Term 2 Enhancements</text>
-<text x="655" y="618" class="body">• Physical waste collection, truck routing optimization &amp; fleet telemetry</text>
-<text x="655" y="639" class="body">• Local Egyptian dataset retraining (Glass / Organic recall boost) + YOLOv8s</text>
-<text x="655" y="660" class="body">• On-device TFLite quantization, FCM push notifications &amp; multi-tenancy</text>
-<text x="655" y="681" class="body">• Automated duplicate merging (Term 1 only suggests; operator decides)</text>
+<text x="655" y="592" class="h2" fill="#475569">OUT-OF-SCOPE / Term 2 Product Expansion</text>
+<text x="655" y="618" class="body">• Self-service Company Signup + In-App Admin Approval Dashboard + Crew Join</text>
+<text x="655" y="639" class="body">• Multi-tenancy isolation across companies + company invite codes</text>
+<text x="655" y="660" class="body">• Local Egyptian dataset retraining (Glass / Organic recall) + YOLOv8s</text>
+<text x="655" y="681" class="body">• PostGIS hotspot clustering, route optimization &amp; FCM push notifications</text>
 </svg>

@@ -68,3 +68,31 @@
 |---|---|---|---|---|
 | After Cleanup Photo | Yes | `afterImage` (file) | Mandatory completion proof (`image/*` ≤ 10 MB) | `images.storage_url` (`type='AFTER'`) |
 | Completion Note | No | `note` | Optional crew remarks | `status_history.note`, `assignments.completed_at`, `reports.current_status = 'RESOLVED'` |
+
+---
+
+## 6. Term 2 Onboarding & Approval Contracts (Planned Expansion)
+*Designed now so Term 1 database & auth remain forward-compatible; UI & approval endpoints ship in Term 2.*
+
+### Operator / Company Application (`POST /api/v1/auth/signup/operator`)
+| UI Input | Required | API JSON Key | Validation Rule | DB Column |
+|---|---|---|---|---|
+| Manager Name | Yes | `name` | Non-blank, max 255 | `users.name` |
+| Work Email | Yes | `email` | Unique email | `users.email` |
+| Password | Yes | `password` | Min 8 chars (BCrypt) | `users.password_hash` |
+| Contact Phone | Yes | `phone` | Valid phone | `users.phone` |
+| Company Name | Yes | `companyName` | Non-blank, max 180 | `companies.name` |
+| Service Area | Yes | `serviceArea` | Non-blank, max 150 | `companies.service_area` |
+| *(Server Set)* | Auto | `accountStatus` | `PENDING_APPROVAL` until Admin approves | `users.account_status`, `companies.status` |
+
+### Admin Company Review (`POST /api/v1/admin/companies/{id}/decision` — Role: `ADMIN`)
+| UI Input | Required | API JSON Key | Validation Rule | DB Column |
+|---|---|---|---|---|
+| Decision | Yes | `decision` | `APPROVE` \| `REJECT` | `companies.status`, `users.account_status` |
+| Rejection Reason | If REJECT | `rejectionReason` | Mandatory when `decision=REJECT` | `companies.rejection_reason` |
+
+### Team Member Crew Join (`POST /api/v1/auth/signup/team-member`)
+| UI Input | Required | API JSON Key | Validation Rule | DB Column |
+|---|---|---|---|---|
+| Name, Email, Password, Phone | Yes | `name, email, password, phone` | Standard user rules | `users.*` |
+| Company Invite Code | Yes | `companyCode` | Must match approved `companies.invite_code` | `users.company_id` (`PENDING_APPROVAL` until Operator assigns `team_id`) |

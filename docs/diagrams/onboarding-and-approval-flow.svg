@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="760" viewBox="0 0 1320 760">
+
+  <defs>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #475569; }
+      .h2 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .h2-white { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1E293B; }
+      .body-bold { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #0F172A; }
+      .muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #64748B; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; fill: #0F172A; }
+      .mono-sm { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .badge { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+      .edge-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #1E293B; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+<rect width="1320" height="760" fill="#F8FAFC"/>
+<text x="40" y="42" class="title">CleanOps — Complete 4-Role Onboarding &amp; Approval Architecture</text>
+<text x="40" y="65" class="subtitle">Security-driven onboarding: Instant Citizen signup (Term 1) + Admin/Operator Approval Governance (Term 2 Roadmap)</text>
+<rect x="35" y="90" width="370" height="515" rx="14" fill="#EFF6FF" stroke="#2563EB" stroke-width="2" stroke-dasharray="6,4"/>
+<text x="52" y="116" class="h2" fill="#1D4ED8">TERM 1 ACTIVE: CITIZEN SIGNUP</text>
+<rect x="55" y="135" width="330" height="155" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
+<rect x="55" y="135" width="330" height="34" rx="12" fill="#2563EB"/>
+<rect x="55" y="157" width="330" height="12" fill="#2563EB"/>
+<text x="69" y="157" class="h2-white">1. Citizen Public Signup</text>
+<text x="69" y="191" class="body">POST /api/v1/auth/signup</text>
+<text x="69" y="211" class="body">Fields: name, email, password</text>
+<text x="69" y="231" class="body">• Server forces role = CITIZEN</text>
+<text x="69" y="251" class="body">• account_status = ACTIVE immediately</text>
+<text x="69" y="271" class="body">• Returns JWT -&gt; enters Citizen Home</text>
+<rect x="55" y="325" width="330" height="145" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#shadow)"/>
+<rect x="55" y="325" width="330" height="34" rx="12" fill="#0F766E"/>
+<rect x="55" y="347" width="330" height="12" fill="#0F766E"/>
+<text x="69" y="347" class="h2-white">Term 1 Staff Provisioning</text>
+<text x="69" y="381" class="body">Why no public staff signup in Term 1?</text>
+<text x="69" y="401" class="body">• Protects municipal reports from</text>
+<text x="69" y="421" class="body">  unauthorized access</text>
+<text x="69" y="441" class="body">• Demo Operator &amp; Team accounts</text>
+<text x="69" y="461" class="body">  seeded securely for Dec 20 Gate</text>
+<rect x="435" y="90" width="420" height="515" rx="14" fill="#ECFDF5" stroke="#059669" stroke-width="2" stroke-dasharray="6,4"/>
+<text x="452" y="116" class="h2" fill="#047857">TERM 2: COMPANY &amp; ADMIN APPROVAL</text>
+<rect x="455" y="135" width="380" height="150" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+<rect x="455" y="135" width="380" height="34" rx="12" fill="#059669"/>
+<rect x="455" y="157" width="380" height="12" fill="#059669"/>
+<text x="469" y="157" class="h2-white">2. Operator / Company Application</text>
+<text x="469" y="191" class="body">POST /api/v1/auth/signup/operator</text>
+<text x="469" y="211" class="body">Fields: name, email, password, phone,</text>
+<text x="469" y="231" class="body">        companyName, serviceArea</text>
+<text x="469" y="251" class="body">• Creates companies row (PENDING)</text>
+<text x="469" y="271" class="body">• User account_status = PENDING_APPROVAL</text>
+<rect x="455" y="315" width="380" height="155" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" filter="url(#shadow)"/>
+<rect x="455" y="315" width="380" height="34" rx="12" fill="#0F172A"/>
+<rect x="455" y="337" width="380" height="12" fill="#0F172A"/>
+<text x="469" y="337" class="h2-white">3. In-App Admin Review Dashboard</text>
+<text x="469" y="371" class="body">ADMIN views pending company queue:</text>
+<text x="469" y="391" class="body">• Inspects company details &amp; contacts</text>
+<text x="469" y="411" class="body">• APPROVE -&gt; companies.status=APPROVED,</text>
+<text x="469" y="431" class="body">  generates invite_code, user=ACTIVE</text>
+<text x="469" y="451" class="body">• REJECT -&gt; stores rejection_reason</text>
+<rect x="455" y="495" width="380" height="90" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+<rect x="455" y="495" width="380" height="34" rx="12" fill="#D97706"/>
+<rect x="455" y="517" width="380" height="12" fill="#D97706"/>
+<text x="469" y="517" class="h2-white">Decision Notification &amp; Login Guard</text>
+<text x="469" y="551" class="body">• Login checks account_status == ACTIVE</text>
+<text x="469" y="571" class="body">• PENDING/REJECTED -&gt; 403 w/ clear message</text>
+<line x1="645" y1="285" x2="645" y2="315" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+<line x1="645" y1="470" x2="645" y2="495" stroke="#D97706" stroke-width="2.2" marker-end="url(#arrow-orange)"/>
+<rect x="885" y="90" width="400" height="515" rx="14" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2" stroke-dasharray="6,4"/>
+<text x="902" y="116" class="h2" fill="#6D28D9">TERM 2: CREW JOIN &amp; APPROVAL</text>
+<rect x="905" y="135" width="360" height="150" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+<rect x="905" y="135" width="360" height="34" rx="12" fill="#7C3AED"/>
+<rect x="905" y="157" width="360" height="12" fill="#7C3AED"/>
+<text x="919" y="157" class="h2-white">4. Team Member Join Application</text>
+<text x="919" y="191" class="body">POST /api/v1/auth/signup/team-member</text>
+<text x="919" y="211" class="body">Fields: name, email, password, phone,</text>
+<text x="919" y="231" class="body">        companyCode (invite_code)</text>
+<text x="919" y="251" class="body">• Links user to company_id</text>
+<text x="919" y="271" class="body">• account_status = PENDING_APPROVAL</text>
+<rect x="905" y="315" width="360" height="155" rx="12" fill="#FFFFFF" stroke="#0D9488" stroke-width="2" filter="url(#shadow)"/>
+<rect x="905" y="315" width="360" height="34" rx="12" fill="#0D9488"/>
+<rect x="905" y="337" width="360" height="12" fill="#0D9488"/>
+<text x="919" y="337" class="h2-white">5. Operator Crew Approval</text>
+<text x="919" y="371" class="body">Approved OPERATOR reviews requests:</text>
+<text x="919" y="391" class="body">• Verifies applicant belongs to crew</text>
+<text x="919" y="411" class="body">• Approves &amp; assigns CleaningTeam</text>
+<text x="919" y="431" class="body">  (sets users.team_id + ACTIVE)</text>
+<text x="919" y="451" class="body">• Rejects unauthorized applicants</text>
+<rect x="905" y="495" width="360" height="90" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+<rect x="905" y="495" width="360" height="34" rx="12" fill="#059669"/>
+<rect x="905" y="517" width="360" height="12" fill="#059669"/>
+<text x="919" y="517" class="h2-white">6. Field Team Ready</text>
+<text x="919" y="551" class="body">• Crew logs in -&gt; Role Router opens</text>
+<text x="919" y="571" class="body">  team-scoped Handle &amp; Solve tasks</text>
+<line x1="1085" y1="285" x2="1085" y2="315" stroke="#7C3AED" stroke-width="2.2" marker-end="url(#arrow-purple)"/>
+<line x1="1085" y1="470" x2="1085" y2="495" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+<path d="M 835 390 L 870 390 L 870 210 L 905 210" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow-green)"/>
+<rect x="35" y="625" width="1250" height="105" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8"/>
+<text x="55" y="655" class="h2">Semester 1 Defense Positioning vs. Term 2 Execution</text>
+<text x="55" y="680" class="body">• Security Rationale: Public signup is restricted to Citizens in Term 1 so unverified accounts cannot inspect or alter municipal dispatch queues.</text>
+<text x="55" y="702" class="body">• Forward-Compatible Schema: users.account_status, users.company_id, and companies are already modeled in schema_v1.sql for seamless Term 2 rollout.</text>
+</svg>

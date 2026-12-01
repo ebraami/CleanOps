@@ -32,204 +32,244 @@
 
 <rect width="1320" height="860" fill="#F8FAFC"/>
 <text x="40" y="42" class="title">CleanOps V1 — PostgreSQL Database ERD</text>
-<text x="40" y="65" class="subtitle">7 core tables aligned with Spring Boot + Firebase Storage URLs + FastAPI YOLOv8n AI outputs</text>
-<rect x="40" y="100" width="310" height="220" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
-<rect x="40" y="100" width="310" height="34" rx="10" fill="#2563EB"/>
-<rect x="40" y="124" width="310" height="10" fill="#2563EB"/>
-<text x="54" y="122" class="h2-white">users</text>
-<rect x="48" y="140" width="26" height="15" rx="3" fill="#FEF3C7"/>
-<text x="61" y="151" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#92400E">PK</text>
-<text x="80" y="152" class="mono">id</text>
-<text x="338" y="152" text-anchor="end" class="mono-sm">uuid</text>
-<rect x="42" y="160" width="306" height="22" fill="#F8FAFC"/>
-<rect x="48" y="162" width="26" height="15" rx="3" fill="#E2E8F0"/>
-<text x="61" y="173" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#334155">UQ</text>
-<text x="80" y="174" class="mono">email</text>
-<text x="338" y="174" text-anchor="end" class="mono-sm">varchar(255) NOT NULL</text>
-<text x="80" y="196" class="mono">name</text>
-<text x="338" y="196" text-anchor="end" class="mono-sm">varchar(255) NOT NULL</text>
-<rect x="42" y="204" width="306" height="22" fill="#F8FAFC"/>
-<text x="80" y="218" class="mono">password_hash</text>
-<text x="338" y="218" text-anchor="end" class="mono-sm">varchar(255) NOT NULL</text>
-<text x="80" y="240" class="mono">phone</text>
-<text x="338" y="240" text-anchor="end" class="mono-sm">varchar(30) NULL (staff)</text>
-<rect x="42" y="248" width="306" height="22" fill="#F8FAFC"/>
-<rect x="48" y="250" width="26" height="15" rx="3" fill="#DBEAFE"/>
-<text x="61" y="261" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
-<text x="80" y="262" class="mono">team_id</text>
-<text x="338" y="262" text-anchor="end" class="mono-sm">bigint NULL -&gt; cleaning_teams</text>
-<text x="80" y="284" class="mono">role</text>
-<text x="338" y="284" text-anchor="end" class="mono-sm">CITIZEN|OPERATOR|TEAM_MEMBER</text>
-<rect x="42" y="292" width="306" height="22" fill="#F8FAFC"/>
-<text x="80" y="306" class="mono">created_at</text>
-<text x="338" y="306" text-anchor="end" class="mono-sm">timestamptz NOT NULL</text>
-<rect x="40" y="360" width="310" height="88" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="2" filter="url(#shadow)"/>
-<rect x="40" y="360" width="310" height="34" rx="10" fill="#0D9488"/>
-<rect x="40" y="384" width="310" height="10" fill="#0D9488"/>
-<text x="54" y="382" class="h2-white">categories</text>
-<rect x="48" y="400" width="26" height="15" rx="3" fill="#FEF3C7"/>
-<text x="61" y="411" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#92400E">PK</text>
-<text x="80" y="412" class="mono">id</text>
-<text x="338" y="412" text-anchor="end" class="mono-sm">bigint identity</text>
-<rect x="42" y="420" width="306" height="22" fill="#F8FAFC"/>
-<rect x="48" y="422" width="26" height="15" rx="3" fill="#E2E8F0"/>
-<text x="61" y="433" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#334155">UQ</text>
-<text x="80" y="434" class="mono">name</text>
-<text x="338" y="434" text-anchor="end" class="mono-sm">varchar(100) NOT NULL</text>
-<text x="45" y="458" class="muted">Seeded: Plastic, Paper/Cardboard, Glass, Metal, Organic/Trash</text>
-<rect x="40" y="520" width="310" height="110" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="2" filter="url(#shadow)"/>
-<rect x="40" y="520" width="310" height="34" rx="10" fill="#0D9488"/>
-<rect x="40" y="544" width="310" height="10" fill="#0D9488"/>
-<text x="54" y="542" class="h2-white">cleaning_teams</text>
-<rect x="48" y="560" width="26" height="15" rx="3" fill="#FEF3C7"/>
-<text x="61" y="571" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#92400E">PK</text>
-<text x="80" y="572" class="mono">id</text>
-<text x="338" y="572" text-anchor="end" class="mono-sm">bigint identity</text>
-<rect x="42" y="580" width="306" height="22" fill="#F8FAFC"/>
-<text x="80" y="594" class="mono">name</text>
-<text x="338" y="594" text-anchor="end" class="mono-sm">varchar(150) NOT NULL</text>
-<text x="80" y="616" class="mono">area</text>
-<text x="338" y="616" text-anchor="end" class="mono-sm">varchar(150) NOT NULL</text>
-<rect x="440" y="100" width="400" height="352" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
-<rect x="440" y="100" width="400" height="34" rx="10" fill="#059669"/>
-<rect x="440" y="124" width="400" height="10" fill="#059669"/>
-<text x="454" y="122" class="h2-white">reports</text>
-<rect x="448" y="140" width="26" height="15" rx="3" fill="#FEF3C7"/>
-<text x="461" y="151" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#92400E">PK</text>
-<text x="480" y="152" class="mono">id</text>
-<text x="828" y="152" text-anchor="end" class="mono-sm">bigint identity</text>
-<rect x="442" y="160" width="396" height="22" fill="#F8FAFC"/>
-<rect x="448" y="162" width="26" height="15" rx="3" fill="#DBEAFE"/>
-<text x="461" y="173" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
-<text x="480" y="174" class="mono">user_id</text>
-<text x="828" y="174" text-anchor="end" class="mono-sm">uuid -&gt; users(id)</text>
-<rect x="448" y="184" width="26" height="15" rx="3" fill="#DBEAFE"/>
-<text x="461" y="195" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
-<text x="480" y="196" class="mono">category_id</text>
-<text x="828" y="196" text-anchor="end" class="mono-sm">bigint -&gt; categories(id) NULL</text>
-<rect x="442" y="204" width="396" height="22" fill="#F8FAFC"/>
-<text x="480" y="218" class="mono">latitude</text>
-<text x="828" y="218" text-anchor="end" class="mono-sm">double precision NOT NULL</text>
-<text x="480" y="240" class="mono">longitude</text>
-<text x="828" y="240" text-anchor="end" class="mono-sm">double precision NOT NULL</text>
-<rect x="442" y="248" width="396" height="22" fill="#F8FAFC"/>
-<text x="480" y="262" class="mono">description</text>
-<text x="828" y="262" text-anchor="end" class="mono-sm">text</text>
-<text x="480" y="284" class="mono">severity_score</text>
-<text x="828" y="284" text-anchor="end" class="mono-sm">numeric(4,2) NULL (0-10)</text>
-<rect x="442" y="292" width="396" height="22" fill="#F8FAFC"/>
-<text x="480" y="306" class="mono">severity_level</text>
-<text x="828" y="306" text-anchor="end" class="mono-sm">LOW|MEDIUM|HIGH|CRITICAL</text>
-<text x="480" y="328" class="mono">dominant_class</text>
-<text x="828" y="328" text-anchor="end" class="mono-sm">varchar(100) NULL</text>
-<rect x="442" y="336" width="396" height="22" fill="#F8FAFC"/>
-<text x="480" y="350" class="mono">ai_status</text>
-<text x="828" y="350" text-anchor="end" class="mono-sm">PENDING|COMPLETED|FAILED</text>
-<text x="480" y="372" class="mono">report_flags</text>
-<text x="828" y="372" text-anchor="end" class="mono-sm">text / jsonb</text>
-<rect x="442" y="380" width="396" height="22" fill="#F8FAFC"/>
-<text x="480" y="394" class="mono">current_status</text>
-<text x="828" y="394" text-anchor="end" class="mono-sm">SUBMITTED|ANALYZED|IN_PROGRESS|RESOLVED</text>
-<text x="480" y="416" class="mono">created_at</text>
-<text x="828" y="416" text-anchor="end" class="mono-sm">timestamptz NOT NULL</text>
-<rect x="442" y="424" width="396" height="22" fill="#F8FAFC"/>
-<text x="480" y="438" class="mono">updated_at</text>
-<text x="828" y="438" text-anchor="end" class="mono-sm">timestamptz NOT NULL</text>
-<rect x="930" y="100" width="350" height="154" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
-<rect x="930" y="100" width="350" height="34" rx="10" fill="#D97706"/>
-<rect x="930" y="124" width="350" height="10" fill="#D97706"/>
-<text x="944" y="122" class="h2-white">images</text>
-<rect x="938" y="140" width="26" height="15" rx="3" fill="#FEF3C7"/>
-<text x="951" y="151" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#92400E">PK</text>
-<text x="970" y="152" class="mono">id</text>
-<text x="1268" y="152" text-anchor="end" class="mono-sm">bigint identity</text>
-<rect x="932" y="160" width="346" height="22" fill="#F8FAFC"/>
-<rect x="938" y="162" width="26" height="15" rx="3" fill="#DBEAFE"/>
-<text x="951" y="173" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
-<text x="970" y="174" class="mono">report_id</text>
-<text x="1268" y="174" text-anchor="end" class="mono-sm">bigint -&gt; reports(id)</text>
-<text x="970" y="196" class="mono">storage_url</text>
-<text x="1268" y="196" text-anchor="end" class="mono-sm">text NOT NULL (Object URL)</text>
-<rect x="932" y="204" width="346" height="22" fill="#F8FAFC"/>
-<text x="970" y="218" class="mono">image_type</text>
-<text x="1268" y="218" text-anchor="end" class="mono-sm">'BEFORE' | 'AFTER'</text>
-<text x="970" y="240" class="mono">uploaded_at</text>
-<text x="1268" y="240" text-anchor="end" class="mono-sm">timestamptz NOT NULL</text>
-<rect x="930" y="305" width="350" height="176" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
-<rect x="930" y="305" width="350" height="34" rx="10" fill="#7C3AED"/>
-<rect x="930" y="329" width="350" height="10" fill="#7C3AED"/>
-<text x="944" y="327" class="h2-white">status_history</text>
-<rect x="938" y="345" width="26" height="15" rx="3" fill="#FEF3C7"/>
-<text x="951" y="356" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#92400E">PK</text>
-<text x="970" y="357" class="mono">id</text>
-<text x="1268" y="357" text-anchor="end" class="mono-sm">bigint identity</text>
-<rect x="932" y="365" width="346" height="22" fill="#F8FAFC"/>
-<rect x="938" y="367" width="26" height="15" rx="3" fill="#DBEAFE"/>
-<text x="951" y="378" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
-<text x="970" y="379" class="mono">report_id</text>
-<text x="1268" y="379" text-anchor="end" class="mono-sm">bigint -&gt; reports(id)</text>
-<rect x="938" y="389" width="26" height="15" rx="3" fill="#DBEAFE"/>
-<text x="951" y="400" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
-<text x="970" y="401" class="mono">changed_by</text>
-<text x="1268" y="401" text-anchor="end" class="mono-sm">uuid -&gt; users(id) NULL</text>
-<rect x="932" y="409" width="346" height="22" fill="#F8FAFC"/>
-<text x="970" y="423" class="mono">status</text>
-<text x="1268" y="423" text-anchor="end" class="mono-sm">varchar(50) NOT NULL</text>
-<text x="970" y="445" class="mono">note</text>
-<text x="1268" y="445" text-anchor="end" class="mono-sm">text NULL</text>
-<rect x="932" y="453" width="346" height="22" fill="#F8FAFC"/>
-<text x="970" y="467" class="mono">changed_at</text>
-<text x="1268" y="467" text-anchor="end" class="mono-sm">timestamptz NOT NULL</text>
-<rect x="930" y="520" width="350" height="198" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#shadow)"/>
-<rect x="930" y="520" width="350" height="34" rx="10" fill="#0F766E"/>
-<rect x="930" y="544" width="350" height="10" fill="#0F766E"/>
-<text x="944" y="542" class="h2-white">assignments</text>
-<rect x="938" y="560" width="26" height="15" rx="3" fill="#FEF3C7"/>
-<text x="951" y="571" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#92400E">PK</text>
-<text x="970" y="572" class="mono">id</text>
-<text x="1268" y="572" text-anchor="end" class="mono-sm">bigint identity</text>
-<rect x="932" y="580" width="346" height="22" fill="#F8FAFC"/>
-<rect x="938" y="582" width="26" height="15" rx="3" fill="#DBEAFE"/>
-<text x="951" y="593" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
-<text x="970" y="594" class="mono">report_id</text>
-<text x="1268" y="594" text-anchor="end" class="mono-sm">bigint UNIQUE -&gt; reports(id)</text>
-<rect x="938" y="604" width="26" height="15" rx="3" fill="#DBEAFE"/>
-<text x="951" y="615" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
-<text x="970" y="616" class="mono">team_id</text>
-<text x="1268" y="616" text-anchor="end" class="mono-sm">bigint -&gt; cleaning_teams(id)</text>
-<rect x="932" y="624" width="346" height="22" fill="#F8FAFC"/>
-<rect x="938" y="626" width="26" height="15" rx="3" fill="#DBEAFE"/>
-<text x="951" y="637" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
-<text x="970" y="638" class="mono">assigned_by</text>
-<text x="1268" y="638" text-anchor="end" class="mono-sm">uuid -&gt; users(id) (Operator)</text>
-<text x="970" y="660" class="mono">note</text>
-<text x="1268" y="660" text-anchor="end" class="mono-sm">text NULL (dispatch instructions)</text>
-<rect x="932" y="668" width="346" height="22" fill="#F8FAFC"/>
-<text x="970" y="682" class="mono">assigned_at</text>
-<text x="1268" y="682" text-anchor="end" class="mono-sm">timestamptz NOT NULL</text>
-<text x="970" y="704" class="mono">completed_at</text>
-<text x="1268" y="704" text-anchor="end" class="mono-sm">timestamptz NULL</text>
-<line x1="350" y1="165" x2="440" y2="165" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
-<text x="395" y="156" text-anchor="middle" class="edge-label">1 : N (submits)</text>
-<path d="M 40 570 L 20 570 L 20 258 L 40 258" fill="none" stroke="#0D9488" stroke-width="2" marker-end="url(#arrow-green)"/>
-<text x="195" y="340" text-anchor="middle" class="muted">TEAM_MEMBER users link via team_id</text>
-<path d="M 350 400 L 395 400 L 395 215 L 440 215" fill="none" stroke="#0D9488" stroke-width="2" marker-end="url(#arrow-green)"/>
-<text x="395" y="320" text-anchor="middle" class="edge-label">1 : N</text>
-<line x1="840" y1="165" x2="930" y2="165" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-orange)"/>
-<text x="885" y="156" text-anchor="middle" class="edge-label">1 : N</text>
-<path d="M 840 375 L 930 375" fill="none" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="885" y="366" text-anchor="middle" class="edge-label">1 : N</text>
-<path d="M 840 440 L 885 440 L 885 595 L 930 595" fill="none" stroke="#0F766E" stroke-width="2" marker-end="url(#arrow-green)"/>
-<text x="885" y="520" text-anchor="middle" class="edge-label">1 : 0..1</text>
-<path d="M 350 585 L 930 625" fill="none" stroke="#0D9488" stroke-width="2" marker-end="url(#arrow-green)"/>
-<text x="640" y="618" text-anchor="middle" class="edge-label">1 : N (executes)</text>
-<rect x="440" y="495" width="400" height="215" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
-<text x="458" y="523" class="h2">Implementation Notes for Backend</text>
-<text x="458" y="548" class="body">1. Auth: Spring Boot BCrypt + JWT (minimal signup:</text>
-<text x="458" y="568" class="body">   name, email, password; phone &amp; team_id for staff).</text>
-<text x="458" y="588" class="body">2. 3-Role Link: users.team_id links TEAM_MEMBER to team.</text>
-<text x="458" y="608" class="body">3. Operator-&gt;Team Comms: assignments.note &amp; history.note.</text>
-<text x="458" y="628" class="body">4. Images: Store ONLY HTTPS URLs in images (BEFORE/AFTER).</text>
-<text x="458" y="648" class="body">5. AI Fields: Populate severity_score, severity_level,</text>
-<text x="458" y="668" class="body">   and dominant_class from AI /detect or /detect-url.</text>
+<text x="40" y="65" class="subtitle">Core tables for Term 1 implementation + Term 2 multi-company approval extensions (forward-compatible)</text>
+<rect x="40" y="95" width="315" height="264" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="95" width="315" height="34" rx="10" fill="#2563EB"/>
+<rect x="40" y="119" width="315" height="10" fill="#2563EB"/>
+<text x="54" y="117" class="h2-white">users</text>
+<rect x="48" y="135" width="26" height="15" rx="3" fill="#FEF3C7"/>
+<text x="61" y="146" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#92400E">PK</text>
+<text x="80" y="147" class="mono">id</text>
+<text x="343" y="147" text-anchor="end" class="mono-sm">uuid</text>
+<rect x="42" y="155" width="311" height="22" fill="#F8FAFC"/>
+<rect x="48" y="157" width="26" height="15" rx="3" fill="#E2E8F0"/>
+<text x="61" y="168" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#334155">UQ</text>
+<text x="80" y="169" class="mono">email</text>
+<text x="343" y="169" text-anchor="end" class="mono-sm">varchar(255) NOT NULL</text>
+<text x="80" y="191" class="mono">name</text>
+<text x="343" y="191" text-anchor="end" class="mono-sm">varchar(255) NOT NULL</text>
+<rect x="42" y="199" width="311" height="22" fill="#F8FAFC"/>
+<text x="80" y="213" class="mono">password_hash</text>
+<text x="343" y="213" text-anchor="end" class="mono-sm">varchar(255) NOT NULL</text>
+<text x="80" y="235" class="mono">phone</text>
+<text x="343" y="235" text-anchor="end" class="mono-sm">varchar(30) NULL (staff)</text>
+<rect x="42" y="243" width="311" height="22" fill="#F8FAFC"/>
+<text x="80" y="257" class="mono">role</text>
+<text x="343" y="257" text-anchor="end" class="mono-sm">CITIZEN|OPERATOR|TEAM|ADMIN</text>
+<text x="80" y="279" class="mono">account_status</text>
+<text x="343" y="279" text-anchor="end" class="mono-sm">ACTIVE|PENDING|REJECTED</text>
+<rect x="42" y="287" width="311" height="22" fill="#F8FAFC"/>
+<rect x="48" y="289" width="26" height="15" rx="3" fill="#DBEAFE"/>
+<text x="61" y="300" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
+<text x="80" y="301" class="mono">company_id</text>
+<text x="343" y="301" text-anchor="end" class="mono-sm">bigint NULL -&gt; companies [T2]</text>
+<rect x="48" y="311" width="26" height="15" rx="3" fill="#DBEAFE"/>
+<text x="61" y="322" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
+<text x="80" y="323" class="mono">team_id</text>
+<text x="343" y="323" text-anchor="end" class="mono-sm">bigint NULL -&gt; cleaning_teams</text>
+<rect x="42" y="331" width="311" height="22" fill="#F8FAFC"/>
+<text x="80" y="345" class="mono">created_at</text>
+<text x="343" y="345" text-anchor="end" class="mono-sm">timestamptz NOT NULL</text>
+<rect x="40" y="380" width="315" height="220" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="380" width="315" height="34" rx="10" fill="#475569"/>
+<rect x="40" y="404" width="315" height="10" fill="#475569"/>
+<text x="54" y="402" class="h2-white">companies [Term 2 Onboarding]</text>
+<rect x="48" y="420" width="26" height="15" rx="3" fill="#FEF3C7"/>
+<text x="61" y="431" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#92400E">PK</text>
+<text x="80" y="432" class="mono">id</text>
+<text x="343" y="432" text-anchor="end" class="mono-sm">bigint identity</text>
+<rect x="42" y="440" width="311" height="22" fill="#F8FAFC"/>
+<text x="80" y="454" class="mono">name</text>
+<text x="343" y="454" text-anchor="end" class="mono-sm">varchar(180) NOT NULL</text>
+<text x="80" y="476" class="mono">service_area</text>
+<text x="343" y="476" text-anchor="end" class="mono-sm">varchar(150) NOT NULL</text>
+<rect x="42" y="484" width="311" height="22" fill="#F8FAFC"/>
+<rect x="48" y="486" width="26" height="15" rx="3" fill="#E2E8F0"/>
+<text x="61" y="497" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#334155">UQ</text>
+<text x="80" y="498" class="mono">invite_code</text>
+<text x="343" y="498" text-anchor="end" class="mono-sm">varchar(32) UNIQUE</text>
+<text x="80" y="520" class="mono">status</text>
+<text x="343" y="520" text-anchor="end" class="mono-sm">PENDING|APPROVED|REJECTED</text>
+<rect x="42" y="528" width="311" height="22" fill="#F8FAFC"/>
+<rect x="48" y="530" width="26" height="15" rx="3" fill="#DBEAFE"/>
+<text x="61" y="541" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
+<text x="80" y="542" class="mono">reviewed_by</text>
+<text x="343" y="542" text-anchor="end" class="mono-sm">uuid NULL -&gt; users(id)</text>
+<text x="80" y="564" class="mono">rejection_reason</text>
+<text x="343" y="564" text-anchor="end" class="mono-sm">text NULL</text>
+<rect x="42" y="572" width="311" height="22" fill="#F8FAFC"/>
+<text x="80" y="586" class="mono">created_at</text>
+<text x="343" y="586" text-anchor="end" class="mono-sm">timestamptz NOT NULL</text>
+<rect x="40" y="625" width="315" height="132" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="2" filter="url(#shadow)"/>
+<rect x="40" y="625" width="315" height="34" rx="10" fill="#0D9488"/>
+<rect x="40" y="649" width="315" height="10" fill="#0D9488"/>
+<text x="54" y="647" class="h2-white">cleaning_teams</text>
+<rect x="48" y="665" width="26" height="15" rx="3" fill="#FEF3C7"/>
+<text x="61" y="676" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#92400E">PK</text>
+<text x="80" y="677" class="mono">id</text>
+<text x="343" y="677" text-anchor="end" class="mono-sm">bigint identity</text>
+<rect x="42" y="685" width="311" height="22" fill="#F8FAFC"/>
+<rect x="48" y="687" width="26" height="15" rx="3" fill="#DBEAFE"/>
+<text x="61" y="698" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
+<text x="80" y="699" class="mono">company_id</text>
+<text x="343" y="699" text-anchor="end" class="mono-sm">bigint NULL -&gt; companies [T2]</text>
+<text x="80" y="721" class="mono">name</text>
+<text x="343" y="721" text-anchor="end" class="mono-sm">varchar(150) NOT NULL</text>
+<rect x="42" y="729" width="311" height="22" fill="#F8FAFC"/>
+<text x="80" y="743" class="mono">area</text>
+<text x="343" y="743" text-anchor="end" class="mono-sm">varchar(150) NOT NULL</text>
+<rect x="440" y="95" width="400" height="352" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+<rect x="440" y="95" width="400" height="34" rx="10" fill="#059669"/>
+<rect x="440" y="119" width="400" height="10" fill="#059669"/>
+<text x="454" y="117" class="h2-white">reports</text>
+<rect x="448" y="135" width="26" height="15" rx="3" fill="#FEF3C7"/>
+<text x="461" y="146" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#92400E">PK</text>
+<text x="480" y="147" class="mono">id</text>
+<text x="828" y="147" text-anchor="end" class="mono-sm">bigint identity</text>
+<rect x="442" y="155" width="396" height="22" fill="#F8FAFC"/>
+<rect x="448" y="157" width="26" height="15" rx="3" fill="#DBEAFE"/>
+<text x="461" y="168" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
+<text x="480" y="169" class="mono">user_id</text>
+<text x="828" y="169" text-anchor="end" class="mono-sm">uuid -&gt; users(id)</text>
+<rect x="448" y="179" width="26" height="15" rx="3" fill="#DBEAFE"/>
+<text x="461" y="190" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
+<text x="480" y="191" class="mono">category_id</text>
+<text x="828" y="191" text-anchor="end" class="mono-sm">bigint -&gt; categories(id) NULL</text>
+<rect x="442" y="199" width="396" height="22" fill="#F8FAFC"/>
+<text x="480" y="213" class="mono">latitude</text>
+<text x="828" y="213" text-anchor="end" class="mono-sm">double precision NOT NULL</text>
+<text x="480" y="235" class="mono">longitude</text>
+<text x="828" y="235" text-anchor="end" class="mono-sm">double precision NOT NULL</text>
+<rect x="442" y="243" width="396" height="22" fill="#F8FAFC"/>
+<text x="480" y="257" class="mono">description</text>
+<text x="828" y="257" text-anchor="end" class="mono-sm">text</text>
+<text x="480" y="279" class="mono">severity_score</text>
+<text x="828" y="279" text-anchor="end" class="mono-sm">numeric(4,2) NULL (0-10)</text>
+<rect x="442" y="287" width="396" height="22" fill="#F8FAFC"/>
+<text x="480" y="301" class="mono">severity_level</text>
+<text x="828" y="301" text-anchor="end" class="mono-sm">LOW|MEDIUM|HIGH|CRITICAL</text>
+<text x="480" y="323" class="mono">dominant_class</text>
+<text x="828" y="323" text-anchor="end" class="mono-sm">varchar(100) NULL</text>
+<rect x="442" y="331" width="396" height="22" fill="#F8FAFC"/>
+<text x="480" y="345" class="mono">ai_status</text>
+<text x="828" y="345" text-anchor="end" class="mono-sm">PENDING|COMPLETED|FAILED</text>
+<text x="480" y="367" class="mono">report_flags</text>
+<text x="828" y="367" text-anchor="end" class="mono-sm">text / jsonb</text>
+<rect x="442" y="375" width="396" height="22" fill="#F8FAFC"/>
+<text x="480" y="389" class="mono">current_status</text>
+<text x="828" y="389" text-anchor="end" class="mono-sm">SUBMITTED|ANALYZED|IN_PROGRESS|RESOLVED</text>
+<text x="480" y="411" class="mono">created_at</text>
+<text x="828" y="411" text-anchor="end" class="mono-sm">timestamptz NOT NULL</text>
+<rect x="442" y="419" width="396" height="22" fill="#F8FAFC"/>
+<text x="480" y="433" class="mono">updated_at</text>
+<text x="828" y="433" text-anchor="end" class="mono-sm">timestamptz NOT NULL</text>
+<rect x="440" y="465" width="400" height="88" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="2" filter="url(#shadow)"/>
+<rect x="440" y="465" width="400" height="34" rx="10" fill="#0D9488"/>
+<rect x="440" y="489" width="400" height="10" fill="#0D9488"/>
+<text x="454" y="487" class="h2-white">categories</text>
+<rect x="448" y="505" width="26" height="15" rx="3" fill="#FEF3C7"/>
+<text x="461" y="516" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#92400E">PK</text>
+<text x="480" y="517" class="mono">id</text>
+<text x="828" y="517" text-anchor="end" class="mono-sm">bigint identity</text>
+<rect x="442" y="525" width="396" height="22" fill="#F8FAFC"/>
+<rect x="448" y="527" width="26" height="15" rx="3" fill="#E2E8F0"/>
+<text x="461" y="538" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#334155">UQ</text>
+<text x="480" y="539" class="mono">name</text>
+<text x="828" y="539" text-anchor="end" class="mono-sm">varchar(100) NOT NULL</text>
+<text x="445" y="562" class="muted">Seeded: Plastic, Paper/Cardboard, Glass, Metal, Organic/Trash</text>
+<rect x="930" y="95" width="350" height="154" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2" filter="url(#shadow)"/>
+<rect x="930" y="95" width="350" height="34" rx="10" fill="#D97706"/>
+<rect x="930" y="119" width="350" height="10" fill="#D97706"/>
+<text x="944" y="117" class="h2-white">images</text>
+<rect x="938" y="135" width="26" height="15" rx="3" fill="#FEF3C7"/>
+<text x="951" y="146" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#92400E">PK</text>
+<text x="970" y="147" class="mono">id</text>
+<text x="1268" y="147" text-anchor="end" class="mono-sm">bigint identity</text>
+<rect x="932" y="155" width="346" height="22" fill="#F8FAFC"/>
+<rect x="938" y="157" width="26" height="15" rx="3" fill="#DBEAFE"/>
+<text x="951" y="168" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
+<text x="970" y="169" class="mono">report_id</text>
+<text x="1268" y="169" text-anchor="end" class="mono-sm">bigint -&gt; reports(id)</text>
+<text x="970" y="191" class="mono">storage_url</text>
+<text x="1268" y="191" text-anchor="end" class="mono-sm">text NOT NULL (Object URL)</text>
+<rect x="932" y="199" width="346" height="22" fill="#F8FAFC"/>
+<text x="970" y="213" class="mono">image_type</text>
+<text x="1268" y="213" text-anchor="end" class="mono-sm">'BEFORE' | 'AFTER'</text>
+<text x="970" y="235" class="mono">uploaded_at</text>
+<text x="1268" y="235" text-anchor="end" class="mono-sm">timestamptz NOT NULL</text>
+<rect x="930" y="300" width="350" height="176" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
+<rect x="930" y="300" width="350" height="34" rx="10" fill="#7C3AED"/>
+<rect x="930" y="324" width="350" height="10" fill="#7C3AED"/>
+<text x="944" y="322" class="h2-white">status_history</text>
+<rect x="938" y="340" width="26" height="15" rx="3" fill="#FEF3C7"/>
+<text x="951" y="351" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#92400E">PK</text>
+<text x="970" y="352" class="mono">id</text>
+<text x="1268" y="352" text-anchor="end" class="mono-sm">bigint identity</text>
+<rect x="932" y="360" width="346" height="22" fill="#F8FAFC"/>
+<rect x="938" y="362" width="26" height="15" rx="3" fill="#DBEAFE"/>
+<text x="951" y="373" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
+<text x="970" y="374" class="mono">report_id</text>
+<text x="1268" y="374" text-anchor="end" class="mono-sm">bigint -&gt; reports(id)</text>
+<rect x="938" y="384" width="26" height="15" rx="3" fill="#DBEAFE"/>
+<text x="951" y="395" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
+<text x="970" y="396" class="mono">changed_by</text>
+<text x="1268" y="396" text-anchor="end" class="mono-sm">uuid -&gt; users(id) NULL</text>
+<rect x="932" y="404" width="346" height="22" fill="#F8FAFC"/>
+<text x="970" y="418" class="mono">status</text>
+<text x="1268" y="418" text-anchor="end" class="mono-sm">varchar(50) NOT NULL</text>
+<text x="970" y="440" class="mono">note</text>
+<text x="1268" y="440" text-anchor="end" class="mono-sm">text NULL</text>
+<rect x="932" y="448" width="346" height="22" fill="#F8FAFC"/>
+<text x="970" y="462" class="mono">changed_at</text>
+<text x="1268" y="462" text-anchor="end" class="mono-sm">timestamptz NOT NULL</text>
+<rect x="930" y="515" width="350" height="198" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#shadow)"/>
+<rect x="930" y="515" width="350" height="34" rx="10" fill="#0F766E"/>
+<rect x="930" y="539" width="350" height="10" fill="#0F766E"/>
+<text x="944" y="537" class="h2-white">assignments</text>
+<rect x="938" y="555" width="26" height="15" rx="3" fill="#FEF3C7"/>
+<text x="951" y="566" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#92400E">PK</text>
+<text x="970" y="567" class="mono">id</text>
+<text x="1268" y="567" text-anchor="end" class="mono-sm">bigint identity</text>
+<rect x="932" y="575" width="346" height="22" fill="#F8FAFC"/>
+<rect x="938" y="577" width="26" height="15" rx="3" fill="#DBEAFE"/>
+<text x="951" y="588" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
+<text x="970" y="589" class="mono">report_id</text>
+<text x="1268" y="589" text-anchor="end" class="mono-sm">bigint UNIQUE -&gt; reports(id)</text>
+<rect x="938" y="599" width="26" height="15" rx="3" fill="#DBEAFE"/>
+<text x="951" y="610" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
+<text x="970" y="611" class="mono">team_id</text>
+<text x="1268" y="611" text-anchor="end" class="mono-sm">bigint -&gt; cleaning_teams(id)</text>
+<rect x="932" y="619" width="346" height="22" fill="#F8FAFC"/>
+<rect x="938" y="621" width="26" height="15" rx="3" fill="#DBEAFE"/>
+<text x="951" y="632" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#1E40AF">FK</text>
+<text x="970" y="633" class="mono">assigned_by</text>
+<text x="1268" y="633" text-anchor="end" class="mono-sm">uuid -&gt; users(id) (Operator)</text>
+<text x="970" y="655" class="mono">note</text>
+<text x="1268" y="655" text-anchor="end" class="mono-sm">text NULL (dispatch instructions)</text>
+<rect x="932" y="663" width="346" height="22" fill="#F8FAFC"/>
+<text x="970" y="677" class="mono">assigned_at</text>
+<text x="1268" y="677" text-anchor="end" class="mono-sm">timestamptz NOT NULL</text>
+<text x="970" y="699" class="mono">completed_at</text>
+<text x="1268" y="699" text-anchor="end" class="mono-sm">timestamptz NULL</text>
+<line x1="355" y1="160" x2="440" y2="160" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+<text x="397" y="151" text-anchor="middle" class="edge-label">1 : N</text>
+<path d="M 40 430 L 20 430 L 20 295 L 40 295" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+<line x1="195" y1="596" x2="195" y2="625" stroke="#475569" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+<path d="M 640 465 L 640 442" fill="none" stroke="#0D9488" stroke-width="2" marker-end="url(#arrow-green)"/>
+<text x="665" y="458" class="edge-label">1 : N</text>
+<line x1="840" y1="160" x2="930" y2="160" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-orange)"/>
+<text x="885" y="151" text-anchor="middle" class="edge-label">1 : N</text>
+<path d="M 840 370 L 930 370" fill="none" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="885" y="361" text-anchor="middle" class="edge-label">1 : N</text>
+<path d="M 840 430 L 885 430 L 885 590 L 930 590" fill="none" stroke="#0F766E" stroke-width="2" marker-end="url(#arrow-green)"/>
+<text x="885" y="510" text-anchor="middle" class="edge-label">1 : 0..1</text>
+<path d="M 355 700 L 930 700" fill="none" stroke="#0D9488" stroke-width="2" marker-end="url(#arrow-green)"/>
+<text x="640" y="692" text-anchor="middle" class="edge-label">1 : N (executes)</text>
+<rect x="440" y="575" width="400" height="150" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+<text x="458" y="600" class="h2">Term 1 vs Term 2 Schema Strategy</text>
+<text x="458" y="624" class="body">• Term 1 (Dec 20): account_status defaults to ACTIVE; staff demo</text>
+<text x="458" y="644" class="body">  accounts are provisioned cleanly (Citizen public signup only).</text>
+<text x="458" y="664" class="body">• Term 2 (Approval Flow): companies + account_status enable</text>
+<text x="458" y="684" class="body">  in-app Operator company signup, Admin approval, &amp; Crew join.</text>
+<text x="458" y="704" class="body">• 3-Role Link: users.team_id + assignments.note + history.note.</text>
 </svg>
