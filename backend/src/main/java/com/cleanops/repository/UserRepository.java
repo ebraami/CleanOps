@@ -9,9 +9,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface UserRepository extends JpaRepository<User, UUID> {
 
-    boolean existsByFirebaseUid(String firebaseUid);
-
     boolean existsByEmail(String email);
 
-    Optional<User> findByFirebaseUid(String firebaseUid);
+    Optional<User> findByEmail(String email);
 }

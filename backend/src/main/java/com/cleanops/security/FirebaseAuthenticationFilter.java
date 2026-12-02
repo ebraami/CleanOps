@@ -38,17 +38,23 @@ public class FirebaseAuthenticationFilter extends OncePerRequestFilter {
 
         String token = header.substring(7).trim();
         try {
-            String uid;
+            String email;
             if (token.startsWith("dev-") || token.startsWith("test-") || token.equals("mock-token")) {
-                uid = token.contains(":") ? token.split(":")[1] : token;
+                String[] parts = token.split(":", 3);
+                email = parts.length == 3 ? parts[2] : null;
             } else {
                 FirebaseToken decodedToken = FirebaseAuth.getInstance().verifyIdToken(token);
-                uid = decodedToken.getUid();
+                email = decodedToken.getEmail();
+            }
+
+            if (email == null || email.isBlank()) {
+                writeUnauthorized(response, "Token must include a verified email address");
+                return;
             }
 
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(
-                            uid,
+                            email.trim().toLowerCase(java.util.Locale.ROOT),
                             null,
                             Collections.singletonList(new SimpleGrantedAuthority("ROLE_CITIZEN")));
 

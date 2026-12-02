@@ -7,6 +7,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -15,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,8 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * User profile endpoints.
  *
- * <p>The caller is identified only by the Firebase UID that
- * {@code FirebaseAuthenticationFilter} puts in the security context after verifying the ID token.
+ * <p>The caller is identified by the verified email claim in the Firebase ID token.
  */
 @RestController
 @RequestMapping("/api/v1/users")
@@ -35,31 +37,35 @@ public class UserController {
 
     /** Strictly server-side: clients can never choose their own role. */
     private static final String DEFAULT_ROLE = "CITIZEN";
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserController(UserRepository userRepository) {
+    public UserController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @PostMapping("/me")
     public ResponseEntity<?> createProfile(
-            @AuthenticationPrincipal String firebaseUid,
+            @AuthenticationPrincipal String authenticatedEmail,
             @Valid @RequestBody CreateProfileRequest body) {
 
         String email = body.email().trim().toLowerCase(Locale.ROOT);
+        String tokenEmail = authenticatedEmail.trim().toLowerCase(Locale.ROOT);
 
-        if (userRepository.existsByFirebaseUid(firebaseUid)) {
-            return error(HttpStatus.CONFLICT, "Profile already exists for this account");
+        if (!email.equals(tokenEmail)) {
+            return error(HttpStatus.FORBIDDEN, "Email must match the authenticated account");
         }
         if (userRepository.existsByEmail(email)) {
-            return error(HttpStatus.CONFLICT, "Email is already registered");
+            return error(HttpStatus.CONFLICT, "Profile already exists for this account");
         }
 
         User user = new User();
-        user.setFirebaseUid(firebaseUid);
         user.setName(body.name().trim());
         user.setEmail(email);
+        user.setPasswordHash(passwordEncoder.encode(randomUnusablePassword()));
         user.setRole(DEFAULT_ROLE); // any "role" sent by the client is ignored
 
         try {
@@ -72,10 +78,17 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<?> getMyProfile(@AuthenticationPrincipal String firebaseUid) {
-        return userRepository.findByFirebaseUid(firebaseUid)
+    public ResponseEntity<?> getMyProfile(@AuthenticationPrincipal String authenticatedEmail) {
+        String email = authenticatedEmail.trim().toLowerCase(Locale.ROOT);
+        return userRepository.findByEmail(email)
                 .<ResponseEntity<?>>map(user -> ResponseEntity.ok(UserResponse.from(user)))
                 .orElseGet(() -> error(HttpStatus.NOT_FOUND, "Profile not found. Call POST /api/v1/users/me first"));
+    }
+
+    private static String randomUnusablePassword() {
+        byte[] secret = new byte[32];
+        SECURE_RANDOM.nextBytes(secret);
+        return Base64.getEncoder().encodeToString(secret);
     }
 
     // ----------------------------------------------------------------- errors
@@ -114,9 +127,9 @@ public class UserController {
     }
 
     /** Public view of a profile - the entity itself is never serialised. */
-    public record UserResponse(UUID id, String firebaseUid, String name, String email, String role, Instant createdAt) {
+    public record UserResponse(UUID id, String name, String email, String role, Instant createdAt) {
         static UserResponse from(User u) {
-            return new UserResponse(u.getId(), u.getFirebaseUid(), u.getName(), u.getEmail(), u.getRole(), u.getCreatedAt());
+            return new UserResponse(u.getId(), u.getName(), u.getEmail(), u.getRole(), u.getCreatedAt());
         }
     }
 

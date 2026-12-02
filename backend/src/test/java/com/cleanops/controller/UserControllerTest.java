@@ -24,7 +24,7 @@ public class UserControllerTest {
     @Test
     @DisplayName("FLUTTER-01: Create profile returns 201 with strictly hardcoded CITIZEN role")
     public void testCreateProfileSuccess() throws Exception {
-        String testToken = "dev-user:flutter_test_uid_1";
+        String testToken = "dev-user:flutter_test_uid_1:flutter1@cleanops.org";
         String payload = """
             {
                 "name": "Flutter Citizen",
@@ -39,7 +39,7 @@ public class UserControllerTest {
                 .content(payload))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNotEmpty())
-                .andExpect(jsonPath("$.firebaseUid").value("flutter_test_uid_1"))
+                .andExpect(jsonPath("$.firebaseUid").doesNotExist())
                 .andExpect(jsonPath("$.name").value("Flutter Citizen"))
                 .andExpect(jsonPath("$.email").value("flutter1@cleanops.org"))
                 .andExpect(jsonPath("$.role").value("CITIZEN")); // Client-supplied "ADMIN" must be ignored!
@@ -48,7 +48,7 @@ public class UserControllerTest {
     @Test
     @DisplayName("FLUTTER-02: Get my profile returns 200 for existing user")
     public void testGetProfileSuccess() throws Exception {
-        String testToken = "dev-user:flutter_test_uid_2";
+        String testToken = "dev-user:flutter_test_uid_2:jane.flutter@cleanops.org";
         String payload = """
             {
                 "name": "Jane Flutter",
@@ -75,7 +75,7 @@ public class UserControllerTest {
     @Test
     @DisplayName("FLUTTER-03: Duplicate registration returns 409 Conflict")
     public void testDuplicateRegistration() throws Exception {
-        String testToken = "dev-user:flutter_test_uid_3";
+        String testToken = "dev-user:flutter_test_uid_3:dup@cleanops.org";
         String payload = """
             {
                 "name": "Duplicate User",
@@ -102,7 +102,7 @@ public class UserControllerTest {
     @Test
     @DisplayName("FLUTTER-04: Invalid body validation returns 400 Bad Request")
     public void testInvalidBody() throws Exception {
-        String testToken = "dev-user:flutter_test_uid_4";
+        String testToken = "dev-user:flutter_test_uid_4:invalid@cleanops.org";
         String invalidPayload = """
             {
                 "name": "",
@@ -122,7 +122,7 @@ public class UserControllerTest {
     @Test
     @DisplayName("FLUTTER-05: Non-existent profile returns 404 Not Found")
     public void testProfileNotFound() throws Exception {
-        String nonExistentToken = "dev-user:unknown_uid_999";
+        String nonExistentToken = "dev-user:unknown_uid_999:unknown@cleanops.org";
 
         mockMvc.perform(get("/api/v1/users/me")
                 .header("Authorization", "Bearer " + nonExistentToken))
