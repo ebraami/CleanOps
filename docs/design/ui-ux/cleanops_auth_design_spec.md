@@ -2,9 +2,7 @@
 
 Sprint 1 · Source of truth for field keys: `docs/diagrams/FIELD_CONTRACT.md` (Sections 1A, 1B, 1C, 2) and `schema_v1.sql`.
 Flow checked against: `docs/diagrams/onboarding-and-approval-flow.png`.
-Figma file (inspect link): [Graduation Project — page `CleanOps Screens`](https://www.figma.com/design/atuicd34UfzTsjNoH8DxFT/Graduation-Project?node-id=0-1)
-Direct URL: https://www.figma.com/design/atuicd34UfzTsjNoH8DxFT/Graduation-Project?node-id=0-1
-Frames are numbered left to right in the order below.
+Figma file: **Graduation Project** (page `CleanOps Screens`). Frames are numbered left to right in the order below.
 Layer naming convention: every input layer is named `Input/<apiJsonKey>` (for example `Input/companyName`), so Figma Inspect shows the exact API key. Placeholder text layers are named `Placeholder (<apiJsonKey>)`.
 
 ---
