@@ -1,7 +1,7 @@
 """
 Contract tests for POST /api/v1/detect-url (FastAPI AI service, ai/inference/app.py).
 
-Checks, against docs/diagrtest_detect_url_contract.pyams/api-contract-overview.png (section 5):
+Checks, against docs/diagrams/api-contract-overview.png (section 5):
   * JSON field parity: /detect-url returns the same DetectResponse as /detect
   * SSRF protection: localhost / private / link-local / non-http URLs are rejected
     BEFORE any download; Firebase Storage HTTPS URLs are accepted
@@ -111,4 +111,202 @@ def post_url(client, url="https://firebasestorage.googleapis.com/v0/b/x/o/a.png?
 
 
 def key_structure(obj):
-    """Recursive key
+    """Recursive key skeleton so two responses can be compared field-for-field."""
+    if isinstance(obj, dict):
+        return {k: key_structure(v) for k, v in sorted(obj.items())}
+    if isinstance(obj, list):
+        return [key_structure(obj[0])] if obj else []
+    return type(obj).__name__
+
+
+# ==== 1. Field parity ===============================================================
+def test_response_has_all_contract_required_fields():
+    with client_for(THREE_DETS) as c:
+        body = post_url(c).json()
+    assert CONTRACT_REQUIRED[""] <= set(body)
+    assert CONTRACT_REQUIRED["summary"] <= set(body["summary"])
+    assert CONTRACT_REQUIRED["severity"] <= set(body["severity"])
+    assert isinstance(body["detections"], list)
+
+
+def test_response_matches_implemented_schema_exactly():
+    with client_for(THREE_DETS) as c:
+        r = post_url(c)
+    assert r.status_code == 200
+    body = r.json()
+    assert set(body) == EXPECTED_TOP
+    assert set(body["summary"]) == EXPECTED_SUMMARY
+    assert set(body["severity"]) == EXPECTED_SEVERITY
+    assert len(body["detections"]) == 3
+    for d in body["detections"]:
+        assert set(d) == EXPECTED_DETECTION
+        assert set(d["bbox"]) == {"x1", "y1", "x2", "y2"}
+        assert set(d["bbox_normalized"]) == {"x_center", "y_center", "width", "height"}
+
+
+def test_field_types_and_ranges():
+    with client_for(THREE_DETS) as c:
+        body = post_url(c).json()
+    assert isinstance(body["severity"]["score"], float) and 0.0 <= body["severity"]["score"] <= 10.0
+    assert body["severity"]["level"] in LEVELS
+    assert isinstance(body["severity"]["dominant_class"], str)
+    assert 0.0 <= body["summary"]["total_coverage_ratio"] <= 1.0
+    assert body["summary"]["detection_count"] == len(body["detections"]) == 3
+    assert body["image"] == {"width": W, "height": H}
+    assert all(0.0 <= d["confidence"] <= 1.0 for d in body["detections"])
+
+
+def test_detect_url_and_detect_return_identical_structure():
+    """Contract: detect-url returns 'identical DetectResponse JSON' to the multipart /detect."""
+    with client_for(THREE_DETS) as c:
+        r_url = post_url(c)
+        r_file = c.post("/api/v1/detect", files={"file": ("a.png", png_bytes(), "image/png")})
+    assert r_url.status_code == r_file.status_code == 200
+    a, b = r_url.json(), r_file.json()
+    assert key_structure(a) == key_structure(b)
+    a.pop("inference_ms"), b.pop("inference_ms")          # timing is the only value that may differ
+    assert a == b
+
+
+def test_severity_matches_severity_calculator():
+    with client_for(GLASS_DET) as c:
+        body = post_url(c).json()
+    expected = calculate_severity(body["summary"]["total_coverage_ratio"], "glass", 1)
+    assert body["severity"]["score"] == expected["severity_score"]
+    assert body["severity"]["level"] == expected["severity_level"]
+    assert body["severity"]["dominant_class"] == "Glass"
+
+
+# ==== 2. Zero-detection fallback ======================================================
+def test_zero_detections_gives_severity_zero():
+    with client_for(dets=[]) as c:
+        r = post_url(c)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["detections"] == []
+    assert body["summary"]["detection_count"] == 0
+    assert body["summary"]["total_coverage_ratio"] == 0.0
+    assert body["severity"]["score"] == 0
+    assert body["severity"]["level"] == "LOW"
+    assert body["severity"]["dominant_class"] is None
+    assert "no_waste_detected" in body["report_flags"]
+
+
+# ==== 3. SSRF protection ==============================================================
+REJECTED_URLS = [
+    "http://localhost/x.jpg",
+    "http://127.0.0.1/x.jpg",
+    "http://127.0.0.1:8000/health",
+    "http://10.0.0.5/x.jpg",
+    "http://172.16.0.1/x.jpg",
+    "http://192.168.1.10/x.jpg",
+    "http://169.254.169.254/latest/meta-data/",        # cloud metadata endpoint
+    "http://0.0.0.0/x.jpg",
+    "http://[::1]/x.jpg",
+    "http://[::ffff:127.0.0.1]/x.jpg",                  # IPv4-mapped IPv6 loopback
+    "http://2130706433/x.jpg",                          # 127.0.0.1 written as a decimal integer
+    "http://user:pass@firebasestorage.googleapis.com/x.jpg",   # credentials in URL
+    "file:///etc/passwd",
+    "ftp://example.com/x.jpg",
+    "not a url",
+]
+
+
+@pytest.mark.parametrize("url", REJECTED_URLS)
+def test_ssrf_urls_are_rejected_before_any_download(url):
+    fetcher = RecordingFetcher()
+    with client_for(THREE_DETS, fetcher=fetcher) as c:
+        r = post_url(c, url)
+    assert r.status_code == 400, f"{url} was not rejected (status {r.status_code})"
+    assert fetcher.calls == [], f"{url}: the server tried to download it"
+
+
+FIREBASE_URLS = [
+    "https://firebasestorage.googleapis.com/v0/b/cleanops.appspot.com/o/reports%2Fabc.jpg?alt=media&token=t0k3n",
+    "https://storage.googleapis.com/cleanops.appspot.com/reports/abc.jpg",
+    "https://cleanops.firebasestorage.app/reports/abc.jpg",
+]
+
+
+@pytest.mark.parametrize("url", FIREBASE_URLS)
+def test_firebase_https_urls_are_accepted(url, monkeypatch):
+    # Resolve every hostname to a public address so the test needs no network.
+    monkeypatch.setattr(socket, "getaddrinfo",
+                        lambda host, port, *a, **k: [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("142.250.74.46", 443))])
+    fetcher = RecordingFetcher()
+    with client_for(THREE_DETS, fetcher=fetcher) as c:
+        r = post_url(c, url)
+    assert r.status_code == 200
+    assert [call[0] for call in fetcher.calls] == [url]
+
+
+def test_default_fetcher_does_not_follow_redirects(monkeypatch):
+    """A public URL that redirects to http://127.0.0.1/ must not be followed."""
+    seen = {}
+
+    class FakeResp:
+        status_code = 302
+        headers = {"location": "http://127.0.0.1/admin", "content-type": "text/html"}
+        def iter_bytes(self, chunk_size=0):
+            return iter(())
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def fake_stream(method, url, **kwargs):
+        seen.update(kwargs)
+        return FakeResp()
+
+    monkeypatch.setattr(app_module.httpx, "stream", fake_stream)
+    with pytest.raises(ImageDecodeError):
+        app_module.default_url_fetcher("https://example.com/x.jpg", 1024, 5.0)
+    assert seen.get("follow_redirects") is False
+
+
+# ==== 4. Timeout handling ==============================================================
+def test_fetcher_is_called_with_timeout_and_size_limit():
+    fetcher = RecordingFetcher()
+    with client_for(THREE_DETS, fetcher=fetcher) as c:
+        post_url(c)
+    _, max_bytes, timeout_s = fetcher.calls[0]
+    assert timeout_s == 10.0
+    assert max_bytes == 10 * 1024 * 1024
+
+
+def test_remote_timeout_returns_gateway_error_not_500(monkeypatch):
+    def fake_stream(*a, **k):
+        raise app_module.httpx.ReadTimeout("timed out")
+    monkeypatch.setattr(app_module.httpx, "stream", fake_stream)
+    # use the REAL default fetcher so the httpx timeout path is exercised
+    app = create_app(Settings(model_path=Path("fake_model.pt")),
+                     model_loader=lambda p: FakeModel(THREE_DETS))
+    monkeypatch.setattr(socket, "getaddrinfo",
+                        lambda host, port, *a, **k: [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("142.250.74.46", 443))])
+    with TestClient(app) as c:
+        r = post_url(c)
+    assert r.status_code in (502, 504)                    # 502 today; 504 would also be acceptable
+    assert "Timeout" in r.json()["detail"]
+
+
+def test_fetch_error_from_fetcher_is_passed_through():
+    err = ImageDecodeError(502, "Could not fetch image URL: ConnectTimeout")
+    with client_for(THREE_DETS, fetcher=RecordingFetcher(error=err)) as c:
+        r = post_url(c)
+    assert r.status_code == 502 and "ConnectTimeout" in r.json()["detail"]
+
+
+# ==== 5. Other error paths (contract: 400 / 422 / 503) =====================================
+def test_non_image_download_returns_400():
+    with client_for(THREE_DETS, fetcher=RecordingFetcher(data=b"<html>not an image</html>")) as c:
+        assert post_url(c).status_code == 400
+
+
+def test_missing_image_url_returns_422():
+    with client_for(THREE_DETS) as c:
+        assert c.post("/api/v1/detect-url", json={}).status_code == 422
+
+
+def test_model_not_loaded_returns_503():
+    def broken_loader(path):
+        raise FileNotFoundError("no weights")
+    with client_for(loader=broken_loader) as c:
+        assert post_url(c).status_code == 503
