@@ -89,6 +89,11 @@ class AuthControllerTest {
     @MockBean UserRepository userRepository;
     @MockBean CompanyRepository companyRepository;
 
+    @org.junit.jupiter.api.BeforeEach
+    void resetMocks() {
+        org.mockito.Mockito.reset(userRepository, companyRepository);
+    }
+
     // ---------- helpers ----------
 
     /** A real repository gives the saved user an id; the mock must do the same or the token cannot be built. */

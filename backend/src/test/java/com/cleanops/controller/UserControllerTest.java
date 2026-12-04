@@ -1,18 +1,22 @@
 package com.cleanops.controller;
+
+import com.cleanops.model.Company;
+import com.cleanops.model.User;
+import com.cleanops.repository.CompanyRepository;
+import com.cleanops.repository.UserRepository;
 import com.cleanops.security.JwtService;
 import java.util.UUID;
-
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.hamcrest.Matchers.*;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -24,113 +28,91 @@ public class UserControllerTest {
     private MockMvc mockMvc;
     @Autowired
     private JwtService jwtService;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private CompanyRepository companyRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @BeforeEach
+    void cleanDb() {
+        userRepository.deleteAll();
+        companyRepository.deleteAll();
+    }
 
     @Test
-    @DisplayName("FLUTTER-01: Create profile returns 201 with strictly hardcoded CITIZEN role")
-    public void testCreateProfileSuccess() throws Exception {
-        String testToken = jwtService.generateToken(UUID.randomUUID(), "flutter1@cleanops.org", "CITIZEN");
-        String payload = """
-            {
-                "name": "Flutter Citizen",
-                "email": "flutter1@cleanops.org",
-                "role": "ADMIN"
-            }
-            """;
+    @DisplayName("HEALTH-01: GET /health is public and returns UP")
+    public void testHealthEndpoint() throws Exception {
+        mockMvc.perform(get("/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+    }
 
-        mockMvc.perform(post("/api/v1/users/me")
-                .header("Authorization", "Bearer " + testToken)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(payload))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").isNotEmpty())
-                .andExpect(jsonPath("$.firebaseUid").doesNotExist())
+    @Test
+    @DisplayName("ME-01: GET /api/v1/users/me returns 200 with full profile shape for active citizen")
+    public void testGetMeCitizenSuccess() throws Exception {
+        User user = new User();
+        user.setName("Flutter Citizen");
+        user.setEmail("flutter1@cleanops.org");
+        user.setPasswordHash(passwordEncoder.encode("Password123!"));
+        user.setRole("CITIZEN");
+        user.setAccountStatus("ACTIVE");
+        user = userRepository.save(user);
+
+        String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
+
+        mockMvc.perform(get("/api/v1/users/me")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(user.getId().toString()))
                 .andExpect(jsonPath("$.name").value("Flutter Citizen"))
                 .andExpect(jsonPath("$.email").value("flutter1@cleanops.org"))
-                .andExpect(jsonPath("$.role").value("CITIZEN")); // Client-supplied "ADMIN" must be ignored!
+                .andExpect(jsonPath("$.role").value("CITIZEN"))
+                .andExpect(jsonPath("$.accountStatus").value("ACTIVE"))
+                .andExpect(jsonPath("$.companyId").value(nullValue()))
+                .andExpect(jsonPath("$.teamId").value(nullValue()));
     }
 
     @Test
-    @DisplayName("FLUTTER-02: Get my profile returns 200 for existing user")
-    public void testGetProfileSuccess() throws Exception {
-        String testToken = jwtService.generateToken(UUID.randomUUID(), "jane.flutter@cleanops.org", "CITIZEN");
-        String payload = """
-            {
-                "name": "Jane Flutter",
-                "email": "jane.flutter@cleanops.org"
-            }
-            """;
+    @DisplayName("ME-02: GET /api/v1/users/me includes companyId for operator user")
+    public void testGetMeOperatorWithCompany() throws Exception {
+        Company company = new Company();
+        company.setName("EcoClean Co");
+        company.setServiceArea("Cairo");
+        company.setInviteCode("ECO12345");
+        company.setStatus("APPROVED");
+        company = companyRepository.save(company);
 
-        // 1. Create profile
-        mockMvc.perform(post("/api/v1/users/me")
-                .header("Authorization", "Bearer " + testToken)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(payload))
-                .andExpect(status().isCreated());
+        User operator = new User();
+        operator.setName("Ops Manager");
+        operator.setEmail("ops@cleanops.org");
+        operator.setPasswordHash(passwordEncoder.encode("Password123!"));
+        operator.setRole("OPERATOR");
+        operator.setAccountStatus("ACTIVE");
+        operator.setCompany(company);
+        operator = userRepository.save(operator);
 
-        // 2. Retrieve profile
+        String token = jwtService.generateToken(operator.getId(), operator.getEmail(), operator.getRole());
+
         mockMvc.perform(get("/api/v1/users/me")
-                .header("Authorization", "Bearer " + testToken))
+                .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Jane Flutter"))
-                .andExpect(jsonPath("$.email").value("jane.flutter@cleanops.org"))
-                .andExpect(jsonPath("$.role").value("CITIZEN"));
+                .andExpect(jsonPath("$.role").value("OPERATOR"))
+                .andExpect(jsonPath("$.companyId").value(company.getId()))
+                .andExpect(jsonPath("$.teamId").value(nullValue()));
     }
 
     @Test
-    @DisplayName("FLUTTER-03: Duplicate registration returns 409 Conflict")
-    public void testDuplicateRegistration() throws Exception {
-        String testToken = jwtService.generateToken(UUID.randomUUID(), "dup@cleanops.org", "CITIZEN");
-        String payload = """
-            {
-                "name": "Duplicate User",
-                "email": "dup@cleanops.org"
-            }
-            """;
-
-        // First creation -> 201
-        mockMvc.perform(post("/api/v1/users/me")
-                .header("Authorization", "Bearer " + testToken)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(payload))
-                .andExpect(status().isCreated());
-
-        // Second creation with same uid -> 409
-        mockMvc.perform(post("/api/v1/users/me")
-                .header("Authorization", "Bearer " + testToken)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(payload))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("Profile already exists for this account"));
-    }
-
-    @Test
-    @DisplayName("FLUTTER-04: Invalid body validation returns 400 Bad Request")
-    public void testInvalidBody() throws Exception {
-        String testToken = jwtService.generateToken(UUID.randomUUID(), "invalid@cleanops.org", "CITIZEN");
-        String invalidPayload = """
-            {
-                "name": "",
-                "email": "not-an-email"
-            }
-            """;
-
-        mockMvc.perform(post("/api/v1/users/me")
-                .header("Authorization", "Bearer " + testToken)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(invalidPayload))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.message").isNotEmpty());
-    }
-
-    @Test
-    @DisplayName("FLUTTER-05: Non-existent profile returns 404 Not Found")
-    public void testProfileNotFound() throws Exception {
-        String nonExistentToken = jwtService.generateToken(UUID.randomUUID(), "unknown@cleanops.org", "CITIZEN");
+    @DisplayName("ME-03: GET /api/v1/users/me returns 401 when user no longer exists")
+    public void testGetMeUserNotFound() throws Exception {
+        String token = jwtService.generateToken(UUID.randomUUID(), "unknown@cleanops.org", "CITIZEN");
 
         mockMvc.perform(get("/api/v1/users/me")
-                .header("Authorization", "Bearer " + nonExistentToken))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404));
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.error").value("Unauthorized"))
+                .andExpect(jsonPath("$.message").value("User no longer exists"));
     }
 }
