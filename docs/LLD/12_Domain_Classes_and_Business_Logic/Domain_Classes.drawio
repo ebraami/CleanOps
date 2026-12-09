@@ -1,0 +1,235 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-09T21:05:00.000Z" agent="CleanOps" version="24.0.0" type="device">
+  <diagram id="dom-cls" name="UML Domain Classes &amp; Services">
+    <mxGraphModel dx="1550" dy="1250" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cls_User" value="&lt;&lt;Entity&gt;&gt;&lt;br/&gt;&lt;b&gt;User&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#0f766e;fontColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="420" y="40" width="290" height="268" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_User_attrs" value="- id: UUID&lt;br/&gt;- fullName: String&lt;br/&gt;- email: String&lt;br/&gt;- passwordHash: String?&lt;br/&gt;- authProvider: AuthProvider&lt;br/&gt;- googleId: String?&lt;br/&gt;- phone: String?&lt;br/&gt;- role: UserRole&lt;br/&gt;- accountStatus: AccountStatus&lt;br/&gt;- approvedAt: Instant?" style="text;strokeColor=#cbd5e1;fillColor=#f0fdfa;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0f172a;" vertex="1" parent="cls_User">
+          <mxGeometry y="38" width="290" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_User_meths" value="+ approveStaff(now: Instant): void&lt;br/&gt;+ softDeleteAnonymize(): void&lt;br/&gt;+ isOperationalActive(): boolean&lt;br/&gt;+ assertCanManageCompany(): void" style="text;strokeColor=#cbd5e1;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1e3a8a;" vertex="1" parent="cls_User">
+          <mxGeometry y="198" width="290" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Application" value="&lt;&lt;Entity&gt;&gt;&lt;br/&gt;&lt;b&gt;Application&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#1e3a8a;fontColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="40" width="295" height="253" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Application_attrs" value="- id: UUID&lt;br/&gt;- companyName: String&lt;br/&gt;- regionName: String&lt;br/&gt;- maxOpsManagers: int&lt;br/&gt;- maxTeamMembers: int&lt;br/&gt;- status: ApplicationStatus&lt;br/&gt;- rejectionReason: String?&lt;br/&gt;- submittedAt: Instant&lt;br/&gt;- reviewedAt: Instant?&lt;br/&gt;- version: Long" style="text;strokeColor=#cbd5e1;fillColor=#eff6ff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0f172a;" vertex="1" parent="cls_Application">
+          <mxGeometry y="38" width="295" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Application_meths" value="+ approve(adminId, now): Company&lt;br/&gt;+ reject(adminId, reason, now): void&lt;br/&gt;+ withdraw(applicantId): void" style="text;strokeColor=#cbd5e1;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1e3a8a;" vertex="1" parent="cls_Application">
+          <mxGeometry y="198" width="295" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Company" value="&lt;&lt;Entity&gt;&gt;&lt;br/&gt;&lt;b&gt;Company&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#1e3a8a;fontColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="410" width="295" height="223" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Company_attrs" value="- id: UUID&lt;br/&gt;- name: String&lt;br/&gt;- regionName: String&lt;br/&gt;- inviteCode: String&lt;br/&gt;- maxOpsManagers: int&lt;br/&gt;- maxTeamMembers: int&lt;br/&gt;- active: boolean&lt;br/&gt;- version: Long" style="text;strokeColor=#cbd5e1;fillColor=#eff6ff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0f172a;" vertex="1" parent="cls_Company">
+          <mxGeometry y="38" width="295" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Company_meths" value="+ regenerateInviteCode(code): void&lt;br/&gt;+ updateCapacities(maxOps, maxTm, usedOps, usedTm)&lt;br/&gt;+ hasFreeCapacity(role, used): boolean" style="text;strokeColor=#cbd5e1;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1e3a8a;" vertex="1" parent="cls_Company">
+          <mxGeometry y="168" width="295" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Team" value="&lt;&lt;Entity&gt;&gt;&lt;br/&gt;&lt;b&gt;Team&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#1e3a8a;fontColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="805" y="40" width="275" height="163" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Team_attrs" value="- id: UUID&lt;br/&gt;- name: String&lt;br/&gt;- maxMembers: Integer?&lt;br/&gt;- active: boolean&lt;br/&gt;- createdAt: Instant" style="text;strokeColor=#cbd5e1;fillColor=#eff6ff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0f172a;" vertex="1" parent="cls_Team">
+          <mxGeometry y="38" width="275" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Team_meths" value="+ activate(activeMemberCount): void&lt;br/&gt;+ canAcceptCleaner(currCount): boolean" style="text;strokeColor=#cbd5e1;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1e3a8a;" vertex="1" parent="cls_Team">
+          <mxGeometry y="123" width="275" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Area" value="&lt;&lt;Entity&gt;&gt;&lt;br/&gt;&lt;b&gt;Area&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#1e3a8a;fontColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="40" width="300" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Area_attrs" value="- id: UUID&lt;br/&gt;- name: String&lt;br/&gt;- zoneCode: String?&lt;br/&gt;- centerLatitude: double&lt;br/&gt;- centerLongitude: double&lt;br/&gt;- coverageRadiusKm: BigDecimal&lt;br/&gt;- active: boolean" style="text;strokeColor=#cbd5e1;fillColor=#eff6ff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0f172a;" vertex="1" parent="cls_Area">
+          <mxGeometry y="38" width="300" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Area_meths" value="+ distanceKmTo(lat, lon): double&lt;br/&gt;+ coversCoordinate(lat, lon): boolean&lt;br/&gt;+ activate(pairedTeamActive): void" style="text;strokeColor=#cbd5e1;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1e3a8a;" vertex="1" parent="cls_Area">
+          <mxGeometry y="153" width="300" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Location" value="&lt;&lt;Entity&gt;&gt;&lt;br/&gt;&lt;b&gt;Location&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#0369a1;fontColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="360" width="300" height="133" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Location_attrs" value="- id: UUID&lt;br/&gt;- latitude: double&lt;br/&gt;- longitude: double&lt;br/&gt;- addressText: String?" style="text;strokeColor=#cbd5e1;fillColor=#f0f9ff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0f172a;" vertex="1" parent="cls_Location">
+          <mxGeometry y="38" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Location_meths" value="+ rerouteToArea(area: Area): void" style="text;strokeColor=#cbd5e1;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1e3a8a;" vertex="1" parent="cls_Location">
+          <mxGeometry y="108" width="300" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Category" value="&lt;&lt;Entity&gt;&gt;&lt;br/&gt;&lt;b&gt;Category&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#4338ca;fontColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="740" width="250" height="133" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Category_attrs" value="- id: UUID&lt;br/&gt;- name: String&lt;br/&gt;- description: String?&lt;br/&gt;- active: boolean" style="text;strokeColor=#cbd5e1;fillColor=#eef2ff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0f172a;" vertex="1" parent="cls_Category">
+          <mxGeometry y="38" width="250" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Category_meths" value="+ deactivate(): void" style="text;strokeColor=#cbd5e1;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1e3a8a;" vertex="1" parent="cls_Category">
+          <mxGeometry y="108" width="250" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Image" value="&lt;&lt;Entity&gt;&gt;&lt;br/&gt;&lt;b&gt;Image&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#0369a1;fontColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="320" y="740" width="260" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Image_attrs" value="- id: UUID&lt;br/&gt;- photoUrl: String&lt;br/&gt;- uploadedAt: Instant" style="text;strokeColor=#cbd5e1;fillColor=#f0f9ff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0f172a;" vertex="1" parent="cls_Image">
+          <mxGeometry y="38" width="260" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Image_meths" value="+ replaceUrl(newUrl, now): void" style="text;strokeColor=#cbd5e1;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1e3a8a;" vertex="1" parent="cls_Image">
+          <mxGeometry y="93" width="260" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Report" value="&lt;&lt;Entity&gt;&gt;&lt;br/&gt;&lt;b&gt;Report&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#b91c1c;fontColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="640" y="380" width="330" height="268" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Report_attrs" value="- id: UUID&lt;br/&gt;- description: String?&lt;br/&gt;- status: ReportStatus&lt;br/&gt;- severityScore: BigDecimal?&lt;br/&gt;- severityLevel: SeverityLevel?&lt;br/&gt;- priority: Priority?&lt;br/&gt;- createdAt: Instant&lt;br/&gt;- resolvedAt: Instant?&lt;br/&gt;- version: Long" style="text;strokeColor=#cbd5e1;fillColor=#fef2f2;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0f172a;" vertex="1" parent="cls_Report">
+          <mxGeometry y="38" width="330" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Report_meths" value="+ applyAiResult(cat, score, lvl, prio)&lt;br/&gt;+ markPendingAi(): void&lt;br/&gt;+ revertAfterAssignmentCancel(): void&lt;br/&gt;+ transitionTo(next: ReportStatus)&lt;br/&gt;+ reopenByCitizen(citizenId): void" style="text;strokeColor=#cbd5e1;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1e3a8a;" vertex="1" parent="cls_Report">
+          <mxGeometry y="183" width="330" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Assignment" value="&lt;&lt;Entity&gt;&gt;&lt;br/&gt;&lt;b&gt;Assignment&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#7c2d12;fontColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="565" width="300" height="223" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Assignment_attrs" value="- id: UUID&lt;br/&gt;- status: AssignmentStatus&lt;br/&gt;- instructions: String?&lt;br/&gt;- assignedAt: Instant&lt;br/&gt;- startedAt: Instant?&lt;br/&gt;- completedAt: Instant?&lt;br/&gt;- version: Long" style="text;strokeColor=#cbd5e1;fillColor=#fff7ed;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0f172a;" vertex="1" parent="cls_Assignment">
+          <mxGeometry y="38" width="300" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Assignment_meths" value="+ startWork(memberId, now): void&lt;br/&gt;+ submitProof(): void&lt;br/&gt;+ complete(now): void&lt;br/&gt;+ cancel(): void" style="text;strokeColor=#cbd5e1;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1e3a8a;" vertex="1" parent="cls_Assignment">
+          <mxGeometry y="153" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Proof" value="&lt;&lt;Entity&gt;&gt;&lt;br/&gt;&lt;b&gt;Proof&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#7c2d12;fontColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="650" y="745" width="310" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Proof_attrs" value="- id: UUID&lt;br/&gt;- photoUrl: String&lt;br/&gt;- completionNotes: String?&lt;br/&gt;- reviewStatus: ProofReviewStatus&lt;br/&gt;- reviewNotes: String?&lt;br/&gt;- submittedAt: Instant&lt;br/&gt;- reviewedAt: Instant?" style="text;strokeColor=#cbd5e1;fillColor=#fff7ed;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0f172a;" vertex="1" parent="cls_Proof">
+          <mxGeometry y="38" width="310" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Proof_meths" value="+ approve(opsMgrId, notes, now): void&lt;br/&gt;+ reject(opsMgrId, reason, now): void&lt;br/&gt;+ toCitizenSafeView(): CitizenProofView" style="text;strokeColor=#cbd5e1;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1e3a8a;" vertex="1" parent="cls_Proof">
+          <mxGeometry y="153" width="310" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Ticket" value="&lt;&lt;Entity&gt;&gt;&lt;br/&gt;&lt;b&gt;Ticket&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#7c2d12;fontColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="935" width="315" height="238" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Ticket_attrs" value="- id: UUID&lt;br/&gt;- ticketType: TicketType&lt;br/&gt;- subject: String&lt;br/&gt;- description: String&lt;br/&gt;- status: TicketStatus&lt;br/&gt;- resolutionNote: String?&lt;br/&gt;- createdAt: Instant&lt;br/&gt;- resolvedAt: Instant?" style="text;strokeColor=#cbd5e1;fillColor=#fff7ed;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0f172a;" vertex="1" parent="cls_Ticket">
+          <mxGeometry y="38" width="315" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Ticket_meths" value="+ claimReview(reviewerId): void&lt;br/&gt;+ escalateReportIssue(): void&lt;br/&gt;+ resolve(reviewerId, note, now): void&lt;br/&gt;+ confirmOrRejectByCreator(ok): void" style="text;strokeColor=#cbd5e1;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1e3a8a;" vertex="1" parent="cls_Ticket">
+          <mxGeometry y="168" width="315" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Services" value="&lt;&lt;Domain Services&gt;&gt;&lt;br/&gt;&lt;b&gt;Core Business Logic Services&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#334155;fontColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="880" width="410" height="223" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Services_attrs" value="GeoRoutingService: Haversine + active Area filter&lt;br/&gt;DispatchService: Cancel + 2nd-optimal re-routing&lt;br/&gt;OnboardingCapacityService: Lock + (ACTIVE+PENDING) check&lt;br/&gt;TeamAreaLifecycleService: Setup activation guard (&amp;gt;=1 cleaner)&lt;br/&gt;ReportLifecycleService: Sync AI + safe async backfill&lt;br/&gt;ProofService: Atomic Proof + Assignment + Report sync&lt;br/&gt;UserAnonymizationService: Soft-delete PII scrubber" style="text;strokeColor=#cbd5e1;fillColor=#f8fafc;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0f172a;" vertex="1" parent="cls_Services">
+          <mxGeometry y="38" width="410" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Services_meths" value="+ findOptimalArea(lat, lon, addr, excludedTeams): Area&lt;br/&gt;+ cancelAndReroute(assignmentId, opsId): Report&lt;br/&gt;+ registerWithInviteCode(req): User&lt;br/&gt;+ reviewProof(proofId, opsId, decision, notes): Proof" style="text;strokeColor=#cbd5e1;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#1e3a8a;" vertex="1" parent="cls_Services">
+          <mxGeometry y="153" width="410" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Enums" value="&lt;&lt;Enumerations (11 Domain State &amp; Role Enums)&gt;&gt;&lt;br/&gt;&lt;b&gt;Domain Enum Catalog&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#475569;fontColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="385" y="955" width="610" height="168" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_Enums_attrs" value="UserRole: CITIZEN | COMPANY_MANAGER | OPERATIONS_MANAGER | TEAM_MEMBER | PLATFORM_ADMIN&lt;br/&gt;AccountStatus: PENDING_APPROVAL | ACTIVE | REJECTED | SUSPENDED | DELETED&lt;br/&gt;AuthProvider: LOCAL | GOOGLE     |  ApplicationStatus: PENDING | APPROVED | REJECTED | WITHDRAWN&lt;br/&gt;ReportStatus: SUBMITTED | ANALYZED | PENDING_AI | ASSIGNED | IN_PROGRESS | PENDING_REVIEW | RESOLVED | REOPENED | CANCELLED&lt;br/&gt;SeverityLevel: LOW | MEDIUM | HIGH | CRITICAL   |  Priority: LOW | NORMAL | HIGH | URGENT&lt;br/&gt;AssignmentStatus: ASSIGNED | IN_PROGRESS | PENDING_REVIEW | COMPLETED | CANCELLED&lt;br/&gt;ProofReviewStatus: PENDING | APPROVED | REJECTED | TicketType: REPORT_ISSUE | GENERAL_APP_FEEDBACK&lt;br/&gt;TicketStatus: OPEN | IN_REVIEW | ESCALATED | RESOLVED | CLOSED | CANCELLED" style="text;strokeColor=#cbd5e1;fillColor=#f8fafc;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=9.5;fontColor=#0f172a;" vertex="1" parent="cls_Enums">
+          <mxGeometry y="38" width="610" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="d_usr_app" value="1 sends 0..*" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;endArrow=none;dashed=0;exitX=0.0;exitY=0.3;entryX=1.0;entryY=0.25;strokeColor=#1e293b;strokeWidth=1.3;fontSize=9.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_User" target="cls_Application">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d_usr_cmp" value="1 manages 0..1" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;endArrow=none;dashed=0;exitX=0.0;exitY=0.72;entryX=1.0;entryY=0.35;strokeColor=#1e293b;strokeWidth=1.3;fontSize=9.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_User" target="cls_Company">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="365" y="255" />
+              <mxPoint x="365" y="505" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_app_cmp" value="1 creates 0..1" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;endArrow=none;dashed=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;strokeColor=#1e293b;strokeWidth=1.3;fontSize=9.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_Application" target="cls_Company">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d_cmp_tm" value="1 owns 0..*" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;endArrow=none;dashed=0;exitX=1.0;exitY=0.15;entryX=0.0;entryY=0.55;strokeColor=#1e293b;strokeWidth=1.3;fontSize=9.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_Company" target="cls_Team">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="375" y="450" />
+              <mxPoint x="375" y="345" />
+              <mxPoint x="765" y="345" />
+              <mxPoint x="765" y="145" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_tm_ar" value="1 serves 1" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;endArrow=none;dashed=0;exitX=1.0;exitY=0.35;entryX=0.0;entryY=0.25;strokeColor=#1e293b;strokeWidth=1.3;fontSize=9.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_Team" target="cls_Area">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d_ar_loc" value="1 contains 0..*" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;endArrow=none;dashed=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;strokeColor=#1e293b;strokeWidth=1.3;fontSize=9.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_Area" target="cls_Location">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d_loc_rep" value="1 located at 1" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;endArrow=none;dashed=0;exitX=0.0;exitY=0.65;entryX=1.0;entryY=0.28;strokeColor=#1e293b;strokeWidth=1.3;fontSize=9.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_Location" target="cls_Report">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d_usr_rep" value="1 makes 0..*" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;endArrow=none;dashed=0;exitX=0.65;exitY=1.0;entryX=0.15;entryY=0.0;strokeColor=#1e293b;strokeWidth=1.3;fontSize=9.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_User" target="cls_Report">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="610" y="360" />
+              <mxPoint x="690" y="360" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_img_rep" value="1 contains 1" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;endArrow=none;dashed=0;exitX=1.0;exitY=0.45;entryX=0.0;entryY=0.85;strokeColor=#1e293b;strokeWidth=1.3;fontSize=9.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_Image" target="cls_Report">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="605" y="800" />
+              <mxPoint x="605" y="650" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_cat_rep" value="0..1 classifies 0..*" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;endArrow=none;dashed=0;exitX=0.85;exitY=0.0;entryX=0.0;entryY=0.75;strokeColor=#1e293b;strokeWidth=1.3;fontSize=9.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_Category" target="cls_Report">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="245" y="705" />
+              <mxPoint x="615" y="705" />
+              <mxPoint x="615" y="620" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_rep_asg" value="1 assigns 0..*" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;endArrow=none;dashed=0;exitX=1.0;exitY=0.68;entryX=0.0;entryY=0.3;strokeColor=#1e293b;strokeWidth=1.3;fontSize=9.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_Report" target="cls_Assignment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d_tm_asg" value="1 assigned to 0..*" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;endArrow=none;dashed=0;exitX=0.85;exitY=1.0;entryX=0.25;entryY=0.0;strokeColor=#1e293b;strokeWidth=1.3;fontSize=9.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_Team" target="cls_Assignment">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1040" y="520" />
+              <mxPoint x="1225" y="520" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_asg_prf" value="1 produces 0..*" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;endArrow=none;dashed=0;exitX=0.0;exitY=0.75;entryX=1.0;entryY=0.4;strokeColor=#1e293b;strokeWidth=1.3;fontSize=9.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_Assignment" target="cls_Proof">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1005" y="735" />
+              <mxPoint x="1005" y="830" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_rep_prf" value="1 has 0..*" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;endArrow=none;dashed=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;strokeColor=#1e293b;strokeWidth=1.3;fontSize=9.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_Report" target="cls_Proof">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d_tkt_rep" value="0..* refers 0..1" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;endArrow=none;dashed=0;exitX=0.35;exitY=0.0;entryX=0.15;entryY=1.0;strokeColor=#1e293b;strokeWidth=1.3;fontSize=9.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_Ticket" target="cls_Report">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="140" y="895" />
+              <mxPoint x="620" y="895" />
+              <mxPoint x="620" y="715" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_svc_rep" value="&lt;&lt;manage&gt;&gt;" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;endArrow=open;dashed=1;exitX=0.0;exitY=0.25;entryX=0.85;entryY=1.0;strokeColor=#475569;strokeWidth=1.3;fontSize=9.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_Services" target="cls_Report">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1005" y="935" />
+              <mxPoint x="1005" y="705" />
+              <mxPoint x="920" y="705" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_svc_asg" value="&lt;&lt;re-route&gt;&gt;" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;endArrow=open;dashed=1;exitX=0.7;exitY=0.0;entryX=0.65;entryY=1.0;strokeColor=#475569;strokeWidth=1.3;fontSize=9.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_Services" target="cls_Assignment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

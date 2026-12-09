@@ -1,0 +1,300 @@
+openapi: 3.1.0
+info:
+  title: CleanOps Core REST API Contract
+  version: 1.0.0
+  description: >
+    LLD Step 14 Contract served by Java Spring Boot Modular Monolith to CleanOps Mobile App
+    (4 Operational Roles) and CleanOps Admin Web App (Platform Admin). Uses stateless JWT Bearer auth,
+    RFC 7807 ProblemDetail errors, and OWASP AC-01..AC-20 access guards.
+servers:
+  - url: https://api.cleanops.example.com/api/v1
+    description: Hosted Production-Style Backend (ADR-006)
+  - url: http://localhost:8080/api/v1
+    description: Local Pre-Push Development Server
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Stateless signed JWT carrying {sub, role, accountStatus, companyId, teamId, exp}
+  schemas:
+    ProblemDetail:
+      type: object
+      required: [type, title, status, detail, instance, code, timestamp]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code: { type: string, example: "CAPACITY_EXCEEDED" }
+        timestamp: { type: string, format: date-time }
+        fieldErrors:
+          type: object
+          additionalProperties: { type: string }
+    AuthResponse:
+      type: object
+      required: [accessToken, tokenType, expiresInSeconds, user]
+      properties:
+        accessToken: { type: string }
+        tokenType: { type: string, enum: [Bearer] }
+        expiresInSeconds: { type: integer }
+        user: { $ref: "#/components/schemas/UserProfile" }
+    UserProfile:
+      type: object
+      required: [id, fullName, email, authProvider, role, accountStatus]
+      properties:
+        id: { type: string, format: uuid }
+        fullName: { type: string }
+        email: { type: string, format: email }
+        phone: { type: ["string", "null"] }
+        authProvider: { type: string, enum: [LOCAL, GOOGLE] }
+        role: { type: string, enum: [CITIZEN, COMPANY_MANAGER, OPERATIONS_MANAGER, TEAM_MEMBER, PLATFORM_ADMIN] }
+        accountStatus: { type: string, enum: [PENDING_APPROVAL, ACTIVE, REJECTED, SUSPENDED, DELETED] }
+        companyId: { type: ["string", "null"], format: uuid }
+        teamId: { type: ["string", "null"], format: uuid }
+        approvedAt: { type: ["string", "null"], format: date-time }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8, maxLength: 128 }
+    GoogleAuthRequest:
+      type: object
+      required: [idToken]
+      properties:
+        idToken: { type: string, minLength: 20 }
+    CitizenRegisterRequest:
+      type: object
+      required: [fullName, email, password]
+      properties:
+        fullName: { type: string, minLength: 2, maxLength: 150 }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8, maxLength: 128 }
+        phone: { type: ["string", "null"], maxLength: 30 }
+    StaffRegisterRequest:
+      type: object
+      required: [inviteCode, targetRole, fullName, email, password]
+      properties:
+        inviteCode: { type: string, minLength: 4, maxLength: 32 }
+        targetRole: { type: string, enum: [OPERATIONS_MANAGER, TEAM_MEMBER] }
+        fullName: { type: string, minLength: 2, maxLength: 150 }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8, maxLength: 128 }
+        phone: { type: ["string", "null"], maxLength: 30 }
+    CompanyApplicationRequest:
+      type: object
+      required: [fullName, email, password, companyName, regionName, contactEmail, maxOpsManagers, maxTeamMembers]
+      properties:
+        fullName: { type: string }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+        phone: { type: ["string", "null"] }
+        companyName: { type: string, maxLength: 180 }
+        regionName: { type: string, maxLength: 120 }
+        headquartersAddress: { type: ["string", "null"], maxLength: 255 }
+        description: { type: ["string", "null"] }
+        registrationNo: { type: ["string", "null"], maxLength: 100 }
+        contactEmail: { type: string, format: email }
+        contactPhone: { type: ["string", "null"], maxLength: 30 }
+        maxOpsManagers: { type: integer, minimum: 1 }
+        maxTeamMembers: { type: integer, minimum: 1 }
+    CreateReportRequest:
+      type: object
+      required: [latitude, longitude, photoUrl]
+      properties:
+        latitude: { type: number, minimum: -90, maximum: 90 }
+        longitude: { type: number, minimum: -180, maximum: 180 }
+        addressText: { type: ["string", "null"], maxLength: 255 }
+        photoUrl: { type: string, format: uri }
+        description: { type: ["string", "null"], maxLength: 2000 }
+    ReportResponse:
+      type: object
+      required: [id, status, createdAt, location, beforePhotoUrl]
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [SUBMITTED, ANALYZED, PENDING_AI, ASSIGNED, IN_PROGRESS, PENDING_REVIEW, RESOLVED, REOPENED, CANCELLED] }
+        categoryName: { type: ["string", "null"] }
+        severityScore: { type: ["number", "null"] }
+        severityLevel: { type: ["string", "null"], enum: [LOW, MEDIUM, HIGH, CRITICAL, null] }
+        priority: { type: ["string", "null"], enum: [LOW, NORMAL, HIGH, URGENT, null] }
+        beforePhotoUrl: { type: string, format: uri }
+        description: { type: ["string", "null"] }
+        location:
+          type: object
+          properties:
+            areaId: { type: string, format: uuid }
+            areaName: { type: string }
+            latitude: { type: number }
+            longitude: { type: number }
+            addressText: { type: ["string", "null"] }
+        proofs:
+          type: array
+          items: { $ref: "#/components/schemas/CitizenSafeProofView" }
+        createdAt: { type: string, format: date-time }
+        resolvedAt: { type: ["string", "null"], format: date-time }
+    CitizenSafeProofView:
+      type: object
+      description: Hides submittedBy cleaner PII (fullName/phone) when returned to Citizens (AC-11)
+      properties:
+        id: { type: string, format: uuid }
+        photoUrl: { type: string, format: uri }
+        completionNotes: { type: ["string", "null"] }
+        reviewStatus: { type: string, enum: [PENDING, APPROVED, REJECTED] }
+        reviewedAt: { type: ["string", "null"], format: date-time }
+    CreateTicketRequest:
+      type: object
+      required: [ticketType, subject, description]
+      properties:
+        ticketType: { type: string, enum: [REPORT_ISSUE, GENERAL_APP_FEEDBACK] }
+        reportId: { type: ["string", "null"], format: uuid, description: "Required for REPORT_ISSUE; must be null for GENERAL_APP_FEEDBACK" }
+        subject: { type: string, minLength: 3, maxLength: 200 }
+        description: { type: string, minLength: 5 }
+
+paths:
+  /auth/login:
+    post:
+      summary: Email & Password JWT login across all 5 roles
+      responses:
+        "200": { description: Authenticated, content: { application/json: { schema: { $ref: "#/components/schemas/AuthResponse" } } } }
+        "401": { description: Invalid credentials, content: { application/problem+json: { schema: { $ref: "#/components/schemas/ProblemDetail" } } } }
+        "403": { description: Account DELETED/REJECTED/SUSPENDED or staff PENDING_APPROVAL }
+  /auth/google:
+    post:
+      summary: Google OAuth ID-Token Sign-In / Sign-Up (Citizens only)
+      responses:
+        "200": { description: Authenticated, content: { application/json: { schema: { $ref: "#/components/schemas/AuthResponse" } } } }
+  /auth/register/citizen:
+    post:
+      summary: Citizen self-registration via Email & Password
+      responses:
+        "201": { description: Created & logged in, content: { application/json: { schema: { $ref: "#/components/schemas/AuthResponse" } } } }
+  /auth/invite-code/validate:
+    get:
+      summary: Rate-limited pre-submit validation of Company InviteCode & free capacity
+      parameters:
+        - { in: query, name: code, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Capacity & validity summary }
+        "429": { description: Rate limit exceeded }
+  /auth/register/staff:
+    post:
+      summary: Atomic capacity-locked Ops Manager / Team Member signup via InviteCode
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/StaffRegisterRequest" } } } }
+      responses:
+        "201": { description: Registered as PENDING_APPROVAL }
+        "409": { description: InviteCode capacity full (MaxOpsManagers/MaxTeamMembers reached) }
+  /auth/register/company-application:
+    post:
+      summary: AC-03 Applicant Company Manager submits registration + Company Application
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CompanyApplicationRequest" } } } }
+      responses:
+        "201": { description: Application PENDING + restricted CM JWT }
+
+  /users/me:
+    get: { security: [{ BearerAuth: [] }], summary: "AC-01 Get own profile", responses: { "200": { description: Profile } } }
+    patch: { security: [{ BearerAuth: [] }], summary: "AC-01 Edit own profile", responses: { "200": { description: Updated } } }
+    delete: { security: [{ BearerAuth: [] }], summary: "AC-02 Citizen soft-delete + PII anonymization", responses: { "204": { description: Anonymized } } }
+
+  /storage/upload-grant:
+    post: { security: [{ BearerAuth: [] }], summary: "ADR-004 Issue scoped Firebase Storage upload path & token", responses: { "200": { description: Scoped grant } } }
+
+  /applications/me:
+    get: { security: [{ BearerAuth: [] }], summary: "AC-04 Pending CM views own Application status", responses: { "200": { description: Application DTO } } }
+  /applications/me/withdraw:
+    post: { security: [{ BearerAuth: [] }], summary: "AC-04 Applicant CM withdraws PENDING Application", responses: { "200": { description: Withdrawn } } }
+  /admin/applications:
+    get: { security: [{ BearerAuth: [] }], summary: "AC-05 Admin Web lists Company Applications", responses: { "200": { description: Page of applications } } }
+  /admin/applications/{applicationId}/approve:
+    post: { security: [{ BearerAuth: [] }], summary: "AC-05 Admin approves Application -> creates Company & InviteCode", responses: { "200": { description: Company created } } }
+  /admin/applications/{applicationId}/reject:
+    post: { security: [{ BearerAuth: [] }], summary: "AC-05 Admin rejects Application with mandatory reason", responses: { "200": { description: Rejected } } }
+
+  /companies/me:
+    get: { security: [{ BearerAuth: [] }], summary: "AC-06 Read own Company details", responses: { "200": { description: Company DTO } } }
+    patch: { security: [{ BearerAuth: [] }], summary: "AC-06 CM updates Company Profile & capacities (>= occupied count)", responses: { "200": { description: Updated }, "409": { description: Below occupied staff count } } }
+  /companies/me/invite-code/regenerate:
+    post: { security: [{ BearerAuth: [] }], summary: "AC-06 CM rotates Company InviteCode", responses: { "200": { description: New InviteCode } } }
+  /companies/me/staff:
+    get: { security: [{ BearerAuth: [] }], summary: "AC-07 CM lists staff / Ops reads own Team", responses: { "200": { description: Staff list } } }
+  /companies/me/staff/{userId}/decision:
+    patch: { security: [{ BearerAuth: [] }], summary: "AC-07 CM approves/rejects/assigns staff member", responses: { "200": { description: Staff updated } } }
+  /admin/companies:
+    get: { security: [{ BearerAuth: [] }], summary: "AC-06 Admin Web overview of registered Companies", responses: { "200": { description: Companies list } } }
+
+  /teams:
+    get: { security: [{ BearerAuth: [] }], summary: "AC-08 List Company / own Teams", responses: { "200": { description: Teams } } }
+    post: { security: [{ BearerAuth: [] }], summary: "AC-08 CM creates Team (initially inactive)", responses: { "201": { description: Created } } }
+  /teams/{teamId}:
+    patch: { security: [{ BearerAuth: [] }], summary: "AC-08 CM updates Team metadata or active toggle", responses: { "200": { description: Updated }, "409": { description: Setup invariant violation } } }
+  /teams/{teamId}/activate:
+    post: { security: [{ BearerAuth: [] }], summary: "AC-08 CM activates paired Team+Area (>=1 active cleaner)", responses: { "200": { description: Activated }, "409": { description: Missing cleaner/Area } } }
+  /areas:
+    get: { security: [{ BearerAuth: [] }], summary: "AC-08 List Company / own Areas", responses: { "200": { description: Areas } } }
+    post: { security: [{ BearerAuth: [] }], summary: "AC-08 CM creates Area paired 1:1 with Team", responses: { "201": { description: Created } } }
+  /areas/{areaId}:
+    patch: { security: [{ BearerAuth: [] }], summary: "AC-08 CM updates Area boundaries, center GPS, or radius", responses: { "200": { description: Updated } } }
+
+  /categories:
+    get: { security: [{ BearerAuth: [] }], summary: "AC-09 List active YOLOv8 waste categories", responses: { "200": { description: Categories } } }
+  /admin/categories:
+    post: { security: [{ BearerAuth: [] }], summary: "AC-09 Admin Web creates Category", responses: { "201": { description: Created } } }
+  /admin/categories/{categoryId}:
+    patch: { security: [{ BearerAuth: [] }], summary: "AC-09 Admin Web updates/toggles Category", responses: { "200": { description: Updated } } }
+
+  /reports:
+    post:
+      security: [{ BearerAuth: [] }]
+      summary: "AC-10 Citizen submits waste report (Coverage Check -> DB Save -> Sync YOLOv8)"
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CreateReportRequest" } } } }
+      responses:
+        "201": { description: Saved & routed (ANALYZED or PENDING_AI)", content: { application/json: { schema: { $ref: "#/components/schemas/ReportResponse" } } } }
+        "422": { description: Out of active service coverage ('area / region not served yet') }
+    get: { security: [{ BearerAuth: [] }], summary: "AC-11 Scoped Report listing per role", responses: { "200": { description: Reports page } } }
+  /reports/{reportId}:
+    get: { security: [{ BearerAuth: [] }], summary: "AC-11 View Report + Proofs (BOLA guarded; Cleaner PII masked for Citizens)", responses: { "200": { description: Report detail } } }
+    patch: { security: [{ BearerAuth: [] }], summary: "AC-12 Citizen updates Pre-Assign Report (re-routes/re-runs AI)", responses: { "200": { description: Updated }, "409": { description: Already ASSIGNED } } }
+    delete: { security: [{ BearerAuth: [] }], summary: "AC-12 Citizen cancels Pre-Assign Report", responses: { "200": { description: CANCELLED }, "409": { description: Already ASSIGNED } } }
+  /reports/{reportId}/reopen:
+    post: { security: [{ BearerAuth: [] }], summary: "AC-13 Citizen reopens RESOLVED Report", responses: { "200": { description: REOPENED } } }
+  /reports/{reportId}/retry-ai:
+    post: { security: [{ BearerAuth: [] }], summary: "Ops triggers manual YOLOv8 retry on PENDING_AI report", responses: { "200": { description: Result } } }
+
+  /assignments:
+    post: { security: [{ BearerAuth: [] }], summary: "AC-14 Ops dispatches Area report to own Team", responses: { "201": { description: ASSIGNED } } }
+    get: { security: [{ BearerAuth: [] }], summary: "AC-14 Scoped assignment queue", responses: { "200": { description: Assignments } } }
+  /assignments/{assignmentId}/start:
+    post: { security: [{ BearerAuth: [] }], summary: "AC-15 Team Member marks IN_PROGRESS", responses: { "200": { description: Started } } }
+  /assignments/{assignmentId}/cancel:
+    post: { security: [{ BearerAuth: [] }], summary: "AC-14 Ops cancels Assignment -> reverts Report & re-routes 2nd optimal Team", responses: { "200": { description: Re-routed } } }
+  /assignments/{assignmentId}/proofs:
+    post: { security: [{ BearerAuth: [] }], summary: "AC-16 Team Member submits AFTER cleanup Proof URL", responses: { "201": { description: PENDING_REVIEW } } }
+  /proofs/{proofId}/review:
+    post: { security: [{ BearerAuth: [] }], summary: "AC-17 Ops approves (RESOLVED/COMPLETED) or rejects (rework IN_PROGRESS)", responses: { "200": { description: Reviewed } } }
+
+  /tickets:
+    post:
+      security: [{ BearerAuth: [] }]
+      summary: "AC-18 Create REPORT_ISSUE (-> Company) or GENERAL_APP_FEEDBACK (-> Admin)"
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CreateTicketRequest" } } } }
+      responses: { "201": { description: Ticket OPEN } }
+    get: { security: [{ BearerAuth: [] }], summary: "AC-18/19 Scoped Tickets (Ops REPORT_ISSUE | CM ESCALATED | Admin GENERAL_APP_FEEDBACK)", responses: { "200": { description: Tickets } } }
+  /tickets/{ticketId}:
+    patch: { security: [{ BearerAuth: [] }], summary: "AC-18 Creator edits OPEN Ticket", responses: { "200": { description: Updated } } }
+    delete: { security: [{ BearerAuth: [] }], summary: "AC-18 Creator cancels OPEN Ticket", responses: { "200": { description: CANCELLED } } }
+  /tickets/{ticketId}/claim:
+    post: { security: [{ BearerAuth: [] }], summary: "AC-19 Ops (REPORT_ISSUE) or Admin (GENERAL) moves OPEN -> IN_REVIEW", responses: { "200": { description: IN_REVIEW } } }
+  /tickets/{ticketId}/escalate:
+    post: { security: [{ BearerAuth: [] }], summary: "AC-19 Ops escalates REPORT_ISSUE -> ESCALATED to Company Manager", responses: { "200": { description: ESCALATED } } }
+  /tickets/{ticketId}/resolve:
+    post: { security: [{ BearerAuth: [] }], summary: "AC-19 Ops / Escalated CM / Admin resolves Ticket", responses: { "200": { description: RESOLVED } } }
+  /tickets/{ticketId}/confirm:
+    post: { security: [{ BearerAuth: [] }], summary: "AC-18 Creator confirms (CLOSED) or rejects resolution (IN_REVIEW)", responses: { "200": { description: Updated } } }
+
+  /stats/area: { get: { security: [{ BearerAuth: [] }], summary: "AC-20 Citizen aggregated Area stats (no PII)", responses: { "200": { description: Metrics } } } }
+  /stats/operations: { get: { security: [{ BearerAuth: [] }], summary: "AC-20 Ops Manager Area KPIs", responses: { "200": { description: Metrics } } } }
+  /stats/company: { get: { security: [{ BearerAuth: [] }], summary: "AC-20 Company Manager Company KPIs", responses: { "200": { description: Metrics } } } }
+  /admin/stats/platform: { get: { security: [{ BearerAuth: [] }], summary: "AC-20 Platform Admin global KPIs (Flutter Web)", responses: { "200": { description: Metrics } } } }

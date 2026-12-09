@@ -1,0 +1,110 @@
+# CleanOps LLD Step 15 — Backend Security & Environment Configuration Spec
+# Server-agnostic specification (ADR-006): inject all secrets via environment variables.
+# Aligns with ADR-003 (Stateless 60m JWT + BCrypt), AC-01..AC-20, Step 13 AI Spec, Step 14 OpenAPI.
+
+cleanops:
+  security:
+    jwt:
+      algorithm: HS256 # Or RS256 with asymmetric keypair in hosted prod
+      secret: ${CLEANOPS_JWT_SECRET} # Min 256-bit base64 secret from OS/cloud secret manager; NEVER hardcode
+      issuer: cleanops-core-api
+      access-token-ttl-seconds: 3600 # 60 minutes (ADR-003); expired tokens return HTTP 401
+      clock-skew-seconds: 30
+      claims:
+        - sub           # UUID string of users.user_id
+        - role          # CITIZEN | COMPANY_MANAGER | OPERATIONS_MANAGER | TEAM_MEMBER | PLATFORM_ADMIN
+        - accountStatus # PENDING_APPROVAL | ACTIVE | REJECTED | SUSPENDED | DELETED
+        - companyId     # UUID string or null
+        - teamId        # UUID string or null
+
+    password:
+      encoder: BCrypt
+      strength: 12 # Cost factor 12 (~250-350ms on modern CPU; resistant to offline cracking)
+      min-length: 8
+      max-length: 128
+
+    google-oauth:
+      enabled: true
+      strict-email-verified: true
+      allowed-client-ids:
+        - ${CLEANOPS_GOOGLE_CLIENT_ID_ANDROID}
+        - ${CLEANOPS_GOOGLE_CLIENT_ID_IOS}
+        - ${CLEANOPS_GOOGLE_CLIENT_ID_WEB}
+      allowed-roles:
+        - CITIZEN # Staff & Company Managers MUST use email+password (Company Registration / InviteCode)
+
+    pre-activation-isolation:
+      enabled: true
+      restricted-role: COMPANY_MANAGER
+      restricted-status: PENDING_APPROVAL
+      allowed-endpoints:
+        - "GET /api/v1/users/me"
+        - "PATCH /api/v1/users/me"
+        - "GET /api/v1/applications/me"
+        - "POST /api/v1/applications/me/withdraw"
+
+    rate-limiting:
+      enabled: true
+      backend: caffeine-in-memory # Upgradeable to Redis when scaling horizontally (ADR-005)
+      policies:
+        invite-code-validate:
+          path: "GET /api/v1/auth/invite-code/validate"
+          per-ip-per-minute: 5
+          per-ip-per-hour: 20
+          http-status-on-limit: 429
+          error-code: RATE_LIMIT_EXCEEDED
+        auth-endpoints:
+          paths:
+            - "POST /api/v1/auth/login"
+            - "POST /api/v1/auth/google"
+            - "POST /api/v1/auth/register/**"
+          per-ip-per-minute: 10
+          http-status-on-limit: 429
+          error-code: RATE_LIMIT_EXCEEDED
+
+    ssrf-protection:
+      # Protects Backend -> AI FastAPI (/api/v1/detect-url) against arbitrary URL probing (OWASP API7:2023)
+      allowed-photo-url-schemes:
+        - https
+      allowed-photo-url-hosts:
+        - firebasestorage.googleapis.com
+        - storage.googleapis.com
+        - "${CLEANOPS_FIREBASE_BUCKET_HOST:firebasestorage.googleapis.com}"
+      reject-private-ip-literals: true
+
+    cors:
+      # Flutter Mobile native HTTP clients ignore CORS; strictly scoped for CleanOps Admin Web (Flutter Web)
+      allowed-origins:
+        - ${CLEANOPS_ADMIN_WEB_ORIGIN:https://admin.cleanops.example.com}
+      allowed-origin-patterns-dev-only:
+        - "http://localhost:*"
+        - "http://127.0.0.1:*"
+      allowed-methods: [GET, POST, PATCH, DELETE, OPTIONS]
+      allowed-headers: [Authorization, Content-Type, Accept, X-Request-ID]
+      allow-credentials: false # Bearer header auth only — immune to CSRF cookies
+      max-age-seconds: 3600
+
+    pii-masking:
+      citizen-report-proofs:
+        mask-cleaner-name: true
+        exposed-attribution: "Verified Field Crew" # Cleaner fullName/userId stripped from Citizen ReportResponse
+
+  storage:
+    firebase:
+      project-id: ${CLEANOPS_FIREBASE_PROJECT_ID}
+      bucket: ${CLEANOPS_FIREBASE_STORAGE_BUCKET}
+      service-account-json-path: ${CLEANOPS_FIREBASE_SA_PATH} # Used ONLY for short-lived upload-grant custom token signing
+      upload-grant-ttl-seconds: 900 # 15 minutes
+      max-image-bytes: 10485760     # 10 MB aligned with FastAPI AI & firebase_storage.rules
+
+  ai-integration:
+    base-url: ${CLEANOPS_AI_BASE_URL} # e.g., https://ai.cleanops.example.com (server-agnostic)
+    shared-internal-key-header: X-CleanOps-Internal-Key
+    shared-internal-key: ${CLEANOPS_AI_INTERNAL_KEY:} # Optional defense-in-depth gateway token
+    connect-timeout-ms: 2000
+    read-timeout-ms: 12000
+    max-sync-attempts: 2
+    retry-backoff-ms: 500
+    backfill-cron-fixed-delay-ms: 120000
+    backfill-batch-size: 20
+    backfill-max-age-hours: 24

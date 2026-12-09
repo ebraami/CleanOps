@@ -1,0 +1,62 @@
+rules_version = '2';
+
+// CleanOps LLD Step 15 — Firebase Storage Security Rules (ADR-004)
+// Enforces scoped write-once uploads authorized via backend /api/v1/storage/upload-grant
+// and strict image MIME + 10 MB cap aligned with AI FastAPI (MAX_IMAGE_BYTES = 10485760).
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedInWithGrant() {
+      return request.auth != null
+          && request.auth.token.cleanopsUid != null
+          && request.auth.token.cleanopsStatus == 'ACTIVE';
+    }
+
+    function isAllowedImage() {
+      return request.resource != null
+          && request.resource.size > 0
+          && request.resource.size <= 10 * 1024 * 1024
+          && request.resource.contentType.matches('^image/(jpeg|jpg|png|webp)$');
+    }
+
+    // 1. Citizen Before-Cleanup Report Photos
+    // Path issued by POST /api/v1/storage/upload-grant (purpose = REPORT_BEFORE)
+    match /cleanops/reports/{ownerUid}/{fileName} {
+      // Write-once by the matching CITIZEN principal only; prevents overwrite/tampering
+      allow create: if isSignedInWithGrant()
+          && request.auth.token.cleanopsRole == 'CITIZEN'
+          && request.auth.token.cleanopsUid == ownerUid
+          && request.auth.token.uploadScope == 'REPORT_BEFORE'
+          && resource == null
+          && isAllowedImage();
+
+      allow update, delete: if false; // Immutable once referenced; Report cancel leaves soft/history integrity
+
+      // Readable by authenticated CleanOps clients + backend/AI signed URL resolver
+      allow read: if request.auth != null;
+    }
+
+    // 2. Team Member After-Cleanup Proof Photos
+    // Path issued by POST /api/v1/storage/upload-grant (purpose = ASSIGNMENT_AFTER)
+    match /cleanops/proofs/{assignmentId}/{fileName} {
+      // Write-once by ACTIVE TEAM_MEMBER bound to the target assignmentId in custom grant claims
+      allow create: if isSignedInWithGrant()
+          && request.auth.token.cleanopsRole == 'TEAM_MEMBER'
+          && request.auth.token.uploadScope == 'ASSIGNMENT_AFTER'
+          && request.auth.token.assignmentId == assignmentId
+          && resource == null
+          && isAllowedImage();
+
+      allow update, delete: if false;
+
+      // Readable only by authenticated CleanOps actors (Citizen sees masked cleaner attribution via API DTO)
+      allow read: if request.auth != null;
+    }
+
+    // Deny all other bucket paths by default (Principle of Least Privilege)
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

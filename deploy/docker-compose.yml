@@ -1,4 +1,4 @@
-# CleanOps - local multi-service network: PostgreSQL + Spring Boot backend + FastAPI AI service.
+﻿# CleanOps - local multi-service network: PostgreSQL + Spring Boot backend + FastAPI AI service.
 #
 # Run from the repository root:
 #     docker compose -f deploy/docker-compose.yml up --build
@@ -23,7 +23,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
       # schema_v1.sql runs ONLY on the first start of an empty volume. To re-apply it: docker compose -f deploy/docker-compose.yml down -v
       # TODO: confirm the path of schema_v1.sql (relative to this file); override it with SCHEMA_SQL_PATH in deploy/.env
-      - ${SCHEMA_SQL_PATH:-../docs/diagrams/schema_v1.sql}:/docker-entrypoint-initdb.d/01_schema_v1.sql:ro
+      - ${SCHEMA_SQL_PATH:-../docs/LLD/11_Physical_Database_Design/01_schema.sql}:/docker-entrypoint-initdb.d/01_schema_v1.sql:ro
     ports:
       - "127.0.0.1:5432:5432"
     healthcheck:
@@ -97,3 +97,4 @@ networks:
 
 volumes:
   postgres_data:
+

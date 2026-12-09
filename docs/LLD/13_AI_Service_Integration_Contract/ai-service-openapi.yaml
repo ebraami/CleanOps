@@ -1,0 +1,242 @@
+openapi: 3.1.0
+info:
+  title: CleanOps Waste Detection & Severity Inference Service
+  version: 1.0.0
+  description: >
+    LLD Step 13 Integration Contract between Spring Boot Backend and FastAPI + YOLOv8 AI Service.
+    Matches ai/inference/app.py schemas and ADR-005 synchronous timeout / PENDING_AI fallback behavior.
+servers:
+  - url: https://ai.cleanops.example.internal
+    description: Hosted AI Inference Server (HTTPS REST per Deployment Diagram & ADR-006)
+  - url: http://localhost:8000
+    description: Local pre-push development server
+
+paths:
+  /health:
+    get:
+      summary: Liveness & YOLOv8 model readiness check
+      operationId: getAiHealth
+      tags: [health]
+      responses:
+        "200":
+          description: Model weights loaded and ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "503":
+          description: Service alive but YOLOv8 weights failed to load (degraded)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /api/v1/detect-url:
+    post:
+      summary: Detect waste classes and score severity from Firebase image HTTPS URL
+      operationId: detectWasteByUrl
+      tags: [detection]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DetectUrlRequest"
+            example:
+              image_url: https://firebasestorage.googleapis.com/v0/b/cleanops.appspot.com/o/reports%2Fbefore_1.jpg
+      responses:
+        "200":
+          description: Detection & severity calculation succeeded (includes empty detection no_waste_detected edge case)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DetectResponse"
+        "400":
+          description: Invalid URL syntax, empty body, or unreadable/corrupted image (Non-retryable -> PENDING_AI)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "413":
+          description: Remote image exceeds 10 MB or 50,000,000 pixels (Non-retryable -> PENDING_AI)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "415":
+          description: Remote Content-Type is not an image (Non-retryable -> PENDING_AI)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: Request payload validation error (Non-retryable -> PENDING_AI)
+        "500":
+          description: Internal YOLOv8 inference error (-> PENDING_AI)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "502":
+          description: Failed or timed out downloading remote Firebase URL (Retryable once -> PENDING_AI)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Model weights not loaded / service unavailable (Retryable once -> PENDING_AI)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    DetectUrlRequest:
+      type: object
+      required: [image_url]
+      properties:
+        image_url:
+          type: string
+          minLength: 1
+          format: uri
+          description: HTTP or HTTPS URL of a JPEG, PNG, or WebP street waste image
+
+    ImageInfo:
+      type: object
+      required: [width, height]
+      properties:
+        width:
+          type: integer
+        height:
+          type: integer
+
+    ModelInfo:
+      type: object
+      required: [name, conf_threshold, iou_threshold, max_det, imgsz]
+      properties:
+        name:
+          type: string
+        conf_threshold:
+          type: number
+        iou_threshold:
+          type: number
+        max_det:
+          type: integer
+        imgsz:
+          type: integer
+
+    BBox:
+      type: object
+      required: [x1, y1, x2, y2]
+      properties:
+        x1: { type: number }
+        y1: { type: number }
+        x2: { type: number }
+        y2: { type: number }
+
+    BBoxNormalized:
+      type: object
+      required: [x_center, y_center, width, height]
+      properties:
+        x_center: { type: number }
+        y_center: { type: number }
+        width: { type: number }
+        height: { type: number }
+
+    Detection:
+      type: object
+      required: [id, class_id, class_name, confidence, bbox, bbox_normalized, area_px, coverage_ratio, flags]
+      properties:
+        id: { type: integer }
+        class_id: { type: integer }
+        class_name:
+          type: string
+          enum: ["Plastic", "Paper/Cardboard", "Glass", "Metal", "Organic/Trash"]
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        bbox: { $ref: "#/components/schemas/BBox" }
+        bbox_normalized: { $ref: "#/components/schemas/BBoxNormalized" }
+        area_px: { type: number }
+        coverage_ratio:
+          type: number
+          minimum: 0
+          maximum: 1
+        flags:
+          type: array
+          items:
+            type: string
+            enum: [low_det_conf]
+
+    Summary:
+      type: object
+      required: [detection_count, total_coverage_ratio, class_counts]
+      properties:
+        detection_count: { type: integer }
+        total_coverage_ratio:
+          type: number
+          minimum: 0
+          maximum: 1
+        class_counts:
+          type: object
+          additionalProperties:
+            type: integer
+
+    SeverityInfo:
+      type: object
+      required: [score, level]
+      properties:
+        score:
+          type: number
+          minimum: 0
+          maximum: 10
+        level:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, CRITICAL]
+        dominant_class:
+          type: ["string", "null"]
+          enum: ["Plastic", "Paper/Cardboard", "Glass", "Metal", "Organic/Trash", null]
+        worst_hazard_class:
+          type: ["string", "null"]
+          enum: ["glass", "organic", "metal", "plastic", "paper", null]
+
+    DetectResponse:
+      type: object
+      required: [image, model, detections, summary, severity, report_flags, inference_ms]
+      properties:
+        image: { $ref: "#/components/schemas/ImageInfo" }
+        model: { $ref: "#/components/schemas/ModelInfo" }
+        detections:
+          type: array
+          items: { $ref: "#/components/schemas/Detection" }
+        summary: { $ref: "#/components/schemas/Summary" }
+        severity: { $ref: "#/components/schemas/SeverityInfo" }
+        report_flags:
+          type: array
+          items:
+            type: string
+            enum: [no_waste_detected, dense_scene]
+        inference_ms: { type: number }
+
+    HealthResponse:
+      type: object
+      required: [status, model_loaded, model_file, classes, api_version]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        model_loaded: { type: boolean }
+        model_file: { type: string }
+        classes:
+          type: array
+          items: { type: string }
+        api_version: { type: string }
+        detail: { type: ["string", "null"] }
+
+    ErrorResponse:
+      type: object
+      required: [detail]
+      properties:
+        detail: { type: string }

@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-09T20:20:00.000Z" agent="CleanOps" version="24.0.0" type="device">
+  <diagram id="dep-1" name="Deployment Diagram">
+    <mxGraphModel dx="1350" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="host_box" value="Server Infrastructure (online hosting — vendor deferred per ADR-006)" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;fillColor=#f8fafc;strokeColor=#475569;strokeWidth=1.5;verticalAlign=bottom;align=left;spacingLeft=12;spacingBottom=8;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="710" y="40" width="500" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_db" value="&amp;lt;&amp;lt;processor&amp;gt;&amp;gt;&lt;br&gt;Database Server" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.08;darkOpacity2=0.14;size=14;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=center;spacingTop=6;fontStyle=1;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="815" y="70" width="290" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="art_db" value="&amp;lt;&amp;lt;artifact&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;br&gt;all 12 CleanOps entities" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.2;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="855" y="130" width="220" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_app" value="&amp;lt;&amp;lt;processor&amp;gt;&amp;gt;&lt;br&gt;Application Server" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.08;darkOpacity2=0.14;size=14;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=center;spacingTop=6;fontStyle=1;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="815" y="290" width="290" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="art_app" value="&amp;lt;&amp;lt;artifact&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;cleanops-backend.jar&lt;/b&gt;&lt;br&gt;Java Spring Boot Modular Monolith" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.2;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="855" y="355" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_ai" value="&amp;lt;&amp;lt;processor&amp;gt;&amp;gt;&lt;br&gt;AI Server" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.08;darkOpacity2=0.14;size=14;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=center;spacingTop=6;fontStyle=1;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="815" y="530" width="290" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="art_ai" value="&amp;lt;&amp;lt;artifact&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;AI Classification&lt;/b&gt;&lt;br&gt;Python FastAPI + YOLOv8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.2;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="855" y="592" width="220" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_fb" value="&amp;lt;&amp;lt;cloud&amp;gt;&amp;gt;&lt;br&gt;Firebase Cloud" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.08;darkOpacity2=0.14;size=14;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;align=center;spacingTop=6;fontStyle=1;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="360" y="45" width="240" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="art_fb" value="&amp;lt;&amp;lt;artifact&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;Firebase Storage&lt;/b&gt;&lt;br&gt;waste &amp;amp; proof photos" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.2;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="395" y="102" width="180" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_net" value="&amp;lt;&amp;lt;network&amp;gt;&amp;gt;&lt;br&gt;Internet" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.08;darkOpacity2=0.14;size=14;fillColor=#dbeafe;strokeColor=#1d4ed8;verticalAlign=top;align=center;spacingTop=6;fontStyle=1;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="395" y="315" width="175" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_gg" value="&amp;lt;&amp;lt;external&amp;gt;&amp;gt;&lt;br&gt;Google Auth Server" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.08;darkOpacity2=0.14;size=14;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;align=center;spacingTop=6;fontStyle=1;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="390" y="575" width="240" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="art_gg" value="&amp;lt;&amp;lt;artifact&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;Google Sign-In&lt;/b&gt;&lt;br&gt;Citizen OAuth identity check" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.2;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="425" y="632" width="180" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_mob" value="&amp;lt;&amp;lt;device&amp;gt;&amp;gt;&lt;br&gt;Mobile Phone (Android / iOS)" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.08;darkOpacity2=0.14;size=14;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=center;spacingTop=6;fontStyle=1;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="30" y="145" width="250" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="art_mob" value="&amp;lt;&amp;lt;artifact&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;CleanOps Mobile App&lt;/b&gt;&lt;br&gt;Flutter (.apk / .ipa) — 4 Operational Roles" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.2;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="55" y="212" width="208" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_adm" value="&amp;lt;&amp;lt;device&amp;gt;&amp;gt;&lt;br&gt;Admin Workstation (Web Browser)" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.08;darkOpacity2=0.14;size=14;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=center;spacingTop=12;fontStyle=1;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="30" y="385" width="250" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="art_adm" value="&amp;lt;&amp;lt;artifact&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;CleanOps Admin Web App&lt;/b&gt;&lt;br&gt;Flutter Web — Platform Admin Dashboard" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.2;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="55" y="452" width="208" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_note" value="&lt;b&gt;Photo &amp;amp; Auth Flow (ADR-002 / 003 / 004):&lt;/b&gt;&lt;br/&gt;1) Mobile App uploads photos directly to&lt;br/&gt;Firebase Storage (scoped rules) &amp;amp; gets URL.&lt;br/&gt;2) Mobile App (4 roles) &amp;amp; Admin Web App&lt;br/&gt;talk over HTTPS + JWT with Spring Boot.&lt;br/&gt;3) Spring Boot saves DB &amp;amp; calls FastAPI+&lt;br/&gt;YOLOv8 synchronously (PENDING_AI on error)." style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#fefce8;strokeColor=#a16207;align=left;verticalAlign=top;spacing=10;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="25" y="570" width="285" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="dc_mob" value="HTTPS (JWT + JSON)" style="endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#991b1b;fontStyle=1;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="nd_mob" target="nd_net">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dc_adm" value="HTTPS (Admin JWT)" style="endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#991b1b;fontStyle=1;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="nd_adm" target="nd_net">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dc_fb" value="HTTPS (scoped photo upload, URL)" style="endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#991b1b;fontStyle=1;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="nd_net" target="nd_fb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dc_gg" value="HTTPS (Google token check)" style="endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#991b1b;fontStyle=1;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="nd_net" target="nd_gg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dc_app" value="HTTPS (REST API)" style="endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#991b1b;fontStyle=1;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="nd_net" target="nd_app">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dc_db" value="TCP/IP (PostgreSQL protocol)" style="endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#991b1b;fontStyle=1;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="nd_app" target="nd_db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dc_ai" value="HTTPS (REST: FastAPI+YOLOv8)" style="endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#991b1b;fontStyle=1;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="nd_app" target="nd_ai">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
