@@ -2,11 +2,11 @@
 #
 # Run from the repository root:
 #     docker compose -f deploy/docker-compose.yml up --build
-# Optional: copy deploy/.env.example to deploy/.env to change passwords / threshold (never commit .env).
+# Optional: copy deploy/env.example to deploy/.env to change passwords / threshold (never commit .env).
 #
 # Internal network "cleanops-net":  backend -> postgres:5432   backend -> http://ai:8000
 # Ports published on the host:      backend 8080 | postgres 127.0.0.1:5432 | ai 127.0.0.1:8000 (localhost only, for debugging)
-# Mirrors docs/diagrams/deployment-topology.svg (reverse proxy, managed PostgreSQL and Firebase are cloud-only, not part of this file).
+# Mirrors docs/HLD/03_Architecture_and_Deployment/Deployment diagram.drawio.pdf.
 
 name: cleanops
 
@@ -21,9 +21,9 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cleanops_dev_password}     # dev default only
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      # schema_v1.sql runs ONLY on the first start of an empty volume. To re-apply it: docker compose -f deploy/docker-compose.yml down -v
-      # TODO: confirm the path of schema_v1.sql (relative to this file); override it with SCHEMA_SQL_PATH in deploy/.env
-      - ${SCHEMA_SQL_PATH:-../docs/LLD/11_Physical_Database_Design/01_schema.sql}:/docker-entrypoint-initdb.d/01_schema_v1.sql:ro
+      # 01_schema.sql & 02_seed.sql run ONLY on first start of an empty volume. Re-apply: docker compose -f deploy/docker-compose.yml down -v
+      - ${SCHEMA_SQL_PATH:-../backend/migrations/01_schema.sql}:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ${SEED_SQL_PATH:-../backend/migrations/02_seed.sql}:/docker-entrypoint-initdb.d/02_seed.sql:ro
     ports:
       - "127.0.0.1:5432:5432"
     healthcheck:
@@ -78,10 +78,13 @@ services:
       ai:
         condition: service_healthy
     environment:
-      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-cleanops}
-      DB_USER: ${POSTGRES_USER:-cleanops}
-      DB_PASS: ${POSTGRES_PASSWORD:-cleanops_dev_password}
-      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-before-deploy-0123456789abcdef}   # dev default only
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-cleanops}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-cleanops}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-cleanops_dev_password}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-cleanops_dev_password}
+      CLEANOPS_JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-before-deploy-0123456789abcdef}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-before-deploy-0123456789abcdef}
+      CLEANOPS_AI_BASE_URL: http://ai:8000
       AI_SERVICE_URL: http://ai:8000
       FIREBASE_CREDENTIALS: ${FIREBASE_CREDENTIALS:-}
     ports:

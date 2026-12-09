@@ -93,8 +93,8 @@ Tests use a fake model and a fake downloader: no weights and no internet needed.
 
 | Command | Date | Passed | Failed | Notes |
 |---|---|---|---|---|
-| `pytest ai/tests -v` (before fix) | | | | Expected: failures only in the SSRF tests (F1) |
-| `pytest ai/tests -v` (after fix F1) | | | | Expected: 100% passing |
+| `python -m pytest ai/tests -v` (before fix) | 2026-12-09 | 121 | 13 | Failed only on SSRF / redirect checks in `test_detect_url_contract.py` (`F1`); `1` skipped (`ultralytics` absent) |
+| `pytest -v` (after fix F1 + `pytest.ini`) | 2026-12-09 | 134 | 0 | All `13` SSRF & redirect tests now pass; `1` skipped (`test_real_weights_end_to_end`, `ultralytics` absent) |
 
 ## Appendix A — Proposed fix for F1 (`ai/inference/app.py`)
 

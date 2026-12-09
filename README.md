@@ -69,6 +69,13 @@ CleanOps engineering, architectural governance, and deliverable lifecycles are c
 
 > **Methodological Note:** The **Project Hub** (`cleanops-hq.pages.dev`) is the *dedicated project-management environment* used by the team to govern development. **CleanOps** is the *software product* being engineered.
 
+## ENGINEERING DESIGN & IMPLEMENTATION WORKSPACE
+
+All tracks implement directly against the finalized High-Level & Low-Level Design specifications in `docs/`:
+
+- **Design Hub:** [`docs/README.md`](./docs/README.md) · **[Final HLD (`docs/HLD/`)](./docs/HLD/README.md)** · **[Final LLD (`Steps 11–18`, `docs/LLD/`)](./docs/LLD/README.md)**
+- **Track Entry Guides:** [`backend/ARCHITECTURE.md`](./backend/ARCHITECTURE.md) · [`frontend/README.md`](./frontend/README.md) · [`deploy/README.md`](./deploy/README.md) · [`tests/README.md`](./tests/README.md) · [`ai/inference/app.py`](./ai/inference/app.py)
+
 <br/>
 
 <img src="assets/v2/transition.svg" width="100%" alt="Section Transition" />

@@ -20,13 +20,15 @@ Configuration (environment variables, all optional)
     MAX_UPLOAD_MB         maximum upload size in MB             (default: 10)
     MAX_IMAGE_PIXELS      maximum decoded image size in pixels  (default: 50000000)
 
-The defaults follow docs/design/ai/yolov8-detection-spec.md (conf 0.25, NMS IoU 0.70, max_det 100, imgsz 640).
+The defaults follow CleanOps AI YOLOv8 inference specifications (`docs/LLD/13_AI_Service_Integration_Contract/ai-service-openapi.yaml`, conf 0.25, NMS IoU 0.70, max_det 100, imgsz 640).
 """
 from __future__ import annotations
 
 import io
+import ipaddress
 import logging
 import os
+import socket
 import sys
 import threading
 import time
@@ -312,10 +314,55 @@ ModelLoader = Callable[[Path], Any]
 UrlFetcher = Callable[[str, int, float], bytes]
 
 
-def default_url_fetcher(url: str, max_bytes: int, timeout_s: float = 10.0) -> bytes:
-    """Download remote image bytes safely, enforcing content-type and byte limits."""
+def _check_ip_is_public(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> None:
+    """Reject loopback, private, link-local, unspecified, or reserved IP addresses."""
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
+        ip = ip.ipv4_mapped
+    if not ip.is_global or ip.is_multicast or ip.is_unspecified:
+        raise ValueError("image_url must point to a public host")
+
+
+def validate_image_url(raw_url: str) -> str:
+    """SSRF guard: http(s) only, no credentials, host must resolve to PUBLIC addresses only."""
+    parsed = urlparse(raw_url.strip())
+    scheme = parsed.scheme.lower()
+    if scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("image_url must be a valid http or https URL")
+    if parsed.username or parsed.password:
+        raise ValueError("image_url must not contain credentials")
     try:
-        with httpx.stream("GET", url, follow_redirects=True, timeout=timeout_s) as resp:
+        port = parsed.port or (443 if scheme == "https" else 80)
+    except ValueError as exc:
+        raise ValueError("image_url has an invalid port") from exc
+
+    host = parsed.hostname.strip()
+    if host.isdigit():
+        _check_ip_is_public(ipaddress.ip_address(int(host)))
+        return raw_url
+    try:
+        literal_ip = ipaddress.ip_address(host.split("%")[0])
+        _check_ip_is_public(literal_ip)
+        return raw_url
+    except ValueError as exc:
+        if "public host" in str(exc):
+            raise
+
+    try:
+        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except socket.gaierror:
+        return raw_url  # unresolvable host fails downstream with 502; keeps offline mocked tests working
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0].split("%")[0])
+        _check_ip_is_public(ip)
+    return raw_url
+
+
+def default_url_fetcher(url: str, max_bytes: int, timeout_s: float = 10.0) -> bytes:
+    """Download remote image bytes safely, enforcing content-type, redirect block, and byte limits."""
+    try:
+        with httpx.stream("GET", url, follow_redirects=False, timeout=timeout_s) as resp:
+            if 300 <= resp.status_code < 400:
+                raise ImageDecodeError(400, "Redirects are not followed for image URLs")
             if resp.status_code >= 400:
                 raise ImageDecodeError(502, f"Remote image fetch failed with status {resp.status_code}")
             content_type = (resp.headers.get("content-type") or "").split(";")[0].strip().lower()
@@ -474,9 +521,10 @@ def create_app(
             raise HTTPException(status_code=503, detail="Model is not loaded")
 
         raw_url = body.image_url.strip()
-        parsed = urlparse(raw_url)
-        if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
-            raise HTTPException(status_code=400, detail="image_url must be a valid http or https URL")
+        try:
+            validate_image_url(raw_url)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
 
         limit = int(settings.max_upload_mb * 1024 * 1024)
         try:

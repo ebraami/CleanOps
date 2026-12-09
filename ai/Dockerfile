@@ -1,27 +1,20 @@
-# CleanOps - Spring Boot backend image (Maven, Java 17).
-# TEMPLATE: adjust only if the backend's build or Java version changes.
-# Build context = the backend/ folder (the one that contains pom.xml).
+FROM python:3.12-slim
 
-# ---------- build stage ----------
-FROM maven:3.9-eclipse-temurin-17 AS build
-WORKDIR /workspace
-
-# download dependencies first so this layer is cached until pom.xml changes
-COPY pom.xml .
-RUN mvn -B -q -DskipTests dependency:go-offline
-
-COPY src ./src
-# tests run in CI / locally, not while building the image
-RUN mvn -B -q -DskipTests package
-
-# ---------- runtime stage ----------
-FROM eclipse-temurin:17-jre
 WORKDIR /app
 
-RUN groupadd --system spring && useradd --system --gid spring --uid 1001 spring
-COPY --from=build /workspace/target/*.jar /app/app.jar
-USER spring
+# OpenCV / Pillow runtime libraries
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1 \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
 
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
-EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+COPY ai/inference/requirements.txt ai/inference/requirements.txt
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch torchvision && \
+    pip install --no-cache-dir -r ai/inference/requirements.txt
+
+COPY ai/inference ai/inference
+COPY ai/models ai/models
+
+EXPOSE 8000
+
+CMD ["uvicorn", "ai.inference.app:app", "--host", "0.0.0.0", "--port", "8000"]
