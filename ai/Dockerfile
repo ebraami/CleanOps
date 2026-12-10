@@ -17,4 +17,4 @@ COPY ai/models ai/models
 
 EXPOSE 8000
 
-CMD ["uvicorn", "ai.inference.app:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "uvicorn ai.inference.app:app --host 0.0.0.0 --port ${PORT:-8000}"]
