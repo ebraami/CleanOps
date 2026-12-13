@@ -471,17 +471,8 @@ def pdf_report(metrics: dict[str, Any], mapping: dict[str, Any]) -> None:
     story += [Spacer(1, 8), P(f"Largest-to-smallest class ratio: {ratio:.2f}:1. Largest box share: {percentage(max_share)}; smallest: {percentage(min_share)}.", s["body"]),
               P("Priority recommendation: regroup near-duplicate/source-stem images so each group occurs in one split, then retrain and create a new frozen test baseline. After that, use validation-only comparisons for capped inverse-square-root class weights or weighted sampling; add reviewed object-aware crops or scale-aware augmentation to training; inspect material overrides; and report per-class metrics.", s["body"]),
               img(FIGURES / "sample_annotated_grid.png"),
-              P("Figure 5. Real annotated examples from TACO_clean, mapped to the five CleanOps classes. Boxes reflect ground-truth YOLO labels.", s["caption"]),
-              PageBreak(), P("Appendix A. Complete 60-Category TACO Crosswalk", s["h1"]),
-              P("This table maps the 60 fine categories in the TACO COCO taxonomy through the matching 18-class parent mapping where possible; otherwise it applies the notebook's material keyword rule and fallback. Inherited majority-material overrides are intentional so that the table aligns with the current training taxonomy.", s["body"])]
-    taxonomy_rows = [["ID", "TACO category", "Supercategory / rule basis", "CleanOps class"]]
-    for row in metrics["fine_taxonomy_60_to_5"]:
-        taxonomy_rows.append([str(row["taco_id"]), row["category"], row["mapping_basis"], row["cleanops_class"]])
-    story.append(paragraph_table(taxonomy_rows, s,
-                       [CONTENT_WIDTH * x for x in (0.07, 0.31, 0.38, 0.24)], font_size=7.1))
-    story += [P("Ambiguous parent classes", s["h2"]),
-              P("Glass bottle, Metal bottle cap, Glass cup, Metal lid, and Paper straw may inherit a parent override to Plastic. Cigarette and Unlabeled litter map to Organic/Trash; Styrofoam piece maps to Plastic. Other no-keyword fallbacks such as Carded blister pack, Rope & strings, Shoe, and Squeezable tube also map to Organic/Trash. These reflect the merged label policy and should be reviewed before retraining, with any change versioned and re-evaluated.", s["body"]),
-              P("8. Limitations and Defense Notes", s["h1"]),
+              P("Figure 5. Real annotated examples from TACO_clean, mapped to the five CleanOps classes. Boxes reflect ground-truth YOLO labels.", s["caption"])]
+    story += [P("8. Limitations and Defense Notes", s["h1"]),
               P("This is a dataset composition and integrity audit, not a model re-evaluation. The prior raw COCO audit (1,500 images / 4,784 annotations) and this 6,004-image YOLO export are different annotation views; do not mix their class percentages. Perceptual hashes and reviewed examples show cross-split near-duplicates in the current export, so existing test metrics may be optimistic. Automated geometry checks do not validate annotation semantics. Severity projection does not substitute for severity labels.", s["body"]),
               P("Short defense explanation: We inspected the final YOLO split files, applied the project's versioned 18-to-5 mapping, measured class balance and box geometry, and screened cross-split images using exact and perceptual hashes. The audit identified cross-split near-duplicates, which must be regrouped before claiming a clean held-out evaluation. We separately documented the TACO 60-category taxonomy and projected the current severity rule over annotated boxes, keeping these outputs distinct from model metrics and human severity labels.", s["body"]),
               P("9. Reproducibility and References", s["h1"]),
@@ -491,6 +482,15 @@ def pdf_report(metrics: dict[str, Any], mapping: dict[str, Any]) -> None:
                   "ai/class_mapping.json; ai/training/cleanops_yolov8_training.ipynb; TACO/data/annotations.json; "
                   "ai/inference/severity_calculator.py; ai/inference/app.py; docs/analytics/model_evaluation_report.md.")
     story.append(P(escape(references), s["small"]))
+    story += [PageBreak(), P("Appendix A. Complete 60-Category TACO Crosswalk", s["h1"]),
+              P("This table maps the 60 fine categories in the TACO COCO taxonomy through the matching 18-class parent mapping where possible; otherwise it applies the notebook's material keyword rule and fallback. Inherited majority-material overrides are intentional so that the table aligns with the current training taxonomy.", s["body"])]
+    taxonomy_rows = [["ID", "TACO category", "Supercategory / rule basis", "CleanOps class"]]
+    for row in metrics["fine_taxonomy_60_to_5"]:
+        taxonomy_rows.append([str(row["taco_id"]), row["category"], row["mapping_basis"], row["cleanops_class"]])
+    story.append(paragraph_table(taxonomy_rows, s,
+                       [CONTENT_WIDTH * x for x in (0.07, 0.31, 0.38, 0.24)], font_size=7.1))
+    story += [P("Ambiguous parent classes", s["h2"]),
+              P("Glass bottle, Metal bottle cap, Glass cup, Metal lid, and Paper straw may inherit a parent override to Plastic. Cigarette and Unlabeled litter map to Organic/Trash; Styrofoam piece maps to Plastic. Other no-keyword fallbacks such as Carded blister pack, Rope & strings, Shoe, and Squeezable tube also map to Organic/Trash. These reflect the merged label policy and should be reviewed before retraining, with any change versioned and re-evaluated.", s["body"])]
 
     doc = SimpleDocTemplate(str(PDF_PATH), pagesize=A4, rightMargin=0.58*inch,
         leftMargin=0.58*inch, topMargin=0.64*inch, bottomMargin=0.58*inch,
