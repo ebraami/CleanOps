@@ -1,0 +1,3605 @@
+{
+  "project": "CleanOps",
+  "dataset": "TACO_clean",
+  "dataset_root_argument": "TACO_clean (provided through --dataset-root)",
+  "source_taxonomy_file": "TACO/data/annotations.json",
+  "split_counts": {
+    "train": {
+      "images": 4817,
+      "boxes": 14684,
+      "images_with_boxes": 4817,
+      "images_without_boxes": 0,
+      "classes": {
+        "Plastic": {
+          "boxes": 7496,
+          "percentage_of_split_boxes": 51.049,
+          "images_with_class": 3881
+        },
+        "Paper/Cardboard": {
+          "boxes": 1207,
+          "percentage_of_split_boxes": 8.22,
+          "images_with_class": 867
+        },
+        "Glass": {
+          "boxes": 452,
+          "percentage_of_split_boxes": 3.078,
+          "images_with_class": 31
+        },
+        "Metal": {
+          "boxes": 1251,
+          "percentage_of_split_boxes": 8.519,
+          "images_with_class": 669
+        },
+        "Organic/Trash": {
+          "boxes": 4278,
+          "percentage_of_split_boxes": 29.134,
+          "images_with_class": 1617
+        }
+      }
+    },
+    "valid": {
+      "images": 580,
+      "boxes": 1929,
+      "images_with_boxes": 580,
+      "images_without_boxes": 0,
+      "classes": {
+        "Plastic": {
+          "boxes": 1001,
+          "percentage_of_split_boxes": 51.892,
+          "images_with_class": 466
+        },
+        "Paper/Cardboard": {
+          "boxes": 152,
+          "percentage_of_split_boxes": 7.88,
+          "images_with_class": 104
+        },
+        "Glass": {
+          "boxes": 54,
+          "percentage_of_split_boxes": 2.799,
+          "images_with_class": 12
+        },
+        "Metal": {
+          "boxes": 162,
+          "percentage_of_split_boxes": 8.398,
+          "images_with_class": 86
+        },
+        "Organic/Trash": {
+          "boxes": 560,
+          "percentage_of_split_boxes": 29.031,
+          "images_with_class": 211
+        }
+      }
+    },
+    "test": {
+      "images": 607,
+      "boxes": 1821,
+      "images_with_boxes": 607,
+      "images_without_boxes": 0,
+      "classes": {
+        "Plastic": {
+          "boxes": 943,
+          "percentage_of_split_boxes": 51.785,
+          "images_with_class": 461
+        },
+        "Paper/Cardboard": {
+          "boxes": 153,
+          "percentage_of_split_boxes": 8.402,
+          "images_with_class": 119
+        },
+        "Glass": {
+          "boxes": 44,
+          "percentage_of_split_boxes": 2.416,
+          "images_with_class": 12
+        },
+        "Metal": {
+          "boxes": 156,
+          "percentage_of_split_boxes": 8.567,
+          "images_with_class": 93
+        },
+        "Organic/Trash": {
+          "boxes": 525,
+          "percentage_of_split_boxes": 28.83,
+          "images_with_class": 212
+        }
+      }
+    }
+  },
+  "overall_class_counts": {
+    "Plastic": {
+      "boxes": 9440,
+      "percentage": 51.21
+    },
+    "Paper/Cardboard": {
+      "boxes": 1512,
+      "percentage": 8.202
+    },
+    "Glass": {
+      "boxes": 550,
+      "percentage": 2.984
+    },
+    "Metal": {
+      "boxes": 1569,
+      "percentage": 8.511
+    },
+    "Organic/Trash": {
+      "boxes": 5363,
+      "percentage": 29.093
+    }
+  },
+  "total": {
+    "images": 6004,
+    "boxes": 18434,
+    "classes": 5,
+    "mapped_source_classes": 18
+  },
+  "data_quality": {
+    "missing_label_files": 0,
+    "orphan_label_files": 0,
+    "empty_label_files": 0,
+    "malformed_label_rows": 0,
+    "class_ids_out_of_range": 0,
+    "invalid_box_geometry": 0,
+    "coordinates_out_of_normalized_range": 0
+  },
+  "duplicate_audit": {
+    "sha256": {
+      "cross_split_exact_sha256_groups": 0,
+      "cross_split_exact_sha256_images": 0,
+      "examples": []
+    },
+    "source_filename_stems": {
+      "grouping_definition": "filename prefix before .rf.; case preserved",
+      "unique_source_stems": 333,
+      "cross_split_groups": 229,
+      "cross_split_images": 5446,
+      "cross_split_image_percentage": 90.706,
+      "cross_split_images_by_split": {
+        "train": 4289,
+        "valid": 567,
+        "test": 590
+      },
+      "overlapping_source_groups_by_split_pair": {
+        "train-valid": 177,
+        "train-test": 179,
+        "valid-test": 127
+      },
+      "overlapping_group_membership_patterns": {
+        "train+valid+test": 127,
+        "train+valid": 50,
+        "train+test": 52
+      },
+      "examples": [
+        {
+          "source_stem": "000000_jpg",
+          "images_by_split": {
+            "train": 35,
+            "valid": 3,
+            "test": 3
+          }
+        },
+        {
+          "source_stem": "000000_JPG_jpg",
+          "images_by_split": {
+            "train": 17,
+            "valid": 4
+          }
+        },
+        {
+          "source_stem": "000001_jpg",
+          "images_by_split": {
+            "train": 37,
+            "valid": 4,
+            "test": 2
+          }
+        },
+        {
+          "source_stem": "000001_JPG_jpg",
+          "images_by_split": {
+            "train": 11,
+            "valid": 2,
+            "test": 5
+          }
+        },
+        {
+          "source_stem": "000002_jpg",
+          "images_by_split": {
+            "train": 34,
+            "test": 4
+          }
+        },
+        {
+          "source_stem": "000002_JPG_jpg",
+          "images_by_split": {
+            "train": 14,
+            "valid": 1,
+            "test": 5
+          }
+        },
+        {
+          "source_stem": "000003_jpg",
+          "images_by_split": {
+            "train": 31,
+            "valid": 5,
+            "test": 6
+          }
+        },
+        {
+          "source_stem": "000003_JPG_jpg",
+          "images_by_split": {
+            "train": 11,
+            "valid": 4,
+            "test": 1
+          }
+        },
+        {
+          "source_stem": "000004_jpg",
+          "images_by_split": {
+            "train": 26,
+            "valid": 5,
+            "test": 6
+          }
+        },
+        {
+          "source_stem": "000005_jpg",
+          "images_by_split": {
+            "train": 30,
+            "valid": 4
+          }
+        },
+        {
+          "source_stem": "000005_JPG_jpg",
+          "images_by_split": {
+            "train": 12,
+            "valid": 5,
+            "test": 1
+          }
+        },
+        {
+          "source_stem": "000006_jpg",
+          "images_by_split": {
+            "train": 29,
+            "valid": 12,
+            "test": 3
+          }
+        },
+        {
+          "source_stem": "000006_JPG_jpg",
+          "images_by_split": {
+            "train": 19,
+            "valid": 2
+          }
+        },
+        {
+          "source_stem": "000007_jpg",
+          "images_by_split": {
+            "train": 33,
+            "valid": 2,
+            "test": 7
+          }
+        },
+        {
+          "source_stem": "000007_JPG_jpg",
+          "images_by_split": {
+            "train": 10,
+            "valid": 1,
+            "test": 1
+          }
+        },
+        {
+          "source_stem": "000008_jpg",
+          "images_by_split": {
+            "train": 28,
+            "valid": 8,
+            "test": 6
+          }
+        },
+        {
+          "source_stem": "000009_jpg",
+          "images_by_split": {
+            "train": 30,
+            "valid": 2,
+            "test": 2
+          }
+        },
+        {
+          "source_stem": "000009_JPG_jpg",
+          "images_by_split": {
+            "train": 16,
+            "test": 3
+          }
+        },
+        {
+          "source_stem": "000010_jpg",
+          "images_by_split": {
+            "train": 28,
+            "valid": 9,
+            "test": 1
+          }
+        },
+        {
+          "source_stem": "000010_JPG_jpg",
+          "images_by_split": {
+            "train": 6,
+            "valid": 4,
+            "test": 6
+          }
+        }
+      ]
+    },
+    "perceptual_pair_threshold_bits": 4,
+    "cross_split_pairs": {
+      "train-valid": {
+        "dhash": {
+          "pairs_within_threshold": 771,
+          "minimum_distance": 1,
+          "threshold_bits": 4,
+          "distance_histogram": {
+            "0": 0,
+            "1": 380,
+            "2": 237,
+            "3": 125,
+            "4": 29
+          },
+          "unique_left_images_with_candidate": 527,
+          "unique_right_images_with_candidate": 370,
+          "unique_left_images_with_exact_hash": 0,
+          "unique_right_images_with_exact_hash": 0,
+          "examples_capped_at_100": [
+            {
+              "left": "000000_jpg.rf.0e27c88666f15d047eaa42f9d635f5a8.jpg",
+              "right": "000000_jpg.rf.1a9d472e7f6aa8434040d781444980dd.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000000_jpg.rf.39e027816e42a5db309a789d33b65f8e.jpg",
+              "right": "000000_jpg.rf.604b0d5d40c639c9cc22f5aea98ddbdc.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000000_jpg.rf.39e027816e42a5db309a789d33b65f8e.jpg",
+              "right": "000000_jpg.rf.cd68a03bcd68ee7c986d71b71bf3cc5c.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000000_jpg.rf.4014b4b4e6d31589bb28f56e1374fa0a.jpg",
+              "right": "000000_jpg.rf.604b0d5d40c639c9cc22f5aea98ddbdc.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000000_jpg.rf.4014b4b4e6d31589bb28f56e1374fa0a.jpg",
+              "right": "000000_jpg.rf.cd68a03bcd68ee7c986d71b71bf3cc5c.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000000_JPG_jpg.rf.2a350b240c67942b0c4a9e076fec45c4.jpg",
+              "right": "000000_JPG_jpg.rf.1fe2fd57e7442d2d151e149a00fa7cf7.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000000_JPG_jpg.rf.2a350b240c67942b0c4a9e076fec45c4.jpg",
+              "right": "000000_JPG_jpg.rf.3986e4d5e23c5d15525e64017264e785.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000000_JPG_jpg.rf.2a350b240c67942b0c4a9e076fec45c4.jpg",
+              "right": "000000_JPG_jpg.rf.b136c76488ef2ebcad9d0bdb32a3c48d.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000000_JPG_jpg.rf.98429ec49f908a9d3227a3573ba2d483.jpg",
+              "right": "000005_jpg.rf.3b68a19f62e3837dbcb26116942f3c47.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000000_JPG_jpg.rf.a20c421180777bbfa57f52a0bb274e01.jpg",
+              "right": "000005_jpg.rf.3b68a19f62e3837dbcb26116942f3c47.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000000_JPG_jpg.rf.a81bcba93679d576e5deb9d35a1227c3.jpg",
+              "right": "000005_jpg.rf.3b68a19f62e3837dbcb26116942f3c47.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000000_JPG_jpg.rf.fa2aeb1e4bafc880a56ab632bae5ceda.jpg",
+              "right": "000005_jpg.rf.3b68a19f62e3837dbcb26116942f3c47.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000001_jpg.rf.479a65aadd4b3c02576ccc39dfbdedef.jpg",
+              "right": "000001_jpg.rf.30e7e6f7a3a9a2e1219af86f0f00bfd5.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000001_jpg.rf.479a65aadd4b3c02576ccc39dfbdedef.jpg",
+              "right": "000001_jpg.rf.9f298bf6849f3fdacc890dc9d3c13378.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000001_jpg.rf.479a65aadd4b3c02576ccc39dfbdedef.jpg",
+              "right": "000001_jpg.rf.dedd9cc81ce03c08f785065221491f52.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000001_jpg.rf.4a857d99e9a1e54bcb95597fcb5c6bf1.jpg",
+              "right": "000001_jpg.rf.748da388bb369a66a555824a59e37662.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000001_JPG_jpg.rf.1960edd5005a46d2af381d08a5adddbe.jpg",
+              "right": "000001_JPG_jpg.rf.a06bb9ba37d90f8be9552b0a7a1687a8.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000001_JPG_jpg.rf.1960edd5005a46d2af381d08a5adddbe.jpg",
+              "right": "000001_JPG_jpg.rf.b3afb0373a19bf371f63a6150e629616.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000001_JPG_jpg.rf.5753cf316d63aadfc1eeaa0ba21ac0b5.jpg",
+              "right": "000001_JPG_jpg.rf.a06bb9ba37d90f8be9552b0a7a1687a8.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000001_JPG_jpg.rf.5753cf316d63aadfc1eeaa0ba21ac0b5.jpg",
+              "right": "000001_JPG_jpg.rf.b3afb0373a19bf371f63a6150e629616.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000001_JPG_jpg.rf.9fc0237e967c135705e89c99798f2c39.jpg",
+              "right": "000001_JPG_jpg.rf.a06bb9ba37d90f8be9552b0a7a1687a8.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000001_JPG_jpg.rf.9fc0237e967c135705e89c99798f2c39.jpg",
+              "right": "000001_JPG_jpg.rf.b3afb0373a19bf371f63a6150e629616.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000002_JPG_jpg.rf.43098e23210e22922e84cee3c58ccaba.jpg",
+              "right": "000002_JPG_jpg.rf.288b4efaa4554f39fc6a202781d8d31f.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000002_JPG_jpg.rf.94709af9d4815cef110135603671a58d.jpg",
+              "right": "000002_JPG_jpg.rf.288b4efaa4554f39fc6a202781d8d31f.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000003_jpg.rf.26d5dbe06486e219008ec1ce74395933.jpg",
+              "right": "000003_jpg.rf.209bc7e0810e7c52ab22a374bcdc5a93.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000003_jpg.rf.35f593e55f0e6aadbcfddd7100d39274.jpg",
+              "right": "000003_jpg.rf.209bc7e0810e7c52ab22a374bcdc5a93.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000003_jpg.rf.60bacddc0c607497398c0172c526fef4.jpg",
+              "right": "000003_jpg.rf.209bc7e0810e7c52ab22a374bcdc5a93.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000003_jpg.rf.6ddc6ee96b9455963cc8da922d857ef4.jpg",
+              "right": "000003_jpg.rf.209bc7e0810e7c52ab22a374bcdc5a93.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000003_jpg.rf.6fcf491a5e1377b7bce07dbea5b31d52.jpg",
+              "right": "000003_jpg.rf.209bc7e0810e7c52ab22a374bcdc5a93.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000003_jpg.rf.d709c619139c181e8baa21e7e47538f5.jpg",
+              "right": "000003_jpg.rf.48c0cb352f5319c441158caf185da0ff.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000003_jpg.rf.d709c619139c181e8baa21e7e47538f5.jpg",
+              "right": "000003_jpg.rf.54d6dc93cee9ec59063f84d8cda515d9.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000003_jpg.rf.d709c619139c181e8baa21e7e47538f5.jpg",
+              "right": "000003_jpg.rf.5b83d93c3e27a34b474451dc75e99793.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000003_JPG_jpg.rf.3f2fade5788fb69418b60c1df6326d34.jpg",
+              "right": "000003_JPG_jpg.rf.4f1eeb29583fd5e831e0056bcd56b204.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000003_JPG_jpg.rf.a26825bfd3e6006a385e648cec954081.jpg",
+              "right": "000003_JPG_jpg.rf.4f1eeb29583fd5e831e0056bcd56b204.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000004_jpg.rf.1368042110bfdefc8de7b2177be99cdb.jpg",
+              "right": "000004_jpg.rf.4b429ff439c05514d08d8bb4d5d64d3c.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000004_jpg.rf.1368042110bfdefc8de7b2177be99cdb.jpg",
+              "right": "000004_jpg.rf.537e82c6e5d2a86f2037c24be62d765d.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000004_jpg.rf.1368042110bfdefc8de7b2177be99cdb.jpg",
+              "right": "000004_jpg.rf.a90b01f9ee8be227566c5199982e9e16.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_jpg.rf.3835c6a3d778bbe4fc51e5a9ad1cbd36.jpg",
+              "right": "000005_jpg.rf.07eb178c116382e6314bf19ad4bd5da6.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_jpg.rf.3835c6a3d778bbe4fc51e5a9ad1cbd36.jpg",
+              "right": "000005_jpg.rf.1fc692f6fcfdf722128e0aa82a6b1e5f.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_jpg.rf.3835c6a3d778bbe4fc51e5a9ad1cbd36.jpg",
+              "right": "000005_jpg.rf.9facfdc47ddd104269be4782611c4c5b.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_jpg.rf.5cc6ac1a18a72fee37640ebabdd1341b.jpg",
+              "right": "000005_jpg.rf.3b68a19f62e3837dbcb26116942f3c47.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000005_jpg.rf.5d534b5995b5e80e8d2c6fe328ce5124.jpg",
+              "right": "000005_jpg.rf.3b68a19f62e3837dbcb26116942f3c47.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000005_jpg.rf.8c341fff794ad615dade4c39b9153334.jpg",
+              "right": "000005_jpg.rf.3b68a19f62e3837dbcb26116942f3c47.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000005_jpg.rf.c07884e98270560ddc5a2c933ffd3833.jpg",
+              "right": "000005_jpg.rf.3b68a19f62e3837dbcb26116942f3c47.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_JPG_jpg.rf.120aed3f1146ecf979d9d137bafa7bfb.jpg",
+              "right": "000005_JPG_jpg.rf.6e73fba3a58598fbddc8c2e0096adf4c.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_JPG_jpg.rf.120aed3f1146ecf979d9d137bafa7bfb.jpg",
+              "right": "000005_JPG_jpg.rf.99081b8022dc3a33089b8aeebbc7883c.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_JPG_jpg.rf.67455b21bb3fb0bb8adf5b2869c17ebd.jpg",
+              "right": "000005_JPG_jpg.rf.4cc9889594be1b03d321c0cea8fdd3aa.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_JPG_jpg.rf.67455b21bb3fb0bb8adf5b2869c17ebd.jpg",
+              "right": "000005_JPG_jpg.rf.d58cbf9231ae88a5ecd061cfbdb5a499.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_JPG_jpg.rf.67455b21bb3fb0bb8adf5b2869c17ebd.jpg",
+              "right": "000005_JPG_jpg.rf.f8cf41e762c25a28d7a71a330f64feb0.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_JPG_jpg.rf.8276349367ba1ecbb8bd3dd3b4ebf9a2.jpg",
+              "right": "000005_JPG_jpg.rf.4cc9889594be1b03d321c0cea8fdd3aa.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_JPG_jpg.rf.8276349367ba1ecbb8bd3dd3b4ebf9a2.jpg",
+              "right": "000005_JPG_jpg.rf.d58cbf9231ae88a5ecd061cfbdb5a499.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_JPG_jpg.rf.8276349367ba1ecbb8bd3dd3b4ebf9a2.jpg",
+              "right": "000005_JPG_jpg.rf.f8cf41e762c25a28d7a71a330f64feb0.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_JPG_jpg.rf.91ae185d2ddcc9c0242730c3005b0c4d.jpg",
+              "right": "000005_JPG_jpg.rf.6e73fba3a58598fbddc8c2e0096adf4c.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_JPG_jpg.rf.91ae185d2ddcc9c0242730c3005b0c4d.jpg",
+              "right": "000005_JPG_jpg.rf.99081b8022dc3a33089b8aeebbc7883c.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_JPG_jpg.rf.bf4b7349f07d95cf4970af95e9b0d706.jpg",
+              "right": "000005_JPG_jpg.rf.6e73fba3a58598fbddc8c2e0096adf4c.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_JPG_jpg.rf.bf4b7349f07d95cf4970af95e9b0d706.jpg",
+              "right": "000005_JPG_jpg.rf.99081b8022dc3a33089b8aeebbc7883c.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.1bac8e9a04a8ce228a47c84836c6cd17.jpg",
+              "right": "000006_jpg.rf.ee4dc1cc6f421715727bf97dc47480e5.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000006_jpg.rf.24cc0a8edc4d2740be21cf719f425b42.jpg",
+              "right": "000006_jpg.rf.475e9909816eaad53892bdbe9c619bf4.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.24cc0a8edc4d2740be21cf719f425b42.jpg",
+              "right": "000006_jpg.rf.8d72cd5b763f91dd17d2674e84006058.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.25241d87f3a99b556d56e32d5492ecdf.jpg",
+              "right": "000006_jpg.rf.9247103b2e73df7c303c72c9cc2dc0f0.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000006_jpg.rf.25241d87f3a99b556d56e32d5492ecdf.jpg",
+              "right": "000006_jpg.rf.93d8e779689b2d038c53cc07ec1a9133.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000006_jpg.rf.433244214fbc6eebff16818d6573f3f6.jpg",
+              "right": "000006_jpg.rf.ee4dc1cc6f421715727bf97dc47480e5.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.61e96be52fe75ad31cbcc08f6ef17a47.jpg",
+              "right": "000006_jpg.rf.ee4dc1cc6f421715727bf97dc47480e5.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000006_jpg.rf.6eb501afe331a522fb13b5bcfdf5ee33.jpg",
+              "right": "000006_jpg.rf.a65cfec2c244955ec8cfad7db31425a4.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.6eb501afe331a522fb13b5bcfdf5ee33.jpg",
+              "right": "000006_jpg.rf.f995f4983c4d21c8a13d620b3e320d71.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.7ecffc1d9492e9493d6a95050ba9fd74.jpg",
+              "right": "000006_jpg.rf.475e9909816eaad53892bdbe9c619bf4.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.7ecffc1d9492e9493d6a95050ba9fd74.jpg",
+              "right": "000006_jpg.rf.8d72cd5b763f91dd17d2674e84006058.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.815ad1c163ad5931f3e0e645d289349d.jpg",
+              "right": "000006_jpg.rf.a65cfec2c244955ec8cfad7db31425a4.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.815ad1c163ad5931f3e0e645d289349d.jpg",
+              "right": "000006_jpg.rf.f995f4983c4d21c8a13d620b3e320d71.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.d3af2223a2823255633e7aa3f96a8290.jpg",
+              "right": "000006_jpg.rf.475e9909816eaad53892bdbe9c619bf4.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.d3af2223a2823255633e7aa3f96a8290.jpg",
+              "right": "000006_jpg.rf.8d72cd5b763f91dd17d2674e84006058.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.d48257932a0c9a17bd592599cc419f80.jpg",
+              "right": "000006_jpg.rf.9247103b2e73df7c303c72c9cc2dc0f0.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000006_jpg.rf.d48257932a0c9a17bd592599cc419f80.jpg",
+              "right": "000006_jpg.rf.93d8e779689b2d038c53cc07ec1a9133.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000006_jpg.rf.d84f748536287f2ca642c0f4cd62d3ce.jpg",
+              "right": "000006_jpg.rf.9247103b2e73df7c303c72c9cc2dc0f0.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000006_jpg.rf.d84f748536287f2ca642c0f4cd62d3ce.jpg",
+              "right": "000006_jpg.rf.93d8e779689b2d038c53cc07ec1a9133.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000006_jpg.rf.dc01326179e1a1645ec8a04038c96c0f.jpg",
+              "right": "000006_jpg.rf.9247103b2e73df7c303c72c9cc2dc0f0.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000006_jpg.rf.dc01326179e1a1645ec8a04038c96c0f.jpg",
+              "right": "000006_jpg.rf.93d8e779689b2d038c53cc07ec1a9133.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000006_jpg.rf.dde4e6d5273cc980ffe20c86ebc2f4fd.jpg",
+              "right": "000006_jpg.rf.a65cfec2c244955ec8cfad7db31425a4.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.dde4e6d5273cc980ffe20c86ebc2f4fd.jpg",
+              "right": "000006_jpg.rf.f995f4983c4d21c8a13d620b3e320d71.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.efcb556b22ddf0b3845f20101bb2c904.jpg",
+              "right": "000006_jpg.rf.475e9909816eaad53892bdbe9c619bf4.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.efcb556b22ddf0b3845f20101bb2c904.jpg",
+              "right": "000006_jpg.rf.8d72cd5b763f91dd17d2674e84006058.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_JPG_jpg.rf.31515e6935fbff2c33d3db29046e5419.jpg",
+              "right": "000006_JPG_jpg.rf.098c3b8ae39ef2473d4e22c0fac2ca05.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000006_JPG_jpg.rf.3da809ebc152e6027fcc5df57ecf230f.jpg",
+              "right": "000006_JPG_jpg.rf.098c3b8ae39ef2473d4e22c0fac2ca05.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_JPG_jpg.rf.81e3e60822888b4d0f27da939d716f07.jpg",
+              "right": "000006_JPG_jpg.rf.098c3b8ae39ef2473d4e22c0fac2ca05.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000007_jpg.rf.8689a208432840bc4df07293abfbca4b.jpg",
+              "right": "000007_jpg.rf.30b3695465cf7454136e8dab4c7d5bff.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000007_jpg.rf.8689a208432840bc4df07293abfbca4b.jpg",
+              "right": "000007_jpg.rf.b61880aa555827f8f74ed66bb3485d89.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000007_jpg.rf.950da64bbb412a30d98d01fd3959df5d.jpg",
+              "right": "000007_jpg.rf.30b3695465cf7454136e8dab4c7d5bff.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000007_jpg.rf.950da64bbb412a30d98d01fd3959df5d.jpg",
+              "right": "000007_jpg.rf.b61880aa555827f8f74ed66bb3485d89.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000007_jpg.rf.a1f4990054814a372782818df4f03a78.jpg",
+              "right": "000007_jpg.rf.30b3695465cf7454136e8dab4c7d5bff.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000007_jpg.rf.a1f4990054814a372782818df4f03a78.jpg",
+              "right": "000007_jpg.rf.b61880aa555827f8f74ed66bb3485d89.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000007_JPG_jpg.rf.e7f22e570ba62a065b921a7ea6ecd870.jpg",
+              "right": "000007_JPG_jpg.rf.d1c5cbe7e3a8a11b7bc6c0bd44ab49e3.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000007_JPG_jpg.rf.faa442b1c9ddcb9aaee7e3c706650d06.jpg",
+              "right": "000007_JPG_jpg.rf.d1c5cbe7e3a8a11b7bc6c0bd44ab49e3.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000008_jpg.rf.04d5b1c94e8bdbf81b36bbe4563dc192.jpg",
+              "right": "000008_jpg.rf.249445a60cbf60f86e3c34c44ba50307.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000008_jpg.rf.04d5b1c94e8bdbf81b36bbe4563dc192.jpg",
+              "right": "000008_jpg.rf.44e88a0d6d3faffaa72798de43e33dc3.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000008_jpg.rf.04d5b1c94e8bdbf81b36bbe4563dc192.jpg",
+              "right": "000008_jpg.rf.b987d99e0cd2fab2448bd962f5cd11f7.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000008_jpg.rf.04d5b1c94e8bdbf81b36bbe4563dc192.jpg",
+              "right": "000008_jpg.rf.cfaa2eff4c0f4215506209ea425a7ec5.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000008_jpg.rf.2810d01369a1333b948f5fbb84d2596c.jpg",
+              "right": "000008_jpg.rf.97f33a0b2d90fa486ad0ce3bfec65ee9.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000008_jpg.rf.30fabe905d4f60018d663f6341f40522.jpg",
+              "right": "000008_jpg.rf.97f33a0b2d90fa486ad0ce3bfec65ee9.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000008_jpg.rf.6c694be83dd803d3e40b4340762d3245.jpg",
+              "right": "000008_jpg.rf.3aa6b0a3cc4a5dc4e9e54a28892bc42a.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000008_jpg.rf.6c694be83dd803d3e40b4340762d3245.jpg",
+              "right": "000008_jpg.rf.49530a54a546a6f3efe2dfe7c596a9ba.jpg",
+              "distance": 1
+            }
+          ]
+        },
+        "phash": {
+          "pairs_within_threshold": 88,
+          "minimum_distance": 0,
+          "threshold_bits": 4,
+          "distance_histogram": {
+            "0": 41,
+            "1": 0,
+            "2": 42,
+            "3": 0,
+            "4": 5
+          },
+          "unique_left_images_with_candidate": 87,
+          "unique_right_images_with_candidate": 84,
+          "unique_left_images_with_exact_hash": 40,
+          "unique_right_images_with_exact_hash": 40,
+          "examples_capped_at_100": [
+            {
+              "left": "000000_jpg.rf.0e27c88666f15d047eaa42f9d635f5a8.jpg",
+              "right": "000000_jpg.rf.1a9d472e7f6aa8434040d781444980dd.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000000_jpg.rf.39e027816e42a5db309a789d33b65f8e.jpg",
+              "right": "000000_jpg.rf.604b0d5d40c639c9cc22f5aea98ddbdc.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000001_jpg.rf.4a857d99e9a1e54bcb95597fcb5c6bf1.jpg",
+              "right": "000001_jpg.rf.748da388bb369a66a555824a59e37662.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000001_jpg.rf.ef97c86baae8d4e6794d54d39bddc07e.jpg",
+              "right": "000001_jpg.rf.748da388bb369a66a555824a59e37662.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000003_jpg.rf.7b33e6ff501ecb639e0883f74376f77a.jpg",
+              "right": "000003_jpg.rf.4ecf79cf06a86e313fd8e90bc8522cde.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000003_JPG_jpg.rf.a7cd4f8d796ae63914c40b41fa5fb8c3.jpg",
+              "right": "000003_JPG_jpg.rf.562e07e40fd49f7047ec3f6607823923.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000005_jpg.rf.8c341fff794ad615dade4c39b9153334.jpg",
+              "right": "000005_jpg.rf.3b68a19f62e3837dbcb26116942f3c47.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000006_jpg.rf.dde4e6d5273cc980ffe20c86ebc2f4fd.jpg",
+              "right": "000006_jpg.rf.a65cfec2c244955ec8cfad7db31425a4.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000010_jpg.rf.6c25bc54f3128a81603f28da4b77464c.jpg",
+              "right": "000010_jpg.rf.4fcaffca63dc3757c228cf601d6864cb.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000011_jpg.rf.6f4442203c580a64776c172f882c9b3d.jpg",
+              "right": "000011_jpg.rf.c1c89f096c6bfe1268f4aa73614e8feb.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000011_jpg.rf.7ce8309f94c95f1d681b0cec58e0ff2f.jpg",
+              "right": "000011_jpg.rf.d444cac188e767bb486b07dd1309a57f.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000012_JPG_jpg.rf.d9db00c85b6e9944aafca3a37ba87f60.jpg",
+              "right": "000012_JPG_jpg.rf.0eb4f72d7aa0c25eb06a2afb9d0ff383.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000014_JPG_jpg.rf.0aa662ec3d9b4bb6f8085b49a4b148b7.jpg",
+              "right": "000014_JPG_jpg.rf.0f93f17ce0e7cdf95bd335af42f08474.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000015_jpg.rf.26032a78f814273865dbe1c3cb6a1357.jpg",
+              "right": "000015_jpg.rf.bbf93822ef73a01e54f5864f0cb4a5c2.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000015_jpg.rf.2731b7a319ce6fca08c2ea591312cef1.jpg",
+              "right": "000015_jpg.rf.b5c5f1f22e6668e9190691536a893387.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000018_jpg.rf.ff97d3d25d258285d765d54e2057b688.jpg",
+              "right": "000018_jpg.rf.45ada92551bc892420b99ceabce622d6.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000022_jpg.rf.6c5607965494a8fc9028720bd6d9fd62.jpg",
+              "right": "000022_jpg.rf.7fc08bbb582ae87f5a480c261fc2e544.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000023_jpg.rf.fdfe3410829484248ee69efaff083264.jpg",
+              "right": "000023_jpg.rf.38c10c3edbd086f59322cb774174eb14.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000024_JPG_jpg.rf.ef17e110c21ac312deb27be0b52e4b5f.jpg",
+              "right": "000024_JPG_jpg.rf.3aaae14bd284eb064da1dc89d16fae70.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000025_jpg.rf.08e7d5d44049bbe715ee6f212932e773.jpg",
+              "right": "000025_jpg.rf.5f0b26f668f8651e92873b02078cc536.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000025_jpg.rf.df1a0b8647a562172623b91732452dc6.jpg",
+              "right": "000025_jpg.rf.9f5125dcefdeeac0d2a377fbb1332ae9.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000026_jpg.rf.be700915e28bb1d43bd5e5a244c40a5c.jpg",
+              "right": "000026_jpg.rf.e6b99b458939a927a5cdc5e5812849a7.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000026_jpg.rf.e2c32cfa92c11d06447962c52fb403c7.jpg",
+              "right": "000026_jpg.rf.8159eb372e5304f4a79d7d6c5707fc9e.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000027_jpg.rf.7bb95fc45d1ad3a80644de260b1fbd24.jpg",
+              "right": "000027_jpg.rf.3c5c1f4414accbad5d0280885feb26ce.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000029_JPG_jpg.rf.92a6ac3157735db4288b25ddc7492c8a.jpg",
+              "right": "000029_JPG_jpg.rf.c872f1caa0b275ae6b1d5058f0afd0f5.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000030_jpg.rf.2db130cb3fd476d77770ad6dd8369033.jpg",
+              "right": "000030_jpg.rf.8870a18a61e9cc02b15f41e536e72050.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000030_JPG_jpg.rf.f599aa4ce23380ad3a62095163efa0bd.jpg",
+              "right": "000030_JPG_jpg.rf.6e9e936a7229c600ec30f9f8a94f5485.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000032_jpg.rf.07b3180e80a4b3125b1b394912a42acf.jpg",
+              "right": "000032_jpg.rf.65092b9e88060e5a34913b5b64962f98.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000032_jpg.rf.0ec8b1e737cd313c63be909e82cdb06f.jpg",
+              "right": "000032_jpg.rf.106dca9a9d232f2bd576249f26f0339d.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000032_jpg.rf.4f699ab24c4f931c0b31e1fa9fe18d6b.jpg",
+              "right": "000032_jpg.rf.2fc81a945c4750d1d5b2ea5e60cb8485.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000033_jpg.rf.e9dcd39e58cdd8f41935b7a6f0eb1d2d.jpg",
+              "right": "000033_jpg.rf.326a548f62fbdb5a7bb29675812fe4dd.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000034_JPG_jpg.rf.21e0dd140f9a8525bcbd3f60c8e902dd.jpg",
+              "right": "000034_JPG_jpg.rf.ce62d786eb9f9d2368b31fc0ddead27e.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000035_jpg.rf.1dcf6731fdf128e470c2550bba491446.jpg",
+              "right": "000035_jpg.rf.eabdcf08feb091c03a89de7853768cc6.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000035_JPG_jpg.rf.97ae37ce7157eddb2c0f923549fd8116.jpg",
+              "right": "000035_JPG_jpg.rf.df8bb91c121cec18a43c06a23ff68499.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000036_JPG_jpg.rf.ea4922d9ce0b00f142642d79aa9eb2b3.jpg",
+              "right": "000036_JPG_jpg.rf.fae4610004ffc29a585d0968dd671787.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000037_jpg.rf.e80585ad32559891eef328e7c39849bd.jpg",
+              "right": "000037_jpg.rf.3d8ff55145b045ebb28a4211ef84a625.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000037_JPG_jpg.rf.e672db93777c760c5732c9ba2b9fdf34.jpg",
+              "right": "000037_JPG_jpg.rf.21f8daf86dfb12d3ae110c5f6c67db09.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000039_JPG_jpg.rf.08e48eb097914a55e8e6ade0c46664c1.jpg",
+              "right": "000039_JPG_jpg.rf.b0e80b2beae1758740587c3a3420af09.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000041_jpg.rf.cb0300e214740c1307ff1ea704abccb0.jpg",
+              "right": "000041_jpg.rf.9a64c95674747b7794ad789737ce855d.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000042_JPG_jpg.rf.676a4393778342ca6d386bba3fe17fb4.jpg",
+              "right": "000042_JPG_jpg.rf.ae26e516d74643bbb9cb3da78c7e4e10.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000043_jpg.rf.9329b19c8ff391fbfbdbcd61cd2bb2c2.jpg",
+              "right": "000043_jpg.rf.7644fee1540fad7d32a859bb99938461.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000048_JPG_jpg.rf.cc5fd308395ff8addb363d5ec18d88b0.jpg",
+              "right": "000048_JPG_jpg.rf.21d2d3d911cce3162e198637351d1847.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000049_jpg.rf.7659858e1ba242b8d43c08a5cf9248ab.jpg",
+              "right": "000049_jpg.rf.6724753da3c8745d200fc6db073d3b9e.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000050_jpg.rf.673e33bcd1f441d4f8682fe66fda0e2d.jpg",
+              "right": "000050_jpg.rf.df1e8b6306ce242baffd73daad0a1db9.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000050_JPG_jpg.rf.03d47bccc2e8965f63ced4bc63be5113.jpg",
+              "right": "000050_JPG_jpg.rf.4eb4e6f15a6c97fa2da3a90c193ee9ea.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000052_jpg.rf.0c0e762ef42626583f8909ad661c1fca.jpg",
+              "right": "000052_jpg.rf.f23fdc838f7f2082031566c8b3bc70ba.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000054_jpg.rf.8c465f3de7ec8768fc49abc31a14b5c8.jpg",
+              "right": "000054_jpg.rf.940ed40243c53f4fc0be510bc32d2e64.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000055_JPG_jpg.rf.8caa2f12ce1a7ec785d4a994176f51dc.jpg",
+              "right": "000055_JPG_jpg.rf.8620bccf038a6de977db06f328eb164f.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000057_jpg.rf.71e876f5c893b3a1474fe39ca3641fe4.jpg",
+              "right": "000057_jpg.rf.224822c5bf469372f8c60417a2045508.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000057_jpg.rf.b34908bf7ea85f8e47a85ea350b57674.jpg",
+              "right": "000057_jpg.rf.2f0abc800d294cae6e35a18c87ac5353.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000057_jpg.rf.d97afbb2e78bd5c9783d335b74bf45ab.jpg",
+              "right": "000057_jpg.rf.b4b2934e88bf52cb49973e0d800bc3ef.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000059_jpg.rf.77b1ff4b1ca1f8e23d32a30cf0de5a72.jpg",
+              "right": "000059_jpg.rf.a2ac2e3be8b17e3305da916009269d35.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000060_jpg.rf.ccf7e0354c11562e501d2fddf1113231.jpg",
+              "right": "000060_jpg.rf.ff0c02f43d2ecdef5a8a61e34ef6718b.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000063_JPG_jpg.rf.e74233530cb764542fd84d6d8164177d.jpg",
+              "right": "000063_JPG_jpg.rf.6591735547bf9e66f9e2c2d0092ccfb2.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000065_jpg.rf.af1c81cf512a184c552c4addd0c69c7c.jpg",
+              "right": "000065_jpg.rf.4fc0f7352628ed3eb0d9e30b2abbe20e.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000066_jpg.rf.9492598788f537920af10f11cd05ee22.jpg",
+              "right": "000066_jpg.rf.54d3090c2e8931208823d2ea49662d75.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000066_jpg.rf.9e9265c104f29dbf703222cc1c1cea02.jpg",
+              "right": "000066_jpg.rf.54d3090c2e8931208823d2ea49662d75.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000066_jpg.rf.a1fb0d8186a53611848e0a4f086f056c.jpg",
+              "right": "000066_jpg.rf.677331e827aeb740677a2a2ebb92fbea.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000067_jpg.rf.0c7c64393c17d9de00c214ff8b9ad557.jpg",
+              "right": "000067_jpg.rf.a17d32bab8bdec04446a96c9ba76ed44.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000067_jpg.rf.1f57798c1836a7025f97cb5fa1b84336.jpg",
+              "right": "000067_jpg.rf.f718d322504695262d8893304f45d44e.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000069_JPG_jpg.rf.871ec8b5ad6cf97f7f939e0004895796.jpg",
+              "right": "000069_JPG_jpg.rf.8225fbd96a6cd5d679e2477a6b9af635.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000069_JPG_jpg.rf.fec35faec1a1679891f560fc137f9341.jpg",
+              "right": "000069_JPG_jpg.rf.8225fbd96a6cd5d679e2477a6b9af635.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000071_jpg.rf.563c8aa9fd12dab337146c806d49ebcb.jpg",
+              "right": "000071_jpg.rf.013776938695da2b047334ebe8236fb4.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000072_jpg.rf.8a2b32caf314dfab79f65339b8e509c5.jpg",
+              "right": "000072_jpg.rf.f9fc833b1bdaebc93285b06f83b9c8af.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000072_JPG_jpg.rf.15b8f1c0e0b60110d134cdd1c00ebeae.jpg",
+              "right": "000072_JPG_jpg.rf.a341aa032e889d9699688f91d7f93324.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000072_JPG_jpg.rf.2fb105180102c82e5f9646c711b5f492.jpg",
+              "right": "000072_JPG_jpg.rf.c6b24216fd5fc83ab962ff69141a498e.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000072_JPG_jpg.rf.4680bc44e81930b61748933e8fa386cd.jpg",
+              "right": "000072_JPG_jpg.rf.1937a2e8cc6ebccf9247e719f11437a9.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000072_JPG_jpg.rf.ba1b1e3b58c867335d729caad1442ea1.jpg",
+              "right": "000072_JPG_jpg.rf.1937a2e8cc6ebccf9247e719f11437a9.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000076_JPG_jpg.rf.de74dee4c495c71a13829c6d6b79f6e5.jpg",
+              "right": "000076_JPG_jpg.rf.fdb701da10883f5338c396811f81e4fe.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000078_jpg.rf.20faade36b56b53c21c328c56e353feb.jpg",
+              "right": "000078_jpg.rf.15ca280f264f741513774899555cc23c.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000078_jpg.rf.2210c84e5317bea14e2f2cd6dffbde69.jpg",
+              "right": "000078_jpg.rf.e2788034bc007db975d458e5cfa221e9.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000078_JPG_jpg.rf.aedb0b3aee5767e77657843326b14130.jpg",
+              "right": "000078_JPG_jpg.rf.2cdcfb8a4e008901223d965546d251a4.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000080_jpg.rf.348e3ae942951530c8fefd3556a23c11.jpg",
+              "right": "000080_jpg.rf.72c484d8bc9389bcbd04653be83ecfc0.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000080_jpg.rf.924f614b4a651fb9c1726fdf28c7cfd2.jpg",
+              "right": "000080_jpg.rf.da97a6d923e4fce70c6a760f9df487ad.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000081_JPG_jpg.rf.ec75a77cc8694f7f781d09e04fb92fa7.jpg",
+              "right": "000081_JPG_jpg.rf.2ab6463a33759dd8e9b9a7938db68aab.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000081_JPG_jpg.rf.ec75a77cc8694f7f781d09e04fb92fa7.jpg",
+              "right": "000081_JPG_jpg.rf.874181c6e685b92679c3634563bc3558.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000083_JPG_jpg.rf.9bf8a1782154d6ee61a3fac147b10d91.jpg",
+              "right": "000083_JPG_jpg.rf.72ddeb49c86879a293949f8a661f2bb3.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000084_jpg.rf.3dcf1586d9f73e3988aa6f0e80227d1b.jpg",
+              "right": "000084_jpg.rf.403657cc143249a732b9de4cd998bcd9.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000084_jpg.rf.ba0826b860d27b79966773cb33531cc0.jpg",
+              "right": "000084_jpg.rf.a741e3f65de7bf25be3be4588611fbeb.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000085_JPG_jpg.rf.94b4fd862c046d7102d0239a83c935e3.jpg",
+              "right": "000085_JPG_jpg.rf.9df5d90a2078a60ea8cde047b623d714.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000086_jpg.rf.1a50039ee8e5a3806b6e12488c0ead6b.jpg",
+              "right": "000086_jpg.rf.484e9d348a9c044e2fa4e867ddf0df1e.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000087_jpg.rf.838454c5330792bcf144b11877614430.jpg",
+              "right": "000087_jpg.rf.f6faa6138aa5f97798060fe9f4871257.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000087_JPG_jpg.rf.3dee891a3073459754639bfe016e6514.jpg",
+              "right": "000087_JPG_jpg.rf.f80b6ebaf82d37cba039c488b4d27931.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000087_JPG_jpg.rf.a801f23f0341f22aa36a61073b17dbfd.jpg",
+              "right": "000087_JPG_jpg.rf.856c61fe94d0251529059e8f9dff7ecb.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000087_JPG_jpg.rf.d54197a8294d700f014827cf693275d9.jpg",
+              "right": "000087_JPG_jpg.rf.35e936ce337e53ef08b88fce99f27b30.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000088_jpg.rf.53607afafe18169b681d42345f3f6dfe.jpg",
+              "right": "000088_jpg.rf.8f52b4a058a994d9874bde07324cf503.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000090_JPG_jpg.rf.3d13a8be8f1f6aa62ed3fbd966cc5b12.jpg",
+              "right": "000090_JPG_jpg.rf.ac08b40e8711f2c42aa67ea46fdbda3f.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000095_JPG_jpg.rf.09305559b61820e53dcdec8c8e889e2a.jpg",
+              "right": "000095_JPG_jpg.rf.6b20d1447f90e8579bcba97367deae4b.jpg",
+              "distance": 0
+            }
+          ]
+        }
+      },
+      "train-test": {
+        "dhash": {
+          "pairs_within_threshold": 875,
+          "minimum_distance": 1,
+          "threshold_bits": 4,
+          "distance_histogram": {
+            "0": 0,
+            "1": 501,
+            "2": 223,
+            "3": 119,
+            "4": 32
+          },
+          "unique_left_images_with_candidate": 611,
+          "unique_right_images_with_candidate": 403,
+          "unique_left_images_with_exact_hash": 0,
+          "unique_right_images_with_exact_hash": 0,
+          "examples_capped_at_100": [
+            {
+              "left": "000000_jpg.rf.07f9b40ff68a6f66c1438a9ecd198f41.jpg",
+              "right": "000000_jpg.rf.673705bd7f3b4b8b490679fb152cd8c6.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000000_jpg.rf.11de0df2fb127d8a1ef041a2a68c5f96.jpg",
+              "right": "000000_jpg.rf.673705bd7f3b4b8b490679fb152cd8c6.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000000_jpg.rf.16c19c750e80f7d94dda2f67bb27d45b.jpg",
+              "right": "000000_jpg.rf.673705bd7f3b4b8b490679fb152cd8c6.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000000_jpg.rf.4f7dfa1bcafe3c4f0412af7fa66ca159.jpg",
+              "right": "000000_jpg.rf.7c8e3a160add0ea3b7d0ad8275cd475b.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000000_jpg.rf.4f7dfa1bcafe3c4f0412af7fa66ca159.jpg",
+              "right": "000000_jpg.rf.c74a32a1e0ac35591aa5f3279b58ee6f.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000000_jpg.rf.6e459a3e9502c41d8483a24888cf0148.jpg",
+              "right": "000000_jpg.rf.673705bd7f3b4b8b490679fb152cd8c6.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000000_jpg.rf.b89b604e1ed2bcc00f4e149f219f4e3d.jpg",
+              "right": "000000_jpg.rf.7c8e3a160add0ea3b7d0ad8275cd475b.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000000_jpg.rf.b89b604e1ed2bcc00f4e149f219f4e3d.jpg",
+              "right": "000000_jpg.rf.c74a32a1e0ac35591aa5f3279b58ee6f.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000001_jpg.rf.971df5a9b3f16d3883257fdcc1aaac24.jpg",
+              "right": "000001_jpg.rf.6ffc3189ad406389afe61d35c0fa9da0.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000001_jpg.rf.ef97c86baae8d4e6794d54d39bddc07e.jpg",
+              "right": "000001_jpg.rf.6ffc3189ad406389afe61d35c0fa9da0.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000001_jpg.rf.f83621760212a83db6e1acd76cb784be.jpg",
+              "right": "000001_jpg.rf.6ffc3189ad406389afe61d35c0fa9da0.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000001_JPG_jpg.rf.3d60dcc577d36500338d022c84651afe.jpg",
+              "right": "000001_JPG_jpg.rf.bed89da6c7794c3af54c92e8cef28ec3.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000001_JPG_jpg.rf.3d60dcc577d36500338d022c84651afe.jpg",
+              "right": "000001_JPG_jpg.rf.de17382e8b7fb61bf9f9da8492336d80.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000001_JPG_jpg.rf.7cdafe623248a424f73924f77012e225.jpg",
+              "right": "000001_JPG_jpg.rf.bed89da6c7794c3af54c92e8cef28ec3.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000001_JPG_jpg.rf.7cdafe623248a424f73924f77012e225.jpg",
+              "right": "000001_JPG_jpg.rf.de17382e8b7fb61bf9f9da8492336d80.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000002_JPG_jpg.rf.43098e23210e22922e84cee3c58ccaba.jpg",
+              "right": "000002_JPG_jpg.rf.8f8d6f56b26355c3d66dea19eca05137.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000002_JPG_jpg.rf.43098e23210e22922e84cee3c58ccaba.jpg",
+              "right": "000002_JPG_jpg.rf.a33d393ab7db83920341e59a23779c3b.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000002_JPG_jpg.rf.94709af9d4815cef110135603671a58d.jpg",
+              "right": "000002_JPG_jpg.rf.8f8d6f56b26355c3d66dea19eca05137.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000002_JPG_jpg.rf.94709af9d4815cef110135603671a58d.jpg",
+              "right": "000002_JPG_jpg.rf.a33d393ab7db83920341e59a23779c3b.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000002_JPG_jpg.rf.ec05ae9865d9e549c4e0acb0d799366d.jpg",
+              "right": "000002_JPG_jpg.rf.07ff841e732e5ae5b353e58dba9a75dc.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000002_JPG_jpg.rf.ec05ae9865d9e549c4e0acb0d799366d.jpg",
+              "right": "000002_JPG_jpg.rf.3b3330b9601052ca754674984f0b6da4.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000002_JPG_jpg.rf.ec05ae9865d9e549c4e0acb0d799366d.jpg",
+              "right": "000002_JPG_jpg.rf.ac6a20845a45d168ea4cad20a4ac3c1e.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000004_jpg.rf.01d288513e7e9687f00e1c305c11256c.jpg",
+              "right": "000004_jpg.rf.4efa4eff65990a5f77a0bf948515badb.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000004_jpg.rf.075073aa2ab3bcb5e69bd79d681e586f.jpg",
+              "right": "000004_jpg.rf.184817c30cb9111a62b1d8cb8d988d99.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000004_jpg.rf.0dfbc0a85aadedef236f2077685870ef.jpg",
+              "right": "000004_jpg.rf.51d22bba8833deea16814e6770b00897.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000004_jpg.rf.0dfbc0a85aadedef236f2077685870ef.jpg",
+              "right": "000004_jpg.rf.c8dedfc9d2b5af9fd84e53c9c207e07e.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000004_jpg.rf.3e14a78a13201b7fe56e3a40eeb1f55a.jpg",
+              "right": "000004_jpg.rf.184817c30cb9111a62b1d8cb8d988d99.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000004_jpg.rf.62405281f0569758160e352050a60b22.jpg",
+              "right": "000004_jpg.rf.4efa4eff65990a5f77a0bf948515badb.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000004_jpg.rf.797749acd1383288b119daab11ae6d7e.jpg",
+              "right": "000004_jpg.rf.51d22bba8833deea16814e6770b00897.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000004_jpg.rf.797749acd1383288b119daab11ae6d7e.jpg",
+              "right": "000004_jpg.rf.c8dedfc9d2b5af9fd84e53c9c207e07e.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000004_jpg.rf.c7b995e4e7afceb47bb42351fbd75d7e.jpg",
+              "right": "000004_jpg.rf.51d22bba8833deea16814e6770b00897.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000004_jpg.rf.c7b995e4e7afceb47bb42351fbd75d7e.jpg",
+              "right": "000004_jpg.rf.c8dedfc9d2b5af9fd84e53c9c207e07e.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000004_jpg.rf.cbc0fc3d57e4b8dff4d65815ec18c8e1.jpg",
+              "right": "000004_jpg.rf.4efa4eff65990a5f77a0bf948515badb.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000004_jpg.rf.d94cba591757a579132d416a672f80af.jpg",
+              "right": "000004_jpg.rf.51d22bba8833deea16814e6770b00897.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000004_jpg.rf.d94cba591757a579132d416a672f80af.jpg",
+              "right": "000004_jpg.rf.c8dedfc9d2b5af9fd84e53c9c207e07e.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000004_jpg.rf.e835535543fd0b3c4dc7e6c5a6f54953.jpg",
+              "right": "000004_jpg.rf.116f0fd9c02b54d204d705ea862966d2.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000004_jpg.rf.e835535543fd0b3c4dc7e6c5a6f54953.jpg",
+              "right": "000004_jpg.rf.c211bb8331299f1ff5fe54ca580b41af.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000004_jpg.rf.eb615c1fc5efd371bbd3978b94ce3424.jpg",
+              "right": "000004_jpg.rf.184817c30cb9111a62b1d8cb8d988d99.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000005_JPG_jpg.rf.120aed3f1146ecf979d9d137bafa7bfb.jpg",
+              "right": "000005_JPG_jpg.rf.fcb3b6e9f89df3985d6716404fbbd0cd.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_JPG_jpg.rf.91ae185d2ddcc9c0242730c3005b0c4d.jpg",
+              "right": "000005_JPG_jpg.rf.fcb3b6e9f89df3985d6716404fbbd0cd.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_JPG_jpg.rf.bf4b7349f07d95cf4970af95e9b0d706.jpg",
+              "right": "000005_JPG_jpg.rf.fcb3b6e9f89df3985d6716404fbbd0cd.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.9ff218c1820ce195e5a0812aec9eca23.jpg",
+              "right": "000006_jpg.rf.65977533d4a96932bfea3c1fd0fde973.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.9ff218c1820ce195e5a0812aec9eca23.jpg",
+              "right": "000006_jpg.rf.87f0fe7d8669e034f20021e633633b90.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.9ff218c1820ce195e5a0812aec9eca23.jpg",
+              "right": "000006_jpg.rf.9f305611cf603c2026aa89ab97b49db4.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.e91d90ed5d26a6e2dae4b4dcc6c63a2a.jpg",
+              "right": "000006_jpg.rf.65977533d4a96932bfea3c1fd0fde973.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.e91d90ed5d26a6e2dae4b4dcc6c63a2a.jpg",
+              "right": "000006_jpg.rf.87f0fe7d8669e034f20021e633633b90.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000006_jpg.rf.e91d90ed5d26a6e2dae4b4dcc6c63a2a.jpg",
+              "right": "000006_jpg.rf.9f305611cf603c2026aa89ab97b49db4.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000007_JPG_jpg.rf.9b8ea6c32994bf63f17144f0dd0464fe.jpg",
+              "right": "000007_JPG_jpg.rf.1411406e1424671202c77cdb519805e4.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000008_jpg.rf.0fe8fd82743408077cdf0d345fba815f.jpg",
+              "right": "000008_jpg.rf.b2ca905afd19fb5944a9cc4b4d34ed3a.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000008_jpg.rf.6033f66ffce3a0b185516e44e03a595b.jpg",
+              "right": "000008_jpg.rf.b2ca905afd19fb5944a9cc4b4d34ed3a.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000008_jpg.rf.689ea8f7b4323278fcdaa79f0f9a4092.jpg",
+              "right": "000008_jpg.rf.b2ca905afd19fb5944a9cc4b4d34ed3a.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000008_jpg.rf.aa527b80f56bb78c22a7d9109978794c.jpg",
+              "right": "000008_jpg.rf.b2ca905afd19fb5944a9cc4b4d34ed3a.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000008_jpg.rf.c27a11d0e9d13e5980f288236f5071d7.jpg",
+              "right": "000008_jpg.rf.b2ca905afd19fb5944a9cc4b4d34ed3a.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000009_jpg.rf.21d6021deabfb6c01ac6625dcd3c537b.jpg",
+              "right": "000009_jpg.rf.04d5ec00922f617c3717ebbe88a4cdd3.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000009_jpg.rf.a645b068831869ec2cd6987d8caf4a1f.jpg",
+              "right": "000009_jpg.rf.04d5ec00922f617c3717ebbe88a4cdd3.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000009_jpg.rf.a8b1a65fb178f3263d22f7e24b36f6b5.jpg",
+              "right": "000009_jpg.rf.04d5ec00922f617c3717ebbe88a4cdd3.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000009_jpg.rf.bd2ca89ad75b28f82b54716949384c5d.jpg",
+              "right": "000009_jpg.rf.04d5ec00922f617c3717ebbe88a4cdd3.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000009_jpg.rf.f2de054fa101664ec831a017fb44e318.jpg",
+              "right": "000009_jpg.rf.375042848b4427296107ac006516b715.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000009_JPG_jpg.rf.d67f3ae7f80b2d9665bb616e79a3ab08.jpg",
+              "right": "000009_JPG_jpg.rf.94425ff894348ca535b6d5788789972a.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000009_JPG_jpg.rf.d67f3ae7f80b2d9665bb616e79a3ab08.jpg",
+              "right": "000009_JPG_jpg.rf.b5d5acbcf1220859670f2dde5093393c.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000009_JPG_jpg.rf.d67f3ae7f80b2d9665bb616e79a3ab08.jpg",
+              "right": "000009_JPG_jpg.rf.cde71511b9b30d8ea37438ad658a95d9.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000010_jpg.rf.566c2428de8817e790c57fd2ed14533b.jpg",
+              "right": "000010_jpg.rf.d076ab1100394d57509d14ed1a1c900a.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000010_jpg.rf.999d9937901b3e3db8b5b3a392171387.jpg",
+              "right": "000010_jpg.rf.d076ab1100394d57509d14ed1a1c900a.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000010_JPG_jpg.rf.0cefd5d14aaa7a616a3927f4e15cfce5.jpg",
+              "right": "000010_JPG_jpg.rf.af8fd7a6881267126375e8663538b2a0.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000010_JPG_jpg.rf.0cefd5d14aaa7a616a3927f4e15cfce5.jpg",
+              "right": "000010_JPG_jpg.rf.dcd38b339d578f41b02b87e2d277cb52.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000010_JPG_jpg.rf.0cefd5d14aaa7a616a3927f4e15cfce5.jpg",
+              "right": "000010_JPG_jpg.rf.ed4d9673690deb074d20e3239aed5ad5.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000010_JPG_jpg.rf.82b2a992312e53b8063d9a4d730f5d94.jpg",
+              "right": "000010_JPG_jpg.rf.440e17cea0f77733b0a307d8d67f40af.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000010_JPG_jpg.rf.82b2a992312e53b8063d9a4d730f5d94.jpg",
+              "right": "000010_JPG_jpg.rf.6594016f66d5868329c1be219e77f3ca.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000010_JPG_jpg.rf.82b2a992312e53b8063d9a4d730f5d94.jpg",
+              "right": "000010_JPG_jpg.rf.9332d9df887a72bdf8789b0a88fdf471.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000010_JPG_jpg.rf.9c60c71ffa8a0022ff4d6dcde5515692.jpg",
+              "right": "000010_JPG_jpg.rf.af8fd7a6881267126375e8663538b2a0.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000010_JPG_jpg.rf.9c60c71ffa8a0022ff4d6dcde5515692.jpg",
+              "right": "000010_JPG_jpg.rf.dcd38b339d578f41b02b87e2d277cb52.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000010_JPG_jpg.rf.9c60c71ffa8a0022ff4d6dcde5515692.jpg",
+              "right": "000010_JPG_jpg.rf.ed4d9673690deb074d20e3239aed5ad5.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000010_JPG_jpg.rf.f26427ec20505569eaaf334b2ad24c6f.jpg",
+              "right": "000010_JPG_jpg.rf.af8fd7a6881267126375e8663538b2a0.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000010_JPG_jpg.rf.f26427ec20505569eaaf334b2ad24c6f.jpg",
+              "right": "000010_JPG_jpg.rf.dcd38b339d578f41b02b87e2d277cb52.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000010_JPG_jpg.rf.f26427ec20505569eaaf334b2ad24c6f.jpg",
+              "right": "000010_JPG_jpg.rf.ed4d9673690deb074d20e3239aed5ad5.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000011_jpg.rf.6f4442203c580a64776c172f882c9b3d.jpg",
+              "right": "000011_jpg.rf.b0a159874aa97e22ea69b69772c272cf.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000011_jpg.rf.9e7f64fcd81be63a9d97a7b220d3c4d9.jpg",
+              "right": "000011_jpg.rf.b0a159874aa97e22ea69b69772c272cf.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000012_jpg.rf.27013f8e7628cc9859416948442f82bb.jpg",
+              "right": "000012_jpg.rf.7aec3b0ae55bf09a299a907694472cb6.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000012_jpg.rf.73c5bbb655132353feeb4de819247820.jpg",
+              "right": "000012_jpg.rf.7aec3b0ae55bf09a299a907694472cb6.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000012_jpg.rf.7a2d4e1bbe157a905ad7029f0802e4a6.jpg",
+              "right": "000012_jpg.rf.7aec3b0ae55bf09a299a907694472cb6.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000012_jpg.rf.b24c7de1c42bc457ecacfe9b4477c6ba.jpg",
+              "right": "000012_jpg.rf.311b70aa0cc1eba8f939590faf4cbf67.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000012_jpg.rf.b40ec20cbee010e939aa42a232f72707.jpg",
+              "right": "000012_jpg.rf.311b70aa0cc1eba8f939590faf4cbf67.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000012_jpg.rf.e9cb4c2f4d7e741b88ce88fd750ea641.jpg",
+              "right": "000012_jpg.rf.311b70aa0cc1eba8f939590faf4cbf67.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000013_jpg.rf.046da8d4e4d642eacfd8817a39629364.jpg",
+              "right": "000013_jpg.rf.64c404a7ad98d728ec032981cc783c50.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000013_jpg.rf.2394c7cfbacdda7584593a9751f07898.jpg",
+              "right": "000013_jpg.rf.3e58fb8048299cbb7b5658220b93dac1.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000013_jpg.rf.2394c7cfbacdda7584593a9751f07898.jpg",
+              "right": "000013_jpg.rf.87480f9a24fe52846bc2e1d9248c34c8.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000013_jpg.rf.2c5602886e29b90ca08f421e92746941.jpg",
+              "right": "000013_jpg.rf.e3cd8171e745b0adbbf16e54e7dccc97.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000013_jpg.rf.40ab412e59bcc76231ef06e5b6ddd308.jpg",
+              "right": "000013_jpg.rf.64c404a7ad98d728ec032981cc783c50.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000013_jpg.rf.4526a3548262df8ebedfd16591230db7.jpg",
+              "right": "000013_jpg.rf.45b62426dd32950ff03de503bc92079a.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000013_jpg.rf.5f307f6a0c8b14e11a7670b13a613088.jpg",
+              "right": "000013_jpg.rf.e3cd8171e745b0adbbf16e54e7dccc97.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000013_jpg.rf.6f0e732161692a67742d0e597e43b16f.jpg",
+              "right": "000013_jpg.rf.e3cd8171e745b0adbbf16e54e7dccc97.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000013_jpg.rf.7f8afdcb82789d106e9e260b74505a7e.jpg",
+              "right": "000013_jpg.rf.45b62426dd32950ff03de503bc92079a.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000013_jpg.rf.865b0a864636b6e86bc2fb493a3fe1ca.jpg",
+              "right": "000013_jpg.rf.45b62426dd32950ff03de503bc92079a.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000013_jpg.rf.94a555ba170691038d9ad338e113379a.jpg",
+              "right": "000013_jpg.rf.45b62426dd32950ff03de503bc92079a.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000013_jpg.rf.a01eef9881f39f0275ea49a26023e11d.jpg",
+              "right": "000013_jpg.rf.3e58fb8048299cbb7b5658220b93dac1.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000013_jpg.rf.a01eef9881f39f0275ea49a26023e11d.jpg",
+              "right": "000013_jpg.rf.87480f9a24fe52846bc2e1d9248c34c8.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000013_jpg.rf.a9a2de776c9b4de82e42dfa17f68d65d.jpg",
+              "right": "000013_jpg.rf.3e58fb8048299cbb7b5658220b93dac1.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000013_jpg.rf.a9a2de776c9b4de82e42dfa17f68d65d.jpg",
+              "right": "000013_jpg.rf.87480f9a24fe52846bc2e1d9248c34c8.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000013_jpg.rf.aad294f53870c5f1dd1ba3f01911fc47.jpg",
+              "right": "000013_jpg.rf.9d6e7be5f5eff94f9c7f79ee938d26cb.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000013_jpg.rf.aad294f53870c5f1dd1ba3f01911fc47.jpg",
+              "right": "000013_jpg.rf.c0617d7472f3fdd5a83ddfc827d9fab4.jpg",
+              "distance": 1
+            }
+          ]
+        },
+        "phash": {
+          "pairs_within_threshold": 127,
+          "minimum_distance": 0,
+          "threshold_bits": 4,
+          "distance_histogram": {
+            "0": 45,
+            "1": 0,
+            "2": 62,
+            "3": 0,
+            "4": 20
+          },
+          "unique_left_images_with_candidate": 122,
+          "unique_right_images_with_candidate": 118,
+          "unique_left_images_with_exact_hash": 44,
+          "unique_right_images_with_exact_hash": 43,
+          "examples_capped_at_100": [
+            {
+              "left": "000000_jpg.rf.b89b604e1ed2bcc00f4e149f219f4e3d.jpg",
+              "right": "000000_jpg.rf.c74a32a1e0ac35591aa5f3279b58ee6f.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000001_jpg.rf.139418520f689da97d1da86d42ebc5ee.jpg",
+              "right": "000001_jpg.rf.b0d60989c206ef75c16c0298fa97d3c9.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000001_jpg.rf.8eaf38921f6564f958c11b7c09d1e97c.jpg",
+              "right": "000001_jpg.rf.b0d60989c206ef75c16c0298fa97d3c9.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000001_jpg.rf.f83621760212a83db6e1acd76cb784be.jpg",
+              "right": "000001_jpg.rf.6ffc3189ad406389afe61d35c0fa9da0.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000001_JPG_jpg.rf.7cdafe623248a424f73924f77012e225.jpg",
+              "right": "000001_JPG_jpg.rf.de17382e8b7fb61bf9f9da8492336d80.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000001_JPG_jpg.rf.86d3939a2d5714dccf6569b10a147b99.jpg",
+              "right": "000001_JPG_jpg.rf.75b42e4a78f0001ef151835c704e2c74.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000003_JPG_jpg.rf.3f2fade5788fb69418b60c1df6326d34.jpg",
+              "right": "000003_JPG_jpg.rf.c93f405985706303581ad9e938b4ff25.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000004_jpg.rf.3e14a78a13201b7fe56e3a40eeb1f55a.jpg",
+              "right": "000004_jpg.rf.184817c30cb9111a62b1d8cb8d988d99.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000004_jpg.rf.8c1ce5efa69351d202877981b30f70e5.jpg",
+              "right": "000004_jpg.rf.116f0fd9c02b54d204d705ea862966d2.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000004_jpg.rf.8c1ce5efa69351d202877981b30f70e5.jpg",
+              "right": "000004_jpg.rf.c211bb8331299f1ff5fe54ca580b41af.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000005_JPG_jpg.rf.120aed3f1146ecf979d9d137bafa7bfb.jpg",
+              "right": "000005_JPG_jpg.rf.fcb3b6e9f89df3985d6716404fbbd0cd.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000006_jpg.rf.9ff218c1820ce195e5a0812aec9eca23.jpg",
+              "right": "000006_jpg.rf.65977533d4a96932bfea3c1fd0fde973.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000006_jpg.rf.e91d90ed5d26a6e2dae4b4dcc6c63a2a.jpg",
+              "right": "000006_jpg.rf.87f0fe7d8669e034f20021e633633b90.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000007_jpg.rf.d27b5188255793d7ee5e65efc5684bcf.jpg",
+              "right": "000007_jpg.rf.406954b2bf3fdd68f58a7aad12f5d34d.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000007_JPG_jpg.rf.9b8ea6c32994bf63f17144f0dd0464fe.jpg",
+              "right": "000007_JPG_jpg.rf.1411406e1424671202c77cdb519805e4.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000008_jpg.rf.689ea8f7b4323278fcdaa79f0f9a4092.jpg",
+              "right": "000008_jpg.rf.b2ca905afd19fb5944a9cc4b4d34ed3a.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000009_jpg.rf.21d6021deabfb6c01ac6625dcd3c537b.jpg",
+              "right": "000009_jpg.rf.04d5ec00922f617c3717ebbe88a4cdd3.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000009_JPG_jpg.rf.d67f3ae7f80b2d9665bb616e79a3ab08.jpg",
+              "right": "000009_JPG_jpg.rf.b5d5acbcf1220859670f2dde5093393c.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000010_JPG_jpg.rf.9c60c71ffa8a0022ff4d6dcde5515692.jpg",
+              "right": "000010_JPG_jpg.rf.af8fd7a6881267126375e8663538b2a0.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000013_jpg.rf.046da8d4e4d642eacfd8817a39629364.jpg",
+              "right": "000013_jpg.rf.64c404a7ad98d728ec032981cc783c50.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000013_jpg.rf.77e9e7f0a541641e89133e25c1e63d88.jpg",
+              "right": "000013_jpg.rf.64c404a7ad98d728ec032981cc783c50.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000013_jpg.rf.94a555ba170691038d9ad338e113379a.jpg",
+              "right": "000013_jpg.rf.45b62426dd32950ff03de503bc92079a.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000013_jpg.rf.a9a2de776c9b4de82e42dfa17f68d65d.jpg",
+              "right": "000013_jpg.rf.3e58fb8048299cbb7b5658220b93dac1.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000013_JPG_jpg.rf.b29eee4273925f46df840b05ba7da9bd.jpg",
+              "right": "000013_JPG_jpg.rf.032a3892c0dd03c96077cb0fe57584ad.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000015_jpg.rf.1b09f2dbf2b35784378aeb4ab56ec34b.jpg",
+              "right": "000015_jpg.rf.ea45f077e444e438034bcd516f688d86.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000015_jpg.rf.9a465b65876b7daff1e08be3311c7403.jpg",
+              "right": "000015_jpg.rf.092b6779fe9132b2a09f7c7e70898c89.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000015_jpg.rf.b46803fe3130ac8bf218d11da33c6267.jpg",
+              "right": "000015_jpg.rf.2b20a7a6e897f581721d2c4ea20b9aba.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000016_jpg.rf.fc7145bfe3b9eab8bcc1b7a56719e2e3.jpg",
+              "right": "000016_jpg.rf.bd7ee63e241c3becc7ac348eba28d2f7.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000018_JPG_jpg.rf.79602f0b1e2caa5600e9e5aa4a09000d.jpg",
+              "right": "000018_JPG_jpg.rf.233b1eb84340d1b932f533ae571fc77f.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000019_JPG_jpg.rf.68d3ae508774626a5104a899444dd981.jpg",
+              "right": "000019_JPG_jpg.rf.6bc7e3a6a03ecf81dd23451008683d42.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000020_jpg.rf.b58606f5d6b2c15f94a7379fdeabf45f.jpg",
+              "right": "000020_jpg.rf.c70f4cacf54eb8f9f27a71026f3713f7.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000021_jpg.rf.08cc1c328f6f4cd041aeaa93dbe6a6fb.jpg",
+              "right": "000021_jpg.rf.2c92d93de9acfe934f840dd70e315e20.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000021_jpg.rf.1ea3a2382fd0a167386737006a306e82.jpg",
+              "right": "000021_jpg.rf.2c92d93de9acfe934f840dd70e315e20.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000021_JPG_jpg.rf.1ca9b2957230cc3d8ba118491d8340ef.jpg",
+              "right": "000021_JPG_jpg.rf.27326ba9d683f553c3c96c476a00f8e4.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000021_JPG_jpg.rf.604d9218fe657ddf602b372022dfcf3a.jpg",
+              "right": "000021_JPG_jpg.rf.5bdfd931ae5e69181be9b155e2d6b048.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000021_JPG_jpg.rf.88802068095bdb0ccc812367fd110149.jpg",
+              "right": "000021_JPG_jpg.rf.27326ba9d683f553c3c96c476a00f8e4.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000022_JPG_jpg.rf.dbcd0c69577263425fd0f0f53c7eff4c.jpg",
+              "right": "000022_JPG_jpg.rf.9d64b3a6dd014846c92d41256f4e71fa.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000022_JPG_jpg.rf.dbcd0c69577263425fd0f0f53c7eff4c.jpg",
+              "right": "000022_JPG_jpg.rf.b61214e563d3465fd9c59bf58be592eb.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000024_jpg.rf.df34892fd00bc4276c0dbe0ad8e16247.jpg",
+              "right": "000024_jpg.rf.4a60aca60d975cffb2d72588cfdeb73c.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000025_jpg.rf.cf6ba5c0f92abf686263a7302a351dc3.jpg",
+              "right": "000025_jpg.rf.e9f4c554d31245bb1206e98c5acd73c5.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000025_JPG_jpg.rf.2aa2b9a1f7467d2f3d41d9340648e270.jpg",
+              "right": "000025_JPG_jpg.rf.a96f5e35da2cba6905624e7eeafb0af8.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000025_JPG_jpg.rf.d1ec765443640c7b9ca4865da4e2c3ce.jpg",
+              "right": "000025_JPG_jpg.rf.1d15d8010a744b338b08685952e325f0.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000025_JPG_jpg.rf.d1ec765443640c7b9ca4865da4e2c3ce.jpg",
+              "right": "000025_JPG_jpg.rf.c28489f2a5eb1178385b4a2f6d16c69a.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000028_jpg.rf.99b2a100e4f641e3f02fa0b67f90469d.jpg",
+              "right": "000028_jpg.rf.525f0fc7aa9cc4a14486f865d0a833f8.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000029_jpg.rf.3ce5efc128a1bd2868f0474a58045982.jpg",
+              "right": "000029_jpg.rf.3f322a30b022cfd8c662f0e2c8032323.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000029_jpg.rf.43924a62654595cedf22f32bc8afe2d7.jpg",
+              "right": "000029_jpg.rf.3f322a30b022cfd8c662f0e2c8032323.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000029_JPG_jpg.rf.5e08f37fedfbbdccd045a1353464b2c6.jpg",
+              "right": "000029_JPG_jpg.rf.4c365fb55cc86f015589a6c9f85692b2.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000030_jpg.rf.c40089c3e0ee7d9b0546085d5952ea73.jpg",
+              "right": "000030_jpg.rf.3852e15c41d507ac1f17f1a1dc9c371a.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000031_jpg.rf.770314f930fd8b0ac0c638690594e105.jpg",
+              "right": "000031_jpg.rf.0beb4fd360fbe46a8a2572b58f9acb42.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000033_JPG_jpg.rf.a87e237fc1d4bf355d82f3bdeb684435.jpg",
+              "right": "000033_JPG_jpg.rf.c1491935c4210703a216de3be08ef057.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000034_JPG_jpg.rf.21e0dd140f9a8525bcbd3f60c8e902dd.jpg",
+              "right": "000034_JPG_jpg.rf.6d1e1c89f835df9be76a20059e28a4a1.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000034_JPG_jpg.rf.acd0163dadd7295d7d82f35a897038ec.jpg",
+              "right": "000034_JPG_jpg.rf.5f6612c3fe415874e719fdadc0db96a8.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000034_JPG_jpg.rf.f81e342ad33955a28226bfdd64ea7996.jpg",
+              "right": "000034_JPG_jpg.rf.6e229c52a196af50f7bf1715f15d209f.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000035_jpg.rf.af6e3a00a7fbcbd024e6dee72fd320aa.jpg",
+              "right": "000035_jpg.rf.d4a6c52ed1cd8dab16ff6ea27ad88611.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000036_jpg.rf.3157261635511128b24eb92c030d2378.jpg",
+              "right": "000036_jpg.rf.fba45e28180ab872a39f40602862c86d.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000037_JPG_jpg.rf.11dc9a402dc209cc2955439e18fa4aad.jpg",
+              "right": "000037_JPG_jpg.rf.e94acacd0d284e35b6b1249fd7c1f8e9.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000037_JPG_jpg.rf.2aa920ca77675554245aeb6b5a7a8e2a.jpg",
+              "right": "000037_JPG_jpg.rf.01e1f7bd95049cafdd073b290f8fc11a.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000038_jpg.rf.0ded4bb91b8535842e872ebaf20803e4.jpg",
+              "right": "000038_jpg.rf.e612bd16d6e10a4df1edffe2a8c67c80.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000039_jpg.rf.4984ac4ebb51740337a2060182a1d0ef.jpg",
+              "right": "000039_jpg.rf.65d59c69b2c1cc3ec6250f7c1e9dab99.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000045_jpg.rf.3d0bd121a37becc4638e3b9711732b1b.jpg",
+              "right": "000045_jpg.rf.f5e6a0df66d519f84ff968eaf51171a4.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000045_jpg.rf.e0a6ee0123c20fb3d85a896b30604338.jpg",
+              "right": "000045_jpg.rf.3ea571f1a74c491b02b34df51692ada8.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000046_jpg.rf.07215283d776dff68ac06b003dfad0c1.jpg",
+              "right": "000046_jpg.rf.befd8b62cc68786cb89903c0d5347a36.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000046_jpg.rf.6eb39f4a8b9a51f0743e0e834345494a.jpg",
+              "right": "000046_jpg.rf.befd8b62cc68786cb89903c0d5347a36.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000046_jpg.rf.faf90783fcc3c51e126026b99e907c70.jpg",
+              "right": "000046_jpg.rf.3b276a2094747bac2f34cb8aefe03d8e.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000046_JPG_jpg.rf.6271bd2fe8ecc951116026e19ad792df.jpg",
+              "right": "000046_JPG_jpg.rf.163c21e9c558b5c9868841aa020c62dc.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000048_JPG_jpg.rf.2cb1a974da402e285249052c19b2def2.jpg",
+              "right": "000048_JPG_jpg.rf.f43ce3d4838bcfe2302df18abf64ee58.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000048_JPG_jpg.rf.9c23ea68dc8206ebd87f36bfa15e2a6f.jpg",
+              "right": "000048_JPG_jpg.rf.f43ce3d4838bcfe2302df18abf64ee58.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000048_JPG_jpg.rf.9f2bd4a2cddc831a7416d05a0748ccc4.jpg",
+              "right": "000048_JPG_jpg.rf.6e15494ab01b84ea395f05bd83b7bc68.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000051_jpg.rf.08472628bccd0b8dedfae7a23609966b.jpg",
+              "right": "000051_jpg.rf.7c38df10c787673be18d90ce54a344dc.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000051_jpg.rf.7d3cd2212c5313f9c72056bf3a33e0c1.jpg",
+              "right": "000051_jpg.rf.4c67788d641e7902d99147906cf54fb1.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000051_JPG_jpg.rf.943858ad2a64bceaa7712e6afea29c49.jpg",
+              "right": "000051_JPG_jpg.rf.f8db5f21509e923dcd7d657b0c9439b1.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000053_jpg.rf.3e6af54b0e5d589aa1814017f631ec95.jpg",
+              "right": "000053_jpg.rf.4abfbdba8695472b78300884a9238718.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000053_JPG_jpg.rf.208a8828a216bab97b12f58d1f6cac30.jpg",
+              "right": "000053_JPG_jpg.rf.9d2cd8c5e9ac3c5af0159a532842c034.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000056_JPG_jpg.rf.dcb4898002dc23aeaa7578950369e1e0.jpg",
+              "right": "000056_JPG_jpg.rf.42fa91c485237ffcb73bff437efb17b2.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000057_jpg.rf.6913b121c5c0b3a4e83b84b45b0bb8c7.jpg",
+              "right": "000057_jpg.rf.d5290cd792e745bf2147429086588812.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000057_jpg.rf.d5265e3f2696b2c0291a1422e8f1aeb2.jpg",
+              "right": "000057_jpg.rf.21ca8673fd7cf91d5ace430c875b8d22.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000058_jpg.rf.14d3df1876eee9fc75c54ac074afb3f7.jpg",
+              "right": "000058_jpg.rf.3aff8dcf72f21a3ea9d5b0f5373d5d7f.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000058_JPG_jpg.rf.ad195199d98853108639500595fd2b46.jpg",
+              "right": "000058_JPG_jpg.rf.1cb7edf561b58bf795ded8b8a3d35a9f.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000059_jpg.rf.436e6ffaca0a66d0c8c36d2a6aed6b6c.jpg",
+              "right": "000059_jpg.rf.5af42df4aaa707fbc7698227ca3eb9a9.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000059_jpg.rf.77b1ff4b1ca1f8e23d32a30cf0de5a72.jpg",
+              "right": "000059_jpg.rf.cf775c7351cb92d04d9402cbe205e333.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000060_jpg.rf.e3fad21fffb45c80a3ffd0f137a4887d.jpg",
+              "right": "000060_jpg.rf.90b6dd5bf61cdd49d1e316d7252678d7.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000061_jpg.rf.00fa7459f5bb432c379b8aa954ceb33f.jpg",
+              "right": "000061_jpg.rf.b1713e932c9182cf0190bf6f71b6fc84.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000061_jpg.rf.a0f9e0a81881e2c385052315b1c0ca73.jpg",
+              "right": "000061_jpg.rf.002ea69b00b719da6074e7c75087b83f.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000061_jpg.rf.a0f9e0a81881e2c385052315b1c0ca73.jpg",
+              "right": "000061_jpg.rf.47e9f3940f3ee168c4154b295878569f.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000062_jpg.rf.99d16764f1f319a26498f7f367ac5014.jpg",
+              "right": "000062_jpg.rf.2a3fc3d5287b5615cfdd915e07181c0f.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000062_jpg.rf.dba4415790024e6c42cba4b66fbb4675.jpg",
+              "right": "000062_jpg.rf.2267e28431d5276eaafcf4ef7b7faa9a.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000062_JPG_jpg.rf.43a923eee64b3a13c4454f79fca7e62e.jpg",
+              "right": "000062_JPG_jpg.rf.1043c69e9b80fd8e43b128722c4d38b4.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000062_JPG_jpg.rf.d1dadba6a7b6cf829fe2c3e34d90c88b.jpg",
+              "right": "000062_JPG_jpg.rf.1043c69e9b80fd8e43b128722c4d38b4.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000063_jpg.rf.dea31a1380ff8a232bc30df503d158a0.jpg",
+              "right": "000063_jpg.rf.dcc2fef01c91312e5904ffab73a2f345.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000064_jpg.rf.898420bcced8d67e0ef3510456cc9162.jpg",
+              "right": "000064_jpg.rf.204bf6f7a68a77cb4c22f8ec428b802a.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000064_JPG_jpg.rf.541ee31cafaa90d3b81bf7c81d010041.jpg",
+              "right": "000064_JPG_jpg.rf.cda5a075ea20249722cd65423935adcd.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000065_jpg.rf.447f2c7f0489666cff893870ceb4e283.jpg",
+              "right": "000065_jpg.rf.68381331aa13c61913bcbe64e3d0333b.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000066_JPG_jpg.rf.5f7bd3a92e11f1975f1185c303198361.jpg",
+              "right": "000066_JPG_jpg.rf.ee2f57ad9bcb708479431a5b2b2c9bc1.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000067_JPG_jpg.rf.01bfc2afd473a8547c9533f12d7a19da.jpg",
+              "right": "000067_JPG_jpg.rf.8caad06148188b02cb1e31fa8685ca36.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000067_JPG_jpg.rf.7eabb2ee9a2203048c4f326ef3977e89.jpg",
+              "right": "000067_JPG_jpg.rf.a767a7d3bcb18593a33ad3ad4cc78fb0.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000069_JPG_jpg.rf.04d331418912c7b2ffec351e7e4c4ff6.jpg",
+              "right": "000100_JPG_jpg.rf.fc072312160fcf0a49d04158ae5178e3.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000069_JPG_jpg.rf.1f44b355f3044651d014ef7c39993b21.jpg",
+              "right": "000100_JPG_jpg.rf.dfd17c6884717fedd84b93d924ff3e05.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000069_JPG_jpg.rf.dbce00390d260e922ba48dbf8fcd9917.jpg",
+              "right": "000069_JPG_jpg.rf.d5e5bd5056b4ccfff25a398115e19d0f.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000070_jpg.rf.4830f4b8ec3e38650f86188fb048109d.jpg",
+              "right": "000070_jpg.rf.6cc24700486ce9a2dabf3256f1ff26bf.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000071_jpg.rf.133a658a4b772dde6def267c8fa82d3f.jpg",
+              "right": "000071_jpg.rf.17b9b3219721e5e384a1190e5da2ddf1.jpg",
+              "distance": 2
+            }
+          ]
+        }
+      },
+      "valid-test": {
+        "dhash": {
+          "pairs_within_threshold": 114,
+          "minimum_distance": 1,
+          "threshold_bits": 4,
+          "distance_histogram": {
+            "0": 0,
+            "1": 61,
+            "2": 33,
+            "3": 13,
+            "4": 7
+          },
+          "unique_left_images_with_candidate": 86,
+          "unique_right_images_with_candidate": 69,
+          "unique_left_images_with_exact_hash": 0,
+          "unique_right_images_with_exact_hash": 0,
+          "examples_capped_at_100": [
+            {
+              "left": "000002_JPG_jpg.rf.288b4efaa4554f39fc6a202781d8d31f.jpg",
+              "right": "000002_JPG_jpg.rf.8f8d6f56b26355c3d66dea19eca05137.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000002_JPG_jpg.rf.288b4efaa4554f39fc6a202781d8d31f.jpg",
+              "right": "000002_JPG_jpg.rf.a33d393ab7db83920341e59a23779c3b.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000005_JPG_jpg.rf.6e73fba3a58598fbddc8c2e0096adf4c.jpg",
+              "right": "000005_JPG_jpg.rf.fcb3b6e9f89df3985d6716404fbbd0cd.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000005_JPG_jpg.rf.99081b8022dc3a33089b8aeebbc7883c.jpg",
+              "right": "000005_JPG_jpg.rf.fcb3b6e9f89df3985d6716404fbbd0cd.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000009_jpg.rf.04cd08d76b779e30d3151f39ab5b0df1.jpg",
+              "right": "000009_jpg.rf.375042848b4427296107ac006516b715.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000009_jpg.rf.d09fecd3137162227b2bb5388f472f75.jpg",
+              "right": "000009_jpg.rf.375042848b4427296107ac006516b715.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000011_jpg.rf.1f463ce18790ee055c48ca728c70c6a3.jpg",
+              "right": "000011_jpg.rf.35baad39180db499f3122e87ff5aecab.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000011_jpg.rf.1f463ce18790ee055c48ca728c70c6a3.jpg",
+              "right": "000011_jpg.rf.b327be6d009a53af965257a8ee15764f.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000011_jpg.rf.9752852ccda6a35e0e9fec8c3eba6eba.jpg",
+              "right": "000011_jpg.rf.35baad39180db499f3122e87ff5aecab.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000011_jpg.rf.9752852ccda6a35e0e9fec8c3eba6eba.jpg",
+              "right": "000011_jpg.rf.b327be6d009a53af965257a8ee15764f.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000011_jpg.rf.ba9c77558998dcb8c9f62e799c7b6148.jpg",
+              "right": "000011_jpg.rf.b0a159874aa97e22ea69b69772c272cf.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000011_jpg.rf.c1c89f096c6bfe1268f4aa73614e8feb.jpg",
+              "right": "000011_jpg.rf.b0a159874aa97e22ea69b69772c272cf.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000014_jpg.rf.2b15a3491d89e6e75e6a54aab2894d93.jpg",
+              "right": "000014_jpg.rf.fe96e045dd87db5c07016e6ca46acaeb.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000014_jpg.rf.6a1dd87f664f04637598f49e5c20b2f9.jpg",
+              "right": "000014_jpg.rf.7fddbb98f4828e7e23ec9d8cdfb4cf78.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000014_jpg.rf.6a1dd87f664f04637598f49e5c20b2f9.jpg",
+              "right": "000014_jpg.rf.c223ba1268d1f0d3bf5e5adb9e745277.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000014_jpg.rf.70b020f00416c13e594042f7fac237a3.jpg",
+              "right": "000014_jpg.rf.fe96e045dd87db5c07016e6ca46acaeb.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000014_jpg.rf.abaa6e646ad0a5a1d616463a9eb8b57d.jpg",
+              "right": "000014_jpg.rf.fe96e045dd87db5c07016e6ca46acaeb.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000014_jpg.rf.c8cca5a88c316e7b6c4a869f46281bdd.jpg",
+              "right": "000014_jpg.rf.fe96e045dd87db5c07016e6ca46acaeb.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000014_jpg.rf.e1ef2cac197f5b2e7944c56ed3c98c49.jpg",
+              "right": "000014_jpg.rf.fe96e045dd87db5c07016e6ca46acaeb.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000014_JPG_jpg.rf.0f93f17ce0e7cdf95bd335af42f08474.jpg",
+              "right": "000014_JPG_jpg.rf.0c24f1d03e04ad6752a53f34c6567972.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000016_jpg.rf.42d7dc57c4cd29db6c54881e62c2cdcd.jpg",
+              "right": "000016_jpg.rf.223de67f88b388bb80cbc53a080ed7b3.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000016_jpg.rf.42d7dc57c4cd29db6c54881e62c2cdcd.jpg",
+              "right": "000016_jpg.rf.9354991406a877df79b83fbd57bff038.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000016_jpg.rf.42d7dc57c4cd29db6c54881e62c2cdcd.jpg",
+              "right": "000016_jpg.rf.cdeaf8cf6bd9416e8f721741c3d5767a.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000016_jpg.rf.d45d360cc9e9be5bcff68f3fda03d4d7.jpg",
+              "right": "000016_jpg.rf.223de67f88b388bb80cbc53a080ed7b3.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000016_jpg.rf.d45d360cc9e9be5bcff68f3fda03d4d7.jpg",
+              "right": "000016_jpg.rf.9354991406a877df79b83fbd57bff038.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000016_jpg.rf.ec0464d0b067a1493b8446c176400663.jpg",
+              "right": "000016_jpg.rf.fdee9f2aa6058516a1005f300043bf4f.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000016_JPG_jpg.rf.488314bbdcd7cdb7ed307a0abb8f47ea.jpg",
+              "right": "000016_JPG_jpg.rf.c790059230e7827b8c080ccbe9bfa604.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000016_JPG_jpg.rf.fb3eb5a8f58ef732220dc3f19dfd7c62.jpg",
+              "right": "000016_JPG_jpg.rf.c790059230e7827b8c080ccbe9bfa604.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000020_jpg.rf.3d0caf528fe58417e684ca4b37d3e2f9.jpg",
+              "right": "000020_jpg.rf.1f195244061c69f165a34641adc3894e.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000020_jpg.rf.46506dc8826799f69533422a4464daec.jpg",
+              "right": "000020_jpg.rf.1f195244061c69f165a34641adc3894e.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000020_jpg.rf.ae200037b2ae9fff917483fb605dbcb9.jpg",
+              "right": "000020_jpg.rf.1f195244061c69f165a34641adc3894e.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000024_JPG_jpg.rf.c2a5e9b0b10fb31a1173f558e43a0862.jpg",
+              "right": "000024_JPG_jpg.rf.5bceb92dd200a1f12762431298618796.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000030_jpg.rf.455dc22258e59875e8ad02d5bb4dbbc7.jpg",
+              "right": "000030_jpg.rf.ae84e09ba7993adba78313c7abb89289.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000030_jpg.rf.71886f00388dda7f83caffbab866a355.jpg",
+              "right": "000030_jpg.rf.ae84e09ba7993adba78313c7abb89289.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000030_jpg.rf.aa45f3c230f280b284fc369e7f87a2d9.jpg",
+              "right": "000030_jpg.rf.ae84e09ba7993adba78313c7abb89289.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000030_jpg.rf.fd69c27479018dfa366c28f592698cc2.jpg",
+              "right": "000030_jpg.rf.ae84e09ba7993adba78313c7abb89289.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000031_jpg.rf.5990cb1bf477dd0b8d8b8f6017598fa3.jpg",
+              "right": "000031_jpg.rf.34f8c86a38ccdb12b693e14dd847d21d.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000031_jpg.rf.c08ea43c307dc98b572a71f437689e85.jpg",
+              "right": "000031_jpg.rf.34f8c86a38ccdb12b693e14dd847d21d.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000033_jpg.rf.214bd09efca745d5785c612589c2de58.jpg",
+              "right": "000033_jpg.rf.6a960a1372a83f61d4eec05e02ce2495.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000033_JPG_jpg.rf.9aa52453144c96a557097f0e30e95055.jpg",
+              "right": "000033_JPG_jpg.rf.c1491935c4210703a216de3be08ef057.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000035_jpg.rf.eabdcf08feb091c03a89de7853768cc6.jpg",
+              "right": "000035_jpg.rf.d4a6c52ed1cd8dab16ff6ea27ad88611.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000036_jpg.rf.69ff463a5b996ec48dbd4050ee6dcf92.jpg",
+              "right": "000036_jpg.rf.6578274b990ccfc1364a1f9bec1b3f7a.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000036_jpg.rf.69ff463a5b996ec48dbd4050ee6dcf92.jpg",
+              "right": "000036_jpg.rf.aae8fd3634cd41453ca443924184544f.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000036_jpg.rf.69ff463a5b996ec48dbd4050ee6dcf92.jpg",
+              "right": "000036_jpg.rf.e98d89780ea65849945c82e7576795cf.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000036_jpg.rf.69ff463a5b996ec48dbd4050ee6dcf92.jpg",
+              "right": "000036_jpg.rf.fba45e28180ab872a39f40602862c86d.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000036_JPG_jpg.rf.422b45bb33208df882cf7e5cc07107d0.jpg",
+              "right": "000036_JPG_jpg.rf.1782c28ef1076879d8f9348355e727a4.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000036_JPG_jpg.rf.422b45bb33208df882cf7e5cc07107d0.jpg",
+              "right": "000036_JPG_jpg.rf.e38f949712141fa6423ed331fe29a369.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000039_JPG_jpg.rf.b0e80b2beae1758740587c3a3420af09.jpg",
+              "right": "000039_JPG_jpg.rf.02313497f49d49de0b3b109c691921d1.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000039_JPG_jpg.rf.f50773206a4ba0c497f9ee8728906f5e.jpg",
+              "right": "000039_JPG_jpg.rf.3374c00052d0186b1c8e02daeeebbb73.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000039_JPG_jpg.rf.f50773206a4ba0c497f9ee8728906f5e.jpg",
+              "right": "000039_JPG_jpg.rf.c592e4dc110745b361ebd065265a571c.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000040_jpg.rf.c0014a477b26b4aab4037784621d41b0.jpg",
+              "right": "000040_jpg.rf.6755ab34e59dcd547aa7453ae97dcaa9.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000040_jpg.rf.c0014a477b26b4aab4037784621d41b0.jpg",
+              "right": "000040_jpg.rf.78446cc77b041cf5bbf909656666e5d8.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000040_jpg.rf.c0014a477b26b4aab4037784621d41b0.jpg",
+              "right": "000040_jpg.rf.fd8c179d7544e7621bbb449480696f54.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000040_JPG_jpg.rf.1bb9907ce06883e1f617c654b2edeb73.jpg",
+              "right": "000040_JPG_jpg.rf.5cbd8957bc4fdf0ed196e2dfc34ca66d.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000040_JPG_jpg.rf.1c00960eda1cc9c31d42b1bf2dfc0033.jpg",
+              "right": "000040_JPG_jpg.rf.5cbd8957bc4fdf0ed196e2dfc34ca66d.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000040_JPG_jpg.rf.1e9c0d7e7f5506bc067dcf7d8e159863.jpg",
+              "right": "000040_JPG_jpg.rf.5cbd8957bc4fdf0ed196e2dfc34ca66d.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000040_JPG_jpg.rf.63b57593e27dfa07c141bcd32c8b283b.jpg",
+              "right": "000040_JPG_jpg.rf.5cbd8957bc4fdf0ed196e2dfc34ca66d.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000040_JPG_jpg.rf.d5bc07f04a82d5f14635d9dac2611e0b.jpg",
+              "right": "000040_JPG_jpg.rf.5cbd8957bc4fdf0ed196e2dfc34ca66d.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000042_jpg.rf.3b73df0e53570dcd95532c77ec813821.jpg",
+              "right": "000042_jpg.rf.46c015154ca412659d899b92801346c6.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000043_jpg.rf.d62496a7920611d4b3f5f6d8be9e0bed.jpg",
+              "right": "000043_jpg.rf.dada51a2f88419af2dfcf8b24899adb0.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000045_JPG_jpg.rf.def360fa23938d2db96c6625f347e3e6.jpg",
+              "right": "000045_JPG_jpg.rf.3b86d45a0c6a23328684bb45ea3f5a4a.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000045_JPG_jpg.rf.def360fa23938d2db96c6625f347e3e6.jpg",
+              "right": "000045_JPG_jpg.rf.7b267bbb7196ab6b4c4398a385f77d9c.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000045_JPG_jpg.rf.def360fa23938d2db96c6625f347e3e6.jpg",
+              "right": "000045_JPG_jpg.rf.a83676ca418b16275538a80cf5c2d9f3.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000046_jpg.rf.4e9355b573f17811ca811ee95faa280d.jpg",
+              "right": "000046_jpg.rf.ea332c9212cbc01534e48850b143f2d9.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000046_jpg.rf.50c885bff3e5201d18f0aed2eeafc39b.jpg",
+              "right": "000046_jpg.rf.ea332c9212cbc01534e48850b143f2d9.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000046_jpg.rf.90a2fa4f4ba4c2933e435aca55229ef5.jpg",
+              "right": "000046_jpg.rf.ea332c9212cbc01534e48850b143f2d9.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000046_jpg.rf.af0f8eb81fb57eb4475173914997c182.jpg",
+              "right": "000046_jpg.rf.ea332c9212cbc01534e48850b143f2d9.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000046_jpg.rf.b477245b9328354de55124b0b35b2ab9.jpg",
+              "right": "000046_jpg.rf.ea332c9212cbc01534e48850b143f2d9.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000047_jpg.rf.f739cda3811e17ea26a1eb1e18c07a29.jpg",
+              "right": "000047_jpg.rf.11865e1ada63f04a3964eaa49af6609c.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000047_jpg.rf.f739cda3811e17ea26a1eb1e18c07a29.jpg",
+              "right": "000047_jpg.rf.b40a0ff33ef2faac344bb5695af30ebe.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000048_jpg.rf.dc76174c06c6ec7f0f4738112e455cd8.jpg",
+              "right": "000048_jpg.rf.fdcebaf803b32a67de539658e2795133.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000049_jpg.rf.182f83aff0144153c9b2f23617140644.jpg",
+              "right": "000049_jpg.rf.87c5974261453f9170ddc10cddacf80b.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000049_jpg.rf.182f83aff0144153c9b2f23617140644.jpg",
+              "right": "000049_jpg.rf.d68d57683f2f5825d138169c48da4162.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000051_jpg.rf.9a28850d187096361e5546fce97fff85.jpg",
+              "right": "000051_jpg.rf.7c38df10c787673be18d90ce54a344dc.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000053_jpg.rf.24e0a0904c33e9892267111ad2a77bd5.jpg",
+              "right": "000053_jpg.rf.b9e890f734117bc8511cc8d5ac1653bd.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000053_jpg.rf.2f2da5d51fc15b55a22ab6fc3abd1bd8.jpg",
+              "right": "000053_jpg.rf.b9e890f734117bc8511cc8d5ac1653bd.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000053_jpg.rf.420084f1cf61a6138f3ae0d4c94f52a5.jpg",
+              "right": "000053_jpg.rf.b9e890f734117bc8511cc8d5ac1653bd.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000053_jpg.rf.7da7fa837739c7326655155ecd3e17c0.jpg",
+              "right": "000053_jpg.rf.07d198b359458e9ced3bf7b019e3c785.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000053_jpg.rf.fb17d1fefc5c9f8349802ca3513a359d.jpg",
+              "right": "000053_jpg.rf.b9e890f734117bc8511cc8d5ac1653bd.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000057_jpg.rf.6114464f4479bc62eab8c7b0a5fea1c1.jpg",
+              "right": "000057_jpg.rf.2d213677e1b7e34cbe8f80517b473e6b.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000057_jpg.rf.ad7ef7c29f1f1c95d8cf0879cc2d3493.jpg",
+              "right": "000057_jpg.rf.2d213677e1b7e34cbe8f80517b473e6b.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000059_jpg.rf.5da208965ac6266bc2659c56927ce3b2.jpg",
+              "right": "000059_jpg.rf.cf775c7351cb92d04d9402cbe205e333.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000059_jpg.rf.a2ac2e3be8b17e3305da916009269d35.jpg",
+              "right": "000059_jpg.rf.cf775c7351cb92d04d9402cbe205e333.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000059_jpg.rf.c8f132a70ceb29c6fbb14005c6ad617f.jpg",
+              "right": "000059_jpg.rf.cf775c7351cb92d04d9402cbe205e333.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000059_jpg.rf.f94a604bfa9c97a54bc3bbb698b40b87.jpg",
+              "right": "000059_jpg.rf.cf775c7351cb92d04d9402cbe205e333.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000060_jpg.rf.0bf03f89c8bf95869ae2b512d30a9b35.jpg",
+              "right": "000060_jpg.rf.ba28ab3e58cdb19478cec4554d0da699.jpg",
+              "distance": 3
+            },
+            {
+              "left": "000064_jpg.rf.125030488397f8a15af3595e7e2c58f4.jpg",
+              "right": "000064_jpg.rf.1e24f290d716d7a7d3fe1d1efc32115c.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000064_jpg.rf.125030488397f8a15af3595e7e2c58f4.jpg",
+              "right": "000064_jpg.rf.52bdbaebbb8b36db9bb53b48d774f11d.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000064_jpg.rf.125030488397f8a15af3595e7e2c58f4.jpg",
+              "right": "000064_jpg.rf.8d808ddd7d690c912014138dfca6632d.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000064_jpg.rf.33a363d85fe8fd3730d4d0eb2d38cab5.jpg",
+              "right": "000064_jpg.rf.1e24f290d716d7a7d3fe1d1efc32115c.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000064_jpg.rf.33a363d85fe8fd3730d4d0eb2d38cab5.jpg",
+              "right": "000064_jpg.rf.52bdbaebbb8b36db9bb53b48d774f11d.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000064_jpg.rf.33a363d85fe8fd3730d4d0eb2d38cab5.jpg",
+              "right": "000064_jpg.rf.8d808ddd7d690c912014138dfca6632d.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000064_jpg.rf.430dcef7d6295cf560d08129964bf454.jpg",
+              "right": "000064_jpg.rf.4ddec40c8f6f91414e857eaa7cbc59a0.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000064_jpg.rf.430dcef7d6295cf560d08129964bf454.jpg",
+              "right": "000064_jpg.rf.d96f4a33d87a6367e1847dcf2d72cf5a.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000064_jpg.rf.48d6cc538183fa364f91e97b24ca7826.jpg",
+              "right": "000064_jpg.rf.1e24f290d716d7a7d3fe1d1efc32115c.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000064_jpg.rf.48d6cc538183fa364f91e97b24ca7826.jpg",
+              "right": "000064_jpg.rf.52bdbaebbb8b36db9bb53b48d774f11d.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000064_jpg.rf.48d6cc538183fa364f91e97b24ca7826.jpg",
+              "right": "000064_jpg.rf.8d808ddd7d690c912014138dfca6632d.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000064_jpg.rf.fca86efe436253873547895a6ba4cf44.jpg",
+              "right": "000064_jpg.rf.4ddec40c8f6f91414e857eaa7cbc59a0.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000064_jpg.rf.fca86efe436253873547895a6ba4cf44.jpg",
+              "right": "000064_jpg.rf.d96f4a33d87a6367e1847dcf2d72cf5a.jpg",
+              "distance": 1
+            },
+            {
+              "left": "000064_JPG_jpg.rf.3354cbcd5ea96eb9e5a18dc9f74cc87e.jpg",
+              "right": "000064_JPG_jpg.rf.cda5a075ea20249722cd65423935adcd.jpg",
+              "distance": 4
+            }
+          ]
+        },
+        "phash": {
+          "pairs_within_threshold": 15,
+          "minimum_distance": 0,
+          "threshold_bits": 4,
+          "distance_histogram": {
+            "0": 10,
+            "1": 0,
+            "2": 3,
+            "3": 0,
+            "4": 2
+          },
+          "unique_left_images_with_candidate": 14,
+          "unique_right_images_with_candidate": 14,
+          "unique_left_images_with_exact_hash": 9,
+          "unique_right_images_with_exact_hash": 9,
+          "examples_capped_at_100": [
+            {
+              "left": "000002_JPG_jpg.rf.288b4efaa4554f39fc6a202781d8d31f.jpg",
+              "right": "000002_JPG_jpg.rf.8f8d6f56b26355c3d66dea19eca05137.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000014_jpg.rf.2b15a3491d89e6e75e6a54aab2894d93.jpg",
+              "right": "000014_jpg.rf.fe96e045dd87db5c07016e6ca46acaeb.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000016_jpg.rf.42d7dc57c4cd29db6c54881e62c2cdcd.jpg",
+              "right": "000016_jpg.rf.9354991406a877df79b83fbd57bff038.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000016_jpg.rf.d45d360cc9e9be5bcff68f3fda03d4d7.jpg",
+              "right": "000016_jpg.rf.9354991406a877df79b83fbd57bff038.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000016_JPG_jpg.rf.488314bbdcd7cdb7ed307a0abb8f47ea.jpg",
+              "right": "000016_JPG_jpg.rf.c790059230e7827b8c080ccbe9bfa604.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000020_jpg.rf.3d0caf528fe58417e684ca4b37d3e2f9.jpg",
+              "right": "000020_jpg.rf.1f195244061c69f165a34641adc3894e.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000024_JPG_jpg.rf.c2a5e9b0b10fb31a1173f558e43a0862.jpg",
+              "right": "000024_JPG_jpg.rf.5bceb92dd200a1f12762431298618796.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000034_JPG_jpg.rf.ce62d786eb9f9d2368b31fc0ddead27e.jpg",
+              "right": "000034_JPG_jpg.rf.6d1e1c89f835df9be76a20059e28a4a1.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000036_JPG_jpg.rf.422b45bb33208df882cf7e5cc07107d0.jpg",
+              "right": "000036_JPG_jpg.rf.1782c28ef1076879d8f9348355e727a4.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000040_JPG_jpg.rf.1e9c0d7e7f5506bc067dcf7d8e159863.jpg",
+              "right": "000040_JPG_jpg.rf.5cbd8957bc4fdf0ed196e2dfc34ca66d.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000046_jpg.rf.b477245b9328354de55124b0b35b2ab9.jpg",
+              "right": "000046_jpg.rf.ea332c9212cbc01534e48850b143f2d9.jpg",
+              "distance": 4
+            },
+            {
+              "left": "000059_jpg.rf.a2ac2e3be8b17e3305da916009269d35.jpg",
+              "right": "000059_jpg.rf.cf775c7351cb92d04d9402cbe205e333.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000061_jpg.rf.53e05536594f711dbe03e929caa59c5d.jpg",
+              "right": "000061_jpg.rf.599c48075a3212583c63e2d4aa464243.jpg",
+              "distance": 2
+            },
+            {
+              "left": "000064_jpg.rf.430dcef7d6295cf560d08129964bf454.jpg",
+              "right": "000064_jpg.rf.4ddec40c8f6f91414e857eaa7cbc59a0.jpg",
+              "distance": 0
+            },
+            {
+              "left": "000064_jpg.rf.430dcef7d6295cf560d08129964bf454.jpg",
+              "right": "000064_jpg.rf.d96f4a33d87a6367e1847dcf2d72cf5a.jpg",
+              "distance": 0
+            }
+          ]
+        }
+      }
+    },
+    "visual_review_figure": "docs/analytics/figures/cross_split_near_duplicate_examples.png"
+  },
+  "geometry": {
+    "boxes": 18434,
+    "width_fraction": {
+      "min": 0.002,
+      "median": 0.055,
+      "mean": 0.109,
+      "max": 0.999
+    },
+    "height_fraction": {
+      "min": 0.002,
+      "median": 0.058,
+      "mean": 0.108,
+      "max": 0.998
+    },
+    "width_pixels": {
+      "min": 1.0,
+      "median": 23.0,
+      "mean": 45.261,
+      "max": 415.5
+    },
+    "height_pixels": {
+      "min": 1.0,
+      "median": 24.0,
+      "mean": 45.119,
+      "max": 415.0
+    },
+    "area_fraction": {
+      "min": 0.0,
+      "median": 0.003,
+      "mean": 0.027,
+      "max": 0.945
+    },
+    "area_percent": {
+      "min": 0.001,
+      "median": 0.323,
+      "mean": 2.731,
+      "max": 94.495
+    },
+    "aspect_ratio": {
+      "min": 0.038,
+      "median": 1.0,
+      "mean": 1.274,
+      "max": 26.001
+    },
+    "scale_by_class": {
+      "Plastic": {
+        "boxes": 9440,
+        "small_le_1pct": 5499,
+        "medium_gt_1_to_10pct": 3065,
+        "large_gt_10pct": 876,
+        "median_area_percent": 0.672
+      },
+      "Paper/Cardboard": {
+        "boxes": 1512,
+        "small_le_1pct": 683,
+        "medium_gt_1_to_10pct": 576,
+        "large_gt_10pct": 253,
+        "median_area_percent": 1.477
+      },
+      "Glass": {
+        "boxes": 550,
+        "small_le_1pct": 537,
+        "medium_gt_1_to_10pct": 7,
+        "large_gt_10pct": 6,
+        "median_area_percent": 0.022
+      },
+      "Metal": {
+        "boxes": 1569,
+        "small_le_1pct": 989,
+        "medium_gt_1_to_10pct": 472,
+        "large_gt_10pct": 108,
+        "median_area_percent": 0.67
+      },
+      "Organic/Trash": {
+        "boxes": 5363,
+        "small_le_1pct": 4822,
+        "medium_gt_1_to_10pct": 439,
+        "large_gt_10pct": 102,
+        "median_area_percent": 0.037
+      }
+    },
+    "small_object_source_classes": {
+      "Cigarette": {
+        "boxes": 2801,
+        "small_le_1pct": 2764,
+        "small_percent": 98.679,
+        "median_area_percent": 0.019
+      },
+      "Bottle cap": {
+        "boxes": 1803,
+        "small_le_1pct": 886,
+        "small_percent": 49.14,
+        "median_area_percent": 1.051
+      },
+      "Pop tab": {
+        "boxes": 359,
+        "small_le_1pct": 338,
+        "small_percent": 94.15,
+        "median_area_percent": 0.042
+      },
+      "Styrofoam piece": {
+        "boxes": 423,
+        "small_le_1pct": 219,
+        "small_percent": 51.773,
+        "median_area_percent": 0.921
+      },
+      "Unlabeled litter": {
+        "boxes": 2021,
+        "small_le_1pct": 1838,
+        "small_percent": 90.945,
+        "median_area_percent": 0.069
+      }
+    }
+  },
+  "objects_per_image": {
+    "min": 1.0,
+    "median": 2.0,
+    "mean": 3.07,
+    "max": 90.0,
+    "total_objects": 18434,
+    "images_with_zero_objects": 0,
+    "outlier_rule": "Tukey upper fence: Q3 + 1.5*IQR",
+    "outlier_fence": 6.0,
+    "outlier_images": 560,
+    "q1": 1.0,
+    "q3": 3.0
+  },
+  "resolution": {
+    "unique_resolutions": 1,
+    "top_resolutions": [
+      {
+        "resolution": "416x416",
+        "images": 6004
+      }
+    ],
+    "width": {
+      "min": 416.0,
+      "median": 416.0,
+      "mean": 416.0,
+      "max": 416.0
+    },
+    "height": {
+      "min": 416.0,
+      "median": 416.0,
+      "mean": 416.0,
+      "max": 416.0
+    }
+  },
+  "severity_projection": {
+    "images": 6004,
+    "levels": {
+      "LOW": {
+        "images": 2880,
+        "percentage": 47.968
+      },
+      "MEDIUM": {
+        "images": 2974,
+        "percentage": 49.534
+      },
+      "HIGH": {
+        "images": 147,
+        "percentage": 2.448
+      },
+      "CRITICAL": {
+        "images": 3,
+        "percentage": 0.05
+      }
+    },
+    "score": {
+      "min": 1.0,
+      "median": 2.58,
+      "mean": 2.717,
+      "max": 8.04
+    },
+    "note": "Ground-truth box projection using repository rules; not model-predicted severity or severity labels."
+  },
+  "scale_thresholds": {
+    "small_max_fraction": 0.01,
+    "medium_max_fraction": 0.1,
+    "large_min_fraction_exclusive": 0.1
+  },
+  "fine_taxonomy_60_to_5": [
+    {
+      "taco_id": 0,
+      "category": "Aluminium foil",
+      "supercategory": "Aluminium foil",
+      "cleanops_class": "Metal",
+      "mapping_basis": "Aluminium foil: keyword rule"
+    },
+    {
+      "taco_id": 1,
+      "category": "Battery",
+      "supercategory": "Battery",
+      "cleanops_class": "Metal",
+      "mapping_basis": "Battery: material keyword"
+    },
+    {
+      "taco_id": 2,
+      "category": "Aluminium blister pack",
+      "supercategory": "Blister pack",
+      "cleanops_class": "Metal",
+      "mapping_basis": "Blister pack: material keyword"
+    },
+    {
+      "taco_id": 3,
+      "category": "Carded blister pack",
+      "supercategory": "Blister pack",
+      "cleanops_class": "Organic/Trash",
+      "mapping_basis": "Blister pack: Organic/Trash fallback"
+    },
+    {
+      "taco_id": 4,
+      "category": "Other plastic bottle",
+      "supercategory": "Bottle",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Bottle: majority override"
+    },
+    {
+      "taco_id": 5,
+      "category": "Clear plastic bottle",
+      "supercategory": "Bottle",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Bottle: majority override"
+    },
+    {
+      "taco_id": 6,
+      "category": "Glass bottle",
+      "supercategory": "Bottle",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Bottle: majority override"
+    },
+    {
+      "taco_id": 7,
+      "category": "Plastic bottle cap",
+      "supercategory": "Bottle cap",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Bottle cap: majority override"
+    },
+    {
+      "taco_id": 8,
+      "category": "Metal bottle cap",
+      "supercategory": "Bottle cap",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Bottle cap: majority override"
+    },
+    {
+      "taco_id": 9,
+      "category": "Broken glass",
+      "supercategory": "Broken glass",
+      "cleanops_class": "Glass",
+      "mapping_basis": "Broken glass: keyword rule"
+    },
+    {
+      "taco_id": 10,
+      "category": "Food Can",
+      "supercategory": "Can",
+      "cleanops_class": "Metal",
+      "mapping_basis": "Can: keyword rule"
+    },
+    {
+      "taco_id": 11,
+      "category": "Aerosol",
+      "supercategory": "Can",
+      "cleanops_class": "Metal",
+      "mapping_basis": "Can: keyword rule"
+    },
+    {
+      "taco_id": 12,
+      "category": "Drink can",
+      "supercategory": "Can",
+      "cleanops_class": "Metal",
+      "mapping_basis": "Can: keyword rule"
+    },
+    {
+      "taco_id": 13,
+      "category": "Toilet tube",
+      "supercategory": "Carton",
+      "cleanops_class": "Paper/Cardboard",
+      "mapping_basis": "Carton: keyword rule"
+    },
+    {
+      "taco_id": 14,
+      "category": "Other carton",
+      "supercategory": "Carton",
+      "cleanops_class": "Paper/Cardboard",
+      "mapping_basis": "Carton: keyword rule"
+    },
+    {
+      "taco_id": 15,
+      "category": "Egg carton",
+      "supercategory": "Carton",
+      "cleanops_class": "Paper/Cardboard",
+      "mapping_basis": "Carton: keyword rule"
+    },
+    {
+      "taco_id": 16,
+      "category": "Drink carton",
+      "supercategory": "Carton",
+      "cleanops_class": "Paper/Cardboard",
+      "mapping_basis": "Carton: keyword rule"
+    },
+    {
+      "taco_id": 17,
+      "category": "Corrugated carton",
+      "supercategory": "Carton",
+      "cleanops_class": "Paper/Cardboard",
+      "mapping_basis": "Carton: keyword rule"
+    },
+    {
+      "taco_id": 18,
+      "category": "Meal carton",
+      "supercategory": "Carton",
+      "cleanops_class": "Paper/Cardboard",
+      "mapping_basis": "Carton: keyword rule"
+    },
+    {
+      "taco_id": 19,
+      "category": "Pizza box",
+      "supercategory": "Carton",
+      "cleanops_class": "Paper/Cardboard",
+      "mapping_basis": "Carton: keyword rule"
+    },
+    {
+      "taco_id": 20,
+      "category": "Paper cup",
+      "supercategory": "Cup",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Cup: majority override"
+    },
+    {
+      "taco_id": 21,
+      "category": "Disposable plastic cup",
+      "supercategory": "Cup",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Cup: majority override"
+    },
+    {
+      "taco_id": 22,
+      "category": "Foam cup",
+      "supercategory": "Cup",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Cup: majority override"
+    },
+    {
+      "taco_id": 23,
+      "category": "Glass cup",
+      "supercategory": "Cup",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Cup: majority override"
+    },
+    {
+      "taco_id": 24,
+      "category": "Other plastic cup",
+      "supercategory": "Cup",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Cup: majority override"
+    },
+    {
+      "taco_id": 25,
+      "category": "Food waste",
+      "supercategory": "Food waste",
+      "cleanops_class": "Organic/Trash",
+      "mapping_basis": "Food waste: Organic/Trash fallback"
+    },
+    {
+      "taco_id": 26,
+      "category": "Glass jar",
+      "supercategory": "Glass jar",
+      "cleanops_class": "Glass",
+      "mapping_basis": "Glass jar: material keyword"
+    },
+    {
+      "taco_id": 27,
+      "category": "Plastic lid",
+      "supercategory": "Lid",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Lid: majority override"
+    },
+    {
+      "taco_id": 28,
+      "category": "Metal lid",
+      "supercategory": "Lid",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Lid: majority override"
+    },
+    {
+      "taco_id": 29,
+      "category": "Other plastic",
+      "supercategory": "Other plastic",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Other plastic: keyword rule"
+    },
+    {
+      "taco_id": 30,
+      "category": "Magazine paper",
+      "supercategory": "Paper",
+      "cleanops_class": "Paper/Cardboard",
+      "mapping_basis": "Paper: keyword rule"
+    },
+    {
+      "taco_id": 31,
+      "category": "Tissues",
+      "supercategory": "Paper",
+      "cleanops_class": "Paper/Cardboard",
+      "mapping_basis": "Paper: keyword rule"
+    },
+    {
+      "taco_id": 32,
+      "category": "Wrapping paper",
+      "supercategory": "Paper",
+      "cleanops_class": "Paper/Cardboard",
+      "mapping_basis": "Paper: keyword rule"
+    },
+    {
+      "taco_id": 33,
+      "category": "Normal paper",
+      "supercategory": "Paper",
+      "cleanops_class": "Paper/Cardboard",
+      "mapping_basis": "Paper: keyword rule"
+    },
+    {
+      "taco_id": 34,
+      "category": "Paper bag",
+      "supercategory": "Paper bag",
+      "cleanops_class": "Paper/Cardboard",
+      "mapping_basis": "Paper bag: material keyword"
+    },
+    {
+      "taco_id": 35,
+      "category": "Plastified paper bag",
+      "supercategory": "Paper bag",
+      "cleanops_class": "Paper/Cardboard",
+      "mapping_basis": "Paper bag: material keyword"
+    },
+    {
+      "taco_id": 36,
+      "category": "Plastic film",
+      "supercategory": "Plastic bag & wrapper",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Plastic bag & wrapper: material keyword"
+    },
+    {
+      "taco_id": 37,
+      "category": "Six pack rings",
+      "supercategory": "Plastic bag & wrapper",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Plastic bag & wrapper: material keyword"
+    },
+    {
+      "taco_id": 38,
+      "category": "Garbage bag",
+      "supercategory": "Plastic bag & wrapper",
+      "cleanops_class": "Organic/Trash",
+      "mapping_basis": "Plastic bag & wrapper: Organic/Trash fallback"
+    },
+    {
+      "taco_id": 39,
+      "category": "Other plastic wrapper",
+      "supercategory": "Plastic bag & wrapper",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Plastic bag & wrapper: material keyword"
+    },
+    {
+      "taco_id": 40,
+      "category": "Single-use carrier bag",
+      "supercategory": "Plastic bag & wrapper",
+      "cleanops_class": "Organic/Trash",
+      "mapping_basis": "Plastic bag & wrapper: Organic/Trash fallback"
+    },
+    {
+      "taco_id": 41,
+      "category": "Polypropylene bag",
+      "supercategory": "Plastic bag & wrapper",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Plastic bag & wrapper: material keyword"
+    },
+    {
+      "taco_id": 42,
+      "category": "Crisp packet",
+      "supercategory": "Plastic bag & wrapper",
+      "cleanops_class": "Organic/Trash",
+      "mapping_basis": "Plastic bag & wrapper: Organic/Trash fallback"
+    },
+    {
+      "taco_id": 43,
+      "category": "Spread tub",
+      "supercategory": "Plastic container",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Plastic container: keyword rule"
+    },
+    {
+      "taco_id": 44,
+      "category": "Tupperware",
+      "supercategory": "Plastic container",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Plastic container: keyword rule"
+    },
+    {
+      "taco_id": 45,
+      "category": "Disposable food container",
+      "supercategory": "Plastic container",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Plastic container: keyword rule"
+    },
+    {
+      "taco_id": 46,
+      "category": "Foam food container",
+      "supercategory": "Plastic container",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Plastic container: keyword rule"
+    },
+    {
+      "taco_id": 47,
+      "category": "Other plastic container",
+      "supercategory": "Plastic container",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Plastic container: keyword rule"
+    },
+    {
+      "taco_id": 48,
+      "category": "Plastic glooves",
+      "supercategory": "Plastic glooves",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Plastic glooves: material keyword"
+    },
+    {
+      "taco_id": 49,
+      "category": "Plastic utensils",
+      "supercategory": "Plastic utensils",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Plastic utensils: material keyword"
+    },
+    {
+      "taco_id": 50,
+      "category": "Pop tab",
+      "supercategory": "Pop tab",
+      "cleanops_class": "Metal",
+      "mapping_basis": "Pop tab: keyword rule"
+    },
+    {
+      "taco_id": 51,
+      "category": "Rope & strings",
+      "supercategory": "Rope & strings",
+      "cleanops_class": "Organic/Trash",
+      "mapping_basis": "Rope & strings: Organic/Trash fallback"
+    },
+    {
+      "taco_id": 52,
+      "category": "Scrap metal",
+      "supercategory": "Scrap metal",
+      "cleanops_class": "Metal",
+      "mapping_basis": "Scrap metal: material keyword"
+    },
+    {
+      "taco_id": 53,
+      "category": "Shoe",
+      "supercategory": "Shoe",
+      "cleanops_class": "Organic/Trash",
+      "mapping_basis": "Shoe: Organic/Trash fallback"
+    },
+    {
+      "taco_id": 54,
+      "category": "Squeezable tube",
+      "supercategory": "Squeezable tube",
+      "cleanops_class": "Organic/Trash",
+      "mapping_basis": "Squeezable tube: Organic/Trash fallback"
+    },
+    {
+      "taco_id": 55,
+      "category": "Plastic straw",
+      "supercategory": "Straw",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Straw: majority override"
+    },
+    {
+      "taco_id": 56,
+      "category": "Paper straw",
+      "supercategory": "Straw",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Straw: majority override"
+    },
+    {
+      "taco_id": 57,
+      "category": "Styrofoam piece",
+      "supercategory": "Styrofoam piece",
+      "cleanops_class": "Plastic",
+      "mapping_basis": "Styrofoam piece: keyword rule"
+    },
+    {
+      "taco_id": 58,
+      "category": "Unlabeled litter",
+      "supercategory": "Unlabeled litter",
+      "cleanops_class": "Organic/Trash",
+      "mapping_basis": "Unlabeled litter: keyword rule"
+    },
+    {
+      "taco_id": 59,
+      "category": "Cigarette",
+      "supercategory": "Cigarette",
+      "cleanops_class": "Organic/Trash",
+      "mapping_basis": "Cigarette: keyword rule"
+    }
+  ],
+  "source_18_class_order": [
+    "Aluminium foil",
+    "Bottle cap",
+    "Bottle",
+    "Broken glass",
+    "Can",
+    "Carton",
+    "Cigarette",
+    "Cup",
+    "Lid",
+    "Other litter",
+    "Other plastic",
+    "Paper",
+    "Plastic bag - wrapper",
+    "Plastic container",
+    "Pop tab",
+    "Straw",
+    "Styrofoam piece",
+    "Unlabeled litter"
+  ],
+  "cleanops_class_order": [
+    "Plastic",
+    "Paper/Cardboard",
+    "Glass",
+    "Metal",
+    "Organic/Trash"
+  ],
+  "method": {
+    "dhash": "64-bit difference hash; minimum across 8 rotations/reflections",
+    "phash": "64-bit DCT perceptual hash on EXIF-oriented 32x32 grayscale image",
+    "union_area": "Exact union of clipped normalized YOLO boxes; overlaps counted once",
+    "severity_formula": "min(10, 5*union_coverage + 3*max_hazard_weight + 0.4*min(objects,5))",
+    "severity_thresholds": {
+      "LOW": "<2.5",
+      "MEDIUM": "2.5-<5.0",
+      "HIGH": "5.0-<7.5",
+      "CRITICAL": ">=7.5"
+    }
+  }
+}
