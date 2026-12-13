@@ -6,6 +6,8 @@ on:
     paths:
       - "backend/**"
       - "ai/**"
+      - "deploy/docker-compose.aws.yml"
+      - "deploy/Caddyfile"
       - ".github/workflows/deploy-containers.yml"
   workflow_dispatch:
 
@@ -133,3 +135,47 @@ jobs:
                 --resource-group "$AZURE_RESOURCE_GROUP" \
                 --image "${AI_IMAGE}:${{ github.sha }}"
             fi
+
+  deploy-ec2:
+    needs: [publish-backend, publish-ai]
+    if: ${{ vars.EC2_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy updated Backend & AI images to AWS EC2
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
+          GHCR_ACTOR: ${{ github.actor }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2_key
+          chmod 600 ~/.ssh/ec2_key
+          ssh-keyscan -T 15 -H "$EC2_HOST" >> ~/.ssh/known_hosts
+          TOKEN_B64=""
+          if [ -n "${GHCR_READ_TOKEN:-}" ]; then
+            TOKEN_B64="$(printf '%s' "$GHCR_READ_TOKEN" | base64 -w0)"
+          fi
+          ssh -i ~/.ssh/ec2_key -o StrictHostKeyChecking=yes "${EC2_USER}@${EC2_HOST}" bash -s "$GHCR_ACTOR" "$TOKEN_B64" <<'EOF'
+          set -euo pipefail
+          cd /opt/cleanops
+          git pull --ff-only origin main
+          if [ -n "${2:-}" ]; then
+            printf '%s' "$2" | base64 -d | docker login ghcr.io -u "$1" --password-stdin
+          fi
+          docker compose --env-file deploy/.env -f deploy/docker-compose.aws.yml pull backend ai || \
+            docker compose --env-file deploy/.env -f deploy/docker-compose.aws.yml build backend ai
+          docker compose --env-file deploy/.env -f deploy/docker-compose.aws.yml up -d --remove-orphans
+          docker image prune -f
+          for i in $(seq 1 24); do
+            if curl -fsS http://127.0.0.1:8080/health; then
+              echo ""
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Backend failed health check after EC2 deploy" >&2
+          docker compose --env-file deploy/.env -f deploy/docker-compose.aws.yml logs --tail=60 backend
+          exit 1
+          EOF

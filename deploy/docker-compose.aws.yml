@@ -1,0 +1,98 @@
+# CleanOps - AWS EC2 single-node production demo stack (Caddy HTTPS + Spring Boot + FastAPI AI).
+# Database runs externally on serverless Neon PostgreSQL 16 (no local postgres container).
+#
+# Run from repository root on EC2 after deploy/ec2-setup.sh creates deploy/.env:
+#     docker compose --env-file deploy/.env -f deploy/docker-compose.aws.yml up -d
+#
+# Public ports: 80 & 443 via Caddy (automatic TLS via <ip-dashed>.sslip.io or custom domain).
+# Localhost-only debug ports on EC2: 127.0.0.1:8080 (backend), 127.0.0.1:8000 (ai).
+
+name: cleanops-aws
+
+services:
+  ai:
+    image: ${AI_IMAGE:-ghcr.io/ebraami/cleanops-ai:latest}
+    build:
+      context: ..
+      dockerfile: ai/Dockerfile
+    container_name: cleanops-ai
+    restart: unless-stopped
+    mem_limit: 1024m
+    environment:
+      PORT: "8000"
+      CONF_THRESHOLD: ${CONF_THRESHOLD:-0.25}
+      CONFIDENT_THRESHOLD: ${CONFIDENT_THRESHOLD:-0.50}
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    networks:
+      cleanops-net:
+        aliases:
+          - cleanops-ai
+
+  backend:
+    image: ${BACKEND_IMAGE:-ghcr.io/ebraami/cleanops-backend:latest}
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: cleanops-backend
+    restart: unless-stopped
+    mem_limit: 768m
+    depends_on:
+      ai:
+        condition: service_started
+    environment:
+      PORT: "8080"
+      DB_URL: ${DB_URL:?Set DB_URL to Neon JDBC URL in deploy/.env}
+      DB_USER: ${DB_USER:?Set DB_USER in deploy/.env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in deploy/.env}
+      SPRING_DATASOURCE_URL: ${DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set base64 JWT_SECRET in deploy/.env}
+      CLEANOPS_JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION_MINUTES: ${JWT_EXPIRATION_MINUTES:-60}
+      AI_SERVICE_URL: http://ai:8000
+      CLEANOPS_AI_BASE_URL: http://ai:8000
+      FIREBASE_CREDENTIALS: ${FIREBASE_CREDENTIALS:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      JAVA_TOOL_OPTIONS: "-Xms192m -Xmx512m -XX:+UseSerialGC"
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      cleanops-net:
+        aliases:
+          - cleanops-backend
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: cleanops-caddy
+    restart: unless-stopped
+    mem_limit: 128m
+    depends_on:
+      backend:
+        condition: service_started
+    environment:
+      API_HOST: ${API_HOST:?Set API_HOST (e.g. 1-2-3-4.sslip.io) in deploy/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - cleanops-net
+
+networks:
+  cleanops-net:
+    driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:

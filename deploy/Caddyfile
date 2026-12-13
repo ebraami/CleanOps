@@ -1,0 +1,5 @@
+{$API_HOST} {
+	encode gzip zstd
+
+	reverse_proxy backend:8080
+}
