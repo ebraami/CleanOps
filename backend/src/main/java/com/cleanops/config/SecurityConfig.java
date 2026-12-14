@@ -33,12 +33,10 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .cors(Customizer.withDefaults())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .exceptionHandling(e -> e.authenticationEntryPoint((request, response, ex) -> {
-                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                    response.getWriter().write(
-                            "{\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Missing or invalid token\"}");
-                }))
+                .exceptionHandling(e -> e.authenticationEntryPoint((request, response, ex) ->
+                        com.cleanops.security.ProblemWriter.unauthorized(
+                                request, response, "Missing or invalid token")))
+
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.POST,
                     "/api/v1/auth/register/citizen",

@@ -34,7 +34,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String header = request.getHeader("Authorization");
         if (header == null || !header.startsWith("Bearer ") || header.substring(7).isBlank()) {
-            writeUnauthorized(response, "Missing or invalid token");
+            ProblemWriter.unauthorized(request, response, "Missing or invalid token");
             return;
         }
 
@@ -47,17 +47,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             SecurityContextHolder.getContext().setAuthentication(authentication);
         } catch (Exception e) {
             SecurityContextHolder.clearContext();
-            writeUnauthorized(response, "Invalid or expired token");
+            ProblemWriter.unauthorized(request, response, "Invalid or expired token");
             return;
         }
 
         chain.doFilter(request, response);
     }
 
-    private void writeUnauthorized(HttpServletResponse response, String message) throws IOException {
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.getWriter().write(
-                "{\"status\":401,\"error\":\"Unauthorized\",\"message\":\"" + message + "\"}");
-    }
+
 }
