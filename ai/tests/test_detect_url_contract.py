@@ -310,3 +310,78 @@ def test_model_not_loaded_returns_503():
         raise FileNotFoundError("no weights")
     with client_for(loader=broken_loader) as c:
         assert post_url(c).status_code == 503
+     # --- Edge-case contract tests ---
+
+def _make_dark_low_contrast_png_bytes() -> bytes:
+    """Create a valid very dark / low-contrast PNG image in memory."""
+    from PIL import Image
+
+    img = Image.new("RGB", (64, 64), color=(10, 10, 12))
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_clean_empty_street_photo_returns_valid_200_with_no_waste_flag() -> None:
+    """Clean/empty street photo (0 detections) must return 200 with no_waste_detected=True."""
+    with _build_client(detections=[]) as (client, _):
+        resp = client.post(
+            "/api/v1/detect-url",
+            json={"image_url": "https://example.com/clean-street.jpg"},
+        )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["detections"] == []
+    assert body["no_waste_detected"] is True
+    assert body["severity"]["score"] == 0.0
+    assert body["severity"]["label"] == "low"
+
+
+def test_dark_low_contrast_image_does_not_crash() -> None:
+    """Dark / low-contrast image must be processed cleanly without server error."""
+    dark_bytes = _make_dark_low_contrast_png_bytes()
+
+    def _dark_fetcher(url: str, max_bytes: int, timeout: float) -> bytes:
+        return dark_bytes
+
+    with _build_client(detections=[], url_fetcher=_dark_fetcher) as (client, _):
+        resp = client.post(
+            "/api/v1/detect-url",
+            json={"image_url": "https://example.com/night-street.png"},
+        )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["no_waste_detected"] is True
+    assert isinstance(body["detections"], list)
+
+
+def test_malformed_json_body_returns_422_without_download() -> None:
+    """Malformed JSON request body must fail validation before any remote fetch."""
+    called = False
+
+    def _spy_fetcher(url: str, max_bytes: int, timeout: float) -> bytes:
+        nonlocal called
+        called = True
+        return b""
+
+    with _build_client(detections=[], url_fetcher=_spy_fetcher) as (client, _):
+        resp = client.post(
+            "/api/v1/detect-url",
+            content=b'{"image_url": "https://example.com/a.jpg", broken',
+            headers={"Content-Type": "application/json"},
+        )
+    assert resp.status_code == 422
+    assert called is False
+
+
+def test_redirect_to_private_ip_is_blocked() -> None:
+    """Redirecting to a private/loopback IP must be rejected with 400."""
+    def _redirect_fetcher(url: str, max_bytes: int, timeout: float) -> bytes:
+        raise ValueError("Redirects to non-public hosts are not allowed")
+
+    with _build_client(detections=[], url_fetcher=_redirect_fetcher) as (client, _):
+        resp = client.post(
+            "/api/v1/detect-url",
+            json={"image_url": "https://example.com/redirect.jpg"},
+        )
+    assert resp.status_code == 400
