@@ -28,7 +28,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import ai.inference.app as app_module  # noqa: E402
-from ai.inference.app import ImageDecodeError, Settings, create_app  # noqa: E402
+from ai.inference.app import ImageDecodeError, Settings, create_app, validate_image_url  # noqa: E402
 from ai.inference.severity_calculator import calculate_severity  # noqa: E402
 
 W, H = 640, 480
@@ -310,78 +310,96 @@ def test_model_not_loaded_returns_503():
         raise FileNotFoundError("no weights")
     with client_for(loader=broken_loader) as c:
         assert post_url(c).status_code == 503
-     # --- Edge-case contract tests ---
-
-def _make_dark_low_contrast_png_bytes() -> bytes:
-    """Create a valid very dark / low-contrast PNG image in memory."""
-    from PIL import Image
-
-    img = Image.new("RGB", (64, 64), color=(10, 10, 12))
-    buf = io.BytesIO()
-    img.save(buf, format="PNG")
-    return buf.getvalue()
 
 
-def test_clean_empty_street_photo_returns_valid_200_with_no_waste_flag() -> None:
-    """Clean/empty street photo (0 detections) must return 200 with no_waste_detected=True."""
-    with _build_client(detections=[]) as (client, _):
-        resp = client.post(
-            "/api/v1/detect-url",
-            json={"image_url": "https://example.com/clean-street.jpg"},
-        )
-    assert resp.status_code == 200
-    body = resp.json()
+# ==== 6. Edge cases added for PR #17 (review fixes) ========================================
+def _public_dns(monkeypatch):
+    """Resolve every hostname to a public address so these tests need no network."""
+    monkeypatch.setattr(socket, "getaddrinfo",
+                        lambda host, port, *a, **k: [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("142.250.74.46", 443))])
+
+
+def test_clean_empty_street_photo_returns_valid_200_with_no_waste_flag():
+    """A photo with no waste -> valid 200, empty detections, severity 0 / LOW, no crash."""
+    with client_for(dets=[], fetcher=RecordingFetcher()) as c:
+        r = post_url(c)
+    assert r.status_code == 200
+    body = r.json()
     assert body["detections"] == []
-    assert body["no_waste_detected"] is True
-    assert body["severity"]["score"] == 0.0
-    assert body["severity"]["label"] == "low"
+    assert body["summary"]["detection_count"] == 0
+    assert body["severity"]["score"] == 0
+    assert body["severity"]["level"] == "LOW"
+    assert "no_waste_detected" in body["report_flags"]
 
 
-def test_dark_low_contrast_image_does_not_crash() -> None:
-    """Dark / low-contrast image must be processed cleanly without server error."""
-    dark_bytes = _make_dark_low_contrast_png_bytes()
-
-    def _dark_fetcher(url: str, max_bytes: int, timeout: float) -> bytes:
-        return dark_bytes
-
-    with _build_client(detections=[], url_fetcher=_dark_fetcher) as (client, _):
-        resp = client.post(
-            "/api/v1/detect-url",
-            json={"image_url": "https://example.com/night-street.png"},
-        )
-    assert resp.status_code == 200
-    body = resp.json()
-    assert body["no_waste_detected"] is True
-    assert isinstance(body["detections"], list)
+def test_dark_low_contrast_image_does_not_crash():
+    """A (nearly) black photo is still a valid image: the service must answer 200."""
+    buf = io.BytesIO()
+    Image.new("RGB", (W, H), (3, 3, 3)).save(buf, "PNG")
+    with client_for(dets=[], fetcher=RecordingFetcher(data=buf.getvalue())) as c:
+        r = post_url(c)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["image"] == {"width": W, "height": H}
+    assert body["severity"]["level"] == "LOW"
 
 
-def test_malformed_json_body_returns_422_without_download() -> None:
-    """Malformed JSON request body must fail validation before any remote fetch."""
-    called = False
-
-    def _spy_fetcher(url: str, max_bytes: int, timeout: float) -> bytes:
-        nonlocal called
-        called = True
-        return b""
-
-    with _build_client(detections=[], url_fetcher=_spy_fetcher) as (client, _):
-        resp = client.post(
-            "/api/v1/detect-url",
-            content=b'{"image_url": "https://example.com/a.jpg", broken',
-            headers={"Content-Type": "application/json"},
-        )
-    assert resp.status_code == 422
-    assert called is False
+def test_malformed_json_body_returns_422_without_download():
+    fetcher = RecordingFetcher()
+    with client_for(THREE_DETS, fetcher=fetcher) as c:
+        r = c.post("/api/v1/detect-url", content=b'{"image_url": ',
+                   headers={"Content-Type": "application/json"})
+    assert r.status_code == 422
+    assert fetcher.calls == []
 
 
-def test_redirect_to_private_ip_is_blocked() -> None:
-    """Redirecting to a private/loopback IP must be rejected with 400."""
-    def _redirect_fetcher(url: str, max_bytes: int, timeout: float) -> bytes:
-        raise ValueError("Redirects to non-public hosts are not allowed")
+def test_redirect_to_private_ip_is_blocked(monkeypatch):
+    """The real default_url_fetcher must reject any 3xx (never follow to http://127.0.0.1/)."""
+    class FakeResp:
+        status_code = 302
+        headers = {"location": "http://127.0.0.1/admin", "content-type": "text/html"}
+        def iter_bytes(self, chunk_size=0):
+            return iter(())
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
 
-    with _build_client(detections=[], url_fetcher=_redirect_fetcher) as (client, _):
-        resp = client.post(
-            "/api/v1/detect-url",
-            json={"image_url": "https://example.com/redirect.jpg"},
-        )
-    assert resp.status_code == 400
+    monkeypatch.setattr(app_module.httpx, "stream", lambda *a, **k: FakeResp())
+    with pytest.raises(ImageDecodeError) as exc:
+        app_module.default_url_fetcher("https://example.com/x.jpg", 1024, 5.0)
+    assert exc.value.status_code == 400
+
+
+def test_redirect_through_endpoint_returns_400(monkeypatch):
+    class FakeResp:
+        status_code = 302
+        headers = {"location": "http://169.254.169.254/", "content-type": "text/html"}
+        def iter_bytes(self, chunk_size=0):
+            return iter(())
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    _public_dns(monkeypatch)
+    monkeypatch.setattr(app_module.httpx, "stream", lambda *a, **k: FakeResp())
+    app = create_app(Settings(model_path=Path("fake_model.pt")),
+                     model_loader=lambda p: FakeModel(THREE_DETS))   # real default fetcher
+    with TestClient(app) as c:
+        r = post_url(c, "https://example.com/redirects-to-metadata.jpg")
+    assert r.status_code == 400
+
+
+@pytest.mark.parametrize("url", [
+    "http://localhost/x.jpg",
+    "http://127.0.0.1/x.jpg",
+    "http://10.0.0.5/x.jpg",
+    "http://169.254.169.254/latest/meta-data/",
+    "http://user:pass@firebasestorage.googleapis.com/x.jpg",
+])
+def test_validate_image_url_rejects_unsafe_urls(url):
+    with pytest.raises(ValueError):
+        validate_image_url(url)
+
+
+def test_validate_image_url_accepts_firebase_https_url(monkeypatch):
+    _public_dns(monkeypatch)
+    url = "https://firebasestorage.googleapis.com/v0/b/cleanops.appspot.com/o/a.jpg?alt=media&token=t"
+    assert validate_image_url(url) == url
