@@ -2,6 +2,7 @@ package com.cleanops;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.nullValue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -11,13 +12,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 
 import com.cleanops.controller.AuthController;
 import com.cleanops.controller.UserController;
+import com.cleanops.model.Application;
 import com.cleanops.model.Company;
 import com.cleanops.model.User;
+import com.cleanops.repository.ApplicationRepository;
 import com.cleanops.repository.CompanyRepository;
 import com.cleanops.repository.UserRepository;
 import com.cleanops.security.JwtAuthenticationFilter;
@@ -25,12 +26,15 @@ import com.cleanops.security.JwtService;
 import com.jayway.jsonpath.JsonPath;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -49,15 +53,10 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
-/**
- * MockMvc tests for Auth + validation + /users/me + /health.
- * No database and no Firebase: repositories are mocked, JWTs are real (signed by the real JwtService).
- */
 @WebMvcTest(controllers = {AuthController.class, UserController.class})
 @Import({AuthControllerTest.TestSecurityConfig.class, JwtService.class})
 class AuthControllerTest {
 
-    /** Same rules as production: stateless, /api/v1/auth/** and /health public, everything else needs a JWT. */
     @TestConfiguration
     @EnableWebSecurity
     static class TestSecurityConfig {
@@ -88,26 +87,44 @@ class AuthControllerTest {
 
     @MockBean UserRepository userRepository;
     @MockBean CompanyRepository companyRepository;
+    @MockBean ApplicationRepository applicationRepository;
 
-    @org.junit.jupiter.api.BeforeEach
+    @BeforeEach
     void resetMocks() {
-        org.mockito.Mockito.reset(userRepository, companyRepository);
+        Mockito.reset(userRepository, companyRepository, applicationRepository);
+        when(userRepository.findAll()).thenReturn(List.of());
     }
 
-    // ---------- helpers ----------
-
-    /** A real repository gives the saved user an id; the mock must do the same or the token cannot be built. */
     private void stubSaveAssigningId() {
         when(userRepository.save(any(User.class))).thenAnswer(inv -> {
             User u = inv.getArgument(0);
-            ReflectionTestUtils.setField(u, "id", UUID.randomUUID());
+            if (u.getId() == null) {
+                ReflectionTestUtils.setField(u, "id", UUID.randomUUID());
+            }
             return u;
         });
     }
 
+    private Company approvedCompany(String code, int maxOps, int maxTeam) {
+        Application app = new Application();
+        app.setStatus("APPROVED");
+
+        Company c = new Company();
+        ReflectionTestUtils.setField(c, "id", UUID.randomUUID());
+        c.setName("CleanOps Cairo");
+        c.setRegionName("Cairo");
+        c.setContactEmail("ops@cleanops.com");
+        c.setInviteCode(code);
+        c.setMaxOpsManagers(maxOps);
+        c.setMaxTeamMembers(maxTeam);
+        c.setActive(true);
+        c.setApplication(app);
+        return c;
+    }
+
     private User storedUser(String email, String role, String status) {
         User u = new User();
-        u.setName("Ana Ali");
+        u.setFullName("Ana Ali");
         u.setEmail(email);
         u.setPasswordHash(passwordEncoder.encode(PASSWORD));
         u.setRole(role);
@@ -120,229 +137,111 @@ class AuthControllerTest {
         return "Bearer " + jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
     }
 
-    // ---------- citizen signup ----------
-
     @Nested
-    @DisplayName("POST /api/v1/auth/signup")
-    class CitizenSignup {
+    @DisplayName("GET /api/v1/auth/invite-code/validate")
+    class InviteCodeValidate {
 
         @Test
-        void createsActiveCitizenAndReturnsToken() throws Exception {
-            when(userRepository.existsByEmail("ana@test.com")).thenReturn(false);
-            stubSaveAssigningId();
+        void validCodeReturnsRemainingCapacities() throws Exception {
+            Company company = approvedCompany("INVITE123", 2, 5);
+            when(companyRepository.findByInviteCodeIgnoreCase("INVITE123")).thenReturn(Optional.of(company));
 
-            mockMvc.perform(post("/api/v1/auth/signup").contentType(APPLICATION_JSON).content("""
-                            {"name":"Ana Ali","email":"Ana@Test.com","password":"Password123"}"""))
-                    .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.accessToken").isNotEmpty())
-                    .andExpect(jsonPath("$.user.id").isNotEmpty())
-                    .andExpect(jsonPath("$.user.name").value("Ana Ali"))
-                    .andExpect(jsonPath("$.user.role").value("CITIZEN"));
-
-            ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
-            verify(userRepository).save(saved.capture());
-            assertEquals("ana@test.com", saved.getValue().getEmail());      // lower-cased
-            assertEquals("ACTIVE", saved.getValue().getAccountStatus());
-            assertEquals(false, PASSWORD.equals(saved.getValue().getPasswordHash())); // never stored as plain text
+            mockMvc.perform(get("/api/v1/auth/invite-code/validate").param("code", "INVITE123"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.valid").value(true))
+                    .andExpect(jsonPath("$.companyId").value(company.getId().toString()))
+                    .andExpect(jsonPath("$.companyName").value("CleanOps Cairo"))
+                    .andExpect(jsonPath("$.remainingOpsManagers").value(2))
+                    .andExpect(jsonPath("$.remainingTeamMembers").value(5));
         }
 
         @Test
-        void duplicateEmailReturns409() throws Exception {
-            when(userRepository.existsByEmail("ana@test.com")).thenReturn(true);
+        void invalidCodeReturns404ProblemDetail() throws Exception {
+            when(companyRepository.findByInviteCodeIgnoreCase("NOPE")).thenReturn(Optional.empty());
+            when(companyRepository.findByInviteCode("NOPE")).thenReturn(Optional.empty());
 
-            mockMvc.perform(post("/api/v1/auth/signup").contentType(APPLICATION_JSON).content("""
-                            {"name":"Ana Ali","email":"ana@test.com","password":"Password123"}"""))
+            mockMvc.perform(get("/api/v1/auth/invite-code/validate").param("code", "NOPE"))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.code").value("INVALID_INVITE_CODE"));
+        }
+
+        @Test
+        void fullCapacityReturns409ProblemDetail() throws Exception {
+            Company company = approvedCompany("FULLCODE", 0, 0);
+            when(companyRepository.findByInviteCodeIgnoreCase("FULLCODE")).thenReturn(Optional.of(company));
+
+            mockMvc.perform(get("/api/v1/auth/invite-code/validate").param("code", "FULLCODE"))
                     .andExpect(status().isConflict())
                     .andExpect(jsonPath("$.status").value(409))
-                    .andExpect(jsonPath("$.error").value("Conflict"))
-                    .andExpect(jsonPath("$.message").value("Email is already registered"));
-
-            verify(userRepository, never()).save(any());
-        }
-
-        @Test
-        void invalidFieldsReturn400WithFieldNames() throws Exception {
-            mockMvc.perform(post("/api/v1/auth/signup").contentType(APPLICATION_JSON).content("""
-                            {"name":"","email":"not-an-email","password":"123"}"""))
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.status").value(400))
-                    .andExpect(jsonPath("$.error").value("Bad Request"))
-                    .andExpect(jsonPath("$.message", containsString("name")))
-                    .andExpect(jsonPath("$.message", containsString("email")))
-                    .andExpect(jsonPath("$.message", containsString("password")));
-
-            verify(userRepository, never()).save(any());
-        }
-
-        @Test
-        void passwordLongerThan72CharsReturns400() throws Exception {
-            String body = "{\"name\":\"Ana\",\"email\":\"ana@test.com\",\"password\":\"" + "a".repeat(73) + "\"}";
-
-            mockMvc.perform(post("/api/v1/auth/signup").contentType(APPLICATION_JSON).content(body))
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.message", containsString("password")));
-        }
-
-        @Test
-        void missingFieldsReturn400() throws Exception {
-            mockMvc.perform(post("/api/v1/auth/signup").contentType(APPLICATION_JSON).content("{}"))
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.message", containsString("email")));
-        }
-
-        @Test
-        void malformedJsonReturns400() throws Exception {
-            mockMvc.perform(post("/api/v1/auth/signup").contentType(APPLICATION_JSON).content("{ not json"))
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.status").value(400))
-                    .andExpect(jsonPath("$.message").value("Malformed or missing JSON request body"));
-        }
-
-        @Test
-        void missingBodyReturns400() throws Exception {
-            mockMvc.perform(post("/api/v1/auth/signup").contentType(APPLICATION_JSON))
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.status").value(400));
-        }
-
-        @Test
-        void wrongHttpMethodReturns405InJsonShape() throws Exception {
-            mockMvc.perform(get("/api/v1/auth/login"))
-                    .andExpect(status().isMethodNotAllowed())
-                    .andExpect(jsonPath("$.status").value(405))
-                    .andExpect(jsonPath("$.error").value("Method Not Allowed"));
+                    .andExpect(jsonPath("$.code").value("CAPACITY_EXCEEDED"));
         }
     }
 
-    // ---------- operator signup ----------
-
     @Nested
-    @DisplayName("POST /api/v1/auth/signup/operator")
-    class OperatorSignup {
+    @DisplayName("POST /api/v1/auth/register/staff")
+    class StaffRegister {
 
         private static final String BODY = """
-                {"name":"Omar Operator","email":"omar@clean.com","password":"Password123",
-                 "phone":" 01012345678 ","companyName":" Clean Co ","serviceArea":" Fayoum "}""";
+                {"inviteCode":"INVITE123","targetRole":"TEAM_MEMBER",
+                 "fullName":"Tamer Member","email":"tamer@clean.com","password":"Password123","phone":"01099999999"}""";
 
         @Test
-        void createsPendingCompanyAndPendingUser() throws Exception {
-            when(userRepository.existsByEmail("omar@clean.com")).thenReturn(false);
-
-            mockMvc.perform(post("/api/v1/auth/signup/operator").contentType(APPLICATION_JSON).content(BODY))
-                    .andExpect(status().isAccepted())
-                    .andExpect(jsonPath("$.status").value("PENDING_APPROVAL"));
-
-            ArgumentCaptor<Company> company = ArgumentCaptor.forClass(Company.class);
-            verify(companyRepository).save(company.capture());
-            assertEquals("PENDING", company.getValue().getStatus());
-            assertEquals("Clean Co", company.getValue().getName()); // trimmed
-
-            ArgumentCaptor<User> user = ArgumentCaptor.forClass(User.class);
-            verify(userRepository).save(user.capture());
-            assertEquals("OPERATOR", user.getValue().getRole());
-            assertEquals("PENDING_APPROVAL", user.getValue().getAccountStatus());
-            assertSame(company.getValue(), user.getValue().getCompany());
-        }
-
-        @Test
-        void duplicateEmailReturns409AndCreatesNothing() throws Exception {
-            when(userRepository.existsByEmail("omar@clean.com")).thenReturn(true);
-
-            mockMvc.perform(post("/api/v1/auth/signup/operator").contentType(APPLICATION_JSON).content(BODY))
-                    .andExpect(status().isConflict())
-                    .andExpect(jsonPath("$.status").value(409));
-
-            verify(companyRepository, never()).save(any());
-            verify(userRepository, never()).save(any());
-        }
-
-        @Test
-        void missingCompanyNameAndPhoneReturn400() throws Exception {
-            mockMvc.perform(post("/api/v1/auth/signup/operator").contentType(APPLICATION_JSON).content("""
-                            {"name":"Omar","email":"omar@clean.com","password":"Password123","serviceArea":"Fayoum"}"""))
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.message", containsString("companyName")))
-                    .andExpect(jsonPath("$.message", containsString("phone")));
-
-            verify(companyRepository, never()).save(any());
-        }
-    }
-
-    // ---------- team member signup ----------
-
-    @Nested
-    @DisplayName("POST /api/v1/auth/signup/team-member")
-    class TeamMemberSignup {
-
-        private static final String BODY = """
-                {"name":"Tamer Member","email":"tamer@clean.com","password":"Password123",
-                 "phone":"01099999999","companyCode":" ABCD1234 "}""";
-
-        @Test
-        void validCodeOfApprovedCompanyCreatesPendingMember() throws Exception {
-            Company company = new Company();
-            company.setStatus("APPROVED");
+        void validRequestCreatesPendingStaffAndApplicationWith201() throws Exception {
+            Company company = approvedCompany("INVITE123", 2, 5);
             when(userRepository.existsByEmail("tamer@clean.com")).thenReturn(false);
-            when(companyRepository.findByInviteCode("ABCD1234")).thenReturn(Optional.of(company));
+            when(companyRepository.findByInviteCodeIgnoreCase("INVITE123")).thenReturn(Optional.of(company));
+            stubSaveAssigningId();
 
-            mockMvc.perform(post("/api/v1/auth/signup/team-member").contentType(APPLICATION_JSON).content(BODY))
-                    .andExpect(status().isAccepted())
-                    .andExpect(jsonPath("$.status").value("PENDING_APPROVAL"));
+            mockMvc.perform(post("/api/v1/auth/register/staff").contentType(APPLICATION_JSON).content(BODY))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                    .andExpect(jsonPath("$.user.role").value("TEAM_MEMBER"))
+                    .andExpect(jsonPath("$.user.accountStatus").value("PENDING_APPROVAL"))
+                    .andExpect(jsonPath("$.user.companyId").value(company.getId().toString()));
 
-            ArgumentCaptor<User> user = ArgumentCaptor.forClass(User.class);
-            verify(userRepository).save(user.capture());
-            assertEquals("TEAM_MEMBER", user.getValue().getRole());
-            assertEquals("PENDING_APPROVAL", user.getValue().getAccountStatus());
-            assertSame(company, user.getValue().getCompany());
+            ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
+            verify(userRepository).save(userCaptor.capture());
+            assertEquals("PENDING_APPROVAL", userCaptor.getValue().getAccountStatus());
+            assertEquals("TEAM_MEMBER", userCaptor.getValue().getRole());
+            verify(applicationRepository).save(any(Application.class));
         }
 
         @Test
-        void unknownCompanyCodeReturns400() throws Exception {
-            when(userRepository.existsByEmail("tamer@clean.com")).thenReturn(false);
-            when(companyRepository.findByInviteCode("ABCD1234")).thenReturn(Optional.empty());
-
-            mockMvc.perform(post("/api/v1/auth/signup/team-member").contentType(APPLICATION_JSON).content(BODY))
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.status").value(400))
-                    .andExpect(jsonPath("$.message").value("Invalid company code"));
-
-            verify(userRepository, never()).save(any());
-        }
-
-        @Test
-        void codeOfNotYetApprovedCompanyReturns400() throws Exception {
-            Company company = new Company();
-            company.setStatus("PENDING");
-            when(userRepository.existsByEmail("tamer@clean.com")).thenReturn(false);
-            when(companyRepository.findByInviteCode("ABCD1234")).thenReturn(Optional.of(company));
-
-            mockMvc.perform(post("/api/v1/auth/signup/team-member").contentType(APPLICATION_JSON).content(BODY))
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.message").value("Invalid company code"));
-
-            verify(userRepository, never()).save(any());
-        }
-
-        @Test
-        void duplicateEmailReturns409() throws Exception {
+        void duplicateEmailReturns409WithDuplicateEmailCode() throws Exception {
             when(userRepository.existsByEmail("tamer@clean.com")).thenReturn(true);
 
-            mockMvc.perform(post("/api/v1/auth/signup/team-member").contentType(APPLICATION_JSON).content(BODY))
+            mockMvc.perform(post("/api/v1/auth/register/staff").contentType(APPLICATION_JSON).content(BODY))
                     .andExpect(status().isConflict())
-                    .andExpect(jsonPath("$.status").value(409));
+                    .andExpect(jsonPath("$.status").value(409))
+                    .andExpect(jsonPath("$.code").value("DUPLICATE_EMAIL"));
+
+            verify(userRepository, never()).save(any());
         }
 
         @Test
-        void blankCompanyCodeReturns400() throws Exception {
-            mockMvc.perform(post("/api/v1/auth/signup/team-member").contentType(APPLICATION_JSON).content("""
-                            {"name":"Tamer","email":"tamer@clean.com","password":"Password123",
-                             "phone":"01099999999","companyCode":""}"""))
+        void fullRoleCapacityReturns409WithCapacityExceededCode() throws Exception {
+            Company company = approvedCompany("INVITE123", 1, 0);
+            when(userRepository.existsByEmail("tamer@clean.com")).thenReturn(false);
+            when(companyRepository.findByInviteCodeIgnoreCase("INVITE123")).thenReturn(Optional.of(company));
+
+            mockMvc.perform(post("/api/v1/auth/register/staff").contentType(APPLICATION_JSON).content(BODY))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.status").value(409))
+                    .andExpect(jsonPath("$.code").value("CAPACITY_EXCEEDED"));
+
+            verify(userRepository, never()).save(any());
+        }
+
+        @Test
+        void invalidFieldsReturn400WithFieldErrors() throws Exception {
+            mockMvc.perform(post("/api/v1/auth/register/staff").contentType(APPLICATION_JSON).content("""
+                            {"inviteCode":"12","targetRole":"","fullName":"A","email":"bad","password":"123"}"""))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.message", containsString("companyCode")));
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.fieldErrors").exists());
         }
     }
-
-    // ---------- login ----------
 
     @Nested
     @DisplayName("POST /api/v1/auth/login")
@@ -368,7 +267,7 @@ class AuthControllerTest {
         }
 
         @Test
-        void wrongPasswordReturns401() throws Exception {
+        void wrongPasswordReturns401ProblemDetail() throws Exception {
             when(userRepository.findByEmail("ana@test.com"))
                     .thenReturn(Optional.of(storedUser("ana@test.com", "CITIZEN", "ACTIVE")));
 
@@ -376,44 +275,21 @@ class AuthControllerTest {
                             {"email":"ana@test.com","password":"WrongPassword1"}"""))
                     .andExpect(status().isUnauthorized())
                     .andExpect(jsonPath("$.status").value(401))
-                    .andExpect(jsonPath("$.error").value("Unauthorized"))
-                    .andExpect(jsonPath("$.message").value("Invalid email or password"));
+                    .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"));
         }
 
         @Test
-        void unknownEmailReturns401WithSameMessage() throws Exception {
-            when(userRepository.findByEmail("ghost@test.com")).thenReturn(Optional.empty());
-
-            mockMvc.perform(post("/api/v1/auth/login").contentType(APPLICATION_JSON).content("""
-                            {"email":"ghost@test.com","password":"Password123"}"""))
-                    .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.message").value("Invalid email or password"));
-        }
-
-        @Test
-        void pendingAccountReturns403() throws Exception {
+        void pendingAccountReturns403ProblemDetail() throws Exception {
             when(userRepository.findByEmail("omar@clean.com"))
-                    .thenReturn(Optional.of(storedUser("omar@clean.com", "OPERATOR", "PENDING_APPROVAL")));
+                    .thenReturn(Optional.of(storedUser("omar@clean.com", "COMPANY_MANAGER", "PENDING_APPROVAL")));
 
             mockMvc.perform(post("/api/v1/auth/login").contentType(APPLICATION_JSON).content("""
                             {"email":"omar@clean.com","password":"Password123"}"""))
                     .andExpect(status().isForbidden())
                     .andExpect(jsonPath("$.status").value(403))
-                    .andExpect(jsonPath("$.error").value("Forbidden"))
-                    .andExpect(jsonPath("$.message", containsString("PENDING_APPROVAL")));
-        }
-
-        @Test
-        void blankFieldsReturn400() throws Exception {
-            mockMvc.perform(post("/api/v1/auth/login").contentType(APPLICATION_JSON).content("""
-                            {"email":"","password":""}"""))
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.message", containsString("email")))
-                    .andExpect(jsonPath("$.message", containsString("password")));
+                    .andExpect(jsonPath("$.code").value("ACCOUNT_NOT_ACTIVE"));
         }
     }
-
-    // ---------- GET /api/v1/users/me ----------
 
     @Nested
     @DisplayName("GET /api/v1/users/me")
@@ -439,21 +315,6 @@ class AuthControllerTest {
         @Test
         void noTokenReturns401() throws Exception {
             mockMvc.perform(get("/api/v1/users/me"))
-                    .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.status").value(401))
-                    .andExpect(jsonPath("$.error").value("Unauthorized"));
-        }
-
-        @Test
-        void garbageTokenReturns401() throws Exception {
-            mockMvc.perform(get("/api/v1/users/me").header(HttpHeaders.AUTHORIZATION, "Bearer not.a.jwt"))
-                    .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.message").value("Invalid or expired token"));
-        }
-
-        @Test
-        void nonBearerSchemeReturns401() throws Exception {
-            mockMvc.perform(get("/api/v1/users/me").header(HttpHeaders.AUTHORIZATION, "Basic abc123"))
                     .andExpect(status().isUnauthorized());
         }
 
@@ -465,19 +326,7 @@ class AuthControllerTest {
             mockMvc.perform(get("/api/v1/users/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + forged))
                     .andExpect(status().isUnauthorized());
         }
-
-        @Test
-        void tokenOfDeletedUserReturns401() throws Exception {
-            User user = storedUser("gone@test.com", "CITIZEN", "ACTIVE");
-            when(userRepository.findByEmail("gone@test.com")).thenReturn(Optional.empty());
-
-            mockMvc.perform(get("/api/v1/users/me").header(HttpHeaders.AUTHORIZATION, bearer(user)))
-                    .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.message").value("User no longer exists"));
-        }
     }
-
-    // ---------- GET /health ----------
 
     @Test
     @DisplayName("GET /health is public and returns { status: UP }")

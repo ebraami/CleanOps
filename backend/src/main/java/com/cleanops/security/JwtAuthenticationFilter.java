@@ -21,11 +21,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         this.jwtService = jwtService;
     }
 
-    // Signup, login, and health probe do not need a token
+    // Signup, login, company application submission, and health probe do not need a token
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String uri = request.getRequestURI();
-        return uri.startsWith("/api/v1/auth/") || uri.equals("/health");
+        return uri.startsWith("/api/v1/auth/")
+                || uri.equals("/api/v1/applications/company")
+                || uri.equals("/health");
     }
 
     @Override

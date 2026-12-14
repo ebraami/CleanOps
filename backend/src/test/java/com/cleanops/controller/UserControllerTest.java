@@ -1,10 +1,12 @@
 package com.cleanops.controller;
 
+import com.cleanops.model.Application;
 import com.cleanops.model.Company;
 import com.cleanops.model.User;
 import com.cleanops.repository.CompanyRepository;
 import com.cleanops.repository.UserRepository;
 import com.cleanops.security.JwtService;
+import jakarta.persistence.EntityManager;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -14,6 +16,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -22,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Transactional
 public class UserControllerTest {
 
     @Autowired
@@ -34,11 +38,15 @@ public class UserControllerTest {
     private CompanyRepository companyRepository;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private EntityManager entityManager;
 
     @BeforeEach
     void cleanDb() {
-        userRepository.deleteAll();
-        companyRepository.deleteAll();
+        entityManager.createQuery("DELETE FROM Company").executeUpdate();
+        entityManager.createQuery("DELETE FROM Application").executeUpdate();
+        entityManager.createQuery("DELETE FROM User").executeUpdate();
+        entityManager.flush();
     }
 
     @Test
@@ -63,7 +71,7 @@ public class UserControllerTest {
         String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
 
         mockMvc.perform(get("/api/v1/users/me")
-                .header("Authorization", "Bearer " + token))
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(user.getId().toString()))
                 .andExpect(jsonPath("$.name").value("Flutter Citizen"))
@@ -77,18 +85,41 @@ public class UserControllerTest {
     @Test
     @DisplayName("ME-02: GET /api/v1/users/me includes companyId for operator user")
     public void testGetMeOperatorWithCompany() throws Exception {
+        User manager = new User();
+        manager.setName("Company Manager");
+        manager.setEmail("manager@cleanops.org");
+        manager.setPasswordHash(passwordEncoder.encode("Password123!"));
+        manager.setRole("COMPANY_MANAGER");
+        manager.setAccountStatus("ACTIVE");
+        manager = userRepository.save(manager);
+
+        Application application = new Application();
+        application.setApplicantUser(manager);
+        application.setCompanyName("EcoClean Co");
+        application.setRegionName("Cairo");
+        application.setContactEmail("contact@ecoclean.org");
+        application.setMaxOpsManagers(2);
+        application.setMaxTeamMembers(5);
+        application.setStatus("APPROVED");
+        entityManager.persist(application);
+
         Company company = new Company();
+        company.setApplication(application);
+        company.setManagerUser(manager);
         company.setName("EcoClean Co");
-        company.setServiceArea("Cairo");
+        company.setRegionName("Cairo");
+        company.setContactEmail("contact@ecoclean.org");
         company.setInviteCode("ECO12345");
-        company.setStatus("APPROVED");
+        company.setMaxOpsManagers(2);
+        company.setMaxTeamMembers(5);
+        company.setActive(true);
         company = companyRepository.save(company);
 
         User operator = new User();
         operator.setName("Ops Manager");
         operator.setEmail("ops@cleanops.org");
         operator.setPasswordHash(passwordEncoder.encode("Password123!"));
-        operator.setRole("OPERATOR");
+        operator.setRole("OPERATIONS_MANAGER");
         operator.setAccountStatus("ACTIVE");
         operator.setCompany(company);
         operator = userRepository.save(operator);
@@ -96,10 +127,10 @@ public class UserControllerTest {
         String token = jwtService.generateToken(operator.getId(), operator.getEmail(), operator.getRole());
 
         mockMvc.perform(get("/api/v1/users/me")
-                .header("Authorization", "Bearer " + token))
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.role").value("OPERATOR"))
-                .andExpect(jsonPath("$.companyId").value(company.getId()))
+                .andExpect(jsonPath("$.role").value("OPERATIONS_MANAGER"))
+                .andExpect(jsonPath("$.companyId").value(company.getId().toString()))
                 .andExpect(jsonPath("$.teamId").value(nullValue()));
     }
 
@@ -109,7 +140,7 @@ public class UserControllerTest {
         String token = jwtService.generateToken(UUID.randomUUID(), "unknown@cleanops.org", "CITIZEN");
 
         mockMvc.perform(get("/api/v1/users/me")
-                .header("Authorization", "Bearer " + token))
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
                 .andExpect(jsonPath("$.error").value("Unauthorized"))

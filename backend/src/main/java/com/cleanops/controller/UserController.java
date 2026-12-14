@@ -32,7 +32,7 @@ public class UserController {
         if (user == null) {
             return unauthorized("User no longer exists");
         }
-        Long companyId = user.getCompany() == null ? null : user.getCompany().getId();
+        UUID companyId = user.getCompany() == null ? null : user.getCompany().getId();
         Long teamId = user.getTeam() == null ? null : user.getTeam().getId();
         return ResponseEntity.ok(new MeResponse(
                 user.getId(),
@@ -59,7 +59,7 @@ public class UserController {
     // Always send every key (companyId / teamId are null for citizens) so Flutter sees a fixed shape
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record MeResponse(UUID id, String name, String email, String role,
-                             String accountStatus, Long companyId, Long teamId) {
+                             String accountStatus, UUID companyId, Long teamId) {
     }
 
     // Single error shape for the whole API: { status, error, message }
