@@ -1,0 +1,3 @@
+package com.cleanops.model;
+
+public enum ReportStatus { SUBMITTED, ANALYZED, PENDING_AI, ASSIGNED, IN_PROGRESS, PENDING_REVIEW, RESOLVED, REOPENED, CANCELLED }

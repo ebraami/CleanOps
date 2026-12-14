@@ -1,63 +1,69 @@
 package com.cleanops.security;
 
+import com.cleanops.exception.ProblemDetailWriter;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
-import org.springframework.http.MediaType;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
-
     private final JwtService jwtService;
+    private final ObjectMapper objectMapper;
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
+    public JwtAuthenticationFilter(JwtService jwtService, ObjectMapper objectMapper) {
         this.jwtService = jwtService;
-    }
-
-    // Signup, login, and health probe do not need a token
-    @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
-        String uri = request.getRequestURI();
-        return uri.startsWith("/api/v1/auth/") || uri.equals("/health");
+        this.objectMapper = objectMapper;
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain chain) throws ServletException, IOException {
-
         String header = request.getHeader("Authorization");
-        if (header == null || !header.startsWith("Bearer ") || header.substring(7).isBlank()) {
-            writeUnauthorized(response, "Missing or invalid token");
+        if (header == null) {
+            chain.doFilter(request, response);
             return;
         }
-
+        if (!header.startsWith("Bearer ") || header.substring(7).isBlank()) {
+            reject(request, response);
+            return;
+        }
         try {
             Claims claims = jwtService.parse(header.substring(7).trim());
-            var authentication = new UsernamePasswordAuthenticationToken(
-                    claims.getSubject(), // the email
-                    null,
-                    List.of(new SimpleGrantedAuthority("ROLE_" + claims.get("role", String.class))));
+            UUID userId = UUID.fromString(claims.getSubject());
+            String role = requiredClaim(claims, "role");
+            String accountStatus = requiredClaim(claims, "accountStatus");
+            List<SimpleGrantedAuthority> authorities = new ArrayList<>();
+            authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
+            authorities.add(new SimpleGrantedAuthority("STATUS_" + accountStatus));
+            var authentication = new UsernamePasswordAuthenticationToken(userId, null, authorities);
             SecurityContextHolder.getContext().setAuthentication(authentication);
-        } catch (Exception e) {
+            chain.doFilter(request, response);
+        } catch (RuntimeException ex) {
             SecurityContextHolder.clearContext();
-            writeUnauthorized(response, "Invalid or expired token");
-            return;
+            reject(request, response);
         }
-
-        chain.doFilter(request, response);
     }
 
-    private void writeUnauthorized(HttpServletResponse response, String message) throws IOException {
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.getWriter().write(
-                "{\"status\":401,\"error\":\"Unauthorized\",\"message\":\"" + message + "\"}");
+    private static String requiredClaim(Claims claims, String name) {
+        String value = claims.get(name, String.class);
+        if (value == null || value.isBlank()) throw new IllegalArgumentException("Missing claim");
+        return value;
+    }
+
+    private void reject(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        SecurityContextHolder.clearContext();
+        ProblemDetailWriter.write(request, response, objectMapper, HttpStatus.UNAUTHORIZED,
+                "UNAUTHORIZED", "Missing, invalid, or expired bearer token");
     }
 }
