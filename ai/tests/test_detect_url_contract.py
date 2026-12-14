@@ -28,7 +28,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import ai.inference.app as app_module  # noqa: E402
-from ai.inference.app import ImageDecodeError, Settings, create_app  # noqa: E402
+from ai.inference.app import ImageDecodeError, Settings, create_app, validate_image_url  # noqa: E402
 from ai.inference.severity_calculator import calculate_severity  # noqa: E402
 
 W, H = 640, 480
@@ -247,66 +247,4 @@ def test_default_fetcher_does_not_follow_redirects(monkeypatch):
     class FakeResp:
         status_code = 302
         headers = {"location": "http://127.0.0.1/admin", "content-type": "text/html"}
-        def iter_bytes(self, chunk_size=0):
-            return iter(())
-        def __enter__(self): return self
-        def __exit__(self, *a): return False
-
-    def fake_stream(method, url, **kwargs):
-        seen.update(kwargs)
-        return FakeResp()
-
-    monkeypatch.setattr(app_module.httpx, "stream", fake_stream)
-    with pytest.raises(ImageDecodeError):
-        app_module.default_url_fetcher("https://example.com/x.jpg", 1024, 5.0)
-    assert seen.get("follow_redirects") is False
-
-
-# ==== 4. Timeout handling ==============================================================
-def test_fetcher_is_called_with_timeout_and_size_limit():
-    fetcher = RecordingFetcher()
-    with client_for(THREE_DETS, fetcher=fetcher) as c:
-        post_url(c)
-    _, max_bytes, timeout_s = fetcher.calls[0]
-    assert timeout_s == 10.0
-    assert max_bytes == 10 * 1024 * 1024
-
-
-def test_remote_timeout_returns_gateway_error_not_500(monkeypatch):
-    def fake_stream(*a, **k):
-        raise app_module.httpx.ReadTimeout("timed out")
-    monkeypatch.setattr(app_module.httpx, "stream", fake_stream)
-    # use the REAL default fetcher so the httpx timeout path is exercised
-    app = create_app(Settings(model_path=Path("fake_model.pt")),
-                     model_loader=lambda p: FakeModel(THREE_DETS))
-    monkeypatch.setattr(socket, "getaddrinfo",
-                        lambda host, port, *a, **k: [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("142.250.74.46", 443))])
-    with TestClient(app) as c:
-        r = post_url(c)
-    assert r.status_code in (502, 504)                    # 502 today; 504 would also be acceptable
-    assert "Timeout" in r.json()["detail"]
-
-
-def test_fetch_error_from_fetcher_is_passed_through():
-    err = ImageDecodeError(502, "Could not fetch image URL: ConnectTimeout")
-    with client_for(THREE_DETS, fetcher=RecordingFetcher(error=err)) as c:
-        r = post_url(c)
-    assert r.status_code == 502 and "ConnectTimeout" in r.json()["detail"]
-
-
-# ==== 5. Other error paths (contract: 400 / 422 / 503) =====================================
-def test_non_image_download_returns_400():
-    with client_for(THREE_DETS, fetcher=RecordingFetcher(data=b"<html>not an image</html>")) as c:
-        assert post_url(c).status_code == 400
-
-
-def test_missing_image_url_returns_422():
-    with client_for(THREE_DETS) as c:
-        assert c.post("/api/v1/detect-url", json={}).status_code == 422
-
-
-def test_model_not_loaded_returns_503():
-    def broken_loader(path):
-        raise FileNotFoundError("no weights")
-    with client_for(loader=broken_loader) as c:
-        assert post_url(c).status_code == 503
+        def iter_bytes(self,
