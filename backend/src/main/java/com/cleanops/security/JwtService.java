@@ -46,4 +46,8 @@ public class JwtService {
         return Jwts.parser().verifyWith(key).build()
                 .parseSignedClaims(token).getPayload();
     }
+
+        public long expiresInSeconds() {
+        return lifetime.toSeconds();
+    }
 }

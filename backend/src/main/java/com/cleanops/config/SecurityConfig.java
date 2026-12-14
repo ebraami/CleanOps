@@ -41,9 +41,8 @@ public class SecurityConfig {
                 }))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.POST,
-                                "/api/v1/auth/signup",
-                                "/api/v1/auth/signup/operator",
-                                "/api/v1/auth/signup/team-member",
+                    "/api/v1/auth/register/citizen",
+                                "/api/v1/auth/google",
                                 "/api/v1/auth/login").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService),
