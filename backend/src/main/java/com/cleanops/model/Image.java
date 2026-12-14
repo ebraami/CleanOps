@@ -2,69 +2,24 @@ package com.cleanops.model;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "images")
 public class Image {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "report_id", nullable = false)
-    private Report report;
-    @Column(name = "storage_url", nullable = false, columnDefinition = "text")
-    private String storageUrl;
-    @Column(name = "image_type", nullable = false, length = 20)
-    private String imageType;
-    @Column(name = "uploaded_at", nullable = false, updatable = false)
-    private Instant uploadedAt;
+        @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+    @Column(name = "photo_url", nullable = false, columnDefinition = "text")
+    private String photoUrl;
+    @Column(name = "uploaded_at", nullable = false)
+    private Instant uploadedAt = Instant.now();
 
-    @PrePersist
-    void init() {
-        if (uploadedAt == null)
-            uploadedAt = Instant.now();
-    }
-
-    public Image() {
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long v) {
-        id = v;
-    }
-
-    public Report getReport() {
-        return report;
-    }
-
-    public void setReport(Report v) {
-        report = v;
-    }
-
-    public String getStorageUrl() {
-        return storageUrl;
-    }
-
-    public void setStorageUrl(String v) {
-        storageUrl = v;
-    }
-
-    public String getImageType() {
-        return imageType;
-    }
-
-    public void setImageType(String v) {
-        imageType = v;
-    }
-
-    public Instant getUploadedAt() {
-        return uploadedAt;
-    }
-
-    public void setUploadedAt(Instant v) {
-        uploadedAt = v;
-    }
+    public Image() {}
+    public UUID getId() { return id; }
+    public void setId(UUID value) { this.id = value; }
+    public String getPhotoUrl() { return photoUrl; }
+    public void setPhotoUrl(String value) { this.photoUrl = value; }
+    public Instant getUploadedAt() { return uploadedAt; }
+    public void setUploadedAt(Instant value) { this.uploadedAt = value; }
 }

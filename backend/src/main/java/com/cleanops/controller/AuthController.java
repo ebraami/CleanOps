@@ -1,6 +1,11 @@
 package com.cleanops.controller;
 
+import com.cleanops.dto.AuthResponse;
+import com.cleanops.exception.ApiException;
+import com.cleanops.model.AccountStatus;
+import com.cleanops.model.AuthProvider;
 import com.cleanops.model.Company;
+import com.cleanops.model.Role;
 import com.cleanops.model.User;
 import com.cleanops.repository.CompanyRepository;
 import com.cleanops.repository.UserRepository;
@@ -10,7 +15,6 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.Locale;
-import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,149 +27,97 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
-
-    private final UserRepository userRepository;
-    private final CompanyRepository companyRepository;
+    private final UserRepository users;
+    private final CompanyRepository companies;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public AuthController(UserRepository userRepository, CompanyRepository companyRepository,
+    public AuthController(UserRepository users, CompanyRepository companies,
                           PasswordEncoder passwordEncoder, JwtService jwtService) {
-        this.userRepository = userRepository;
-        this.companyRepository = companyRepository;
+        this.users = users;
+        this.companies = companies;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
 
-    // 1) Citizen signup: ACTIVE immediately
-    @PostMapping("/signup")
-    public ResponseEntity<?> signup(@Valid @RequestBody CitizenRequest body) {
+    @PostMapping("/register/citizen")
+    public ResponseEntity<AuthResponse> registerCitizen(@Valid @RequestBody CitizenRegisterRequest body) {
         String email = normalize(body.email());
-        if (userRepository.existsByEmail(email)) {
-            return error(HttpStatus.CONFLICT, "Email is already registered");
-        }
-        User user = newUser(body.name(), email, body.password(), "CITIZEN", "ACTIVE");
-        userRepository.save(user);
-        return ResponseEntity.status(HttpStatus.CREATED).body(authResponse(user));
-    }
-
-    // 2) Operator signup: company PENDING, user PENDING_APPROVAL
-    @PostMapping("/signup/operator")
-    @Transactional
-    public ResponseEntity<?> signupOperator(@Valid @RequestBody OperatorRequest body) {
-        String email = normalize(body.email());
-        if (userRepository.existsByEmail(email)) {
-            return error(HttpStatus.CONFLICT, "Email is already registered");
-        }
-        Company company = new Company();
-        company.setName(body.companyName().trim());
-        company.setServiceArea(body.serviceArea().trim());
-        // invite_code is required in the database
-        company.setInviteCode(UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT));
-        company.setStatus("PENDING");
-        companyRepository.save(company);
-
-        User user = newUser(body.name(), email, body.password(), "OPERATOR", "PENDING_APPROVAL");
-        user.setPhone(body.phone().trim());
-        user.setCompany(company);
-        userRepository.save(user);
-        return pending();
-    }
-
-    // 3) Team member signup: linked to a company by its code
-    @PostMapping("/signup/team-member")
-    public ResponseEntity<?> signupTeamMember(@Valid @RequestBody TeamMemberRequest body) {
-        String email = normalize(body.email());
-        if (userRepository.existsByEmail(email)) {
-            return error(HttpStatus.CONFLICT, "Email is already registered");
-        }
-        Company company = companyRepository.findByInviteCode(body.companyCode().trim()).orElse(null);
-        if (company == null || !"APPROVED".equals(company.getStatus())) {
-            return error(HttpStatus.BAD_REQUEST, "Invalid company code");
-        }
-        User user = newUser(body.name(), email, body.password(), "TEAM_MEMBER", "PENDING_APPROVAL");
-        user.setPhone(body.phone().trim());
-        user.setCompany(company);
-        userRepository.save(user);
-        return pending();
-    }
-
-    // 4) Login: password check, then status check
-    @PostMapping("/login")
-    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest body) {
-        User user = userRepository.findByEmail(normalize(body.email())).orElse(null);
-        if (user == null || !passwordEncoder.matches(body.password(), user.getPasswordHash())) {
-            return error(HttpStatus.UNAUTHORIZED, "Invalid email or password");
-        }
-        if (!"ACTIVE".equals(user.getAccountStatus())) {
-            return error(HttpStatus.FORBIDDEN, "Account status: " + user.getAccountStatus());
-        }
-        return ResponseEntity.ok(authResponse(user));
-    }
-
-    private User newUser(String name, String email, String password, String role, String status) {
+        ensureEmailAvailable(email);
         User user = new User();
-        user.setName(name.trim());
+        user.setFullName(body.fullName().trim());
         user.setEmail(email);
-        user.setPasswordHash(passwordEncoder.encode(password)); // BCrypt
-        user.setRole(role);
-        user.setAccountStatus(status);
-        return user;
+        user.setPasswordHash(passwordEncoder.encode(body.password()));
+        user.setPhone(body.phone());
+        user.setAuthProvider(AuthProvider.LOCAL);
+        user.setRole(Role.CITIZEN);
+        user.setAccountStatus(AccountStatus.ACTIVE);
+        User saved = users.save(user);
+        return ResponseEntity.status(HttpStatus.CREATED).body(jwtService.createAuthResponse(saved));
     }
 
-    private AuthResponse authResponse(User user) {
-        Long teamId = user.getTeam() == null ? null : user.getTeam().getId();
-        String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
-        return new AuthResponse(token,
-                new AuthUser(user.getId(), user.getName(), user.getRole(), teamId));
+    @PostMapping("/register/staff")
+    @Transactional
+    public ResponseEntity<AuthResponse> registerStaff(@Valid @RequestBody StaffRegisterRequest body) {
+        String email = normalize(body.email());
+        ensureEmailAvailable(email);
+        Company company = companies.findByInviteCode(body.inviteCode().trim())
+                .filter(Company::getActive)
+                .orElseThrow(() -> new ApiException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
+                        "Invalid or inactive company invite code"));
+        if (body.targetRole() != Role.OPERATIONS_MANAGER && body.targetRole() != Role.TEAM_MEMBER) {
+            throw new ApiException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
+                    "Staff role must be OPERATIONS_MANAGER or TEAM_MEMBER");
+        }
+        User user = new User();
+        user.setFullName(body.fullName().trim());
+        user.setEmail(email);
+        user.setPasswordHash(passwordEncoder.encode(body.password()));
+        user.setPhone(body.phone());
+        user.setAuthProvider(AuthProvider.LOCAL);
+        user.setRole(body.targetRole());
+        user.setAccountStatus(AccountStatus.PENDING_APPROVAL);
+        user.setCompany(company);
+        User saved = users.save(user);
+        return ResponseEntity.status(HttpStatus.CREATED).body(jwtService.createAuthResponse(saved));
     }
 
-    private static String normalize(String email) {
-        return email.trim().toLowerCase(Locale.ROOT);
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest body) {
+        User user = users.findByEmail(normalize(body.email())).orElse(null);
+        if (user == null || user.getPasswordHash() == null
+                || !passwordEncoder.matches(body.password(), user.getPasswordHash())) {
+            throw new ApiException("UNAUTHORIZED", HttpStatus.UNAUTHORIZED, "Invalid email or password");
+        }
+        if (user.getAccountStatus() == AccountStatus.REJECTED
+                || user.getAccountStatus() == AccountStatus.SUSPENDED
+                || user.getAccountStatus() == AccountStatus.DELETED) {
+            throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, "This account cannot sign in");
+        }
+        return ResponseEntity.ok(jwtService.createAuthResponse(user));
     }
 
-    private static ResponseEntity<?> pending() {
-        return ResponseEntity.status(HttpStatus.ACCEPTED).body(
-                new PendingResponse("PENDING_APPROVAL", "Your request is awaiting approval"));
+    private void ensureEmailAvailable(String email) {
+        if (users.existsByEmail(email)) {
+            throw new ApiException("DUPLICATE_EMAIL", HttpStatus.CONFLICT, "Email is already registered");
+        }
     }
 
-    private static ResponseEntity<?> error(HttpStatus status, String message) {
-        return ResponseEntity.status(status).body(
-                new UserController.ApiError(status.value(), status.getReasonPhrase(), message));
-    }
+    private static String normalize(String email) { return email.trim().toLowerCase(Locale.ROOT); }
 
-    public record CitizenRequest(
-            @NotBlank @Size(max = 255) String name,
+    public record CitizenRegisterRequest(
+            @NotBlank @Size(min = 2, max = 150) String fullName,
             @NotBlank @Email @Size(max = 255) String email,
-            @NotBlank @Size(min = 8, max = 72) String password) {
-    }
+            @NotBlank @Size(min = 8, max = 128) String password,
+            @Size(max = 30) String phone) {}
 
-    public record OperatorRequest(
-            @NotBlank @Size(max = 255) String name,
+    public record StaffRegisterRequest(
+            @NotBlank @Size(min = 4, max = 32) String inviteCode,
+            Role targetRole,
+            @NotBlank @Size(min = 2, max = 150) String fullName,
             @NotBlank @Email @Size(max = 255) String email,
-            @NotBlank @Size(min = 8, max = 72) String password,
-            @NotBlank @Size(max = 30) String phone,
-            @NotBlank @Size(max = 180) String companyName,
-            @NotBlank @Size(max = 150) String serviceArea) {
-    }
+            @NotBlank @Size(min = 8, max = 128) String password,
+            @Size(max = 30) String phone) {}
 
-    public record TeamMemberRequest(
-            @NotBlank @Size(max = 255) String name,
-            @NotBlank @Email @Size(max = 255) String email,
-            @NotBlank @Size(min = 8, max = 72) String password,
-            @NotBlank @Size(max = 30) String phone,
-            @NotBlank @Size(max = 32) String companyCode) {
-    }
-
-    public record LoginRequest(@NotBlank String email, @NotBlank String password) {
-    }
-
-    public record AuthUser(UUID id, String name, String role, Long teamId) {
-    }
-
-    public record AuthResponse(String accessToken, AuthUser user) {
-    }
-
-    public record PendingResponse(String status, String message) {
-    }
+    public record LoginRequest(@NotBlank @Email String email, @NotBlank String password) {}
 }

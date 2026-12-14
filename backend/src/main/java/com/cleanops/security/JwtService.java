@@ -1,5 +1,8 @@
 package com.cleanops.security;
 
+import com.cleanops.dto.AuthResponse;
+import com.cleanops.dto.UserProfile;
+import com.cleanops.model.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -14,36 +17,52 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class JwtService {
-
     private final SecretKey key;
     private final Duration lifetime;
 
-    public JwtService(
-            @Value("${jwt.secret:}") String base64Secret,
-            @Value("${jwt.expiration-minutes:1440}") long expirationMinutes) {
-        // No configured secret: use a random key (tokens stop working after a restart)
-        this.key = base64Secret.isBlank()
-                ? Jwts.SIG.HS256.key().build()
-                : Keys.hmacShaKeyFor(Decoders.BASE64.decode(base64Secret.trim()));
+    public JwtService(@Value("${jwt.secret:}") String base64Secret,
+                      @Value("${jwt.expiration-minutes:60}") long expirationMinutes) {
+        if (base64Secret == null || base64Secret.isBlank()) {
+            throw new IllegalStateException("JWT_SECRET must be configured as a Base64 secret");
+        }
+        if (expirationMinutes <= 0) {
+            throw new IllegalArgumentException("JWT expiration must be positive");
+        }
+        this.key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(base64Secret.trim()));
         this.lifetime = Duration.ofMinutes(expirationMinutes);
     }
 
-    // Creates a signed token for a user
-    public String generateToken(UUID userId, String email, String role) {
-        Instant now = Instant.now();
-        return Jwts.builder()
-                .subject(email)
-                .claim("userId", userId.toString())
-                .claim("role", role)
-                .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plus(lifetime)))
-                .signWith(key)
-                .compact();
+    public String generateToken(User user) {
+        return generateToken(user.getId(), user.getRole().name(), user.getAccountStatus().name(),
+                user.getCompany() == null ? null : user.getCompany().getId(),
+                user.getTeam() == null ? null : user.getTeam().getId());
     }
 
-    // Throws an exception if the token is fake or expired
+    public String generateToken(UUID userId, String role, String accountStatus,
+                                UUID companyId, UUID teamId) {
+        Instant now = Instant.now();
+        var builder = Jwts.builder()
+                .subject(userId.toString())
+                .claim("role", role)
+                .claim("accountStatus", accountStatus)
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plus(lifetime)));
+        if (companyId != null) builder.claim("companyId", companyId.toString());
+        if (teamId != null) builder.claim("teamId", teamId.toString());
+        return builder.signWith(key, Jwts.SIG.HS256).compact();
+    }
+
+    /** Compatibility overload for the existing controller; new code should pass the full User. */
+    @Deprecated
+    public String generateToken(UUID userId, String ignoredEmail, String role) {
+        return generateToken(userId, role, "ACTIVE", null, null);
+    }
+
+    public AuthResponse createAuthResponse(User user) {
+        return new AuthResponse(generateToken(user), "Bearer", lifetime.toSeconds(), UserProfile.from(user));
+    }
+
     public Claims parse(String token) {
-        return Jwts.parser().verifyWith(key).build()
-                .parseSignedClaims(token).getPayload();
+        return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
     }
 }
