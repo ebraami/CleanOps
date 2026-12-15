@@ -94,6 +94,8 @@ class CompanyDetailsSection extends StatelessWidget {
               hint: 'Description (optional)',
               iconAsset: 'assets/images/figma/icon_approval.svg',
               iconColor: _iconColor,
+              height: 110,
+              maxLines: 4,
               validator: null,
               textInputAction: TextInputAction.done,
               onChanged: cubit.updateDescription,
