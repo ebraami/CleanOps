@@ -1,3 +1,4 @@
+
 package com.cleanops.security;
 
 import com.cleanops.dto.AuthResponse;
@@ -33,36 +34,54 @@ public class JwtService {
     }
 
     public String generateToken(User user) {
-        return generateToken(user.getId(), user.getRole().name(), user.getAccountStatus().name(),
+        return generateToken(
+                user.getId(),
+                user.getRole().name(),
+                user.getAccountStatus().name(),
                 user.getCompany() == null ? null : user.getCompany().getId(),
-                user.getTeam() == null ? null : user.getTeam().getId());
+                user.getTeam() == null ? null : user.getTeam().getId()
+        );
     }
 
     public String generateToken(UUID userId, String role, String accountStatus,
                                 UUID companyId, UUID teamId) {
         Instant now = Instant.now();
+
         var builder = Jwts.builder()
                 .subject(userId.toString())
                 .claim("role", role)
                 .claim("accountStatus", accountStatus)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(lifetime)));
-        if (companyId != null) builder.claim("companyId", companyId.toString());
-        if (teamId != null) builder.claim("teamId", teamId.toString());
+
+        if (companyId != null) {
+            builder.claim("companyId", companyId.toString());
+        }
+        if (teamId != null) {
+            builder.claim("teamId", teamId.toString());
+        }
+
         return builder.signWith(key, Jwts.SIG.HS256).compact();
     }
 
-    /** Compatibility overload for the existing controller; new code should pass the full User. */
-    @Deprecated
-    public String generateToken(UUID userId, String ignoredEmail, String role) {
-        return generateToken(userId, role, "ACTIVE", null, null);
+    public long expiresInSeconds() {
+        return lifetime.toSeconds();
     }
 
     public AuthResponse createAuthResponse(User user) {
-        return new AuthResponse(generateToken(user), "Bearer", lifetime.toSeconds(), UserProfile.from(user));
+        return new AuthResponse(
+                generateToken(user),
+                "Bearer",
+                lifetime.toSeconds(),
+                UserProfile.from(user)
+        );
     }
 
     public Claims parse(String token) {
-        return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 }

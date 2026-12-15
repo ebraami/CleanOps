@@ -24,7 +24,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.nullValue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -156,9 +161,88 @@ public class UserControllerTest {
 
         mockMvc.perform(get("/api/v1/users/me")
                 .header("Authorization", "Bearer " + token))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.code").value("NOT_FOUND"))
-                .andExpect(jsonPath("$.detail").value("User no longer exists"));
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+    }
+
+    @Test
+    @DisplayName("ME-04: PATCH /api/v1/users/me updates trimmed fullName and phone")
+    public void testPatchMeUpdatesProfile() throws Exception {
+        User user = saveActiveUser("Old Name", "patch1@cleanops.org", Role.CITIZEN);
+        String token = jwtService.generateToken(user);
+
+        mockMvc.perform(patch("/api/v1/users/me")
+                .header("Authorization", "Bearer " + token)
+                .contentType(APPLICATION_JSON)
+                .content("{\"fullName\":\"  New Name  \",\"phone\":\"  +201012345678  \"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fullName").value("New Name"))
+                .andExpect(jsonPath("$.phone").value("+201012345678"));
+
+        User updated = userRepository.findById(user.getId()).orElseThrow();
+        assertEquals("New Name", updated.getFullName());
+        assertEquals("+201012345678", updated.getPhone());
+    }
+
+    @Test
+    @DisplayName("ME-05: PATCH /api/v1/users/me rejects whitespace-only fullName with 400")
+    public void testPatchMeRejectsWhitespaceFullName() throws Exception {
+        User user = saveActiveUser("Valid Name", "patch2@cleanops.org", Role.CITIZEN);
+        String token = jwtService.generateToken(user);
+
+        mockMvc.perform(patch("/api/v1/users/me")
+                .header("Authorization", "Bearer " + token)
+                .contentType(APPLICATION_JSON)
+                .content("{\"fullName\":\"   \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    @DisplayName("ME-06: DELETE /api/v1/users/me anonymizes citizen PII and invalidates old JWT")
+    public void testDeleteMeAnonymizesCitizen() throws Exception {
+        User user = saveActiveUser("Citizen Delete", "del1@cleanops.org", Role.CITIZEN);
+        String token = jwtService.generateToken(user);
+
+        mockMvc.perform(delete("/api/v1/users/me")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent());
+
+        User anonymized = userRepository.findById(user.getId()).orElseThrow();
+        assertEquals(AccountStatus.DELETED, anonymized.getAccountStatus());
+        assertEquals("Deleted User", anonymized.getFullName());
+        assertEquals("deleted_" + user.getId() + "@anonymized.local", anonymized.getEmail());
+        assertNull(anonymized.getPhone());
+        assertNull(anonymized.getGoogleId());
+        assertNull(anonymized.getPasswordHash());
+
+        mockMvc.perform(get("/api/v1/users/me")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+    }
+
+    @Test
+    @DisplayName("ME-07: DELETE /api/v1/users/me forbids non-citizen roles with 403")
+    public void testDeleteMeForbidsNonCitizen() throws Exception {
+        User ops = saveActiveUser("Ops Manager", "opsdel@cleanops.org", Role.OPERATIONS_MANAGER);
+        String token = jwtService.generateToken(ops);
+
+        mockMvc.perform(delete("/api/v1/users/me")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
+
+    private User saveActiveUser(String name, String email, Role role) {
+        User u = new User();
+        u.setFullName(name);
+        u.setEmail(email);
+        u.setPasswordHash(passwordEncoder.encode("Password123!"));
+        u.setAuthProvider(AuthProvider.LOCAL);
+        u.setRole(role);
+        u.setAccountStatus(AccountStatus.ACTIVE);
+        return userRepository.save(u);
     }
 }

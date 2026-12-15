@@ -29,6 +29,7 @@ import com.cleanops.model.User;
 import com.cleanops.repository.CompanyRepository;
 import com.cleanops.repository.UserRepository;
 import com.cleanops.security.JwtService;
+import com.cleanops.security.LoginAttemptService;
 import com.jayway.jsonpath.JsonPath;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -63,10 +64,11 @@ class AuthControllerTest {
 
     @MockBean UserRepository userRepository;
     @MockBean CompanyRepository companyRepository;
+    @MockBean LoginAttemptService loginAttemptService;
 
     @BeforeEach
     void resetMocks() {
-        org.mockito.Mockito.reset(userRepository, companyRepository);
+        org.mockito.Mockito.reset(userRepository, companyRepository, loginAttemptService);
     }
 
     private void stubSaveAssigningId() {
@@ -174,6 +176,7 @@ class AuthControllerTest {
         @Test
         void wrongHttpMethodReturns405ProblemDetail() throws Exception {
             User user = storedUser("ana@test.com", Role.CITIZEN, AccountStatus.ACTIVE);
+            when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
 
             mockMvc.perform(post("/api/v1/users/me").header(HttpHeaders.AUTHORIZATION, bearer(user)))
                     .andExpect(status().isMethodNotAllowed())
@@ -333,6 +336,20 @@ class AuthControllerTest {
             assertEquals(user.getId().toString(), claims.getSubject());
             assertEquals("CITIZEN", claims.get("role", String.class));
             assertEquals("ACTIVE", claims.get("accountStatus", String.class));
+            verify(loginAttemptService).reset("ana@test.com");
+        }
+
+        @Test
+        void blockedAccountReturns429RateLimitExceeded() throws Exception {
+            when(loginAttemptService.isBlocked("locked@test.com")).thenReturn(true);
+
+            mockMvc.perform(post("/api/v1/auth/login").contentType(APPLICATION_JSON).content("""
+                            {"email":"Locked@Test.com","password":"Password123"}"""))
+                    .andExpect(status().isTooManyRequests())
+                    .andExpect(jsonPath("$.status").value(429))
+                    .andExpect(jsonPath("$.code").value("RATE_LIMIT_EXCEEDED"));
+
+            verify(userRepository, never()).findByEmail(any());
         }
 
         @Test
@@ -344,8 +361,10 @@ class AuthControllerTest {
                             {"email":"ana@test.com","password":"WrongPassword1"}"""))
                     .andExpect(status().isUnauthorized())
                     .andExpect(jsonPath("$.status").value(401))
-                    .andExpect(jsonPath("$.code").value("UNAUTHORIZED"))
+                    .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"))
                     .andExpect(jsonPath("$.detail").value("Invalid email or password"));
+
+            verify(loginAttemptService).recordFailure("ana@test.com");
         }
 
         @Test
@@ -355,7 +374,7 @@ class AuthControllerTest {
             mockMvc.perform(post("/api/v1/auth/login").contentType(APPLICATION_JSON).content("""
                             {"email":"ghost@test.com","password":"Password123"}"""))
                     .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.code").value("UNAUTHORIZED"))
+                    .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"))
                     .andExpect(jsonPath("$.detail").value("Invalid email or password"));
         }
 
@@ -409,10 +428,9 @@ class AuthControllerTest {
             when(userRepository.findById(user.getId())).thenReturn(Optional.empty());
 
             mockMvc.perform(get("/api/v1/users/me").header(HttpHeaders.AUTHORIZATION, bearer(user)))
-                    .andExpect(status().isNotFound())
-                    .andExpect(jsonPath("$.status").value(404))
-                    .andExpect(jsonPath("$.code").value("NOT_FOUND"))
-                    .andExpect(jsonPath("$.detail").value("User no longer exists"));
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.status").value(401))
+                    .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
         }
 
         @Test

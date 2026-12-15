@@ -115,6 +115,7 @@ class OnboardingControllerTest {
         ReflectionTestUtils.setField(manager, "id", userId);
         manager.setRole(Role.COMPANY_MANAGER);
         manager.setAccountStatus(AccountStatus.PENDING_APPROVAL);
+        when(users.findById(userId)).thenReturn(Optional.of(manager));
         CompanyApplication app = new CompanyApplication();
         ReflectionTestUtils.setField(app, "id", UUID.randomUUID());
         app.setApplicantUser(manager);
@@ -139,6 +140,7 @@ class OnboardingControllerTest {
         ReflectionTestUtils.setField(manager, "id", userId);
         manager.setRole(Role.COMPANY_MANAGER);
         manager.setAccountStatus(AccountStatus.ACTIVE);
+        when(users.findById(userId)).thenReturn(Optional.of(manager));
         CompanyApplication app = new CompanyApplication();
         app.setApplicantUser(manager);
         app.setStatus(ApplicationStatus.APPROVED);
@@ -152,3 +154,4 @@ class OnboardingControllerTest {
         verify(applications, never()).save(any(CompanyApplication.class));
     }
 }
+
