@@ -16,6 +16,8 @@ class CleanOpsPasswordToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final disabledColor = AppColors.textSecondary.withValues(alpha: 0.35);
+
     return IconButton(
       onPressed: enabled ? onToggle : null,
       icon: obscureText
@@ -23,10 +25,13 @@ class CleanOpsPasswordToggle extends StatelessWidget {
               'assets/images/figma/icon_eye_off.svg',
               width: 20,
               height: 20,
+              colorFilter: enabled
+                  ? null
+                  : ColorFilter.mode(disabledColor, BlendMode.srcIn),
             )
-          : const Icon(
+          : Icon(
               Icons.visibility_outlined,
-              color: AppColors.textSecondary,
+              color: enabled ? AppColors.textSecondary : disabledColor,
               size: 20,
             ),
     );

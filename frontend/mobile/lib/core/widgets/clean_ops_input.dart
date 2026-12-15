@@ -19,6 +19,7 @@ class CleanOpsInput extends StatefulWidget {
     this.height = 54,
     this.errorText,
     this.maxLength,
+    this.iconColor,
     super.key,
   });
 
@@ -35,6 +36,7 @@ class CleanOpsInput extends StatefulWidget {
   final double height;
   final String? errorText;
   final int? maxLength;
+  final Color? iconColor;
 
   @override
   State<CleanOpsInput> createState() => _CleanOpsInputState();
@@ -90,7 +92,11 @@ class _CleanOpsInputState extends State<CleanOpsInput> {
             hintText: widget.hint,
             counterText: '',
             hintStyle: AppTextStyles.inputPlaceholder,
-            prefixIcon: CleanOpsInputPrefixIcon(iconAsset: widget.iconAsset),
+            prefixIcon: CleanOpsInputPrefixIcon(
+              iconAsset: widget.iconAsset,
+              enabled: widget.enabled,
+              iconColor: widget.iconColor,
+            ),
             prefixIconConstraints: const BoxConstraints(
               minWidth: 53,
               minHeight: 20,
