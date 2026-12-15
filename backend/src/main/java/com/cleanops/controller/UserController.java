@@ -36,7 +36,12 @@ public class UserController {
         User user = current(authentication);
 
         if (body.fullName() != null) {
-            user.setFullName(body.fullName().trim());
+            String trimmed = body.fullName().trim();
+            if (trimmed.length() < 2) {
+                throw new ApiException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
+                        "Full name must be at least 2 non-space characters");
+            }
+            user.setFullName(trimmed);
         }
         if (body.phone() != null) {
             user.setPhone(body.phone().isBlank() ? null : body.phone().trim());
@@ -56,7 +61,7 @@ public class UserController {
 
         user.setAccountStatus(AccountStatus.DELETED);
         user.setFullName("Deleted User");
-        user.setEmail("deleted-" + user.getId() + "@deleted.invalid");
+        user.setEmail("deleted_" + user.getId() + "@anonymized.local");
         user.setPhone(null);
         user.setGoogleId(null);
         user.setPasswordHash(null);

@@ -336,6 +336,20 @@ class AuthControllerTest {
             assertEquals(user.getId().toString(), claims.getSubject());
             assertEquals("CITIZEN", claims.get("role", String.class));
             assertEquals("ACTIVE", claims.get("accountStatus", String.class));
+            verify(loginAttemptService).reset("ana@test.com");
+        }
+
+        @Test
+        void blockedAccountReturns429RateLimitExceeded() throws Exception {
+            when(loginAttemptService.isBlocked("locked@test.com")).thenReturn(true);
+
+            mockMvc.perform(post("/api/v1/auth/login").contentType(APPLICATION_JSON).content("""
+                            {"email":"Locked@Test.com","password":"Password123"}"""))
+                    .andExpect(status().isTooManyRequests())
+                    .andExpect(jsonPath("$.status").value(429))
+                    .andExpect(jsonPath("$.code").value("RATE_LIMIT_EXCEEDED"));
+
+            verify(userRepository, never()).findByEmail(any());
         }
 
         @Test
@@ -349,6 +363,8 @@ class AuthControllerTest {
                     .andExpect(jsonPath("$.status").value(401))
                     .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"))
                     .andExpect(jsonPath("$.detail").value("Invalid email or password"));
+
+            verify(loginAttemptService).recordFailure("ana@test.com");
         }
 
         @Test

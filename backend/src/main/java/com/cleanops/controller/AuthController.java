@@ -136,7 +136,7 @@ public class AuthController {
 
         if (attempts.isBlocked(email)) {
             throw new ApiException(
-                    "TOO_MANY_REQUESTS", HttpStatus.TOO_MANY_REQUESTS,
+                    "RATE_LIMIT_EXCEEDED", HttpStatus.TOO_MANY_REQUESTS,
                     "Too many failed attempts, try again later");
         }
 

@@ -58,6 +58,12 @@ public class GoogleAuthController {
                 || user.getAccountStatus() != AccountStatus.ACTIVE) {
             throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN,
                     "Google sign-in is not allowed for this account");
+        } else if (user.getGoogleId() != null && !user.getGoogleId().equals(account.sub())) {
+            throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN,
+                    "Google account does not match linked identity");
+        } else if (user.getGoogleId() == null) {
+            user.setGoogleId(account.sub());
+            user = users.save(user);
         }
 
         return ResponseEntity.status(status).body(jwt.createAuthResponse(user));
