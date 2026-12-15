@@ -13,8 +13,6 @@ import com.cleanops.repository.ApplicationRepository;
 import com.cleanops.repository.CompanyRepository;
 import com.cleanops.repository.UserRepository;
 import com.cleanops.security.JwtService;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.TypedQuery;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -35,7 +33,6 @@ class OnboardingControllerTest {
     @MockBean CompanyRepository companies;
     @MockBean UserRepository users;
     @MockBean ApplicationRepository applications;
-    @MockBean EntityManager entityManager;
 
     @Test void invalidInviteCodeReturnsProblemDetail404() throws Exception {
         when(companies.findByInviteCode("NOPE")).thenReturn(Optional.empty());
@@ -55,10 +52,10 @@ class OnboardingControllerTest {
         company.setApplication(application);
         company.setActive(true);
         when(companies.findByInviteCode("INVITE1")).thenReturn(Optional.of(company));
-        @SuppressWarnings("unchecked") TypedQuery<Long> counts = mock(TypedQuery.class);
-        when(entityManager.createQuery(anyString(), eq(Long.class))).thenReturn(counts);
-        when(counts.setParameter(anyString(), any())).thenReturn(counts);
-        when(counts.getSingleResult()).thenReturn(1L, 6L);
+        when(users.countByCompany_IdAndRoleAndAccountStatusIn(eq(company.getId()), eq(Role.OPERATIONS_MANAGER), anyList()))
+                .thenReturn(1L);
+        when(users.countByCompany_IdAndRoleAndAccountStatusIn(eq(company.getId()), eq(Role.TEAM_MEMBER), anyList()))
+                .thenReturn(6L);
 
         mvc.perform(get("/api/v1/auth/invite-code/validate").param("code", "invite1"))
                 .andExpect(status().isOk())
@@ -100,6 +97,18 @@ class OnboardingControllerTest {
         verify(companies).save(argThat(company -> Boolean.FALSE.equals(company.getActive())));
     }
 
+    @Test void duplicateCompanyApplicantEmailReturns409ProblemDetail() throws Exception {
+        when(users.existsByEmail("mariam@example.com")).thenReturn(true);
+        mvc.perform(post("/api/v1/auth/register/company-application").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fullName":"Mariam Mahfouz","email":"Mariam@Example.com","password":"Password123",
+                                 "companyName":"Clean Co","regionName":"Cairo","contactEmail":"office@example.com",
+                                 "maxOpsManagers":2,"maxTeamMembers":10}
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("DUPLICATE_EMAIL"));
+    }
+
     @Test void applicantCanReadAndWithdrawPendingApplication() throws Exception {
         UUID userId = UUID.randomUUID();
         User manager = new User();
@@ -122,5 +131,24 @@ class OnboardingControllerTest {
         mvc.perform(post("/api/v1/applications/me/withdraw").header("Authorization", token))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("WITHDRAWN"));
         verify(applications).save(app);
+    }
+
+    @Test void approvedApplicationCannotBeWithdrawn() throws Exception {
+        UUID userId = UUID.randomUUID();
+        User manager = new User();
+        ReflectionTestUtils.setField(manager, "id", userId);
+        manager.setRole(Role.COMPANY_MANAGER);
+        manager.setAccountStatus(AccountStatus.ACTIVE);
+        CompanyApplication app = new CompanyApplication();
+        app.setApplicantUser(manager);
+        app.setStatus(ApplicationStatus.APPROVED);
+        when(applications.findFirstByApplicantUser_IdOrderBySubmittedAtDesc(userId)).thenReturn(Optional.of(app));
+        String token = "Bearer " + jwt.generateToken(userId, Role.COMPANY_MANAGER.name(),
+                AccountStatus.ACTIVE.name(), null, null);
+
+        mvc.perform(post("/api/v1/applications/me/withdraw").header("Authorization", token))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("APPLICATION_NOT_PENDING"));
+        verify(applications, never()).save(any(CompanyApplication.class));
     }
 }

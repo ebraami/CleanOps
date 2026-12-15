@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 import java.util.Locale;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -61,13 +62,23 @@ public class AuthController {
     public ResponseEntity<AuthResponse> registerStaff(@Valid @RequestBody StaffRegisterRequest body) {
         String email = normalize(body.email());
         ensureEmailAvailable(email);
-        Company company = companies.findByInviteCode(body.inviteCode().trim())
-                .filter(Company::getActive)
-                .orElseThrow(() -> new ApiException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
-                        "Invalid or inactive company invite code"));
+        Company company = companies.findByInviteCodeForUpdate(body.inviteCode().trim().toUpperCase(Locale.ROOT))
+                .filter(c -> Boolean.TRUE.equals(c.getActive()))
+                .filter(c -> c.getApplication() != null
+                        && c.getApplication().getStatus() == com.cleanops.model.ApplicationStatus.APPROVED)
+                .orElseThrow(() -> new ApiException("INVALID_INVITE_CODE", HttpStatus.NOT_FOUND,
+                        "Invite code is invalid or the company is not approved"));
         if (body.targetRole() != Role.OPERATIONS_MANAGER && body.targetRole() != Role.TEAM_MEMBER) {
             throw new ApiException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
                     "Staff role must be OPERATIONS_MANAGER or TEAM_MEMBER");
+        }
+        int roleCapacity = body.targetRole() == Role.OPERATIONS_MANAGER
+                ? company.getMaxOpsManagers() : company.getMaxTeamMembers();
+        long currentCount = users.countByCompany_IdAndRoleAndAccountStatusIn(company.getId(),
+                body.targetRole(), List.of(AccountStatus.ACTIVE, AccountStatus.PENDING_APPROVAL));
+        if (currentCount >= roleCapacity) {
+            throw new ApiException("CAPACITY_EXCEEDED", HttpStatus.CONFLICT,
+                    "No remaining capacity for the selected staff role");
         }
         User user = new User();
         user.setFullName(body.fullName().trim());

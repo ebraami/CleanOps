@@ -8,7 +8,6 @@ import com.cleanops.repository.ApplicationRepository;
 import com.cleanops.repository.CompanyRepository;
 import com.cleanops.repository.UserRepository;
 import com.cleanops.security.JwtService;
-import jakarta.persistence.EntityManager;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
@@ -39,17 +38,15 @@ public class OnboardingController {
     private final ApplicationRepository applications;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
-    private final EntityManager entityManager;
 
     public OnboardingController(CompanyRepository companies, UserRepository users,
             ApplicationRepository applications, PasswordEncoder passwordEncoder,
-            JwtService jwtService, EntityManager entityManager) {
+            JwtService jwtService) {
         this.companies = companies;
         this.users = users;
         this.applications = applications;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
-        this.entityManager = entityManager;
     }
 
     @GetMapping("/api/v1/auth/invite-code/validate")
@@ -163,12 +160,8 @@ public class OnboardingController {
     }
 
     private long countStaff(UUID companyId, Role role) {
-        return entityManager.createQuery("select count(u) from User u where u.company.id = :companyId "
-                        + "and u.role = :role and u.accountStatus in :statuses", Long.class)
-                .setParameter("companyId", companyId)
-                .setParameter("role", role)
-                .setParameter("statuses", List.of(AccountStatus.ACTIVE, AccountStatus.PENDING_APPROVAL))
-                .getSingleResult();
+        return users.countByCompany_IdAndRoleAndAccountStatusIn(companyId, role,
+                List.of(AccountStatus.ACTIVE, AccountStatus.PENDING_APPROVAL));
     }
 
     private static UUID authenticatedUserId(Authentication authentication) {
