@@ -17,6 +17,7 @@ class CleanOpsInput extends StatefulWidget {
     this.isPassword = false,
     this.enabled = true,
     this.height = 54,
+    this.maxLines = 1,
     this.errorText,
     this.maxLength,
     this.iconColor,
@@ -34,6 +35,7 @@ class CleanOpsInput extends StatefulWidget {
   final bool isPassword;
   final bool enabled;
   final double height;
+  final int maxLines;
   final String? errorText;
   final int? maxLength;
   final Color? iconColor;
@@ -77,9 +79,11 @@ class _CleanOpsInputState extends State<CleanOpsInput> {
               widget.errorText ?? widget.validator?.call(value),
           onChanged: widget.onChanged,
           autovalidateMode: AutovalidateMode.onUserInteraction,
-          maxLines: 1,
+          maxLines: widget.isPassword ? 1 : widget.maxLines,
           maxLength: widget.maxLength,
-          textAlignVertical: TextAlignVertical.center,
+          textAlignVertical: widget.maxLines > 1
+              ? TextAlignVertical.top
+              : TextAlignVertical.center,
           obscureText: widget.isPassword && _obscureText,
           style: AppTextStyles.inputText,
           decoration: InputDecoration(

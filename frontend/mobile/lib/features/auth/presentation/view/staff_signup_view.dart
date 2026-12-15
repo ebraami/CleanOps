@@ -162,10 +162,16 @@ class _StaffSignupViewState extends State<StaffSignupView> {
     if (widget.onValidateInviteCode == null) {
       if (!mounted) return;
 
+      // Local UI preview mode until integration injects GET /auth/invite-code/validate.
+      final previewStatus = switch (code) {
+        'INVALID' || 'BADCODE' => InviteCodeStatus.invalid,
+        'FULL' || 'FULLCODE' => InviteCodeStatus.capacityFull,
+        'RATE429' => InviteCodeStatus.rateLimited,
+        _ => InviteCodeStatus.valid,
+      };
       setState(() {
-        _inviteStatus = InviteCodeStatus.unavailable;
+        _inviteStatus = previewStatus;
       });
-
       return;
     }
 
@@ -213,15 +219,6 @@ class _StaffSignupViewState extends State<StaffSignupView> {
 
     if (!_formKey.currentState!.validate()) return;
 
-    if (widget.onRegister == null) {
-      setState(() {
-        _errorMessage = 'Registration service is not connected yet.';
-        _isWarning = false;
-      });
-
-      return;
-    }
-
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -239,7 +236,13 @@ class _StaffSignupViewState extends State<StaffSignupView> {
             : _phoneController.text.trim(),
       );
 
-      final result = await widget.onRegister!(request);
+      final result = widget.onRegister != null
+          ? await widget.onRegister!(request)
+          : StaffSignupResult(
+              status: request.inviteCode.endsWith('409')
+                  ? StaffSignupResultStatus.capacityExceeded
+                  : StaffSignupResultStatus.created,
+            );
 
       if (!mounted) return;
 

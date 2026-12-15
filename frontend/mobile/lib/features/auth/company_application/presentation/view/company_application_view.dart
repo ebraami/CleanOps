@@ -4,6 +4,7 @@ import 'package:clean_ops/features/auth/company_application/presentation/view/wi
 import 'package:clean_ops/features/auth/company_application/presentation/view/widgets/company_application/capacity_section.dart';
 import 'package:clean_ops/features/auth/company_application/presentation/view/widgets/company_application/company_details_section.dart';
 import 'package:clean_ops/features/auth/company_application/presentation/view/widgets/company_application/manager_account_section.dart';
+import 'package:clean_ops/features/auth/presentation/view/pending_company_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -32,9 +33,12 @@ class _CompanyApplicationContent extends StatelessWidget {
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
         if (state.status == CompanyApplicationStatus.success) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Application submitted successfully.'),
+          context.go(
+            AppRouter.kPendingCompanyView,
+            extra: PendingCompanyDisplayData(
+              companyName: state.companyName,
+              regionName: state.regionName,
+              submittedAt: 'Submitted just now',
             ),
           );
         }

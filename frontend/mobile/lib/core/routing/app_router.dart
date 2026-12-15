@@ -1,6 +1,7 @@
 import 'package:clean_ops/features/auth/presentation/view/citizen_signup_view.dart';
 import 'package:clean_ops/features/auth/presentation/view/login_view.dart';
-import 'package:clean_ops/features/auth/presentation/view/pending_approval_screen.dart';
+import 'package:clean_ops/features/auth/presentation/view/pending_company_view.dart';
+import 'package:clean_ops/features/auth/presentation/view/pending_staff_view.dart';
 import 'package:clean_ops/features/auth/presentation/view/role_selection_screen.dart';
 import 'package:clean_ops/features/auth/presentation/view/staff_signup_view.dart';
 
@@ -59,11 +60,22 @@ abstract class AppRouter {
       ),
       GoRoute(
         path: kPendingCompanyView,
-        builder: (context, state) => const PendingApprovalView(),
+        builder: (context, state) {
+          final extra = state.extra;
+          return PendingCompanyView(
+            initialData: extra is PendingCompanyDisplayData
+                ? extra
+                : const PendingCompanyDisplayData(
+                    companyName: 'Your Waste Services Co.',
+                    regionName: 'Assigned Coverage Region',
+                    submittedAt: 'Submitted just now',
+                  ),
+          );
+        },
       ),
       GoRoute(
         path: kPendingStaffView,
-        builder: (context, state) => const PendingApprovalView(),
+        builder: (context, state) => const PendingStaffView(),
       ),
       GoRoute(
         path: kCitizenProfileView,
