@@ -1,0 +1,125 @@
+import 'package:clean_ops/features/auth/company_application/presentation/cubit/company_application_cubit.dart';
+import 'package:clean_ops/features/auth/company_application/presentation/cubit/company_application_state.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:clean_ops/core/constants/app_colors.dart';
+import 'package:clean_ops/core/utils/validators.dart';
+import 'package:clean_ops/core/widgets/clean_ops_input.dart';
+
+class CompanyDetailsSection extends StatelessWidget {
+  const CompanyDetailsSection({super.key});
+
+  static const Color _iconColor = Color(0xFF252B33);
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<CompanyApplicationCubit, CompanyApplicationState>(
+      builder: (context, state) {
+        final cubit = context.read<CompanyApplicationCubit>();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const _SectionTitle(title: 'COMPANY DETAILS'),
+
+            const SizedBox(height: 12),
+
+            CleanOpsInput(
+              hint: 'Company name',
+              iconAsset: 'assets/images/figma/role_company.svg',
+              iconColor: _iconColor,
+              validator: (value) =>
+                  Validators.notEmpty(value, 'Please enter your company name.'),
+              textInputAction: TextInputAction.next,
+              onChanged: cubit.updateCompanyName,
+            ),
+
+            const SizedBox(height: 13),
+
+            CleanOpsInput(
+              hint: 'Region name',
+              iconAsset: 'assets/images/figma/icon_person.svg',
+              validator: (value) =>
+                  Validators.notEmpty(value, 'Please enter your region name.'),
+              textInputAction: TextInputAction.next,
+              onChanged: cubit.updateRegionName,
+            ),
+
+            const SizedBox(height: 13),
+
+            CleanOpsInput(
+              hint: 'Company contact email',
+              iconAsset: 'assets/images/figma/icon_mail.svg',
+              keyboardType: TextInputType.emailAddress,
+              validator: Validators.email,
+              textInputAction: TextInputAction.next,
+              onChanged: cubit.updateCompanyEmail,
+            ),
+
+            const SizedBox(height: 13),
+
+            CleanOpsInput(
+              hint: 'Company contact phone (optional)',
+              iconAsset: 'assets/images/figma/icon_phone.svg',
+              keyboardType: TextInputType.phone,
+              validator: Validators.optionalPhone,
+              textInputAction: TextInputAction.next,
+              onChanged: cubit.updateCompanyPhone,
+            ),
+
+            const SizedBox(height: 13),
+
+            CleanOpsInput(
+              hint: 'Headquarters address (optional)',
+              iconAsset: 'assets/images/figma/icon_person.svg',
+              validator: null,
+              textInputAction: TextInputAction.next,
+              onChanged: cubit.updateHeadquartersAddress,
+            ),
+
+            const SizedBox(height: 13),
+
+            CleanOpsInput(
+              hint: 'Registration number (optional)',
+              iconAsset: 'assets/images/figma/icon_key.svg',
+              validator: null,
+              textInputAction: TextInputAction.next,
+              onChanged: cubit.updateRegistrationNumber,
+            ),
+
+            const SizedBox(height: 13),
+
+            CleanOpsInput(
+              hint: 'Description (optional)',
+              iconAsset: 'assets/images/figma/icon_approval.svg',
+              iconColor: _iconColor,
+              validator: null,
+              textInputAction: TextInputAction.done,
+              onChanged: cubit.updateDescription,
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      title,
+      style: const TextStyle(
+        color: AppColors.orange,
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.5,
+      ),
+    );
+  }
+}
