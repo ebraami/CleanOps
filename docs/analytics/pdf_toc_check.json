@@ -1,0 +1,72 @@
+{
+  "pages": 10,
+  "toc_entries": 9,
+  "mismatches": [],
+  "headings_missing_from_toc": [],
+  "passed": true,
+  "entries": [
+    {
+      "level": 0,
+      "heading": "Executive summary",
+      "toc_page": 3,
+      "heading_on_that_page": true,
+      "page_number_printed_in_toc": true
+    },
+    {
+      "level": 0,
+      "heading": "1. What is measured here, and what is still pending",
+      "toc_page": 3,
+      "heading_on_that_page": true,
+      "page_number_printed_in_toc": true
+    },
+    {
+      "level": 0,
+      "heading": "2. Class imbalance and object scale",
+      "toc_page": 4,
+      "heading_on_that_page": true,
+      "page_number_printed_in_toc": true
+    },
+    {
+      "level": 0,
+      "heading": "3. The confusion traps, and which of them are label decisions",
+      "toc_page": 5,
+      "heading_on_that_page": true,
+      "page_number_printed_in_toc": true
+    },
+    {
+      "level": 0,
+      "heading": "4. How optimistic the baseline may be",
+      "toc_page": 6,
+      "heading_on_that_page": true,
+      "page_number_printed_in_toc": true
+    },
+    {
+      "level": 0,
+      "heading": "5. Prioritized retraining plan",
+      "toc_page": 7,
+      "heading_on_that_page": true,
+      "page_number_printed_in_toc": true
+    },
+    {
+      "level": 0,
+      "heading": "6. Verification status and reproduction",
+      "toc_page": 8,
+      "heading_on_that_page": true,
+      "page_number_printed_in_toc": true
+    },
+    {
+      "level": 1,
+      "heading": "6.1 Measured mAP@50: original split against rebuilt split",
+      "toc_page": 9,
+      "heading_on_that_page": true,
+      "page_number_printed_in_toc": true
+    },
+    {
+      "level": 0,
+      "heading": "7. Limitations",
+      "toc_page": 10,
+      "heading_on_that_page": true,
+      "page_number_printed_in_toc": true
+    }
+  ]
+}

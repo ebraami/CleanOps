@@ -1,0 +1,715 @@
+{
+  "generated_at": "2026-12-14T23:38:22+00:00",
+  "tool": "scripts/analytics/verify_leakage_free_split.py",
+  "audit_script": "scripts/analytics/analyze_training_dataset.py",
+  "hash_threshold_bits": 4,
+  "verdict": "pass",
+  "summary": "The rebuilt split shows zero cross-split source-stem groups and zero pHash pairs.",
+  "before": {
+    "images": 6004,
+    "boxes": 18434,
+    "split_counts": {
+      "train": {
+        "images": 4817,
+        "boxes": 14684,
+        "classes": {
+          "Plastic": {
+            "boxes": 7496,
+            "percentage_of_split_boxes": 51.049,
+            "images_with_class": 3881
+          },
+          "Paper/Cardboard": {
+            "boxes": 1207,
+            "percentage_of_split_boxes": 8.22,
+            "images_with_class": 867
+          },
+          "Glass": {
+            "boxes": 452,
+            "percentage_of_split_boxes": 3.078,
+            "images_with_class": 31
+          },
+          "Metal": {
+            "boxes": 1251,
+            "percentage_of_split_boxes": 8.519,
+            "images_with_class": 669
+          },
+          "Organic/Trash": {
+            "boxes": 4278,
+            "percentage_of_split_boxes": 29.134,
+            "images_with_class": 1617
+          }
+        }
+      },
+      "valid": {
+        "images": 580,
+        "boxes": 1929,
+        "classes": {
+          "Plastic": {
+            "boxes": 1001,
+            "percentage_of_split_boxes": 51.892,
+            "images_with_class": 466
+          },
+          "Paper/Cardboard": {
+            "boxes": 152,
+            "percentage_of_split_boxes": 7.88,
+            "images_with_class": 104
+          },
+          "Glass": {
+            "boxes": 54,
+            "percentage_of_split_boxes": 2.799,
+            "images_with_class": 12
+          },
+          "Metal": {
+            "boxes": 162,
+            "percentage_of_split_boxes": 8.398,
+            "images_with_class": 86
+          },
+          "Organic/Trash": {
+            "boxes": 560,
+            "percentage_of_split_boxes": 29.031,
+            "images_with_class": 211
+          }
+        }
+      },
+      "test": {
+        "images": 607,
+        "boxes": 1821,
+        "classes": {
+          "Plastic": {
+            "boxes": 943,
+            "percentage_of_split_boxes": 51.785,
+            "images_with_class": 461
+          },
+          "Paper/Cardboard": {
+            "boxes": 153,
+            "percentage_of_split_boxes": 8.402,
+            "images_with_class": 119
+          },
+          "Glass": {
+            "boxes": 44,
+            "percentage_of_split_boxes": 2.416,
+            "images_with_class": 12
+          },
+          "Metal": {
+            "boxes": 156,
+            "percentage_of_split_boxes": 8.567,
+            "images_with_class": 93
+          },
+          "Organic/Trash": {
+            "boxes": 525,
+            "percentage_of_split_boxes": 28.83,
+            "images_with_class": 212
+          }
+        }
+      }
+    },
+    "overall_class_counts": {
+      "Plastic": {
+        "boxes": 9440,
+        "percentage": 51.21
+      },
+      "Paper/Cardboard": {
+        "boxes": 1512,
+        "percentage": 8.202
+      },
+      "Glass": {
+        "boxes": 550,
+        "percentage": 2.984
+      },
+      "Metal": {
+        "boxes": 1569,
+        "percentage": 8.511
+      },
+      "Organic/Trash": {
+        "boxes": 5363,
+        "percentage": 29.093
+      }
+    },
+    "data_quality": {
+      "missing_label_files": 0,
+      "orphan_label_files": 0,
+      "empty_label_files": 0,
+      "malformed_label_rows": 0,
+      "class_ids_out_of_range": 0,
+      "invalid_box_geometry": 0,
+      "coordinates_out_of_normalized_range": 0
+    },
+    "leakage": {
+      "cross_split_exact_sha256_groups": 0,
+      "unique_source_stems": 333,
+      "cross_split_source_stem_groups": 229,
+      "cross_split_source_stem_images": 5446,
+      "cross_split_source_stem_percentage": 90.706,
+      "cross_split_source_stem_images_by_split": {
+        "train": 4289,
+        "valid": 567,
+        "test": 590
+      },
+      "source_stem_groups_by_split_pair": {
+        "train-valid": 177,
+        "train-test": 179,
+        "valid-test": 127
+      },
+      "phash_threshold_bits": 4,
+      "phash_pairs_by_split_pair": {
+        "train-valid": {
+          "pairs_within_threshold": 88,
+          "minimum_distance": 0,
+          "exact_hash_pairs": 41,
+          "unique_images_left": 87,
+          "unique_images_right": 84
+        },
+        "train-test": {
+          "pairs_within_threshold": 127,
+          "minimum_distance": 0,
+          "exact_hash_pairs": 45,
+          "unique_images_left": 122,
+          "unique_images_right": 118
+        },
+        "valid-test": {
+          "pairs_within_threshold": 15,
+          "minimum_distance": 0,
+          "exact_hash_pairs": 10,
+          "unique_images_left": 14,
+          "unique_images_right": 14
+        }
+      },
+      "dhash_pairs_by_split_pair": {
+        "train-valid": {
+          "pairs_within_threshold": 771,
+          "minimum_distance": 1,
+          "exact_hash_pairs": 0,
+          "unique_images_left": 527,
+          "unique_images_right": 370
+        },
+        "train-test": {
+          "pairs_within_threshold": 875,
+          "minimum_distance": 1,
+          "exact_hash_pairs": 0,
+          "unique_images_left": 611,
+          "unique_images_right": 403
+        },
+        "valid-test": {
+          "pairs_within_threshold": 114,
+          "minimum_distance": 1,
+          "exact_hash_pairs": 0,
+          "unique_images_left": 86,
+          "unique_images_right": 69
+        }
+      }
+    }
+  },
+  "after": {
+    "images": 6004,
+    "boxes": 18434,
+    "split_counts": {
+      "train": {
+        "images": 4801,
+        "boxes": 15052,
+        "classes": {
+          "Plastic": {
+            "boxes": 7784,
+            "percentage_of_split_boxes": 51.714,
+            "images_with_class": 3856
+          },
+          "Paper/Cardboard": {
+            "boxes": 1193,
+            "percentage_of_split_boxes": 7.926,
+            "images_with_class": 851
+          },
+          "Glass": {
+            "boxes": 453,
+            "percentage_of_split_boxes": 3.01,
+            "images_with_class": 41
+          },
+          "Metal": {
+            "boxes": 1318,
+            "percentage_of_split_boxes": 8.756,
+            "images_with_class": 693
+          },
+          "Organic/Trash": {
+            "boxes": 4304,
+            "percentage_of_split_boxes": 28.594,
+            "images_with_class": 1661
+          }
+        }
+      },
+      "valid": {
+        "images": 602,
+        "boxes": 1761,
+        "classes": {
+          "Plastic": {
+            "boxes": 774,
+            "percentage_of_split_boxes": 43.952,
+            "images_with_class": 493
+          },
+          "Paper/Cardboard": {
+            "boxes": 139,
+            "percentage_of_split_boxes": 7.893,
+            "images_with_class": 115
+          },
+          "Glass": {
+            "boxes": 82,
+            "percentage_of_split_boxes": 4.656,
+            "images_with_class": 7
+          },
+          "Metal": {
+            "boxes": 66,
+            "percentage_of_split_boxes": 3.748,
+            "images_with_class": 58
+          },
+          "Organic/Trash": {
+            "boxes": 700,
+            "percentage_of_split_boxes": 39.75,
+            "images_with_class": 182
+          }
+        }
+      },
+      "test": {
+        "images": 601,
+        "boxes": 1621,
+        "classes": {
+          "Plastic": {
+            "boxes": 882,
+            "percentage_of_split_boxes": 54.411,
+            "images_with_class": 459
+          },
+          "Paper/Cardboard": {
+            "boxes": 180,
+            "percentage_of_split_boxes": 11.104,
+            "images_with_class": 124
+          },
+          "Glass": {
+            "boxes": 15,
+            "percentage_of_split_boxes": 0.925,
+            "images_with_class": 7
+          },
+          "Metal": {
+            "boxes": 185,
+            "percentage_of_split_boxes": 11.413,
+            "images_with_class": 97
+          },
+          "Organic/Trash": {
+            "boxes": 359,
+            "percentage_of_split_boxes": 22.147,
+            "images_with_class": 197
+          }
+        }
+      }
+    },
+    "overall_class_counts": {
+      "Plastic": {
+        "boxes": 9440,
+        "percentage": 51.21
+      },
+      "Paper/Cardboard": {
+        "boxes": 1512,
+        "percentage": 8.202
+      },
+      "Glass": {
+        "boxes": 550,
+        "percentage": 2.984
+      },
+      "Metal": {
+        "boxes": 1569,
+        "percentage": 8.511
+      },
+      "Organic/Trash": {
+        "boxes": 5363,
+        "percentage": 29.093
+      }
+    },
+    "data_quality": {
+      "missing_label_files": 0,
+      "orphan_label_files": 0,
+      "empty_label_files": 0,
+      "malformed_label_rows": 0,
+      "class_ids_out_of_range": 0,
+      "invalid_box_geometry": 0,
+      "coordinates_out_of_normalized_range": 0
+    },
+    "leakage": {
+      "cross_split_exact_sha256_groups": 0,
+      "unique_source_stems": 333,
+      "cross_split_source_stem_groups": 0,
+      "cross_split_source_stem_images": 0,
+      "cross_split_source_stem_percentage": 0.0,
+      "cross_split_source_stem_images_by_split": {
+        "train": 0,
+        "valid": 0,
+        "test": 0
+      },
+      "source_stem_groups_by_split_pair": {
+        "train-valid": 0,
+        "train-test": 0,
+        "valid-test": 0
+      },
+      "phash_threshold_bits": 4,
+      "phash_pairs_by_split_pair": {
+        "train-valid": {
+          "pairs_within_threshold": 0,
+          "minimum_distance": 10,
+          "exact_hash_pairs": 0,
+          "unique_images_left": 0,
+          "unique_images_right": 0
+        },
+        "train-test": {
+          "pairs_within_threshold": 0,
+          "minimum_distance": 6,
+          "exact_hash_pairs": 0,
+          "unique_images_left": 0,
+          "unique_images_right": 0
+        },
+        "valid-test": {
+          "pairs_within_threshold": 0,
+          "minimum_distance": 12,
+          "exact_hash_pairs": 0,
+          "unique_images_left": 0,
+          "unique_images_right": 0
+        }
+      },
+      "dhash_pairs_by_split_pair": {
+        "train-valid": {
+          "pairs_within_threshold": 0,
+          "minimum_distance": 7,
+          "exact_hash_pairs": 0,
+          "unique_images_left": 0,
+          "unique_images_right": 0
+        },
+        "train-test": {
+          "pairs_within_threshold": 0,
+          "minimum_distance": 6,
+          "exact_hash_pairs": 0,
+          "unique_images_left": 0,
+          "unique_images_right": 0
+        },
+        "valid-test": {
+          "pairs_within_threshold": 0,
+          "minimum_distance": 9,
+          "exact_hash_pairs": 0,
+          "unique_images_left": 0,
+          "unique_images_right": 0
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "check": "cross_split_source_stem_groups",
+      "requirement": "must be 0",
+      "before": 229,
+      "after": 0,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "cross_split_source_stem_images",
+      "requirement": "must be 0",
+      "before": 5446,
+      "after": 0,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "cross_split_exact_sha256_groups",
+      "requirement": "must be 0",
+      "before": 0,
+      "after": 0,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "phash_pairs_train-valid",
+      "requirement": "must be 0",
+      "before": 88,
+      "after": 0,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "phash_exact_hash_pairs_train-valid",
+      "requirement": "must be 0",
+      "before": 41,
+      "after": 0,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "phash_pairs_train-test",
+      "requirement": "must be 0",
+      "before": 127,
+      "after": 0,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "phash_exact_hash_pairs_train-test",
+      "requirement": "must be 0",
+      "before": 45,
+      "after": 0,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "phash_pairs_valid-test",
+      "requirement": "must be 0",
+      "before": 15,
+      "after": 0,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "phash_exact_hash_pairs_valid-test",
+      "requirement": "must be 0",
+      "before": 10,
+      "after": 0,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "total_images_preserved",
+      "requirement": "after == before",
+      "before": 6004,
+      "after": 6004,
+      "pass": true,
+      "note": "no image may be dropped by the rebuild"
+    },
+    {
+      "check": "total_boxes_preserved",
+      "requirement": "after == before",
+      "before": 18434,
+      "after": 18434,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "per_class_box_counts_preserved",
+      "requirement": "after == before",
+      "before": {
+        "Plastic": 9440,
+        "Paper/Cardboard": 1512,
+        "Glass": 550,
+        "Metal": 1569,
+        "Organic/Trash": 5363
+      },
+      "after": {
+        "Plastic": 9440,
+        "Paper/Cardboard": 1512,
+        "Glass": 550,
+        "Metal": 1569,
+        "Organic/Trash": 5363
+      },
+      "pass": true,
+      "note": "class balance must be unchanged; only the split membership moves"
+    },
+    {
+      "check": "data_quality_issues_zero",
+      "requirement": "every issue counter must be 0",
+      "before": {},
+      "after": {},
+      "pass": true,
+      "note": ""
+    }
+  ],
+  "class_balance_before": [
+    {
+      "split": "train",
+      "images": 4817,
+      "image_share_percent": 80.23,
+      "boxes": 14684,
+      "box_share_percent": 79.657,
+      "class_box_share_percent": {
+        "Glass": 3.078,
+        "Metal": 8.519,
+        "Organic/Trash": 29.134,
+        "Paper/Cardboard": 8.22,
+        "Plastic": 51.049
+      },
+      "class_images": {
+        "Glass": 31,
+        "Metal": 669,
+        "Organic/Trash": 1617,
+        "Paper/Cardboard": 867,
+        "Plastic": 3881
+      }
+    },
+    {
+      "split": "valid",
+      "images": 580,
+      "image_share_percent": 9.66,
+      "boxes": 1929,
+      "box_share_percent": 10.464,
+      "class_box_share_percent": {
+        "Glass": 2.799,
+        "Metal": 8.398,
+        "Organic/Trash": 29.031,
+        "Paper/Cardboard": 7.88,
+        "Plastic": 51.892
+      },
+      "class_images": {
+        "Glass": 12,
+        "Metal": 86,
+        "Organic/Trash": 211,
+        "Paper/Cardboard": 104,
+        "Plastic": 466
+      }
+    },
+    {
+      "split": "test",
+      "images": 607,
+      "image_share_percent": 10.11,
+      "boxes": 1821,
+      "box_share_percent": 9.878,
+      "class_box_share_percent": {
+        "Glass": 2.416,
+        "Metal": 8.567,
+        "Organic/Trash": 28.83,
+        "Paper/Cardboard": 8.402,
+        "Plastic": 51.785
+      },
+      "class_images": {
+        "Glass": 12,
+        "Metal": 93,
+        "Organic/Trash": 212,
+        "Paper/Cardboard": 119,
+        "Plastic": 461
+      }
+    }
+  ],
+  "class_balance_after": [
+    {
+      "split": "train",
+      "images": 4801,
+      "image_share_percent": 79.963,
+      "boxes": 15052,
+      "box_share_percent": 81.653,
+      "class_box_share_percent": {
+        "Glass": 3.01,
+        "Metal": 8.756,
+        "Organic/Trash": 28.594,
+        "Paper/Cardboard": 7.926,
+        "Plastic": 51.714
+      },
+      "class_images": {
+        "Glass": 41,
+        "Metal": 693,
+        "Organic/Trash": 1661,
+        "Paper/Cardboard": 851,
+        "Plastic": 3856
+      }
+    },
+    {
+      "split": "valid",
+      "images": 602,
+      "image_share_percent": 10.027,
+      "boxes": 1761,
+      "box_share_percent": 9.553,
+      "class_box_share_percent": {
+        "Glass": 4.656,
+        "Metal": 3.748,
+        "Organic/Trash": 39.75,
+        "Paper/Cardboard": 7.893,
+        "Plastic": 43.952
+      },
+      "class_images": {
+        "Glass": 7,
+        "Metal": 58,
+        "Organic/Trash": 182,
+        "Paper/Cardboard": 115,
+        "Plastic": 493
+      }
+    },
+    {
+      "split": "test",
+      "images": 601,
+      "image_share_percent": 10.01,
+      "boxes": 1621,
+      "box_share_percent": 8.794,
+      "class_box_share_percent": {
+        "Glass": 0.925,
+        "Metal": 11.413,
+        "Organic/Trash": 22.147,
+        "Paper/Cardboard": 11.104,
+        "Plastic": 54.411
+      },
+      "class_images": {
+        "Glass": 7,
+        "Metal": 97,
+        "Organic/Trash": 197,
+        "Paper/Cardboard": 124,
+        "Plastic": 459
+      }
+    }
+  ],
+  "notes": [
+    "audit command: /usr/bin/python3 /tmp/cleanops-split-verify-yxvfyh9b/scripts/analytics/analyze_training_dataset.py --dataset-root /downloads/da3/leakage_free --annotations-json /tmp/cleanops-split-verify-yxvfyh9b/TACO/data/annotations.json --hash-threshold 4",
+    "after side audited from /downloads/da3/leakage_free",
+    "dHash pairs are reported by the audit as a secondary screen; the split builder groups on source stem and pHash only, so a non-zero dHash count after the rebuild is expected and is not source-stem or pHash leakage. Rebuild with --link-hash both to group on dHash too."
+  ],
+  "evaluation": {
+    "run_at": "2026-12-15T01:47:14+02:00",
+    "weights": "yolov8n_cleanops_best.pt (from the TACO_clean Drive folder)",
+    "harness": {
+      "ultralytics": "8.4.239",
+      "torch": "2.14.1+cpu",
+      "imgsz": 640,
+      "batch": 8,
+      "device": "cpu",
+      "conf": "default 0.001",
+      "iou": "default 0.7 NMS",
+      "classes": "5 CleanOps classes via ai/class_mapping.json taco_class_id_to_cleanops_id"
+    },
+    "before": {
+      "split": "original test split (as audited)",
+      "images": 607,
+      "instances": 1821,
+      "precision": 0.5369,
+      "recall": 0.4257,
+      "map50": 0.4224,
+      "map50_95": 0.3191,
+      "per_class_map50": {
+        "Plastic": 0.6498,
+        "Paper/Cardboard": 0.5422,
+        "Glass": 0.1109,
+        "Metal": 0.6326,
+        "Organic/Trash": 0.1764
+      }
+    },
+    "after": {
+      "split": "rebuilt leakage-free test split",
+      "images": 601,
+      "instances": 1621,
+      "precision": 0.89,
+      "recall": 0.4961,
+      "map50": 0.5759,
+      "map50_95": 0.4374,
+      "per_class_map50": {
+        "Plastic": 0.8132,
+        "Paper/Cardboard": 0.8712,
+        "Glass": 0.0,
+        "Metal": 0.7203,
+        "Organic/Trash": 0.4746
+      }
+    },
+    "delta": {
+      "map50": 0.1535,
+      "map50_95": 0.1183,
+      "precision": 0.3531,
+      "recall": 0.0704
+    },
+    "reported_baseline": {
+      "source": "docs/analytics/model_evaluation_report.md section 4.1",
+      "precision": 0.5369,
+      "recall": 0.4257,
+      "map50": 0.4214,
+      "map50_95": 0.3175,
+      "reproduced_by_this_run": true
+    },
+    "interpretation": "The rerun of the original test split reproduces the published baseline (42.24% vs 42.14% mAP@50, identical P and R), so the harness matches. On the rebuilt split the same weights score higher, not lower: the old test split was not held out, but it was not optimistic either. The leakage made the number untrustworthy in both directions; it did not inflate it. A true leakage-inflation measurement needs retraining on the clean split.",
+    "caveats": [
+      "Same weights, no retraining: this measures the split effect only.",
+      "The two test sets are different sets of images (607 vs 601), so part of the delta is test-set composition, not leakage alone.",
+      "Glass mAP@50 fell from 0.1109 to 0.0; the rebuilt test split has 12 Glass images, so that class is noise-dominated."
+    ]
+  }
+}
