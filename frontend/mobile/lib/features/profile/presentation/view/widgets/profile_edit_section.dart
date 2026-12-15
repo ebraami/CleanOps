@@ -1,0 +1,45 @@
+import 'package:clean_ops/core/utils/responsive_spacing.dart';
+import 'package:clean_ops/core/utils/validators.dart';
+import 'package:clean_ops/core/widgets/clean_ops_input.dart';
+import 'package:clean_ops/features/profile/presentation/view/widgets/profile_section_label.dart';
+import 'package:clean_ops/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+
+class ProfileEditSection extends StatelessWidget {
+  const ProfileEditSection({
+    required this.nameController,
+    required this.phoneController,
+    super.key,
+  });
+
+  final TextEditingController nameController;
+  final TextEditingController phoneController;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ProfileSectionLabel(l10n.editProfileSection),
+        SizedBox(height: context.gap(10)),
+        CleanOpsInput(
+          hint: 'Full Name',
+          iconAsset: 'icon_person.svg',
+          controller: nameController,
+          validator: Validators.fullName,
+        ),
+        SizedBox(height: context.gap(10)),
+        CleanOpsInput(
+          hint: 'Phone (optional)',
+          iconAsset: 'icon_phone.svg',
+          controller: phoneController,
+          keyboardType: TextInputType.phone,
+          textInputAction: TextInputAction.done,
+          validator: Validators.profileOptionalPhone,
+        ),
+      ],
+    );
+  }
+}

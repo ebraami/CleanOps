@@ -1,0 +1,20 @@
+import 'package:clean_ops/features/profile/presentation/models/profile_display_data.dart';
+import 'package:clean_ops/features/profile/presentation/view/widgets/citizen_profile_view_body.dart';
+import 'package:flutter/material.dart';
+
+class CitizenProfileView extends StatelessWidget {
+  const CitizenProfileView({required this.user, this.onSave, this.onLogout, this.onDeleteAccount, this.isSaving = false, this.isDeleting = false, this.errorMessage, super.key});
+  final ProfileDisplayData user;
+  final void Function(String fullName, String phone)? onSave;
+  final VoidCallback? onLogout;
+  final VoidCallback? onDeleteAccount;
+  final bool isSaving;
+  final bool isDeleting;
+  final String? errorMessage;
+
+  @override
+  Widget build(BuildContext context) => CitizenProfileViewBody(
+    user: user, onSave: onSave, onLogout: onLogout, onDeleteAccount: onDeleteAccount,
+    isSaving: isSaving, isDeleting: isDeleting, errorMessage: errorMessage,
+  );
+}
