@@ -41,6 +41,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/auth/register/citizen",
                                 "/api/v1/auth/register/staff",
+                                "/api/v1/auth/register/company-application",
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/google",
                                 "/api/v1/applications/company").permitAll()

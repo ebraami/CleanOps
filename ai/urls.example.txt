@@ -1,0 +1,11 @@
+# One line per image:  <label> <direct https image URL>
+# Use exactly 6 lines: one image per class + one clean street.
+# A direct URL opens the picture ITSELF when you paste it in the browser (it ends in .jpg / .png, no web page around it).
+# Easy source: commons.wikimedia.org -> search the object -> open a photo -> click "Original file" -> copy that address.
+# The script checks every URL first and ignores the ones that are not reachable images.
+Plastic https://REPLACE-ME/plastic-bottles.jpg
+Paper/Cardboard https://REPLACE-ME/cardboard.jpg
+Glass https://REPLACE-ME/glass-bottles.jpg
+Metal https://REPLACE-ME/metal-cans.jpg
+Organic/Trash https://REPLACE-ME/organic-waste.jpg
+Clean-street https://REPLACE-ME/clean-street.jpg

@@ -1,0 +1,1605 @@
+{
+  "generated_at": "2026-12-14T20:41:35+00:00",
+  "database": "CleanOps_db",
+  "host_role": "Neon dev branch (read-only session)",
+  "parameters": {
+    "area_id": "60000000-0000-0000-0000-000000000001",
+    "company_id": "40000000-0000-0000-0000-000000000001",
+    "ops_manager_id": "20000000-0000-0000-0000-000000000007"
+  },
+  "queries": [
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:36.226+00:00",
+      "columns": [
+        "area_id",
+        "area_name",
+        "zone_code",
+        "area_active",
+        "team_id",
+        "team_name",
+        "team_active",
+        "company_id",
+        "company_name",
+        "region_name"
+      ],
+      "rows": [
+        [
+          "60000000-0000-0000-0000-000000000001",
+          "Heliopolis District",
+          "CAI-HEL",
+          true,
+          "50000000-0000-0000-0000-000000000001",
+          "Heliopolis Alpha Team",
+          true,
+          "40000000-0000-0000-0000-000000000001",
+          "GreenCairo Waste Services",
+          "Cairo Governorate"
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.5,
+      "id": "q0_1_area_scope",
+      "section": "0 - Scope resolution",
+      "params": [
+        "area_id"
+      ],
+      "param_values": {
+        "area_id": "60000000-0000-0000-0000-000000000001"
+      },
+      "sql_sha256": "29771038cf80861d",
+      "description": "Area, its paired team and owning company for a Citizen area dashboard."
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:36.425+00:00",
+      "columns": [
+        "ops_manager_id",
+        "ops_manager_name",
+        "role",
+        "account_status",
+        "company_id",
+        "company_name",
+        "team_id",
+        "team_name",
+        "area_id",
+        "area_name"
+      ],
+      "rows": [
+        [
+          "20000000-0000-0000-0000-000000000007",
+          "Omar Sherif",
+          "OPERATIONS_MANAGER",
+          "ACTIVE",
+          "40000000-0000-0000-0000-000000000001",
+          "GreenCairo Waste Services",
+          "50000000-0000-0000-0000-000000000001",
+          "Heliopolis Alpha Team",
+          "60000000-0000-0000-0000-000000000001",
+          "Heliopolis District"
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.8,
+      "id": "q0_2_ops_manager_scope",
+      "section": "0 - Scope resolution",
+      "params": [
+        "ops_manager_id"
+      ],
+      "param_values": {
+        "ops_manager_id": "20000000-0000-0000-0000-000000000007"
+      },
+      "sql_sha256": "8e08b6d748c2cc33",
+      "description": "The Ops Manager plus every area they own through their paired team."
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:36.624+00:00",
+      "columns": [
+        "company_id",
+        "company_name",
+        "region_name",
+        "active",
+        "max_ops_managers",
+        "max_team_members",
+        "total_teams",
+        "active_teams",
+        "total_areas"
+      ],
+      "rows": [
+        [
+          "40000000-0000-0000-0000-000000000001",
+          "GreenCairo Waste Services",
+          "Cairo Governorate",
+          true,
+          5,
+          25,
+          2,
+          2,
+          2
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 67.0,
+      "id": "q0_3_company_scope",
+      "section": "0 - Scope resolution",
+      "params": [
+        "company_id"
+      ],
+      "param_values": {
+        "company_id": "40000000-0000-0000-0000-000000000001"
+      },
+      "sql_sha256": "9b388b1268c42e00",
+      "description": "Company header plus the capacity ceilings used by the utilization KPIs."
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:36.825+00:00",
+      "columns": [
+        "total_reports",
+        "resolved_reports",
+        "active_reports",
+        "cancelled_reports",
+        "unclassified_reports",
+        "resolution_rate_pct"
+      ],
+      "rows": [
+        [
+          2,
+          1,
+          1,
+          0,
+          0,
+          "50.00"
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.6,
+      "id": "q1_1_area_report_totals",
+      "section": "1 - Citizen area statistics",
+      "params": [
+        "area_id"
+      ],
+      "param_values": {
+        "area_id": "60000000-0000-0000-0000-000000000001"
+      },
+      "sql_sha256": "278fb61610fdf148",
+      "description": "totalReports / resolvedReports / activeReports / resolutionRatePct."
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:37.024+00:00",
+      "columns": [
+        "resolved_reports",
+        "excluded_missing_resolved_at",
+        "excluded_negative_interval",
+        "avg_cleanup_hours",
+        "min_cleanup_hours",
+        "max_cleanup_hours"
+      ],
+      "rows": [
+        [
+          1,
+          0,
+          0,
+          "5.50",
+          "5.50",
+          "5.50"
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.6,
+      "id": "q1_2_area_avg_cleanup_hours",
+      "section": "1 - Citizen area statistics",
+      "params": [
+        "area_id"
+      ],
+      "param_values": {
+        "area_id": "60000000-0000-0000-0000-000000000001"
+      },
+      "sql_sha256": "0728a3ee6a14153e",
+      "description": "Mean and spread of resolved_at - created_at, in hours, over RESOLVED reports."
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:37.223+00:00",
+      "columns": [
+        "category_name",
+        "report_count",
+        "share_pct"
+      ],
+      "rows": [
+        [
+          "Plastic",
+          1,
+          "50.00"
+        ],
+        [
+          "UNCLASSIFIED",
+          1,
+          "50.00"
+        ]
+      ],
+      "row_count": 2,
+      "duration_ms": 67.3,
+      "id": "q1_3_area_top_categories",
+      "section": "1 - Citizen area statistics",
+      "params": [
+        "area_id"
+      ],
+      "param_values": {
+        "area_id": "60000000-0000-0000-0000-000000000001"
+      },
+      "sql_sha256": "f9f1c1119fc4f3f7",
+      "description": "Category breakdown. category_id is NULL while a report is PENDING_AI"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:37.422+00:00",
+      "columns": [
+        "status",
+        "report_count"
+      ],
+      "rows": [
+        [
+          "PENDING_AI",
+          1
+        ],
+        [
+          "RESOLVED",
+          1
+        ]
+      ],
+      "row_count": 2,
+      "duration_ms": 66.5,
+      "id": "q1_4_area_status_breakdown",
+      "section": "1 - Citizen area statistics",
+      "params": [
+        "area_id"
+      ],
+      "param_values": {
+        "area_id": "60000000-0000-0000-0000-000000000001"
+      },
+      "sql_sha256": "dd298f256ffbc930",
+      "description": "Full status distribution for the area, CANCELLED included and labelled so the"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:37.621+00:00",
+      "columns": [
+        "payload"
+      ],
+      "rows": [
+        [
+          {
+            "areaId": "60000000-0000-0000-0000-000000000001",
+            "areaName": "Heliopolis District",
+            "totalReports": 2,
+            "activeReports": 1,
+            "topCategories": [
+              {
+                "sharePct": 50.0,
+                "reportCount": 1,
+                "categoryName": "Plastic"
+              },
+              {
+                "sharePct": 50.0,
+                "reportCount": 1,
+                "categoryName": "UNCLASSIFIED"
+              }
+            ],
+            "avgCleanupHours": 5.5,
+            "resolvedReports": 1,
+            "resolutionRatePct": 50.0
+          }
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 67.2,
+      "id": "q1_5_area_stats_payload",
+      "section": "1 - Citizen area statistics",
+      "params": [
+        "area_id"
+      ],
+      "param_values": {
+        "area_id": "60000000-0000-0000-0000-000000000001"
+      },
+      "sql_sha256": "994c30904a52aac8",
+      "description": "Single-row JSON payload for GET /stats/area, assembled in the database so the"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:37.821+00:00",
+      "columns": [
+        "team_id",
+        "team_name",
+        "area_id",
+        "area_name",
+        "area_active"
+      ],
+      "rows": [
+        [
+          "50000000-0000-0000-0000-000000000001",
+          "Heliopolis Alpha Team",
+          "60000000-0000-0000-0000-000000000001",
+          "Heliopolis District",
+          true
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.4,
+      "id": "q2_1_ops_scope_summary",
+      "section": "2 - Operations manager statistics",
+      "params": [
+        "ops_manager_id"
+      ],
+      "param_values": {
+        "ops_manager_id": "20000000-0000-0000-0000-000000000007"
+      },
+      "sql_sha256": "7c1f1d1b1c8c2f65",
+      "description": "One row per area owned by the Ops Manager: the territory being measured."
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:38.020+00:00",
+      "columns": [
+        "total_reports",
+        "open_backlog_count",
+        "pending_ai_count",
+        "reopened_count",
+        "resolved_reports",
+        "cancelled_reports",
+        "reopen_rate_pct"
+      ],
+      "rows": [
+        [
+          2,
+          1,
+          1,
+          0,
+          1,
+          0,
+          "0.00"
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 67.0,
+      "id": "q2_2_ops_report_counts",
+      "section": "2 - Operations manager statistics",
+      "params": [
+        "ops_manager_id"
+      ],
+      "param_values": {
+        "ops_manager_id": "20000000-0000-0000-0000-000000000007"
+      },
+      "sql_sha256": "3a72a4dc7210b748",
+      "description": "openBacklogCount / pendingAiCount / reopenedCount / reopenRatePct over the"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:38.220+00:00",
+      "columns": [
+        "dispatched_reports",
+        "excluded_negative_interval",
+        "avg_dispatch_lag_hours",
+        "min_dispatch_lag_hours",
+        "max_dispatch_lag_hours"
+      ],
+      "rows": [
+        [
+          2,
+          0,
+          "0.67",
+          "0.33",
+          "1.00"
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.9,
+      "id": "q2_3_ops_dispatch_lag",
+      "section": "2 - Operations manager statistics",
+      "params": [
+        "ops_manager_id"
+      ],
+      "param_values": {
+        "ops_manager_id": "20000000-0000-0000-0000-000000000007"
+      },
+      "sql_sha256": "ec306fa90834a214",
+      "description": "avgDispatchLagHours = mean of (first assignment.assigned_at - report.created_at)."
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:38.419+00:00",
+      "columns": [
+        "completed_cycles",
+        "excluded_negative_interval",
+        "avg_field_work_hours",
+        "min_field_work_hours",
+        "max_field_work_hours"
+      ],
+      "rows": [
+        [
+          1,
+          0,
+          "3.50",
+          "3.50",
+          "3.50"
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 67.8,
+      "id": "q2_4_ops_field_work_hours",
+      "section": "2 - Operations manager statistics",
+      "params": [
+        "ops_manager_id"
+      ],
+      "param_values": {
+        "ops_manager_id": "20000000-0000-0000-0000-000000000007"
+      },
+      "sql_sha256": "98539e965ee68f07",
+      "description": "avgFieldWorkHours = mean of (completed_at - started_at) over the LATEST"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:38.620+00:00",
+      "columns": [
+        "total_proofs",
+        "approved_proofs",
+        "rejected_proofs",
+        "pending_proofs",
+        "proof_rejection_rate_pct"
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          0,
+          0,
+          "0.00"
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.8,
+      "id": "q2_5_ops_proof_rejection_rate",
+      "section": "2 - Operations manager statistics",
+      "params": [
+        "ops_manager_id"
+      ],
+      "param_values": {
+        "ops_manager_id": "20000000-0000-0000-0000-000000000007"
+      },
+      "sql_sha256": "35b5f41f2ec1b6ed",
+      "description": "proofRejectionRatePct = REJECTED / (APPROVED + REJECTED) * 100."
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:38.819+00:00",
+      "columns": [
+        "open_report_issue_tickets",
+        "open_count",
+        "in_review_count",
+        "escalated_count",
+        "affected_reports"
+      ],
+      "rows": [
+        [
+          1,
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.9,
+      "id": "q2_6_ops_open_report_issue_tickets",
+      "section": "2 - Operations manager statistics",
+      "params": [
+        "ops_manager_id"
+      ],
+      "param_values": {
+        "ops_manager_id": "20000000-0000-0000-0000-000000000007"
+      },
+      "sql_sha256": "59d7f7eecb15931c",
+      "description": "Ticket-level KPI: REPORT_ISSUE tickets in an open state whose report is in the"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:39.018+00:00",
+      "columns": [
+        "severity_level",
+        "report_count",
+        "share_pct"
+      ],
+      "rows": [
+        [
+          "HIGH",
+          1,
+          "50.00"
+        ],
+        [
+          "UNSPECIFIED",
+          1,
+          "50.00"
+        ]
+      ],
+      "row_count": 2,
+      "duration_ms": 66.9,
+      "id": "q2_7_ops_severity_distribution",
+      "section": "2 - Operations manager statistics",
+      "params": [
+        "ops_manager_id"
+      ],
+      "param_values": {
+        "ops_manager_id": "20000000-0000-0000-0000-000000000007"
+      },
+      "sql_sha256": "12e04ff7f0fb9da5",
+      "description": "Severity mix over non-CANCELLED reports in the territory. PENDING_AI reports"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:39.218+00:00",
+      "columns": [
+        "priority",
+        "report_count",
+        "share_pct"
+      ],
+      "rows": [
+        [
+          "HIGH",
+          1,
+          "50.00"
+        ],
+        [
+          "UNSPECIFIED",
+          1,
+          "50.00"
+        ]
+      ],
+      "row_count": 2,
+      "duration_ms": 66.7,
+      "id": "q2_8_ops_priority_distribution",
+      "section": "2 - Operations manager statistics",
+      "params": [
+        "ops_manager_id"
+      ],
+      "param_values": {
+        "ops_manager_id": "20000000-0000-0000-0000-000000000007"
+      },
+      "sql_sha256": "a51eb517966c1b13",
+      "description": "Priority mix over non-CANCELLED reports in the territory (NULL -> UNSPECIFIED)."
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:39.417+00:00",
+      "columns": [
+        "payload"
+      ],
+      "rows": [
+        [
+          {
+            "scopeAreas": [
+              {
+                "areaId": "60000000-0000-0000-0000-000000000001"
+              }
+            ],
+            "opsManagerId": "20000000-0000-0000-0000-000000000007",
+            "reopenRatePct": 0.0,
+            "reopenedCount": 0,
+            "pendingAiCount": 1,
+            "openBacklogCount": 1,
+            "avgFieldWorkHours": 3.5,
+            "avgDispatchLagHours": 0.67,
+            "priorityDistribution": [
+              {
+                "priority": "HIGH",
+                "sharePct": 50.0,
+                "reportCount": 1
+              },
+              {
+                "priority": "UNSPECIFIED",
+                "sharePct": 50.0,
+                "reportCount": 1
+              }
+            ],
+            "severityDistribution": [
+              {
+                "sharePct": 50.0,
+                "reportCount": 1,
+                "severityLevel": "HIGH"
+              },
+              {
+                "sharePct": 50.0,
+                "reportCount": 1,
+                "severityLevel": "UNSPECIFIED"
+              }
+            ],
+            "proofRejectionRatePct": 0.0,
+            "openReportIssueTickets": 1
+          }
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 70.2,
+      "id": "q2_9_ops_stats_payload",
+      "section": "2 - Operations manager statistics",
+      "params": [
+        "ops_manager_id"
+      ],
+      "param_values": {
+        "ops_manager_id": "20000000-0000-0000-0000-000000000007"
+      },
+      "sql_sha256": "2da71657beb2ca5c",
+      "description": "Single-row JSON payload for GET /stats/operations. Shape: section 14.2."
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:39.620+00:00",
+      "columns": [
+        "total_reports",
+        "resolved_reports",
+        "open_backlog_count",
+        "cancelled_reports",
+        "resolution_rate_pct"
+      ],
+      "rows": [
+        [
+          3,
+          1,
+          2,
+          0,
+          "33.33"
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.7,
+      "id": "q3_1_company_resolution",
+      "section": "3 - Company manager statistics",
+      "params": [
+        "company_id"
+      ],
+      "param_values": {
+        "company_id": "40000000-0000-0000-0000-000000000001"
+      },
+      "sql_sha256": "d5590f18d19dab03",
+      "description": "Company-wide resolution rate: RESOLVED / (all non-CANCELLED) * 100."
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:39.819+00:00",
+      "columns": [
+        "area_id",
+        "area_name",
+        "zone_code",
+        "area_active",
+        "total_reports",
+        "resolved_reports",
+        "open_backlog_count",
+        "resolution_rate_pct"
+      ],
+      "rows": [
+        [
+          "60000000-0000-0000-0000-000000000001",
+          "Heliopolis District",
+          "CAI-HEL",
+          true,
+          2,
+          1,
+          1,
+          "50.00"
+        ],
+        [
+          "60000000-0000-0000-0000-000000000002",
+          "Nasr City District",
+          "CAI-NSR",
+          true,
+          1,
+          0,
+          1,
+          "0.00"
+        ]
+      ],
+      "row_count": 2,
+      "duration_ms": 67.1,
+      "id": "q3_2_company_area_comparison",
+      "section": "3 - Company manager statistics",
+      "params": [
+        "company_id"
+      ],
+      "param_values": {
+        "company_id": "40000000-0000-0000-0000-000000000001"
+      },
+      "sql_sha256": "ed117b3b6f62edbb",
+      "description": "Area-by-area volume / resolved / backlog / resolution rate. Driven from"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:40.018+00:00",
+      "columns": [
+        "company_id",
+        "max_ops_managers",
+        "counted_ops_managers",
+        "counted_ops_managers_by_team_lead",
+        "ops_manager_utilization_pct"
+      ],
+      "rows": [
+        [
+          "40000000-0000-0000-0000-000000000001",
+          5,
+          2,
+          2,
+          "40.00"
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.8,
+      "id": "q3_3_company_ops_manager_utilization",
+      "section": "3 - Company manager statistics",
+      "params": [
+        "company_id"
+      ],
+      "param_values": {
+        "company_id": "40000000-0000-0000-0000-000000000001"
+      },
+      "sql_sha256": "c2ce5200b8864d9c",
+      "description": "opsManagerUtilizationPct = counted / companies.max_ops_managers * 100 where"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:40.218+00:00",
+      "columns": [
+        "company_id",
+        "max_team_members",
+        "counted_team_members",
+        "active_team_members",
+        "pending_team_members",
+        "team_member_utilization_pct"
+      ],
+      "rows": [
+        [
+          "40000000-0000-0000-0000-000000000001",
+          25,
+          4,
+          3,
+          1,
+          "16.00"
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 67.0,
+      "id": "q3_4_company_team_member_utilization",
+      "section": "3 - Company manager statistics",
+      "params": [
+        "company_id"
+      ],
+      "param_values": {
+        "company_id": "40000000-0000-0000-0000-000000000001"
+      },
+      "sql_sha256": "ca776ecce36dbf7a",
+      "description": "teamMemberUtilizationPct = counted / companies.max_team_members * 100 where"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:40.417+00:00",
+      "columns": [
+        "total_teams_count",
+        "active_teams_count",
+        "inactive_teams_count"
+      ],
+      "rows": [
+        [
+          2,
+          2,
+          0
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.4,
+      "id": "q3_5_company_teams",
+      "section": "3 - Company manager statistics",
+      "params": [
+        "company_id"
+      ],
+      "param_values": {
+        "company_id": "40000000-0000-0000-0000-000000000001"
+      },
+      "sql_sha256": "732d17f2481cacf8",
+      "description": "activeTeamsCount vs totalTeamsCount. active is teams.active (an area/team pair"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:40.616+00:00",
+      "columns": [
+        "escalated_tickets_count",
+        "escalated_reports",
+        "escalated_ticket_rows"
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.8,
+      "id": "q3_6_company_escalated_tickets",
+      "section": "3 - Company manager statistics",
+      "params": [
+        "company_id"
+      ],
+      "param_values": {
+        "company_id": "40000000-0000-0000-0000-000000000001"
+      },
+      "sql_sha256": "3b74d7bda560946f",
+      "description": "escalatedTicketsCount = REPORT_ISSUE tickets with status = 'ESCALATED' whose"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:40.816+00:00",
+      "columns": [
+        "payload"
+      ],
+      "rows": [
+        [
+          {
+            "areas": [
+              {
+                "areaName": "Heliopolis District",
+                "totalReports": 2,
+                "resolvedReports": 1,
+                "openBacklogCount": 1,
+                "resolutionRatePct": 50.0
+              },
+              {
+                "areaName": "Nasr City District",
+                "totalReports": 1,
+                "resolvedReports": 0,
+                "openBacklogCount": 1,
+                "resolutionRatePct": 0.0
+              }
+            ],
+            "companyId": "40000000-0000-0000-0000-000000000001",
+            "regionName": "Cairo Governorate",
+            "companyName": "GreenCairo Waste Services",
+            "totalReports": 3,
+            "resolvedReports": 1,
+            "totalTeamsCount": 2,
+            "activeTeamsCount": 2,
+            "openBacklogCount": 2,
+            "resolutionRatePct": 33.33,
+            "escalatedTicketsCount": 1,
+            "opsManagerUtilizationPct": 40.0,
+            "teamMemberUtilizationPct": 16.0
+          }
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 68.2,
+      "id": "q3_7_company_stats_payload",
+      "section": "3 - Company manager statistics",
+      "params": [
+        "company_id"
+      ],
+      "param_values": {
+        "company_id": "40000000-0000-0000-0000-000000000001"
+      },
+      "sql_sha256": "bb6f6678dc816804",
+      "description": "Single-row JSON payload for GET /stats/company. Shape: section 14.3."
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:41.016+00:00",
+      "columns": [
+        "table_name",
+        "row_count"
+      ],
+      "rows": [
+        [
+          "applications",
+          2
+        ],
+        [
+          "areas",
+          2
+        ],
+        [
+          "assignments",
+          2
+        ],
+        [
+          "categories",
+          5
+        ],
+        [
+          "companies",
+          1
+        ],
+        [
+          "images",
+          3
+        ],
+        [
+          "locations",
+          3
+        ],
+        [
+          "proofs",
+          1
+        ],
+        [
+          "reports",
+          3
+        ],
+        [
+          "teams",
+          2
+        ],
+        [
+          "tickets",
+          2
+        ],
+        [
+          "users",
+          12
+        ]
+      ],
+      "row_count": 12,
+      "duration_ms": 67.0,
+      "id": "q4_1_table_inventory",
+      "section": "4 - Verification",
+      "params": [],
+      "param_values": {},
+      "sql_sha256": "34a2851d3c95f8b5",
+      "description": "Row counts for all 12 tables, to confirm the queries run against the expected"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:41.216+00:00",
+      "columns": [
+        "report_id",
+        "report_status",
+        "assignment_cycles",
+        "cancelled_cycles",
+        "completed_cycles",
+        "cycle_statuses",
+        "last_assigned_at"
+      ],
+      "rows": [
+        [
+          "90000000-0000-0000-0000-000000000003",
+          "ANALYZED",
+          1,
+          1,
+          0,
+          "CANCELLED",
+          "2026-12-07 14:30:00+00:00"
+        ],
+        [
+          "90000000-0000-0000-0000-000000000001",
+          "RESOLVED",
+          1,
+          0,
+          1,
+          "COMPLETED",
+          "2026-12-05 10:00:00+00:00"
+        ],
+        [
+          "90000000-0000-0000-0000-000000000002",
+          "PENDING_AI",
+          0,
+          0,
+          0,
+          null,
+          null
+        ]
+      ],
+      "row_count": 3,
+      "duration_ms": 67.0,
+      "id": "q4_2_assignment_cycles_per_report",
+      "section": "4 - Verification",
+      "params": [],
+      "param_values": {},
+      "sql_sha256": "a6b93080b5f7ae12",
+      "description": "How many dispatch cycles each report has. A value > 1 is the case the"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:41.415+00:00",
+      "columns": [
+        "naive_join_row_count",
+        "guarded_report_count",
+        "reports_with_any_assignment",
+        "reports_without_assignment"
+      ],
+      "rows": [
+        [
+          1,
+          2,
+          1,
+          1
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 67.0,
+      "id": "q4_3_naive_vs_guarded_area_count",
+      "section": "4 - Verification",
+      "params": [
+        "area_id"
+      ],
+      "param_values": {
+        "area_id": "60000000-0000-0000-0000-000000000001"
+      },
+      "sql_sha256": "42946c20f300936c",
+      "description": "Demonstrates both failure modes of a plain reports JOIN assignments:"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:41.615+00:00",
+      "columns": [
+        "proofs_direct_count",
+        "proofs_through_report_join",
+        "proofs_distinct_through_join"
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 67.2,
+      "id": "q4_4_proof_fanout_check",
+      "section": "4 - Verification",
+      "params": [
+        "ops_manager_id"
+      ],
+      "param_values": {
+        "ops_manager_id": "20000000-0000-0000-0000-000000000007"
+      },
+      "sql_sha256": "73bf7a908f07ae11",
+      "description": "Proof-level totals computed two ways. The direct count reads `proofs` once per"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:41.814+00:00",
+      "columns": [
+        "orphan_proofs",
+        "proof_report_mismatch",
+        "orphan_reports",
+        "orphan_locations",
+        "orphan_areas",
+        "assignment_before_report",
+        "start_before_assignment",
+        "completion_before_assignment",
+        "resolved_without_timestamp",
+        "unresolved_with_timestamp"
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 67.1,
+      "id": "q4_5_integrity_checks",
+      "section": "4 - Verification",
+      "params": [],
+      "param_values": {},
+      "sql_sha256": "6bdc692885495415",
+      "description": "Referential and constraint invariants the KPI definitions assume. Every value"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:42.013+00:00",
+      "columns": [
+        "column_name",
+        "value",
+        "row_count"
+      ],
+      "rows": [
+        [
+          "assignments.status",
+          "CANCELLED",
+          1
+        ],
+        [
+          "assignments.status",
+          "COMPLETED",
+          1
+        ],
+        [
+          "proofs.review_status",
+          "APPROVED",
+          1
+        ],
+        [
+          "reports.priority",
+          "HIGH",
+          1
+        ],
+        [
+          "reports.priority",
+          "NULL",
+          1
+        ],
+        [
+          "reports.priority",
+          "URGENT",
+          1
+        ],
+        [
+          "reports.severity_level",
+          "CRITICAL",
+          1
+        ],
+        [
+          "reports.severity_level",
+          "HIGH",
+          1
+        ],
+        [
+          "reports.severity_level",
+          "NULL",
+          1
+        ],
+        [
+          "reports.status",
+          "ANALYZED",
+          1
+        ],
+        [
+          "reports.status",
+          "PENDING_AI",
+          1
+        ],
+        [
+          "reports.status",
+          "RESOLVED",
+          1
+        ],
+        [
+          "tickets.status",
+          "ESCALATED",
+          1
+        ],
+        [
+          "tickets.status",
+          "IN_REVIEW",
+          1
+        ],
+        [
+          "tickets.ticket_type",
+          "GENERAL_APP_FEEDBACK",
+          1
+        ],
+        [
+          "tickets.ticket_type",
+          "REPORT_ISSUE",
+          1
+        ],
+        [
+          "users.account_status",
+          "ACTIVE",
+          9
+        ],
+        [
+          "users.account_status",
+          "PENDING_APPROVAL",
+          2
+        ],
+        [
+          "users.account_status",
+          "DELETED",
+          1
+        ],
+        [
+          "users.role",
+          "TEAM_MEMBER",
+          4
+        ],
+        [
+          "users.role",
+          "CITIZEN",
+          3
+        ],
+        [
+          "users.role",
+          "COMPANY_MANAGER",
+          2
+        ],
+        [
+          "users.role",
+          "OPERATIONS_MANAGER",
+          2
+        ],
+        [
+          "users.role",
+          "PLATFORM_ADMIN",
+          1
+        ]
+      ],
+      "row_count": 24,
+      "duration_ms": 67.0,
+      "id": "q4_6_enum_and_role_inventory",
+      "section": "4 - Verification",
+      "params": [],
+      "param_values": {},
+      "sql_sha256": "1705601a6e15fbab",
+      "description": "The exact status / role / type values present in the seeded data. The KPI"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:42.213+00:00",
+      "columns": [
+        "naive_report_rows",
+        "guarded_report_count",
+        "naive_proof_rows",
+        "guarded_proof_count",
+        "cycles_average_hours",
+        "report_average_hours"
+      ],
+      "rows": [
+        [
+          4,
+          2,
+          10,
+          4,
+          "2.33",
+          "2.00"
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 67.9,
+      "id": "q4_7_synthetic_multicycle_guard",
+      "section": "4 - Verification",
+      "params": [],
+      "param_values": {},
+      "sql_sha256": "0e140e74dd85bf5d",
+      "description": "SYNTHETIC FIXTURE - NOT SEED DATA. The dev seed contains no report with more"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:42.413+00:00",
+      "columns": [
+        "status",
+        "report_count",
+        "share_pct"
+      ],
+      "rows": [
+        [
+          "ANALYZED",
+          1,
+          "33.33"
+        ],
+        [
+          "PENDING_AI",
+          1,
+          "33.33"
+        ],
+        [
+          "RESOLVED",
+          1,
+          "33.33"
+        ]
+      ],
+      "row_count": 3,
+      "duration_ms": 66.8,
+      "id": "q4_8_company_status_distribution",
+      "section": "4 - Verification",
+      "params": [
+        "company_id"
+      ],
+      "param_values": {
+        "company_id": "40000000-0000-0000-0000-000000000001"
+      },
+      "sql_sha256": "955036f5c082d657",
+      "description": "Status mix across the whole company, CANCELLED included. Feeds the"
+    }
+  ],
+  "empty_state": [
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:42.613+00:00",
+      "columns": [
+        "total_reports",
+        "resolved_reports",
+        "active_reports",
+        "cancelled_reports",
+        "unclassified_reports",
+        "resolution_rate_pct"
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          null
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.6,
+      "id": "q1_1_area_report_totals",
+      "section": "1 - Citizen area statistics",
+      "case": "zero-match identifier (empty state)",
+      "param_values": {
+        "area_id": "00000000-0000-0000-0000-000000000000"
+      },
+      "sql_sha256": "278fb61610fdf148",
+      "description": "totalReports / resolvedReports / activeReports / resolutionRatePct."
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:42.812+00:00",
+      "columns": [
+        "resolved_reports",
+        "excluded_missing_resolved_at",
+        "excluded_negative_interval",
+        "avg_cleanup_hours",
+        "min_cleanup_hours",
+        "max_cleanup_hours"
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          0,
+          null,
+          null,
+          null
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 67.2,
+      "id": "q1_2_area_avg_cleanup_hours",
+      "section": "1 - Citizen area statistics",
+      "case": "zero-match identifier (empty state)",
+      "param_values": {
+        "area_id": "00000000-0000-0000-0000-000000000000"
+      },
+      "sql_sha256": "0728a3ee6a14153e",
+      "description": "Mean and spread of resolved_at - created_at, in hours, over RESOLVED reports."
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:43.011+00:00",
+      "columns": [
+        "category_name",
+        "report_count",
+        "share_pct"
+      ],
+      "rows": [],
+      "row_count": 0,
+      "duration_ms": 66.6,
+      "id": "q1_3_area_top_categories",
+      "section": "1 - Citizen area statistics",
+      "case": "zero-match identifier (empty state)",
+      "param_values": {
+        "area_id": "00000000-0000-0000-0000-000000000000"
+      },
+      "sql_sha256": "f9f1c1119fc4f3f7",
+      "description": "Category breakdown. category_id is NULL while a report is PENDING_AI"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:43.211+00:00",
+      "columns": [
+        "payload"
+      ],
+      "rows": [
+        [
+          {
+            "areaId": "00000000-0000-0000-0000-000000000000",
+            "areaName": null,
+            "totalReports": 0,
+            "activeReports": 0,
+            "topCategories": [],
+            "avgCleanupHours": 0,
+            "resolvedReports": 0,
+            "resolutionRatePct": 0
+          }
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 67.3,
+      "id": "q1_5_area_stats_payload",
+      "section": "1 - Citizen area statistics",
+      "case": "zero-match identifier (empty state)",
+      "param_values": {
+        "area_id": "00000000-0000-0000-0000-000000000000"
+      },
+      "sql_sha256": "994c30904a52aac8",
+      "description": "Single-row JSON payload for GET /stats/area, assembled in the database so the"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:43.411+00:00",
+      "columns": [
+        "total_reports",
+        "open_backlog_count",
+        "pending_ai_count",
+        "reopened_count",
+        "resolved_reports",
+        "cancelled_reports",
+        "reopen_rate_pct"
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          null
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.9,
+      "id": "q2_2_ops_report_counts",
+      "section": "2 - Operations manager statistics",
+      "case": "zero-match identifier (empty state)",
+      "param_values": {
+        "ops_manager_id": "00000000-0000-0000-0000-000000000000"
+      },
+      "sql_sha256": "3a72a4dc7210b748",
+      "description": "openBacklogCount / pendingAiCount / reopenedCount / reopenRatePct over the"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:43.611+00:00",
+      "columns": [
+        "dispatched_reports",
+        "excluded_negative_interval",
+        "avg_dispatch_lag_hours",
+        "min_dispatch_lag_hours",
+        "max_dispatch_lag_hours"
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          null,
+          null,
+          null
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.8,
+      "id": "q2_3_ops_dispatch_lag",
+      "section": "2 - Operations manager statistics",
+      "case": "zero-match identifier (empty state)",
+      "param_values": {
+        "ops_manager_id": "00000000-0000-0000-0000-000000000000"
+      },
+      "sql_sha256": "ec306fa90834a214",
+      "description": "avgDispatchLagHours = mean of (first assignment.assigned_at - report.created_at)."
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:43.810+00:00",
+      "columns": [
+        "total_proofs",
+        "approved_proofs",
+        "rejected_proofs",
+        "pending_proofs",
+        "proof_rejection_rate_pct"
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          0,
+          0,
+          null
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.9,
+      "id": "q2_5_ops_proof_rejection_rate",
+      "section": "2 - Operations manager statistics",
+      "case": "zero-match identifier (empty state)",
+      "param_values": {
+        "ops_manager_id": "00000000-0000-0000-0000-000000000000"
+      },
+      "sql_sha256": "35b5f41f2ec1b6ed",
+      "description": "proofRejectionRatePct = REJECTED / (APPROVED + REJECTED) * 100."
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:44.010+00:00",
+      "columns": [
+        "total_reports",
+        "resolved_reports",
+        "open_backlog_count",
+        "cancelled_reports",
+        "resolution_rate_pct"
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          0,
+          0,
+          null
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.9,
+      "id": "q3_1_company_resolution",
+      "section": "3 - Company manager statistics",
+      "case": "zero-match identifier (empty state)",
+      "param_values": {
+        "company_id": "00000000-0000-0000-0000-000000000000"
+      },
+      "sql_sha256": "d5590f18d19dab03",
+      "description": "Company-wide resolution rate: RESOLVED / (all non-CANCELLED) * 100."
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:44.209+00:00",
+      "columns": [
+        "total_teams_count",
+        "active_teams_count",
+        "inactive_teams_count"
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "row_count": 1,
+      "duration_ms": 66.5,
+      "id": "q3_5_company_teams",
+      "section": "3 - Company manager statistics",
+      "case": "zero-match identifier (empty state)",
+      "param_values": {
+        "company_id": "00000000-0000-0000-0000-000000000000"
+      },
+      "sql_sha256": "732d17f2481cacf8",
+      "description": "activeTeamsCount vs totalTeamsCount. active is teams.active (an area/team pair"
+    },
+    {
+      "status": "OK",
+      "executed_at": "2026-12-14T20:41:44.408+00:00",
+      "columns": [
+        "payload"
+      ],
+      "rows": [],
+      "row_count": 0,
+      "duration_ms": 67.7,
+      "id": "q3_7_company_stats_payload",
+      "section": "3 - Company manager statistics",
+      "case": "zero-match identifier (empty state)",
+      "param_values": {
+        "company_id": "00000000-0000-0000-0000-000000000000"
+      },
+      "sql_sha256": "bb6f6678dc816804",
+      "description": "Single-row JSON payload for GET /stats/company. Shape: section 14.3."
+    }
+  ],
+  "server_version": "PostgreSQL 18.7 (1a43115) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+  "transaction_read_only": "on",
+  "summary": {
+    "total_queries": 32,
+    "executed_ok": 32,
+    "failed": 0,
+    "empty_state_runs": 10,
+    "empty_state_ok": 10,
+    "total_successful_executions": 42
+  }
+}
