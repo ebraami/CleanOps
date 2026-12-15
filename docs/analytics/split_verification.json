@@ -709,7 +709,7 @@
     "caveats": [
       "Same weights, no retraining: this measures the split effect only.",
       "The two test sets are different sets of images (607 vs 601), so part of the delta is test-set composition, not leakage alone.",
-      "Glass mAP@50 fell from 0.1109 to 0.0; the rebuilt test split has 12 Glass images, so that class is noise-dominated."
+      "Glass mAP@50 fell from 0.1109 to 0.0; the rebuilt test split has 7 Glass images (15 boxes), so that class is noise-dominated."
     ]
   }
 }
