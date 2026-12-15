@@ -1,6 +1,8 @@
+
 package com.cleanops.exception;
 
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -27,96 +29,119 @@ public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(ApiException.class)
-    public ResponseEntity<ProblemDetail> handleApi(ApiException ex, jakarta.servlet.http.HttpServletRequest request) {
-        return response(ex.getStatus(), ex.getCode(), ex.getMessage(), request.getRequestURI(), Map.of(), HttpHeaders.EMPTY);
+    public ResponseEntity<ProblemDetail> handleApi(ApiException ex, HttpServletRequest request) {
+        return response(ex.getStatus(), ex.getCode(), ex.getMessage(),
+                request.getRequestURI(), Map.of(), HttpHeaders.EMPTY);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ProblemDetail> handleValidation(MethodArgumentNotValidException ex,
-            jakarta.servlet.http.HttpServletRequest request) {
+    public ResponseEntity<ProblemDetail> handleValidation(
+            MethodArgumentNotValidException ex, HttpServletRequest request) {
         Map<String, String> errors = new TreeMap<>();
-        ex.getBindingResult().getFieldErrors().forEach(e -> errors.putIfAbsent(e.getField(), e.getDefaultMessage()));
+        ex.getBindingResult().getFieldErrors()
+                .forEach(e -> errors.putIfAbsent(e.getField(), e.getDefaultMessage()));
         return response(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Request validation failed",
                 request.getRequestURI(), errors, HttpHeaders.EMPTY);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<ProblemDetail> handleConstraint(ConstraintViolationException ex,
-            jakarta.servlet.http.HttpServletRequest request) {
+    public ResponseEntity<ProblemDetail> handleConstraint(
+            ConstraintViolationException ex, HttpServletRequest request) {
         Map<String, String> errors = new TreeMap<>();
-        ex.getConstraintViolations().forEach(e -> errors.putIfAbsent(e.getPropertyPath().toString(), e.getMessage()));
+        ex.getConstraintViolations()
+                .forEach(e -> errors.putIfAbsent(e.getPropertyPath().toString(), e.getMessage()));
         return response(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Request validation failed",
                 request.getRequestURI(), errors, HttpHeaders.EMPTY);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ProblemDetail> handleUnreadable(HttpMessageNotReadableException ex,
-            jakarta.servlet.http.HttpServletRequest request) {
-        return response(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Malformed or missing JSON request body",
+    public ResponseEntity<ProblemDetail> handleUnreadable(
+            HttpMessageNotReadableException ex, HttpServletRequest request) {
+        return response(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR",
+                "Malformed or missing JSON request body",
                 request.getRequestURI(), Map.of(), HttpHeaders.EMPTY);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ProblemDetail> handleMismatch(MethodArgumentTypeMismatchException ex,
-            jakarta.servlet.http.HttpServletRequest request) {
-        return response(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Invalid value for parameter '" + ex.getName() + "'",
+    public ResponseEntity<ProblemDetail> handleMismatch(
+            MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+        return response(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR",
+                "Invalid value for parameter '" + ex.getName() + "'",
                 request.getRequestURI(), Map.of(), HttpHeaders.EMPTY);
     }
 
     @ExceptionHandler({EntityNotFoundException.class, NoSuchElementException.class})
-    public ResponseEntity<ProblemDetail> handleNotFound(RuntimeException ex,
-            jakarta.servlet.http.HttpServletRequest request) {
+    public ResponseEntity<ProblemDetail> handleNotFound(
+            RuntimeException ex, HttpServletRequest request) {
         return response(HttpStatus.NOT_FOUND, "NOT_FOUND", "Requested resource was not found",
                 request.getRequestURI(), Map.of(), HttpHeaders.EMPTY);
     }
 
     @ExceptionHandler(AuthenticationException.class)
-    public ResponseEntity<ProblemDetail> handleAuthentication(AuthenticationException ex,
-            jakarta.servlet.http.HttpServletRequest request) {
+    public ResponseEntity<ProblemDetail> handleAuthentication(
+            AuthenticationException ex, HttpServletRequest request) {
         return response(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication required",
                 request.getRequestURI(), Map.of(), HttpHeaders.EMPTY);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ProblemDetail> handleAccessDenied(AccessDeniedException ex,
-            jakarta.servlet.http.HttpServletRequest request) {
+    public ResponseEntity<ProblemDetail> handleAccessDenied(
+            AccessDeniedException ex, HttpServletRequest request) {
         return response(HttpStatus.FORBIDDEN, "FORBIDDEN", "Access denied",
                 request.getRequestURI(), Map.of(), HttpHeaders.EMPTY);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<ProblemDetail> handleIntegrity(DataIntegrityViolationException ex,
-            jakarta.servlet.http.HttpServletRequest request) {
-        String cause = ex.getMostSpecificCause() == null ? "" : ex.getMostSpecificCause().getMessage();
-        String code = cause != null && cause.toLowerCase().contains("email") ? "DUPLICATE_EMAIL" : "CONFLICT";
-        return response(HttpStatus.CONFLICT, code, code.equals("DUPLICATE_EMAIL")
-                ? "Email is already registered" : "Request conflicts with existing data",
+    public ResponseEntity<ProblemDetail> handleIntegrity(
+            DataIntegrityViolationException ex, HttpServletRequest request) {
+        String cause = ex.getMostSpecificCause() == null
+                ? "" : ex.getMostSpecificCause().getMessage();
+        String code = cause != null && cause.toLowerCase().contains("email")
+                ? "DUPLICATE_EMAIL" : "CONFLICT";
+        return response(HttpStatus.CONFLICT, code,
+                code.equals("DUPLICATE_EMAIL")
+                        ? "Email is already registered" : "Request conflicts with existing data",
                 request.getRequestURI(), Map.of(), HttpHeaders.EMPTY);
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ProblemDetail> handleUnexpected(Exception ex,
-            jakarta.servlet.http.HttpServletRequest request) {
+    public ResponseEntity<ProblemDetail> handleUnexpected(
+            Exception ex, HttpServletRequest request) {
         if (ex instanceof ErrorResponse error) {
             int statusCode = error.getStatusCode().value();
             HttpStatus status = HttpStatus.resolve(statusCode);
-            if (status == null) status = HttpStatus.INTERNAL_SERVER_ERROR;
-            String detail = status.is5xxServerError() ? "Unexpected server error" : error.getBody().getDetail();
-            if (detail == null || detail.isBlank()) detail = status.getReasonPhrase();
-            if (status.is5xxServerError()) log.error("Unhandled server error", ex);
+            if (status == null) {
+                status = HttpStatus.INTERNAL_SERVER_ERROR;
+            }
+            String detail = status.is5xxServerError()
+                    ? "Unexpected server error" : error.getBody().getDetail();
+            if (detail == null || detail.isBlank()) {
+                detail = status.getReasonPhrase();
+            }
+            if (status.is5xxServerError()) {
+                log.error("Unhandled server error", ex);
+            }
             String code = status == HttpStatus.NOT_FOUND ? "NOT_FOUND"
                     : status == HttpStatus.UNAUTHORIZED ? "UNAUTHORIZED"
-                    : status == HttpStatus.FORBIDDEN ? "FORBIDDEN" : "HTTP_" + status.value();
-            return response(status, code, detail, request.getRequestURI(), Map.of(), error.getHeaders());
+                    : status == HttpStatus.FORBIDDEN ? "FORBIDDEN"
+                    : "HTTP_" + status.value();
+            return response(status, code, detail, request.getRequestURI(),
+                    Map.of(), error.getHeaders());
         }
+
         log.error("Unhandled server error", ex);
-        return response(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Unexpected server error",
-                request.getRequestURI(), Map.of(), HttpHeaders.EMPTY);
+        return response(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR",
+                "Unexpected server error", request.getRequestURI(),
+                Map.of(), HttpHeaders.EMPTY);
     }
 
-    private static ResponseEntity<ProblemDetail> response(HttpStatus status, String code, String detail,
+    private static ResponseEntity<ProblemDetail> response(
+            HttpStatus status, String code, String detail,
             String path, Map<String, String> fieldErrors, HttpHeaders headers) {
         ProblemDetail body = ProblemDetailWriter.create(status, code, detail, path, fieldErrors);
-        return ResponseEntity.status(status).headers(headers).contentType(MediaType.APPLICATION_PROBLEM_JSON).body(body);
+        return ResponseEntity.status(status)
+                .headers(headers)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(body);
     }
 }
