@@ -20,8 +20,10 @@ import com.cleanops.controller.AuthController;
 import com.cleanops.controller.UserController;
 import com.cleanops.exception.GlobalExceptionHandler;
 import com.cleanops.model.AccountStatus;
+import com.cleanops.model.ApplicationStatus;
 import com.cleanops.model.AuthProvider;
 import com.cleanops.model.Company;
+import com.cleanops.model.CompanyApplication;
 import com.cleanops.model.Role;
 import com.cleanops.model.User;
 import com.cleanops.repository.CompanyRepository;
@@ -185,7 +187,7 @@ class AuthControllerTest {
     class StaffRegister {
 
         private static final String BODY = """
-                {"inviteCode":"ABCD1234","targetRole":"TEAM_MEMBER","fullName":"Tamer Member",
+                {"inviteCode":" abcd1234 ","targetRole":"TEAM_MEMBER","fullName":"Tamer Member",
                  "email":"tamer@clean.com","password":"Password123","phone":"01099999999"}""";
 
         @Test
@@ -193,8 +195,13 @@ class AuthControllerTest {
             Company company = new Company();
             ReflectionTestUtils.setField(company, "id", UUID.randomUUID());
             company.setActive(true);
+            company.setMaxOpsManagers(3);
+            company.setMaxTeamMembers(5);
+            CompanyApplication application = new CompanyApplication();
+            application.setStatus(ApplicationStatus.APPROVED);
+            company.setApplication(application);
             when(userRepository.existsByEmail("tamer@clean.com")).thenReturn(false);
-            when(companyRepository.findByInviteCode("ABCD1234")).thenReturn(Optional.of(company));
+            when(companyRepository.findByInviteCodeForUpdate("ABCD1234")).thenReturn(Optional.of(company));
             stubSaveAssigningId();
 
             mockMvc.perform(post("/api/v1/auth/register/staff").contentType(APPLICATION_JSON).content(BODY))
@@ -212,15 +219,14 @@ class AuthControllerTest {
         }
 
         @Test
-        void unknownInviteCodeReturns400() throws Exception {
+        void unknownInviteCodeReturns404() throws Exception {
             when(userRepository.existsByEmail("tamer@clean.com")).thenReturn(false);
-            when(companyRepository.findByInviteCode("ABCD1234")).thenReturn(Optional.empty());
+            when(companyRepository.findByInviteCodeForUpdate("ABCD1234")).thenReturn(Optional.empty());
 
             mockMvc.perform(post("/api/v1/auth/register/staff").contentType(APPLICATION_JSON).content(BODY))
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.status").value(400))
-                    .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
-                    .andExpect(jsonPath("$.detail", containsString("Invalid or inactive company invite code")));
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.code").value("INVALID_INVITE_CODE"));
 
             verify(userRepository, never()).save(any());
         }
@@ -229,12 +235,17 @@ class AuthControllerTest {
         void inactiveCompanyInviteCodeReturns400() throws Exception {
             Company company = new Company();
             company.setActive(false);
+            company.setMaxOpsManagers(3);
+            company.setMaxTeamMembers(5);
+            CompanyApplication application = new CompanyApplication();
+            application.setStatus(ApplicationStatus.APPROVED);
+            company.setApplication(application);
             when(userRepository.existsByEmail("tamer@clean.com")).thenReturn(false);
-            when(companyRepository.findByInviteCode("ABCD1234")).thenReturn(Optional.of(company));
+            when(companyRepository.findByInviteCodeForUpdate("ABCD1234")).thenReturn(Optional.of(company));
 
             mockMvc.perform(post("/api/v1/auth/register/staff").contentType(APPLICATION_JSON).content(BODY))
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.code").value("INVALID_INVITE_CODE"));
 
             verify(userRepository, never()).save(any());
         }
@@ -243,14 +254,60 @@ class AuthControllerTest {
         void invalidTargetRoleReturns400() throws Exception {
             Company company = new Company();
             company.setActive(true);
+            company.setMaxOpsManagers(3);
+            company.setMaxTeamMembers(5);
+            CompanyApplication application = new CompanyApplication();
+            application.setStatus(ApplicationStatus.APPROVED);
+            company.setApplication(application);
             when(userRepository.existsByEmail("tamer@clean.com")).thenReturn(false);
-            when(companyRepository.findByInviteCode("ABCD1234")).thenReturn(Optional.of(company));
+            when(companyRepository.findByInviteCodeForUpdate("ABCD1234")).thenReturn(Optional.of(company));
 
             mockMvc.perform(post("/api/v1/auth/register/staff").contentType(APPLICATION_JSON).content("""
                             {"inviteCode":"ABCD1234","targetRole":"CITIZEN","fullName":"Tamer Member",
                              "email":"tamer@clean.com","password":"Password123"}"""))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        }
+
+        @Test
+        void fullTeamMemberCapacityReturns409() throws Exception {
+            Company company = approvedCompany(3, 2);
+            when(userRepository.existsByEmail("tamer@clean.com")).thenReturn(false);
+            when(companyRepository.findByInviteCodeForUpdate("ABCD1234")).thenReturn(Optional.of(company));
+            when(userRepository.countByCompany_IdAndRoleAndAccountStatusIn(company.getId(), Role.TEAM_MEMBER,
+                    java.util.List.of(AccountStatus.ACTIVE, AccountStatus.PENDING_APPROVAL))).thenReturn(2L);
+
+            mockMvc.perform(post("/api/v1/auth/register/staff").contentType(APPLICATION_JSON).content(BODY))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.code").value("CAPACITY_EXCEEDED"));
+            verify(userRepository, never()).save(any());
+        }
+
+        @Test
+        void fullOperationsManagerCapacityReturns409() throws Exception {
+            Company company = approvedCompany(1, 5);
+            when(userRepository.existsByEmail("tamer@clean.com")).thenReturn(false);
+            when(companyRepository.findByInviteCodeForUpdate("ABCD1234")).thenReturn(Optional.of(company));
+            when(userRepository.countByCompany_IdAndRoleAndAccountStatusIn(company.getId(), Role.OPERATIONS_MANAGER,
+                    java.util.List.of(AccountStatus.ACTIVE, AccountStatus.PENDING_APPROVAL))).thenReturn(1L);
+
+            String body = BODY.replace("TEAM_MEMBER", "OPERATIONS_MANAGER");
+            mockMvc.perform(post("/api/v1/auth/register/staff").contentType(APPLICATION_JSON).content(body))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.code").value("CAPACITY_EXCEEDED"));
+            verify(userRepository, never()).save(any());
+        }
+
+        private Company approvedCompany(int maxOpsManagers, int maxTeamMembers) {
+            Company company = new Company();
+            ReflectionTestUtils.setField(company, "id", UUID.randomUUID());
+            company.setActive(true);
+            company.setMaxOpsManagers(maxOpsManagers);
+            company.setMaxTeamMembers(maxTeamMembers);
+            CompanyApplication application = new CompanyApplication();
+            application.setStatus(ApplicationStatus.APPROVED);
+            company.setApplication(application);
+            return company;
         }
     }
 
