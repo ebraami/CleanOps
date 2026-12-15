@@ -1,0 +1,1 @@
+enum AuthNoticeType { error, warning }

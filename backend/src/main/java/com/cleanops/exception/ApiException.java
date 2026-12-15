@@ -3,15 +3,20 @@ package com.cleanops.exception;
 import org.springframework.http.HttpStatus;
 
 public class ApiException extends RuntimeException {
-    private final HttpStatus status;
     private final String code;
+    private final HttpStatus status;
 
-    public ApiException(HttpStatus status, String code, String detail) {
-        super(detail);
-        this.status = status;
+    public ApiException(String code, HttpStatus status, String message) {
+        super(message);
         this.code = code;
+        this.status = status;
     }
 
-    public HttpStatus getStatus() { return status; }
-    public String getCode() { return code; }
+    public String getCode() {
+        return code;
+    }
+
+    public HttpStatus getStatus() {
+        return status;
+    }
 }

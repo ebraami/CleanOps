@@ -43,6 +43,7 @@ public class GoogleTokenVerifier {
     }
 
     private static ApiException invalid() {
-        return new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_GOOGLE_TOKEN", "Invalid Google token");
+        return new ApiException("INVALID_GOOGLE_TOKEN", HttpStatus.UNAUTHORIZED,
+                "Invalid Google token");
     }
 }

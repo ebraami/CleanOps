@@ -1,6 +1,11 @@
+
 package com.cleanops.controller;
 
+import com.cleanops.dto.AuthResponse;
 import com.cleanops.exception.ApiException;
+import com.cleanops.model.AccountStatus;
+import com.cleanops.model.AuthProvider;
+import com.cleanops.model.Role;
 import com.cleanops.model.User;
 import com.cleanops.repository.UserRepository;
 import com.cleanops.security.GoogleTokenVerifier;
@@ -29,7 +34,7 @@ public class GoogleAuthController {
     }
 
     @PostMapping("/api/v1/auth/google")
-    public ResponseEntity<AuthController.AuthResponse> signIn(@Valid @RequestBody GoogleAuthRequest body) {
+    public ResponseEntity<AuthResponse> signIn(@Valid @RequestBody GoogleAuthRequest body) {
         var account = google.verify(body.idToken());
         String email = account.email().trim().toLowerCase(Locale.ROOT);
         User user = users.findByEmail(email).orElse(null);
@@ -38,21 +43,24 @@ public class GoogleAuthController {
         if (user == null) {
             String name = account.name() == null || account.name().isBlank()
                     ? email : account.name().trim();
+
             user = new User();
             user.setFullName(name.substring(0, Math.min(name.length(), 150)));
             user.setEmail(email);
-            user.setAuthProvider("GOOGLE");
+            user.setAuthProvider(AuthProvider.GOOGLE);
             user.setGoogleId(account.sub());
-            users.save(user);
+            user.setRole(Role.CITIZEN);
+            user.setAccountStatus(AccountStatus.ACTIVE);
+
+            user = users.save(user);
             status = HttpStatus.CREATED;
-        } else if (!"CITIZEN".equals(user.getRole()) || !"ACTIVE".equals(user.getAccountStatus())) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN",
+        } else if (user.getRole() != Role.CITIZEN
+                || user.getAccountStatus() != AccountStatus.ACTIVE) {
+            throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN,
                     "Google sign-in is not allowed for this account");
         }
 
-        String token = jwt.generateToken(user.getId(), user.getEmail(), user.getRole());
-        return ResponseEntity.status(status).body(new AuthController.AuthResponse(
-                token, "Bearer", jwt.expiresInSeconds(), UserProfile.from(user)));
+        return ResponseEntity.status(status).body(jwt.createAuthResponse(user));
     }
 
     public record GoogleAuthRequest(@NotBlank @Size(min = 20) String idToken) {
