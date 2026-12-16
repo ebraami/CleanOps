@@ -70,6 +70,14 @@ class _PendingCompanyViewState extends State<PendingCompanyView> {
     _data = widget.initialData;
   }
 
+  @override
+  void didUpdateWidget(covariant PendingCompanyView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialData != widget.initialData) {
+      _data = widget.initialData;
+    }
+  }
+
   bool get _isRejected => _data.status.toUpperCase() == 'REJECTED';
   bool get _isPending => _data.status.toUpperCase() == 'PENDING';
 

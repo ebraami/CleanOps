@@ -71,14 +71,16 @@ void main() {
     await tester.pump();
 
     await tester.ensureVisible(find.text('Create account'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Create account'));
     await tester.pumpAndSettle();
 
     expect(find.text('Try another invite code'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Try another invite code'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Try another invite code'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('Try another invite code'), findsNothing);
   });
