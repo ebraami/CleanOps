@@ -99,7 +99,12 @@ public class TicketController {
             @Valid @RequestBody ConfirmResolutionRequest body) {
         Ticket ticket = creatorTicket(authentication, ticketId);
         if (ticket.getStatus() != TicketStatus.RESOLVED) throw stateConflict("Only RESOLVED tickets can be confirmed");
-        ticket.setStatus(Boolean.TRUE.equals(body.confirmed()) ? TicketStatus.CLOSED : TicketStatus.IN_REVIEW);
+        if (Boolean.TRUE.equals(body.confirmed())) {
+            ticket.setStatus(TicketStatus.CLOSED);
+        } else {
+            ticket.setStatus(TicketStatus.IN_REVIEW);
+            ticket.setResolvedAt(null);
+        }
         return view(tickets.save(ticket));
     }
 
@@ -132,7 +137,9 @@ public class TicketController {
                         && area.getTeam().getOperationsManager().getId().equals(caller.getId())
                         && ticket.getReport() != null && ticket.getReport().getLocation().getArea().getId().equals(area.getId()));
             case COMPANY_MANAGER -> ticket.getTicketType() == TicketType.REPORT_ISSUE
-                    && ticket.getStatus() == TicketStatus.ESCALATED && caller.getCompany() != null
+                    && (ticket.getStatus() == TicketStatus.ESCALATED
+                        || ticket.getStatus() == TicketStatus.RESOLVED
+                        || ticket.getStatus() == TicketStatus.CLOSED) && caller.getCompany() != null
                     && ticket.getReport() != null && ticket.getReport().getLocation().getArea().getCompany().getId()
                         .equals(caller.getCompany().getId());
             case PLATFORM_ADMIN -> ticket.getTicketType() == TicketType.GENERAL_APP_FEEDBACK
@@ -151,7 +158,8 @@ public class TicketController {
     private static TicketView view(Ticket t) {
         return new TicketView(t.getId(), t.getCreatedBy().getId(),
                 t.getReport() == null ? null : t.getReport().getId(), t.getTicketType(), t.getSubject(),
-                t.getDescription(), t.getStatus(), t.getCreatedAt(), t.getResolvedAt());
+                t.getDescription(), t.getStatus(), t.getCreatedAt(), t.getResolvedAt(),
+                t.getReviewedBy() == null ? null : t.getReviewedBy().getId(), t.getResolutionNote());
     }
     private static ApiException badRequest(String detail) { return new ApiException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST, detail); }
     private static ApiException stateConflict(String detail) { return new ApiException("STATE_CONFLICT", HttpStatus.CONFLICT, detail); }
@@ -162,5 +170,6 @@ public class TicketController {
             @NotBlank @Size(min=5) String description) {}
     public record ConfirmResolutionRequest(@NotNull Boolean confirmed) {}
     public record TicketView(UUID id, UUID createdBy, UUID reportId, TicketType ticketType,
-            String subject, String description, TicketStatus status, Instant createdAt, Instant resolvedAt) {}
+            String subject, String description, TicketStatus status, Instant createdAt, Instant resolvedAt,
+            UUID reviewedBy, String resolutionNote) {}
 }

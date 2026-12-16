@@ -75,6 +75,35 @@ class AdminApplicationControllerTest {
         org.junit.jupiter.api.Assertions.assertEquals(AccountStatus.REJECTED, manager.getAccountStatus());
     }
 
+    @Test void blankRejectionReasonReturns400ValidationProblem() throws Exception {
+        UUID adminId = UUID.randomUUID(); UUID appId = UUID.randomUUID();
+        User admin = user(adminId, Role.PLATFORM_ADMIN);
+        when(users.findById(adminId)).thenReturn(Optional.of(admin));
+        mvc.perform(post("/api/v1/admin/applications/" + appId + "/reject")
+                        .header("Authorization", token(adminId, Role.PLATFORM_ADMIN))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"rejectionReason\":\"  \"}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
+    @Test void onlyPendingApplicationsCanBeApprovedOrRejected() throws Exception {
+        UUID adminId = UUID.randomUUID(); UUID applicantId = UUID.randomUUID();
+        UUID approvedId = UUID.randomUUID(); UUID rejectedId = UUID.randomUUID();
+        User admin = user(adminId, Role.PLATFORM_ADMIN); User manager = user(applicantId, Role.COMPANY_MANAGER);
+        CompanyApplication approved = application(approvedId, manager); approved.setStatus(ApplicationStatus.APPROVED);
+        CompanyApplication rejected = application(rejectedId, manager); rejected.setStatus(ApplicationStatus.REJECTED);
+        when(users.findById(adminId)).thenReturn(Optional.of(admin));
+        when(applications.findByIdForUpdate(approvedId)).thenReturn(Optional.of(approved));
+        when(applications.findByIdForUpdate(rejectedId)).thenReturn(Optional.of(rejected));
+        String auth = token(adminId, Role.PLATFORM_ADMIN);
+
+        mvc.perform(post("/api/v1/admin/applications/" + approvedId + "/approve").header("Authorization", auth))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("STATE_CONFLICT"));
+        mvc.perform(post("/api/v1/admin/applications/" + rejectedId + "/reject").header("Authorization", auth)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"rejectionReason\":\"No longer pending\"}"))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("STATE_CONFLICT"));
+        verify(companies, never()).save(any(Company.class));
+    }
+
     private User user(UUID id, Role role) {
         User user = new User(); ReflectionTestUtils.setField(user, "id", id);
         user.setFullName("Test User"); user.setEmail("test@example.com"); user.setRole(role);
