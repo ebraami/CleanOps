@@ -12,6 +12,8 @@ import jakarta.persistence.LockModeType;
 @Repository
 public interface CompanyRepository extends JpaRepository<Company, UUID> {
     Optional<Company> findByInviteCode(String inviteCode);
+    boolean existsByInviteCode(String inviteCode);
+    Optional<Company> findByApplication_Id(UUID applicationId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Company c where c.inviteCode = :inviteCode")
