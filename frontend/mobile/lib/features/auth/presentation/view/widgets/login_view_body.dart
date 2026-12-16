@@ -1,6 +1,7 @@
 import 'package:clean_ops/core/errors/auth_banner_content.dart';
 import 'package:clean_ops/core/utils/responsive_spacing.dart';
 import 'package:clean_ops/features/auth/presentation/models/login/login_notice.dart';
+import 'package:clean_ops/features/auth/presentation/cubit/login_form_cubit.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/auth_footer_link.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/auth_gradient_shell.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/auth_page_heading.dart';
@@ -10,10 +11,21 @@ import 'package:clean_ops/features/auth/presentation/view/widgets/login_form_sec
 import 'package:clean_ops/features/auth/presentation/view/widgets/login_google_section.dart';
 import 'package:clean_ops/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class LoginViewBody extends StatefulWidget {
-  const LoginViewBody({this.notice, this.banner, this.fieldErrors = const {}, this.isLoading = false, this.isRateLimited = false, this.onLogin, this.onGoogleSignIn, this.onCreateAccount, super.key});
+  const LoginViewBody({
+    this.notice,
+    this.banner,
+    this.fieldErrors = const {},
+    this.isLoading = false,
+    this.isRateLimited = false,
+    this.onLogin,
+    this.onGoogleSignIn,
+    this.onCreateAccount,
+    super.key,
+  });
   final LoginNotice? notice;
   final AuthBannerContent? banner;
   final Map<String, String> fieldErrors;
@@ -41,7 +53,12 @@ class _LoginViewBodyState extends State<LoginViewBody> {
 
   void _submit() {
     FocusScope.of(context).unfocus();
-    if (_formKey.currentState?.validate() ?? false) {
+    final formIsValid = _formKey.currentState?.validate() ?? false;
+    final cubitIsValid = context.read<LoginFormCubit>().validate(
+      email: _email.text,
+      password: _password.text,
+    );
+    if (formIsValid && cubitIsValid) {
       widget.onLogin?.call(_email.text.trim(), _password.text);
     }
   }
@@ -62,8 +79,14 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                 SizedBox(height: context.gap(20)),
                 const LoginBrandHeader(),
                 SizedBox(height: context.gap(16)),
-                AuthPageHeading(title: l10n.loginTitle, subtitle: l10n.loginSubtitle),
-                LoginBannerSlot(stateBanner: widget.banner, initialNotice: widget.notice),
+                AuthPageHeading(
+                  title: l10n.loginTitle,
+                  subtitle: l10n.loginSubtitle,
+                ),
+                LoginBannerSlot(
+                  stateBanner: widget.banner,
+                  initialNotice: widget.notice,
+                ),
                 SizedBox(height: context.gap(24)),
                 LoginFormSection(
                   emailController: _email,
@@ -71,6 +94,8 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                   fieldErrors: widget.fieldErrors,
                   isLoading: widget.isLoading,
                   isRateLimited: widget.isRateLimited,
+                  onFieldChanged: (field) =>
+                      context.read<LoginFormCubit>().fieldChanged(field),
                   onSubmit: _submit,
                 ),
                 SizedBox(height: context.gap(26)),
@@ -85,7 +110,9 @@ class _LoginViewBodyState extends State<LoginViewBody> {
               child: AuthFooterLink(
                 prefix: l10n.noAccountPrefix,
                 linkLabel: l10n.createAccountLink,
-                onTap: widget.onCreateAccount ?? () => context.push('/register-role'),
+                onTap:
+                    widget.onCreateAccount ??
+                    () => context.push('/register-role'),
               ),
             ),
           ],
