@@ -10,13 +10,10 @@ public class Proof {
     @Id @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumns({
-        @JoinColumn(name = "assignment_id", referencedColumnName = "id", nullable = false),
-        @JoinColumn(name = "report_id", referencedColumnName = "report_id", nullable = false)
-    })
+    @JoinColumn(name = "assignment_id", nullable = false)
     private Assignment assignment;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "report_id", insertable = false, updatable = false)
+    @JoinColumn(name = "report_id", nullable = false)
     private Report report;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "submitted_by", nullable = false)
