@@ -86,6 +86,10 @@ services:
       JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-before-deploy-0123456789abcdef}
       CLEANOPS_AI_BASE_URL: http://ai:8000
       AI_SERVICE_URL: http://ai:8000
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SUPABASE_STORAGE_BUCKET: ${SUPABASE_STORAGE_BUCKET:-cleanops-media}
       FIREBASE_CREDENTIALS: ${FIREBASE_CREDENTIALS:-}
     ports:
       - "8080:8080"

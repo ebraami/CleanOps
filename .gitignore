@@ -15,6 +15,9 @@
 *oauth*
 .backup_passphrase
 credentials/
+deploy/secrets/
+*firebase*adminsdk*.json
+service-account*.json
 
 # Backup Archives & Encrypted Blobs (OFFSITE / LOCAL ONLY)
 backups/
