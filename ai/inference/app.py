@@ -374,6 +374,9 @@ def validate_image_url(raw_url: str) -> str:
     return cleaned
 
 
+ALLOWED_OCTET_TYPES = ("application/octet-stream", "binary/octet-stream")
+
+
 def default_url_fetcher(url: str, max_bytes: int, timeout_s: float = 10.0) -> bytes:
     """Download remote image bytes safely, enforcing content-type, redirect block, and byte limits."""
     try:
@@ -383,7 +386,7 @@ def default_url_fetcher(url: str, max_bytes: int, timeout_s: float = 10.0) -> by
             if resp.status_code >= 400:
                 raise ImageDecodeError(502, f"Remote image fetch failed with status {resp.status_code}")
             content_type = (resp.headers.get("content-type") or "").split(";")[0].strip().lower()
-            if content_type and not (content_type.startswith("image/") or content_type == "application/octet-stream"):
+            if content_type and not (content_type.startswith("image/") or content_type in ALLOWED_OCTET_TYPES):
                 raise ImageDecodeError(415, f"Unsupported remote content type '{content_type}'")
             buf = bytearray()
             for chunk in resp.iter_bytes(chunk_size=65_536):
@@ -506,7 +509,7 @@ def create_app(
             raise HTTPException(status_code=503, detail="Model is not loaded")
 
         content_type = (file.content_type or "").lower()
-        if not (content_type.startswith("image/") or content_type == "application/octet-stream"):
+        if not (content_type.startswith("image/") or content_type in ALLOWED_OCTET_TYPES):
             raise HTTPException(status_code=415, detail=f"Unsupported content type '{content_type}'; upload an image")
 
         limit = int(settings.max_upload_mb * 1024 * 1024)
