@@ -1,4 +1,5 @@
 import 'package:clean_ops/core/errors/auth_banner_content.dart';
+import 'package:clean_ops/core/di/dependency_injection.dart';
 import 'package:clean_ops/features/auth/presentation/models/login/login_notice.dart';
 import 'package:clean_ops/features/auth/presentation/cubit/login_form_cubit.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/login_view_body.dart';
@@ -28,7 +29,7 @@ class LoginView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => LoginFormCubit(),
+    create: (_) => DependencyInjection.instance.get<LoginFormCubit>(),
     child: LoginViewBody(
       notice: notice,
       banner: banner,

@@ -1,3 +1,4 @@
+import 'package:clean_ops/core/di/dependency_injection.dart';
 import 'package:clean_ops/features/profile/presentation/models/profile_display_data.dart';
 import 'package:clean_ops/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:clean_ops/features/profile/presentation/view/widgets/citizen_profile_view_body.dart';
@@ -25,7 +26,8 @@ class CitizenProfileView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => ProfileCubit(user),
+    create: (_) =>
+        DependencyInjection.instance.get<ProfileCubit>(argument: user),
     child: CitizenProfileViewBody(
       user: user,
       onSave: onSave,
