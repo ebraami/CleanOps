@@ -227,6 +227,38 @@ class TicketControllerTest {
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("STATE_CONFLICT"));
     }
 
+    @Test void platformAdminClaimsGeneralFeedbackAndOpsEscalatesAreaIssue() throws Exception {
+        UUID adminId=UUID.randomUUID(), citizenId=UUID.randomUUID(), feedbackId=UUID.randomUUID();
+        User admin=stubUser(adminId,Role.PLATFORM_ADMIN);
+        Ticket feedback=openTicket(stubUser(citizenId,Role.CITIZEN));
+        when(tickets.findByIdForUpdate(feedbackId)).thenReturn(Optional.of(feedback));
+        when(tickets.save(any(Ticket.class))).thenAnswer(i->i.getArgument(0));
+        mvc.perform(post("/api/v1/tickets/"+feedbackId+"/claim").header("Authorization",token(adminId,Role.PLATFORM_ADMIN)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("IN_REVIEW"));
+        org.junit.jupiter.api.Assertions.assertEquals(admin,feedback.getReviewedBy());
+
+        UUID opsId=UUID.randomUUID(), issueId=UUID.randomUUID(); User ops=stubUser(opsId,Role.OPERATIONS_MANAGER);
+        CleaningTeam team=new CleaningTeam(); team.setOperationsManager(ops); Area area=new Area(); area.setTeam(team);
+        Ticket issue=reportTicket(reportIn(area,citizenId),UUID.randomUUID()); issue.setStatus(TicketStatus.IN_REVIEW);
+        when(tickets.findByIdForUpdate(issueId)).thenReturn(Optional.of(issue));
+        mvc.perform(post("/api/v1/tickets/"+issueId+"/escalate").header("Authorization",token(opsId,Role.OPERATIONS_MANAGER)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ESCALATED"));
+    }
+
+    @Test void onlyInReviewTicketCanBeClaimedAndResolutionRequiresNote() throws Exception {
+        UUID adminId=UUID.randomUUID(), citizenId=UUID.randomUUID(), ticketId=UUID.randomUUID();
+        stubUser(adminId,Role.PLATFORM_ADMIN);
+        Ticket ticket=openTicket(stubUser(citizenId,Role.CITIZEN)); ticket.setStatus(TicketStatus.CLOSED);
+        when(tickets.findByIdForUpdate(ticketId)).thenReturn(Optional.of(ticket));
+        String auth=token(adminId,Role.PLATFORM_ADMIN);
+        mvc.perform(post("/api/v1/tickets/"+ticketId+"/claim").header("Authorization",auth))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("STATE_CONFLICT"));
+        ticket.setStatus(TicketStatus.IN_REVIEW);
+        mvc.perform(post("/api/v1/tickets/"+ticketId+"/resolve").header("Authorization",auth)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"resolutionNote\":\" \"}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
     private User stubUser(UUID id, Role role) {
         User user = new User(); ReflectionTestUtils.setField(user, "id", id);
         user.setRole(role); user.setAccountStatus(AccountStatus.ACTIVE);

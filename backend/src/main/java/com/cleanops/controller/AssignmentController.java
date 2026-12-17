@@ -1,0 +1,199 @@
+package com.cleanops.controller;
+
+import com.cleanops.exception.ApiException;
+import com.cleanops.model.*;
+import com.cleanops.repository.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
+import java.net.URI;
+import java.time.Instant;
+import java.util.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1")
+public class AssignmentController {
+    private static final List<AssignmentStatus> ACTIVE_ASSIGNMENTS = List.of(
+            AssignmentStatus.ASSIGNED, AssignmentStatus.IN_PROGRESS, AssignmentStatus.PENDING_REVIEW);
+    private final AssignmentRepository assignments;
+    private final ProofRepository proofs;
+    private final ReportRepository reports;
+    private final UserRepository users;
+    private final CleaningTeamRepository teams;
+    private final AreaRepository areas;
+
+    public AssignmentController(AssignmentRepository assignments, ProofRepository proofs,
+            ReportRepository reports, UserRepository users, CleaningTeamRepository teams, AreaRepository areas) {
+        this.assignments = assignments; this.proofs = proofs; this.reports = reports;
+        this.users = users; this.teams = teams; this.areas = areas;
+    }
+
+    @PostMapping("/assignments")
+    @Transactional
+    public ResponseEntity<AssignmentView> dispatch(Authentication auth, @Valid @RequestBody DispatchRequest body) {
+        User manager = current(auth);
+        requireRole(manager, Role.OPERATIONS_MANAGER);
+        CleaningTeam team = teams.findAll().stream()
+                .filter(t -> t.getOperationsManager() != null && t.getOperationsManager().getId().equals(manager.getId()))
+                .findFirst().orElseThrow(() -> forbidden("Operations Manager has no paired team"));
+        if (!Boolean.TRUE.equals(team.getActive())) throw forbidden("The paired team is not active");
+        Report report = reports.findByIdForUpdate(body.reportId()).orElseThrow(() -> notFound("Report not found"));
+        Area area = report.getLocation().getArea();
+        if (!Boolean.TRUE.equals(area.getActive()) || !area.getTeam().getId().equals(team.getId()))
+            throw forbidden("Report is outside your active paired area");
+        if (!List.of(ReportStatus.ANALYZED, ReportStatus.PENDING_AI, ReportStatus.REOPENED).contains(report.getStatus()))
+            throw conflict("Only ANALYZED, PENDING_AI, or REOPENED reports can be dispatched");
+        if (assignments.existsByReport_IdAndStatusIn(report.getId(), ACTIVE_ASSIGNMENTS))
+            throw conflict("This report already has an active assignment");
+        Assignment assignment = new Assignment();
+        assignment.setReport(report); assignment.setTeam(team); assignment.setOperationsManager(manager);
+        assignment.setInstructions(trimToNull(body.instructions())); assignment.setStatus(AssignmentStatus.ASSIGNED);
+        report.setStatus(ReportStatus.ASSIGNED);
+        return ResponseEntity.status(HttpStatus.CREATED).body(view(assignments.save(assignment)));
+    }
+
+    @GetMapping("/assignments")
+    @Transactional(readOnly = true)
+    public List<AssignmentView> list(Authentication auth, @RequestParam(required = false) AssignmentStatus status) {
+        User caller = current(auth);
+        List<Assignment> source = switch (caller.getRole()) {
+            case OPERATIONS_MANAGER -> assignments.findAll().stream().filter(a -> a.getOperationsManager().getId().equals(caller.getId())).toList();
+            case TEAM_MEMBER -> caller.getTeam() == null ? List.of() : assignments.findByTeam_IdOrderByAssignedAtDesc(caller.getTeam().getId());
+            case COMPANY_MANAGER -> caller.getCompany() == null ? List.of() : assignments.findByTeam_Company_IdOrderByAssignedAtDesc(caller.getCompany().getId());
+            default -> throw forbidden("Role cannot view assignments");
+        };
+        return source.stream().filter(a -> status == null || status == a.getStatus())
+                .sorted(Comparator.comparing(Assignment::getAssignedAt).reversed()).map(this::view).toList();
+    }
+
+    @PostMapping("/assignments/{assignmentId}/start")
+    @Transactional
+    public AssignmentView start(Authentication auth, @PathVariable UUID assignmentId) {
+        User member = current(auth); requireRole(member, Role.TEAM_MEMBER);
+        Assignment a = assignments.findByIdForUpdate(assignmentId).orElseThrow(() -> notFound("Assignment not found"));
+        requireTeam(member, a);
+        if (a.getStatus() != AssignmentStatus.ASSIGNED) throw conflict("Only ASSIGNED work can be started");
+        Instant now = Instant.now(); a.setStatus(AssignmentStatus.IN_PROGRESS); a.setStartedAt(now);
+        a.getReport().setStatus(ReportStatus.IN_PROGRESS);
+        return view(assignments.save(a));
+    }
+
+    @PostMapping("/assignments/{assignmentId}/cancel")
+    @Transactional
+    public AssignmentView cancel(Authentication auth, @PathVariable UUID assignmentId) {
+        User manager = current(auth); requireRole(manager, Role.OPERATIONS_MANAGER);
+        Assignment a = assignments.findByIdForUpdate(assignmentId).orElseThrow(() -> notFound("Assignment not found"));
+        Report report = reports.findByIdForUpdate(a.getReport().getId()).orElseThrow(() -> notFound("Report not found"));
+        if (!a.getOperationsManager().getId().equals(manager.getId())) throw forbidden("Assignment is outside your team");
+        if (a.getStatus() != AssignmentStatus.ASSIGNED && a.getStatus() != AssignmentStatus.IN_PROGRESS)
+            throw conflict("Only ASSIGNED or IN_PROGRESS assignments can be cancelled");
+        a.setStatus(AssignmentStatus.CANCELLED);
+        report.setStatus(report.getCategory() != null && report.getSeverityLevel() != null && report.getPriority() != null
+                ? ReportStatus.ANALYZED : ReportStatus.PENDING_AI);
+        Assignment saved = assignments.save(a);
+        Area original = report.getLocation().getArea();
+        Optional<Area> backup = areas.findAll().stream()
+                .filter(x -> Boolean.TRUE.equals(x.getActive()) && Boolean.TRUE.equals(x.getTeam().getActive()))
+                .filter(x -> !x.getTeam().getId().equals(a.getTeam().getId()))
+                .filter(x -> x.getCompany() != null && Boolean.TRUE.equals(x.getCompany().getActive()))
+                .filter(x -> within(x, report.getLocation().getLatitude(), report.getLocation().getLongitude()))
+                .min(Comparator.comparingDouble(x -> distanceKm(original.getCenterLatitude(), original.getCenterLongitude(), x.getCenterLatitude(), x.getCenterLongitude())));
+        if (backup.isEmpty()) throw conflict("No second active Team covers this location");
+        report.getLocation().setArea(backup.get());
+        return view(saved);
+    }
+
+    @PostMapping("/assignments/{assignmentId}/proofs")
+    @Transactional
+    public ResponseEntity<ProofView> submitProof(Authentication auth, @PathVariable UUID assignmentId,
+            @Valid @RequestBody SubmitProofRequest body) {
+        User member = current(auth); requireRole(member, Role.TEAM_MEMBER);
+        Assignment a = assignments.findByIdForUpdate(assignmentId).orElseThrow(() -> notFound("Assignment not found"));
+        requireTeam(member, a);
+        if (a.getStatus() != AssignmentStatus.IN_PROGRESS) throw conflict("Proofs can only be submitted for IN_PROGRESS assignments");
+        if (proofs.existsByAssignment_IdAndReviewStatus(a.getId(), ReviewStatus.PENDING)) throw conflict("A proof is already awaiting review");
+        if (!validSupabaseUrl(body.photoUrl())) throw badRequest("photoUrl must be an HTTPS Supabase Storage object URL");
+        Proof proof = new Proof(); proof.setAssignment(a); proof.setReport(a.getReport()); proof.setSubmittedBy(member);
+        proof.setPhotoUrl(body.photoUrl().trim()); proof.setCompletionNotes(trimToNull(body.completionNotes()));
+        proof.setReviewStatus(ReviewStatus.PENDING); a.setStatus(AssignmentStatus.PENDING_REVIEW);
+        a.getReport().setStatus(ReportStatus.PENDING_REVIEW);
+        Proof saved = proofs.save(proof); assignments.save(a);
+        return ResponseEntity.status(HttpStatus.CREATED).body(proofView(saved));
+    }
+
+    @PostMapping("/proofs/{proofId}/review")
+    @Transactional
+    public ProofView review(Authentication auth, @PathVariable UUID proofId, @Valid @RequestBody ReviewProofRequest body) {
+        User manager = current(auth); requireRole(manager, Role.OPERATIONS_MANAGER);
+        Proof proof = proofs.findById(proofId).orElseThrow(() -> notFound("Proof not found"));
+        Assignment a = assignments.findByIdForUpdate(proof.getAssignment().getId()).orElseThrow(() -> notFound("Assignment not found"));
+        if (!a.getOperationsManager().getId().equals(manager.getId())) throw forbidden("Proof is outside your area");
+        if (proof.getReviewStatus() != ReviewStatus.PENDING || a.getStatus() != AssignmentStatus.PENDING_REVIEW)
+            throw conflict("Only pending proofs can be reviewed");
+        if (Boolean.TRUE.equals(body.approved())) {
+            proof.setReviewStatus(ReviewStatus.APPROVED); a.setStatus(AssignmentStatus.COMPLETED);
+            a.setCompletedAt(Instant.now()); a.getReport().setStatus(ReportStatus.RESOLVED); a.getReport().setResolvedAt(Instant.now());
+        } else {
+            if (body.reviewNotes() == null || body.reviewNotes().isBlank()) throw badRequest("reviewNotes is required when rejecting proof");
+            proof.setReviewStatus(ReviewStatus.REJECTED); a.setStatus(AssignmentStatus.IN_PROGRESS);
+            a.getReport().setStatus(ReportStatus.IN_PROGRESS); a.getReport().setResolvedAt(null);
+        }
+        proof.setReviewedBy(manager); proof.setReviewedAt(Instant.now()); proof.setReviewNotes(trimToNull(body.reviewNotes()));
+        assignments.save(a);
+        return proofView(proofs.save(proof));
+    }
+
+    private AssignmentView view(Assignment a) {
+        Report r = a.getReport(); Location l = r.getLocation(); Area area = l.getArea();
+        List<ProofView> proofViews = proofs.findByAssignment_IdOrderBySubmittedAtDesc(a.getId()).stream().map(AssignmentController::proofView).toList();
+        return new AssignmentView(a.getId(), a.getStatus(), a.getInstructions(), a.getAssignedAt(), a.getStartedAt(), a.getCompletedAt(),
+                new ReportView(r.getId(), r.getStatus(), r.getImage().getPhotoUrl(), r.getCategory() == null ? null : r.getCategory().getName(),
+                    r.getSeverityLevel(), r.getSeverityScore(), r.getPriority(), new LocationView(area.getId(), area.getName(),
+                    l.getLatitude(), l.getLongitude(), l.getAddressText())),
+                new TeamView(a.getTeam().getId(), a.getTeam().getName()),
+                new UserView(a.getOperationsManager().getId(), a.getOperationsManager().getFullName()), proofViews);
+    }
+    private static ProofView proofView(Proof p) { return new ProofView(p.getId(), p.getPhotoUrl(), p.getCompletionNotes(), p.getReviewStatus(), p.getReviewNotes(), p.getSubmittedAt(), p.getReviewedAt()); }
+    private static boolean validSupabaseUrl(String value) {
+        try {
+            URI u = URI.create(value.trim());
+            if (!"https".equalsIgnoreCase(u.getScheme()) || u.getHost() == null || u.getUserInfo() != null
+                    || !u.getHost().toLowerCase(Locale.ROOT).endsWith(".supabase.co") || u.getRawPath() == null) return false;
+            String[] parts = u.getRawPath().split("/");
+            return parts.length >= 7 && "storage".equals(parts[1]) && "v1".equals(parts[2])
+                    && "object".equals(parts[3]) && List.of("public", "sign", "authenticated").contains(parts[4])
+                    && !parts[5].isBlank() && !parts[6].isBlank();
+        } catch (RuntimeException ex) { return false; }
+    }
+    private static boolean within(Area area, double lat, double lon) { return distanceKm(area.getCenterLatitude(), area.getCenterLongitude(), lat, lon) <= area.getCoverageRadiusKm().doubleValue(); }
+    private static double distanceKm(double lat1, double lon1, double lat2, double lon2) {
+        double dLat=Math.toRadians(lat2-lat1), dLon=Math.toRadians(lon2-lon1);
+        double h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(Math.toRadians(lat1))*Math.cos(Math.toRadians(lat2))*Math.sin(dLon/2)*Math.sin(dLon/2);
+        return 6371.0088*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
+    }
+    private static void requireTeam(User u, Assignment a) { if (u.getTeam()==null || !a.getTeam().getId().equals(u.getTeam().getId())) throw forbidden("Assignment is outside your team"); }
+    private User current(Authentication auth) { UUID id; try { id=UUID.fromString(auth.getName()); } catch(RuntimeException e) { throw new ApiException("UNAUTHORIZED",HttpStatus.UNAUTHORIZED,"Invalid user identity"); } return users.findById(id).orElseThrow(()->notFound("User not found")); }
+    private static void requireRole(User u, Role role) { if (u.getRole()!=role || u.getAccountStatus()!=AccountStatus.ACTIVE) throw forbidden("Active " + role + " role required"); }
+    private static String trimToNull(String s) { return s == null || s.isBlank() ? null : s.trim(); }
+    private static ApiException forbidden(String d) { return new ApiException("FORBIDDEN",HttpStatus.FORBIDDEN,d); }
+    private static ApiException badRequest(String d) { return new ApiException("VALIDATION_ERROR",HttpStatus.BAD_REQUEST,d); }
+    private static ApiException conflict(String d) { return new ApiException("STATE_CONFLICT",HttpStatus.CONFLICT,d); }
+    private static ApiException notFound(String d) { return new ApiException("NOT_FOUND",HttpStatus.NOT_FOUND,d); }
+
+    public record DispatchRequest(@NotNull UUID reportId, @Size(max=2000) String instructions) {}
+    public record SubmitProofRequest(@NotBlank String photoUrl, @Size(max=5000) String completionNotes) {}
+    public record ReviewProofRequest(@NotNull Boolean approved, @Size(max=5000) String reviewNotes) {}
+    public record AssignmentView(UUID id, AssignmentStatus status, String instructions, Instant assignedAt, Instant startedAt, Instant completedAt, ReportView report, TeamView team, UserView operationsManager, List<ProofView> proofs) {}
+    public record ReportView(UUID id, ReportStatus status, String beforePhotoUrl, String category, SeverityLevel severityLevel, BigDecimal severityScore, Priority priority, LocationView location) {}
+    public record LocationView(UUID areaId, String areaName, Double latitude, Double longitude, String addressText) {}
+    public record TeamView(UUID id, String name) {}
+    public record UserView(UUID id, String fullName) {}
+    public record ProofView(UUID id, String photoUrl, String completionNotes, ReviewStatus reviewStatus, String reviewNotes, Instant submittedAt, Instant reviewedAt) {}
+}

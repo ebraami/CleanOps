@@ -4,8 +4,12 @@ import com.cleanops.model.Assignment;
 import com.cleanops.model.AssignmentStatus;
 import java.util.UUID;
 import java.util.Optional;
+import java.util.List;
+import java.util.Collection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -13,9 +17,10 @@ import org.springframework.data.repository.query.Param;
 public interface AssignmentRepository extends JpaRepository<Assignment, UUID> {
     Optional<Assignment> findTopByReport_IdOrderByAssignedAtDesc(UUID reportId);
 
-    @Query("select a from Assignment a where a.id = :assignmentId "
-            + "and a.status <> :cancelled and a.team.id = "
-            + "(select u.team.id from User u where u.id = :memberId)")
-    Optional<Assignment> findActiveAssignmentForMember(@Param("assignmentId") UUID assignmentId,
-            @Param("memberId") UUID memberId, @Param("cancelled") AssignmentStatus cancelled);
+    List<Assignment> findByTeam_IdOrderByAssignedAtDesc(UUID teamId);
+    List<Assignment> findByTeam_Company_IdOrderByAssignedAtDesc(UUID companyId);
+    boolean existsByReport_IdAndStatusIn(UUID reportId, Collection<AssignmentStatus> statuses);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from Assignment a where a.id = :id")
+    Optional<Assignment> findByIdForUpdate(@Param("id") UUID id);
 }
