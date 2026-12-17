@@ -139,7 +139,9 @@ Per-image classes returned by `/detect` (severity level in brackets):
 
 ## 6. Supabase Storage compatibility (commit 984d345)
 
-Not measured yet. What was measured: 0 HTTP 415 responses in all requests, and `/detect` accepts an upload with `Content-Type: application/octet-stream` (HTTP 200). This does not replace a test with a real `cleanops-media` URL.
+Verified in two checks:
+- Local benchmark (`ai/benchmark_docker.py`): 0 HTTP 415 responses across 25/25 URL runs, and `POST /api/v1/detect` accepts `Content-Type: application/octet-stream` (`HTTP 200`).
+- Live EC2 container check (post-commit `984d345` against public `cleanops-media` object URL `https://lvpbcafecripjzhbmgri.supabase.co/storage/v1/object/public/cleanops-media/OIP.FUwBE5cJczQBphCHRYn6mAHaFj` served as `binary/octet-stream`): returned `HTTP 200` with `19` detections (`Plastic: 15, Metal: 3, Organic/Trash: 1`), `severity 5.17 (HIGH)`, and `142.2 ms` inference time.
 
 ## 7. v2 weights delta (AI-2A)
 
