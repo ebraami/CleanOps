@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Loader/Spinner">
+<circle id="track" cx="10" cy="10" r="8.75" stroke-width="2.5" stroke="#F3C9A4"/>
+<mask id="stroke0_0_4" fill="white">
+<path d="M9.99996 0C12.0755 -7.51331e-06 14.0996 0.645794 15.7916 1.84785C17.4836 3.04991 18.7596 4.74866 19.4428 6.70853C20.1259 8.6684 20.1823 10.7923 19.6042 12.7857C19.026 14.779 17.8419 16.5431 16.2161 17.8333L10 10L9.99996 0Z"/>
+</mask>
+<path id="arc" d="M9.99996 0C12.0755 -7.51331e-06 14.0996 0.645794 15.7916 1.84785C17.4836 3.04991 18.7596 4.74866 19.4428 6.70853C20.1259 8.6684 20.1823 10.7923 19.6042 12.7857C19.026 14.779 17.8419 16.5431 16.2161 17.8333L10 10L9.99996 0Z" stroke-width="5" stroke="#F58220" mask="url(#stroke0_0_4)"/>
+</g>
+</svg>

@@ -1,9 +1,9 @@
 {
   "info": {
-    "_postman_id": "6f0c2f0e-5d0b-4a39-9f5d-c1ea0b7a1001",
-    "name": "CleanOps API",
+    "_postman_id": "6f0c2f0e-5d0b-4a39-9f5d-c1ea0b7a2002",
+    "name": "CleanOps Core REST API (Full JSON & Examples)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "CleanOps backend (Spring Boot + BCrypt + Stateless JWT) - ready for Flutter integration.\n\nQuick start:\n1. Run '0. Health -> Health Check' to verify the server is up.\n2. Run '1. Auth -> Citizen Signup' (or 'Shared Login') to automatically populate {{accessToken}}.\n3. Run '2. Users -> Get My Profile' using the Bearer JWT."
+    "description": "Complete CleanOps REST API v1 collection pre-configured for live AWS EC2 (https://54-205-251-17.sslip.io) and Flutter/Backend integration.\n\nQuick Start:\n1. Run [0. Health] -> GET /health.\n2. Run [1. Auth] -> Login or Register Citizen (test script auto-saves {{accessToken}}).\n3. All authenticated requests inherit Bearer {{accessToken}} automatically.\nFolders marked [LIVE] are implemented on main; [Sprint 2] / [Sprint 3] carry exact DTO/JSON contracts for integration."
   },
   "auth": {
     "type": "bearer",
@@ -18,7 +18,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080"
+      "value": "https://54-205-251-17.sslip.io"
     },
     {
       "key": "accessToken",
@@ -26,90 +26,67 @@
     },
     {
       "key": "userId",
-      "value": ""
+      "value": "20000000-0000-0000-0000-000000000002"
     },
     {
-      "key": "citizenName",
-      "value": "Jane Doe"
+      "key": "inviteCode",
+      "value": "GC-2026-CAIRO"
     },
     {
-      "key": "citizenEmail",
-      "value": "jane.citizen@cleanops.org"
+      "key": "companyId",
+      "value": "40000000-0000-0000-0000-000000000001"
     },
     {
-      "key": "citizenPassword",
-      "value": "Password123!"
+      "key": "applicationId",
+      "value": "30000000-0000-0000-0000-000000000002"
     },
     {
-      "key": "operatorName",
-      "value": "Omar Manager"
+      "key": "teamId",
+      "value": "50000000-0000-0000-0000-000000000001"
     },
     {
-      "key": "operatorEmail",
-      "value": "omar.operator@cleanops.org"
+      "key": "areaId",
+      "value": "60000000-0000-0000-0000-000000000001"
     },
     {
-      "key": "operatorPassword",
-      "value": "Password123!"
+      "key": "reportId",
+      "value": "90000000-0000-0000-0000-000000000001"
     },
     {
-      "key": "operatorPhone",
-      "value": "+201000000001"
+      "key": "assignmentId",
+      "value": "a0000000-0000-0000-0000-000000000001"
     },
     {
-      "key": "companyName",
-      "value": "EcoClean Cairo"
+      "key": "proofId",
+      "value": "b0000000-0000-0000-0000-000000000001"
     },
     {
-      "key": "serviceArea",
-      "value": "Maadi, Cairo"
+      "key": "ticketId",
+      "value": "c0000000-0000-0000-0000-000000000001"
     },
     {
-      "key": "memberName",
-      "value": "Ali Crew"
+      "key": "categoryId",
+      "value": "10000000-0000-0000-0000-000000000001"
     },
     {
-      "key": "memberEmail",
-      "value": "ali.crew@cleanops.org"
-    },
-    {
-      "key": "memberPassword",
-      "value": "Password123!"
-    },
-    {
-      "key": "memberPhone",
-      "value": "+201000000002"
-    },
-    {
-      "key": "companyCode",
-      "value": "CLEAN001"
+      "key": "staffUserId",
+      "value": "20000000-0000-0000-0000-000000000012"
     }
   ],
   "item": [
     {
-      "name": "0. Health",
+      "name": "0. Health [LIVE]",
       "item": [
         {
           "name": "Health Check",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
-                  "const json = pm.response.json();",
-                  "pm.test(\"Status is UP\", () => pm.expect(json.status).to.eql(\"UP\"));"
-                ]
-              }
-            }
-          ],
           "request": {
             "method": "GET",
-            "auth": {
-              "type": "noauth"
-            },
-            "header": [],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/health",
               "host": [
@@ -118,202 +95,69 @@
               "path": [
                 "health"
               ]
+            },
+            "description": "Verifies Spring Boot backend + DB availability.",
+            "auth": {
+              "type": "noauth"
             }
-          }
+          },
+          "response": [
+            {
+              "name": "200 UP",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/health",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                },
+                "description": "Verifies Spring Boot backend + DB availability.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"UP\"\n}"
+            }
+          ]
         }
       ]
     },
     {
-      "name": "1. Auth",
+      "name": "1. Auth & Onboarding [LIVE - BE-1A/B/C]",
       "item": [
         {
-          "name": "Citizen Signup",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
-                  "const json = pm.response.json();",
-                  "pm.collectionVariables.set(\"accessToken\", json.accessToken);",
-                  "if (json.user && json.user.id) pm.collectionVariables.set(\"userId\", json.user.id);",
-                  "pm.test(\"Role is CITIZEN\", () => pm.expect(json.user.role).to.eql(\"CITIZEN\"));"
-                ]
-              }
-            }
-          ],
+          "name": "Login (Email & Password)",
           "request": {
             "method": "POST",
-            "auth": {
-              "type": "noauth"
-            },
             "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"{{citizenName}}\",\n  \"email\": \"{{citizenEmail}}\",\n  \"password\": \"{{citizenPassword}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/signup",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "auth",
-                "signup"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Operator Signup (Pending Approval)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 202\", () => pm.response.to.have.status(202));",
-                  "const json = pm.response.json();",
-                  "pm.test(\"Status is PENDING_APPROVAL\", () => pm.expect(json.status).to.eql(\"PENDING_APPROVAL\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "auth": {
-              "type": "noauth"
-            },
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"{{operatorName}}\",\n  \"email\": \"{{operatorEmail}}\",\n  \"password\": \"{{operatorPassword}}\",\n  \"phone\": \"{{operatorPhone}}\",\n  \"companyName\": \"{{companyName}}\",\n  \"serviceArea\": \"{{serviceArea}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/signup/operator",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "auth",
-                "signup",
-                "operator"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Team Member Signup (Pending Approval)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 202\", () => pm.response.to.have.status(202));",
-                  "const json = pm.response.json();",
-                  "pm.test(\"Status is PENDING_APPROVAL\", () => pm.expect(json.status).to.eql(\"PENDING_APPROVAL\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "auth": {
-              "type": "noauth"
-            },
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"{{memberName}}\",\n  \"email\": \"{{memberEmail}}\",\n  \"password\": \"{{memberPassword}}\",\n  \"phone\": \"{{memberPhone}}\",\n  \"companyCode\": \"{{companyCode}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/signup/team-member",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "auth",
-                "signup",
-                "team-member"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Shared Login",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
-                  "const json = pm.response.json();",
-                  "pm.collectionVariables.set(\"accessToken\", json.accessToken);",
-                  "if (json.user && json.user.id) pm.collectionVariables.set(\"userId\", json.user.id);",
-                  "pm.test(\"accessToken received\", () => pm.expect(json.accessToken).to.be.a(\"string\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "auth": {
-              "type": "noauth"
-            },
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"{{citizenEmail}}\",\n  \"password\": \"{{citizenPassword}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/login",
               "host": [
@@ -325,34 +169,786 @@
                 "auth",
                 "login"
               ]
+            },
+            "description": "Email & password login across all 5 roles. Auto-saves accessToken & userId.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test.citizen1@cleanops.test\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
-          }
-        }
-      ]
-    },
-    {
-      "name": "2. Users",
-      "item": [
-        {
-          "name": "Get My Profile (/users/me)",
+          },
+          "response": [
+            {
+              "name": "200 Authenticated",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "description": "Email & password login across all 5 roles. Auto-saves accessToken & userId.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"test.citizen1@cleanops.test\",\n  \"password\": \"Password123!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"accessToken\": \"<jwt>\",\n  \"tokenType\": \"Bearer\",\n  \"expiresInSeconds\": 3600,\n  \"user\": {\n    \"id\": \"20000000-0000-0000-0000-000000000002\",\n    \"fullName\": \"Nourhan Adel\",\n    \"email\": \"nourhan.citizen@cleanops.io\",\n    \"phone\": \"+201000000002\",\n    \"authProvider\": \"LOCAL\",\n    \"role\": \"CITIZEN\",\n    \"accountStatus\": \"ACTIVE\",\n    \"companyId\": null,\n    \"teamId\": null,\n    \"approvedAt\": null\n  }\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
-                  "const json = pm.response.json();",
-                  "pm.test(\"Has expected profile keys\", () => {",
-                  "  pm.expect(json).to.have.all.keys(\"id\", \"name\", \"email\", \"role\", \"accountStatus\", \"companyId\", \"teamId\");",
-                  "});"
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const d = pm.response.json();",
+                  "  if (d.accessToken) pm.collectionVariables.set('accessToken', d.accessToken);",
+                  "  if (d.user && d.user.id) pm.collectionVariables.set('userId', d.user.id);",
+                  "  if (d.application && d.application.id) pm.collectionVariables.set('applicationId', d.application.id);",
+                  "}"
                 ]
               }
             }
+          ]
+        },
+        {
+          "name": "Google OAuth Sign-In (Citizens Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/google",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "google"
+              ]
+            },
+            "description": "Verifies Google ID token (aud = Web Client ID) and creates/logs in ACTIVE CITIZEN.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"PASTE_GOOGLE_OIDC_ID_TOKEN_HERE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created / 200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/google",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "google"
+                  ]
+                },
+                "description": "Verifies Google ID token (aud = Web Client ID) and creates/logs in ACTIVE CITIZEN.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"idToken\": \"PASTE_GOOGLE_OIDC_ID_TOKEN_HERE\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"accessToken\": \"<jwt>\",\n  \"tokenType\": \"Bearer\",\n  \"expiresInSeconds\": 3600,\n  \"user\": {\n    \"id\": \"20000000-0000-0000-0000-000000000002\",\n    \"fullName\": \"Nourhan Adel\",\n    \"email\": \"nourhan.citizen@cleanops.io\",\n    \"phone\": \"+201000000002\",\n    \"authProvider\": \"GOOGLE\",\n    \"role\": \"CITIZEN\",\n    \"accountStatus\": \"ACTIVE\",\n    \"companyId\": null,\n    \"teamId\": null,\n    \"approvedAt\": null\n  }\n}"
+            }
           ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const d = pm.response.json();",
+                  "  if (d.accessToken) pm.collectionVariables.set('accessToken', d.accessToken);",
+                  "  if (d.user && d.user.id) pm.collectionVariables.set('userId', d.user.id);",
+                  "  if (d.application && d.application.id) pm.collectionVariables.set('applicationId', d.application.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register Citizen",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register/citizen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register",
+                "citizen"
+              ]
+            },
+            "description": "Self-registration -> immediately creates ACTIVE CITIZEN + returns JWT.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Nourhan Adel\",\n  \"email\": \"nourhan.new@cleanops.test\",\n  \"password\": \"Password123!\",\n  \"phone\": \"+201000000099\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/register/citizen",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "register",
+                    "citizen"
+                  ]
+                },
+                "description": "Self-registration -> immediately creates ACTIVE CITIZEN + returns JWT.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Nourhan Adel\",\n  \"email\": \"nourhan.new@cleanops.test\",\n  \"password\": \"Password123!\",\n  \"phone\": \"+201000000099\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"accessToken\": \"<jwt>\",\n  \"tokenType\": \"Bearer\",\n  \"expiresInSeconds\": 3600,\n  \"user\": {\n    \"id\": \"20000000-0000-0000-0000-000000000002\",\n    \"fullName\": \"Nourhan Adel\",\n    \"email\": \"nourhan.citizen@cleanops.io\",\n    \"phone\": \"+201000000002\",\n    \"authProvider\": \"LOCAL\",\n    \"role\": \"CITIZEN\",\n    \"accountStatus\": \"ACTIVE\",\n    \"companyId\": null,\n    \"teamId\": null,\n    \"approvedAt\": null\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const d = pm.response.json();",
+                  "  if (d.accessToken) pm.collectionVariables.set('accessToken', d.accessToken);",
+                  "  if (d.user && d.user.id) pm.collectionVariables.set('userId', d.user.id);",
+                  "  if (d.application && d.application.id) pm.collectionVariables.set('applicationId', d.application.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validate Invite Code",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/invite-code/validate?code={{inviteCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "invite-code",
+                "validate"
+              ],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "{{inviteCode}}"
+                }
+              ]
+            },
+            "description": "Rate-limited check returning Company name and remaining Ops/Member slots.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "200 Valid",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/invite-code/validate?code={{inviteCode}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "invite-code",
+                    "validate"
+                  ],
+                  "query": [
+                    {
+                      "key": "code",
+                      "value": "{{inviteCode}}"
+                    }
+                  ]
+                },
+                "description": "Rate-limited check returning Company name and remaining Ops/Member slots.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"valid\": true,\n  \"companyId\": \"40000000-0000-0000-0000-000000000001\",\n  \"companyName\": \"GreenCairo Waste Services\",\n  \"remainingOpsManagers\": 3,\n  \"remainingTeamMembers\": 20\n}"
+            }
+          ]
+        },
+        {
+          "name": "Register Staff (Via Invite Code)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register/staff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register",
+                "staff"
+              ]
+            },
+            "description": "targetRole: OPERATIONS_MANAGER | TEAM_MEMBER. Registers as PENDING_APPROVAL.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inviteCode\": \"{{inviteCode}}\",\n  \"targetRole\": \"TEAM_MEMBER\",\n  \"fullName\": \"Karim Cleaner\",\n  \"email\": \"karim.staff@cleanops.test\",\n  \"password\": \"Password123!\",\n  \"phone\": \"+201000000088\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Pending Approval",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/register/staff",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "register",
+                    "staff"
+                  ]
+                },
+                "description": "targetRole: OPERATIONS_MANAGER | TEAM_MEMBER. Registers as PENDING_APPROVAL.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inviteCode\": \"{{inviteCode}}\",\n  \"targetRole\": \"TEAM_MEMBER\",\n  \"fullName\": \"Karim Cleaner\",\n  \"email\": \"karim.staff@cleanops.test\",\n  \"password\": \"Password123!\",\n  \"phone\": \"+201000000088\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"accessToken\": \"<jwt>\",\n  \"tokenType\": \"Bearer\",\n  \"expiresInSeconds\": 3600,\n  \"user\": {\n    \"id\": \"20000000-0000-0000-0000-000000000002\",\n    \"fullName\": \"Nourhan Adel\",\n    \"email\": \"nourhan.citizen@cleanops.io\",\n    \"phone\": \"+201000000002\",\n    \"authProvider\": \"LOCAL\",\n    \"role\": \"TEAM_MEMBER\",\n    \"accountStatus\": \"PENDING_APPROVAL\",\n    \"companyId\": \"40000000-0000-0000-0000-000000000001\",\n    \"teamId\": null,\n    \"approvedAt\": null\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const d = pm.response.json();",
+                  "  if (d.accessToken) pm.collectionVariables.set('accessToken', d.accessToken);",
+                  "  if (d.user && d.user.id) pm.collectionVariables.set('userId', d.user.id);",
+                  "  if (d.application && d.application.id) pm.collectionVariables.set('applicationId', d.application.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register Company Application (AC-03)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register/company-application",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register",
+                "company-application"
+              ]
+            },
+            "description": "Creates PENDING_APPROVAL COMPANY_MANAGER + PENDING CompanyApplication + restricted JWT.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Salma Hany\",\n  \"email\": \"salma.new@ecodelta.test\",\n  \"password\": \"Password123!\",\n  \"phone\": \"+201000000077\",\n  \"companyName\": \"EcoDelta Urban Care\",\n  \"regionName\": \"Giza Governorate\",\n  \"headquartersAddress\": \"44 Haram St, Giza\",\n  \"description\": \"Giza municipal street waste cleanup operations.\",\n  \"registrationNo\": \"CR-2026-99104\",\n  \"contactEmail\": \"hello@ecodelta.test\",\n  \"contactPhone\": \"+20233800002\",\n  \"maxOpsManagers\": 3,\n  \"maxTeamMembers\": 15\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Application Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/register/company-application",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "register",
+                    "company-application"
+                  ]
+                },
+                "description": "Creates PENDING_APPROVAL COMPANY_MANAGER + PENDING CompanyApplication + restricted JWT.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Salma Hany\",\n  \"email\": \"salma.new@ecodelta.test\",\n  \"password\": \"Password123!\",\n  \"phone\": \"+201000000077\",\n  \"companyName\": \"EcoDelta Urban Care\",\n  \"regionName\": \"Giza Governorate\",\n  \"headquartersAddress\": \"44 Haram St, Giza\",\n  \"description\": \"Giza municipal street waste cleanup operations.\",\n  \"registrationNo\": \"CR-2026-99104\",\n  \"contactEmail\": \"hello@ecodelta.test\",\n  \"contactPhone\": \"+20233800002\",\n  \"maxOpsManagers\": 3,\n  \"maxTeamMembers\": 15\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"accessToken\": \"<jwt>\",\n  \"tokenType\": \"Bearer\",\n  \"expiresInSeconds\": 3600,\n  \"user\": {\n    \"id\": \"20000000-0000-0000-0000-000000000002\",\n    \"fullName\": \"Nourhan Adel\",\n    \"email\": \"nourhan.citizen@cleanops.io\",\n    \"phone\": \"+201000000002\",\n    \"authProvider\": \"LOCAL\",\n    \"role\": \"COMPANY_MANAGER\",\n    \"accountStatus\": \"PENDING_APPROVAL\",\n    \"companyId\": null,\n    \"teamId\": null,\n    \"approvedAt\": null\n  },\n  \"application\": {\n    \"id\": \"30000000-0000-0000-0000-000000000002\",\n    \"status\": \"PENDING\",\n    \"companyName\": \"EcoDelta Urban Care\",\n    \"submittedAt\": \"2026-12-16T20:00:00Z\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const d = pm.response.json();",
+                  "  if (d.accessToken) pm.collectionVariables.set('accessToken', d.accessToken);",
+                  "  if (d.user && d.user.id) pm.collectionVariables.set('userId', d.user.id);",
+                  "  if (d.application && d.application.id) pm.collectionVariables.set('applicationId', d.application.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get My Company Application (AC-04)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/applications/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "applications",
+                "me"
+              ]
+            },
+            "description": "Accessible to PENDING_APPROVAL Company Manager."
+          },
+          "response": [
+            {
+              "name": "200 Application Details",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/applications/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "applications",
+                    "me"
+                  ]
+                },
+                "description": "Accessible to PENDING_APPROVAL Company Manager."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"30000000-0000-0000-0000-000000000002\",\n  \"status\": \"PENDING\",\n  \"companyName\": \"EcoDelta Urban Care\",\n  \"regionName\": \"Giza Governorate\",\n  \"submittedAt\": \"2026-12-16T20:00:00Z\",\n  \"reviewedAt\": null,\n  \"rejectionReason\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Withdraw Pending Application (AC-04)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/applications/me/withdraw",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "applications",
+                "me",
+                "withdraw"
+              ]
+            },
+            "description": "Moves PENDING application -> WITHDRAWN and applicant -> REJECTED.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Withdrawn",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/applications/me/withdraw",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "applications",
+                    "me",
+                    "withdraw"
+                  ]
+                },
+                "description": "Moves PENDING application -> WITHDRAWN and applicant -> REJECTED.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"30000000-0000-0000-0000-000000000002\",\n  \"status\": \"WITHDRAWN\",\n  \"companyName\": \"EcoDelta Urban Care\",\n  \"regionName\": \"Giza Governorate\",\n  \"submittedAt\": \"2026-12-16T20:00:00Z\",\n  \"reviewedAt\": null,\n  \"rejectionReason\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Users & Profile [LIVE - BE-1A/C]",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/users/me",
               "host": [
@@ -364,8 +960,2876 @@
                 "users",
                 "me"
               ]
+            },
+            "description": "Returns current UserProfile (validates active JWT + live accountStatus)."
+          },
+          "response": [
+            {
+              "name": "200 Profile",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "me"
+                  ]
+                },
+                "description": "Returns current UserProfile (validates active JWT + live accountStatus)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"20000000-0000-0000-0000-000000000002\",\n  \"fullName\": \"Nourhan Adel\",\n  \"email\": \"nourhan.citizen@cleanops.io\",\n  \"phone\": \"+201000000002\",\n  \"authProvider\": \"LOCAL\",\n  \"role\": \"CITIZEN\",\n  \"accountStatus\": \"ACTIVE\",\n  \"companyId\": null,\n  \"teamId\": null,\n  \"approvedAt\": null\n}"
             }
-          }
+          ]
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": "Updates fullName (min 2) and/or phone (max 30).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Nourhan Adel Updated\",\n  \"phone\": \"+201011112222\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Updated",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "me"
+                  ]
+                },
+                "description": "Updates fullName (min 2) and/or phone (max 30).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Nourhan Adel Updated\",\n  \"phone\": \"+201011112222\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"20000000-0000-0000-0000-000000000002\",\n  \"fullName\": \"Nourhan Adel Updated\",\n  \"email\": \"nourhan.citizen@cleanops.io\",\n  \"phone\": \"+201011112222\",\n  \"authProvider\": \"LOCAL\",\n  \"role\": \"CITIZEN\",\n  \"accountStatus\": \"ACTIVE\",\n  \"companyId\": null,\n  \"teamId\": null,\n  \"approvedAt\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete My Account (Citizen Soft-Delete + PII Scrub)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": "CITIZEN only -> scrubs PII, sets accountStatus=DELETED, returns 204 No Content."
+          },
+          "response": [
+            {
+              "name": "204 Anonymized",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "me"
+                  ]
+                },
+                "description": "CITIZEN only -> scrubs PII, sets accountStatus=DELETED, returns 204 No Content."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Tickets [LIVE - BE-2C]",
+      "item": [
+        {
+          "name": "Create Ticket \u2014 REPORT_ISSUE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets"
+              ]
+            },
+            "description": "reportId REQUIRED for REPORT_ISSUE (must be report's citizen or active assigned team member).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticketType\": \"REPORT_ISSUE\",\n  \"reportId\": \"{{reportId}}\",\n  \"subject\": \"Waste still piled behind bin\",\n  \"description\": \"Crew cleared front sidewalk but missed side alley bags.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets"
+                  ]
+                },
+                "description": "reportId REQUIRED for REPORT_ISSUE (must be report's citizen or active assigned team member).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketType\": \"REPORT_ISSUE\",\n  \"reportId\": \"{{reportId}}\",\n  \"subject\": \"Waste still piled behind bin\",\n  \"description\": \"Crew cleared front sidewalk but missed side alley bags.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"{{ticketId}}\",\n  \"createdBy\": \"{{userId}}\",\n  \"reportId\": \"{{reportId}}\",\n  \"ticketType\": \"REPORT_ISSUE\",\n  \"subject\": \"Waste still piled behind bin\",\n  \"description\": \"Crew did not clear the side alley bags\",\n  \"status\": \"OPEN\",\n  \"createdAt\": \"2026-12-16T20:00:00Z\",\n  \"resolvedAt\": null,\n  \"reviewedBy\": null,\n  \"resolutionNote\": null\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('ticketId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Ticket \u2014 GENERAL_APP_FEEDBACK",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets"
+              ]
+            },
+            "description": "reportId MUST be null for GENERAL_APP_FEEDBACK (routes to Platform Admin).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticketType\": \"GENERAL_APP_FEEDBACK\",\n  \"reportId\": null,\n  \"subject\": \"GPS pin jumps on slow network\",\n  \"description\": \"Map pin resets slightly while uploading image on 3G.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets"
+                  ]
+                },
+                "description": "reportId MUST be null for GENERAL_APP_FEEDBACK (routes to Platform Admin).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketType\": \"GENERAL_APP_FEEDBACK\",\n  \"reportId\": null,\n  \"subject\": \"GPS pin jumps on slow network\",\n  \"description\": \"Map pin resets slightly while uploading image on 3G.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"{{ticketId}}\",\n  \"createdBy\": \"{{userId}}\",\n  \"reportId\": null,\n  \"ticketType\": \"GENERAL_APP_FEEDBACK\",\n  \"subject\": \"Waste still piled behind bin\",\n  \"description\": \"Crew did not clear the side alley bags\",\n  \"status\": \"OPEN\",\n  \"createdAt\": \"2026-12-16T20:00:00Z\",\n  \"resolvedAt\": null,\n  \"reviewedBy\": null,\n  \"resolutionNote\": null\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('ticketId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List My / Scoped Tickets",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "OPEN",
+                  "disabled": true
+                },
+                {
+                  "key": "ticketType",
+                  "value": "REPORT_ISSUE",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Role-scoped: Citizen/Crew see own; Ops sees Area REPORT_ISSUE; CM sees Escalated/Resolved/Closed; Admin sees GENERAL_APP_FEEDBACK."
+          },
+          "response": [
+            {
+              "name": "200 List",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "OPEN",
+                      "disabled": true
+                    },
+                    {
+                      "key": "ticketType",
+                      "value": "REPORT_ISSUE",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Role-scoped: Citizen/Crew see own; Ops sees Area REPORT_ISSUE; CM sees Escalated/Resolved/Closed; Admin sees GENERAL_APP_FEEDBACK."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"{{ticketId}}\",\n    \"createdBy\": \"{{userId}}\",\n    \"reportId\": \"{{reportId}}\",\n    \"ticketType\": \"REPORT_ISSUE\",\n    \"subject\": \"Waste still piled behind bin\",\n    \"description\": \"Crew did not clear the side alley bags\",\n    \"status\": \"OPEN\",\n    \"createdAt\": \"2026-12-16T20:00:00Z\",\n    \"resolvedAt\": null,\n    \"reviewedBy\": null,\n    \"resolutionNote\": null\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Edit Open Ticket",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                "{{ticketId}}"
+              ]
+            },
+            "description": "Creator only, strictly while status == OPEN (409 STATE_CONFLICT otherwise).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Updated: Waste still piled behind bin\",\n  \"description\": \"Updated details with gate landmark next to school.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Updated",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "{{ticketId}}"
+                  ]
+                },
+                "description": "Creator only, strictly while status == OPEN (409 STATE_CONFLICT otherwise).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"subject\": \"Updated: Waste still piled behind bin\",\n  \"description\": \"Updated details with gate landmark next to school.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"{{ticketId}}\",\n  \"createdBy\": \"{{userId}}\",\n  \"reportId\": \"{{reportId}}\",\n  \"ticketType\": \"REPORT_ISSUE\",\n  \"subject\": \"Waste still piled behind bin\",\n  \"description\": \"Crew did not clear the side alley bags\",\n  \"status\": \"OPEN\",\n  \"createdAt\": \"2026-12-16T20:00:00Z\",\n  \"resolvedAt\": null,\n  \"reviewedBy\": null,\n  \"resolutionNote\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cancel Open Ticket",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                "{{ticketId}}"
+              ]
+            },
+            "description": "Creator only while OPEN -> sets status = CANCELLED."
+          },
+          "response": [
+            {
+              "name": "200 Cancelled",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "{{ticketId}}"
+                  ]
+                },
+                "description": "Creator only while OPEN -> sets status = CANCELLED."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"{{ticketId}}\",\n  \"createdBy\": \"{{userId}}\",\n  \"reportId\": \"{{reportId}}\",\n  \"ticketType\": \"REPORT_ISSUE\",\n  \"subject\": \"Waste still piled behind bin\",\n  \"description\": \"Crew did not clear the side alley bags\",\n  \"status\": \"CANCELLED\",\n  \"createdAt\": \"2026-12-16T20:00:00Z\",\n  \"resolvedAt\": null,\n  \"reviewedBy\": null,\n  \"resolutionNote\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Confirm / Reject Ticket Resolution",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                "{{ticketId}}",
+                "confirm"
+              ]
+            },
+            "description": "Creator only while RESOLVED. confirmed=true -> CLOSED; confirmed=false -> IN_REVIEW (clears resolvedAt).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirmed\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Confirmed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/confirm",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "tickets",
+                    "{{ticketId}}",
+                    "confirm"
+                  ]
+                },
+                "description": "Creator only while RESOLVED. confirmed=true -> CLOSED; confirmed=false -> IN_REVIEW (clears resolvedAt).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"confirmed\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"{{ticketId}}\",\n  \"createdBy\": \"{{userId}}\",\n  \"reportId\": \"{{reportId}}\",\n  \"ticketType\": \"REPORT_ISSUE\",\n  \"subject\": \"Waste still piled behind bin\",\n  \"description\": \"Crew did not clear the side alley bags\",\n  \"status\": \"CLOSED\",\n  \"createdAt\": \"2026-12-16T20:00:00Z\",\n  \"resolvedAt\": null,\n  \"reviewedBy\": null,\n  \"resolutionNote\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Admin Applications [LIVE - BE-2C]",
+      "item": [
+        {
+          "name": "List Company Applications (Platform Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "applications"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Requires PLATFORM_ADMIN role."
+          },
+          "response": [
+            {
+              "name": "200 List",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/applications",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "applications"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "PENDING",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Requires PLATFORM_ADMIN role."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"30000000-0000-0000-0000-000000000002\",\n    \"applicant\": {\n      \"id\": \"20000000-0000-0000-0000-000000000006\",\n      \"fullName\": \"Salma Hany\",\n      \"email\": \"salma@ecodelta.com\"\n    },\n    \"companyName\": \"EcoDelta Urban Care\",\n    \"regionName\": \"Giza Governorate\",\n    \"headquartersAddress\": \"44 Haram St, Giza\",\n    \"description\": \"Pending registration for Giza municipal waste cleanup zones.\",\n    \"registrationNo\": \"CR-2026-99104\",\n    \"contactEmail\": \"hello@ecodelta.com\",\n    \"contactPhone\": \"+20233800002\",\n    \"maxOpsManagers\": 3,\n    \"maxTeamMembers\": 15,\n    \"status\": \"PENDING\",\n    \"rejectionReason\": null,\n    \"submittedAt\": \"2026-12-08T11:30:00Z\",\n    \"reviewedAt\": null\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Approve Company Application (Platform Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/applications/{{applicationId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "applications",
+                "{{applicationId}}",
+                "approve"
+              ]
+            },
+            "description": "Locks PENDING application -> creates active Company + inviteCode -> activates Company Manager.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Approved",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/applications/{{applicationId}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "applications",
+                    "{{applicationId}}",
+                    "approve"
+                  ]
+                },
+                "description": "Locks PENDING application -> creates active Company + inviteCode -> activates Company Manager.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"application\": {\n    \"id\": \"{{applicationId}}\",\n    \"status\": \"APPROVED\"\n  },\n  \"company\": {\n    \"id\": \"{{companyId}}\",\n    \"name\": \"EcoDelta Urban Care\",\n    \"inviteCode\": \"AB12CD34EF\",\n    \"active\": true,\n    \"maxOpsManagers\": 3,\n    \"maxTeamMembers\": 15\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject Company Application (Platform Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/applications/{{applicationId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "applications",
+                "{{applicationId}}",
+                "reject"
+              ]
+            },
+            "description": "Requires non-blank rejectionReason (400 if blank).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rejectionReason\": \"Missing valid commercial registration document.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Rejected",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/applications/{{applicationId}}/reject",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "applications",
+                    "{{applicationId}}",
+                    "reject"
+                  ]
+                },
+                "description": "Requires non-blank rejectionReason (400 if blank).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rejectionReason\": \"Missing valid commercial registration document.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"{{applicationId}}\",\n  \"status\": \"REJECTED\",\n  \"rejectionReason\": \"Missing valid commercial registration document.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Storage & Categories [Sprint 2 BE-2A Spec]",
+      "item": [
+        {
+          "name": "Request Signed Upload Grant (Supabase Storage)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/storage/upload-grant",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "storage",
+                "upload-grant"
+              ]
+            },
+            "description": "purpose: REPORT_BEFORE (CITIZEN) | ASSIGNMENT_AFTER (TEAM_MEMBER + assignmentId). Backend signs upload URL on Supabase cleanops-media using apikey: sb_secret_...",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"purpose\": \"REPORT_BEFORE\",\n  \"contentType\": \"image/jpeg\",\n  \"assignmentId\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Grant Issued",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/storage/upload-grant",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "storage",
+                    "upload-grant"
+                  ]
+                },
+                "description": "purpose: REPORT_BEFORE (CITIZEN) | ASSIGNMENT_AFTER (TEAM_MEMBER + assignmentId). Backend signs upload URL on Supabase cleanops-media using apikey: sb_secret_...",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"purpose\": \"REPORT_BEFORE\",\n  \"contentType\": \"image/jpeg\",\n  \"assignmentId\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"signedUploadUrl\": \"https://lvpbcafecripjzhbmgri.supabase.co/storage/v1/object/upload/sign/cleanops-media/cleanops/reports/u1/img.jpg?token=...\",\n  \"publicPhotoUrl\": \"https://lvpbcafecripjzhbmgri.supabase.co/storage/v1/object/public/cleanops-media/cleanops/reports/u1/img.jpg\",\n  \"objectPath\": \"cleanops/reports/u1/img.jpg\",\n  \"expiresInSeconds\": 900\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Active Waste Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ]
+            },
+            "description": "Returns active YOLOv8 classes (Plastic, Paper/Cardboard, Glass, Metal, Organic/Trash)."
+          },
+          "response": [
+            {
+              "name": "200 Categories",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/categories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "categories"
+                  ]
+                },
+                "description": "Returns active YOLOv8 classes (Plastic, Paper/Cardboard, Glass, Metal, Organic/Trash)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"10000000-0000-0000-0000-000000000001\",\n    \"name\": \"Plastic\",\n    \"description\": \"Plastic waste\",\n    \"active\": true\n  },\n  {\n    \"id\": \"10000000-0000-0000-0000-000000000002\",\n    \"name\": \"Paper/Cardboard\",\n    \"description\": \"Paper & cardboard\",\n    \"active\": true\n  },\n  {\n    \"id\": \"10000000-0000-0000-0000-000000000003\",\n    \"name\": \"Glass\",\n    \"description\": \"Glass bottles & jars\",\n    \"active\": true\n  },\n  {\n    \"id\": \"10000000-0000-0000-0000-000000000004\",\n    \"name\": \"Metal\",\n    \"description\": \"Aluminum & scrap metal\",\n    \"active\": true\n  },\n  {\n    \"id\": \"10000000-0000-0000-0000-000000000005\",\n    \"name\": \"Organic/Trash\",\n    \"description\": \"Organic & general debris\",\n    \"active\": true\n  }\n]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Waste Reports [Sprint 2 BE-2A / BE-2B Spec]",
+      "item": [
+        {
+          "name": "Submit Waste Report (Geo-Route + Sync AI)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports"
+              ]
+            },
+            "description": "CITIZEN only. 422 AREA_NOT_SERVED if out of active radius -> Tx1 SUBMITTED -> sync AI /detect-url -> Tx2 ANALYZED or PENDING_AI.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 30.091,\n  \"longitude\": 31.322,\n  \"addressText\": \"18 El-Thawra St, Heliopolis\",\n  \"photoUrl\": \"https://lvpbcafecripjzhbmgri.supabase.co/storage/v1/object/public/cleanops-media/OIP.FUwBE5cJczQBphCHRYn6mAHaFj\",\n  \"description\": \"Overflowing plastic bottles and cans beside school gate\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Analyzed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reports",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reports"
+                  ]
+                },
+                "description": "CITIZEN only. 422 AREA_NOT_SERVED if out of active radius -> Tx1 SUBMITTED -> sync AI /detect-url -> Tx2 ANALYZED or PENDING_AI.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"latitude\": 30.091,\n  \"longitude\": 31.322,\n  \"addressText\": \"18 El-Thawra St, Heliopolis\",\n  \"photoUrl\": \"https://lvpbcafecripjzhbmgri.supabase.co/storage/v1/object/public/cleanops-media/OIP.FUwBE5cJczQBphCHRYn6mAHaFj\",\n  \"description\": \"Overflowing plastic bottles and cans beside school gate\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"90000000-0000-0000-0000-000000000001\",\n  \"status\": \"ANALYZED\",\n  \"categoryName\": \"Plastic\",\n  \"severityScore\": 5.8,\n  \"severityLevel\": \"HIGH\",\n  \"priority\": \"HIGH\",\n  \"beforePhotoUrl\": \"https://lvpbcafecripjzhbmgri.supabase.co/storage/v1/object/public/cleanops-media/sample.jpg\",\n  \"description\": \"Overflowing plastic pile beside school gate\",\n  \"location\": {\n    \"areaId\": \"60000000-0000-0000-0000-000000000001\",\n    \"areaName\": \"Heliopolis District\",\n    \"latitude\": 30.091,\n    \"longitude\": 31.322,\n    \"addressText\": \"18 El-Thawra St, Heliopolis\"\n  },\n  \"proofs\": [],\n  \"createdAt\": \"2026-12-16T18:00:00Z\",\n  \"resolvedAt\": null\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('reportId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Reports (Role-Scoped)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "ANALYZED",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Citizen: own reports; Ops: area reports; CM: company reports; Crew: team assigned reports."
+          },
+          "response": [
+            {
+              "name": "200 List",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reports",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reports"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "ANALYZED",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Citizen: own reports; Ops: area reports; CM: company reports; Crew: team assigned reports."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"90000000-0000-0000-0000-000000000001\",\n    \"status\": \"ANALYZED\",\n    \"categoryName\": \"Plastic\",\n    \"severityScore\": 5.8,\n    \"severityLevel\": \"HIGH\",\n    \"priority\": \"HIGH\",\n    \"beforePhotoUrl\": \"https://lvpbcafecripjzhbmgri.supabase.co/storage/v1/object/public/cleanops-media/sample.jpg\",\n    \"description\": \"Overflowing plastic pile beside school gate\",\n    \"location\": {\n      \"areaId\": \"60000000-0000-0000-0000-000000000001\",\n      \"areaName\": \"Heliopolis District\",\n      \"latitude\": 30.091,\n      \"longitude\": 31.322,\n      \"addressText\": \"18 El-Thawra St, Heliopolis\"\n    },\n    \"proofs\": [],\n    \"createdAt\": \"2026-12-16T18:00:00Z\",\n    \"resolvedAt\": null\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Report Details (BOLA + Cleaner PII Masked for Citizen)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/{{reportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "{{reportId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "200 Report Detail",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reports/{{reportId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reports",
+                    "{{reportId}}"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"90000000-0000-0000-0000-000000000001\",\n  \"status\": \"ANALYZED\",\n  \"categoryName\": \"Plastic\",\n  \"severityScore\": 5.8,\n  \"severityLevel\": \"HIGH\",\n  \"priority\": \"HIGH\",\n  \"beforePhotoUrl\": \"https://lvpbcafecripjzhbmgri.supabase.co/storage/v1/object/public/cleanops-media/sample.jpg\",\n  \"description\": \"Overflowing plastic pile beside school gate\",\n  \"location\": {\n    \"areaId\": \"60000000-0000-0000-0000-000000000001\",\n    \"areaName\": \"Heliopolis District\",\n    \"latitude\": 30.091,\n    \"longitude\": 31.322,\n    \"addressText\": \"18 El-Thawra St, Heliopolis\"\n  },\n  \"proofs\": [],\n  \"createdAt\": \"2026-12-16T18:00:00Z\",\n  \"resolvedAt\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Pre-Assign Report",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/{{reportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "{{reportId}}"
+              ]
+            },
+            "description": "Citizen owner only while status IN (SUBMITTED, ANALYZED, PENDING_AI); 409 STATE_CONFLICT once ASSIGNED.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 30.0915,\n  \"longitude\": 31.3225,\n  \"addressText\": \"20 El-Thawra St, Heliopolis\",\n  \"photoUrl\": \"https://lvpbcafecripjzhbmgri.supabase.co/storage/v1/object/public/cleanops-media/OIP.FUwBE5cJczQBphCHRYn6mAHaFj\",\n  \"description\": \"Updated landmark details.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Updated",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reports/{{reportId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reports",
+                    "{{reportId}}"
+                  ]
+                },
+                "description": "Citizen owner only while status IN (SUBMITTED, ANALYZED, PENDING_AI); 409 STATE_CONFLICT once ASSIGNED.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"latitude\": 30.0915,\n  \"longitude\": 31.3225,\n  \"addressText\": \"20 El-Thawra St, Heliopolis\",\n  \"photoUrl\": \"https://lvpbcafecripjzhbmgri.supabase.co/storage/v1/object/public/cleanops-media/OIP.FUwBE5cJczQBphCHRYn6mAHaFj\",\n  \"description\": \"Updated landmark details.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"90000000-0000-0000-0000-000000000001\",\n  \"status\": \"ANALYZED\",\n  \"categoryName\": \"Plastic\",\n  \"severityScore\": 5.8,\n  \"severityLevel\": \"HIGH\",\n  \"priority\": \"HIGH\",\n  \"beforePhotoUrl\": \"https://lvpbcafecripjzhbmgri.supabase.co/storage/v1/object/public/cleanops-media/sample.jpg\",\n  \"description\": \"Overflowing plastic pile beside school gate\",\n  \"location\": {\n    \"areaId\": \"60000000-0000-0000-0000-000000000001\",\n    \"areaName\": \"Heliopolis District\",\n    \"latitude\": 30.091,\n    \"longitude\": 31.322,\n    \"addressText\": \"18 El-Thawra St, Heliopolis\"\n  },\n  \"proofs\": [],\n  \"createdAt\": \"2026-12-16T18:00:00Z\",\n  \"resolvedAt\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cancel Pre-Assign Report",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/{{reportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "{{reportId}}"
+              ]
+            },
+            "description": "Citizen owner only before ASSIGNED -> sets CANCELLED (409 STATE_CONFLICT once assigned)."
+          },
+          "response": [
+            {
+              "name": "200 Cancelled",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reports/{{reportId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reports",
+                    "{{reportId}}"
+                  ]
+                },
+                "description": "Citizen owner only before ASSIGNED -> sets CANCELLED (409 STATE_CONFLICT once assigned)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"90000000-0000-0000-0000-000000000001\",\n  \"status\": \"CANCELLED\",\n  \"categoryName\": \"Plastic\",\n  \"severityScore\": 5.8,\n  \"severityLevel\": \"HIGH\",\n  \"priority\": \"HIGH\",\n  \"beforePhotoUrl\": \"https://lvpbcafecripjzhbmgri.supabase.co/storage/v1/object/public/cleanops-media/sample.jpg\",\n  \"description\": \"Overflowing plastic pile beside school gate\",\n  \"location\": {\n    \"areaId\": \"60000000-0000-0000-0000-000000000001\",\n    \"areaName\": \"Heliopolis District\",\n    \"latitude\": 30.091,\n    \"longitude\": 31.322,\n    \"addressText\": \"18 El-Thawra St, Heliopolis\"\n  },\n  \"proofs\": [],\n  \"createdAt\": \"2026-12-16T18:00:00Z\",\n  \"resolvedAt\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reopen Resolved Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/{{reportId}}/reopen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "{{reportId}}",
+                "reopen"
+              ]
+            },
+            "description": "Citizen owner only while RESOLVED -> REOPENED.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Reopened",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reports/{{reportId}}/reopen",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reports",
+                    "{{reportId}}",
+                    "reopen"
+                  ]
+                },
+                "description": "Citizen owner only while RESOLVED -> REOPENED.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"90000000-0000-0000-0000-000000000001\",\n  \"status\": \"REOPENED\",\n  \"categoryName\": \"Plastic\",\n  \"severityScore\": 5.8,\n  \"severityLevel\": \"HIGH\",\n  \"priority\": \"HIGH\",\n  \"beforePhotoUrl\": \"https://lvpbcafecripjzhbmgri.supabase.co/storage/v1/object/public/cleanops-media/sample.jpg\",\n  \"description\": \"Overflowing plastic pile beside school gate\",\n  \"location\": {\n    \"areaId\": \"60000000-0000-0000-0000-000000000001\",\n    \"areaName\": \"Heliopolis District\",\n    \"latitude\": 30.091,\n    \"longitude\": 31.322,\n    \"addressText\": \"18 El-Thawra St, Heliopolis\"\n  },\n  \"proofs\": [],\n  \"createdAt\": \"2026-12-16T18:00:00Z\",\n  \"resolvedAt\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Retry AI Classification (Ops Manager)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/{{reportId}}/retry-ai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "{{reportId}}",
+                "retry-ai"
+              ]
+            },
+            "description": "Ops Manager scoped to Area; re-runs YOLOv8 on PENDING_AI report.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Analyzed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reports/{{reportId}}/retry-ai",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reports",
+                    "{{reportId}}",
+                    "retry-ai"
+                  ]
+                },
+                "description": "Ops Manager scoped to Area; re-runs YOLOv8 on PENDING_AI report.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"90000000-0000-0000-0000-000000000001\",\n  \"status\": \"ANALYZED\",\n  \"categoryName\": \"Plastic\",\n  \"severityScore\": 5.8,\n  \"severityLevel\": \"HIGH\",\n  \"priority\": \"HIGH\",\n  \"beforePhotoUrl\": \"https://lvpbcafecripjzhbmgri.supabase.co/storage/v1/object/public/cleanops-media/sample.jpg\",\n  \"description\": \"Overflowing plastic pile beside school gate\",\n  \"location\": {\n    \"areaId\": \"60000000-0000-0000-0000-000000000001\",\n    \"areaName\": \"Heliopolis District\",\n    \"latitude\": 30.091,\n    \"longitude\": 31.322,\n    \"addressText\": \"18 El-Thawra St, Heliopolis\"\n  },\n  \"proofs\": [],\n  \"createdAt\": \"2026-12-16T18:00:00Z\",\n  \"resolvedAt\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Stats & KPIs [Sprint 2 BE-2B + Sprint 3 Spec]",
+      "item": [
+        {
+          "name": "Citizen Area Stats (GET /stats/area)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stats/area",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stats",
+                "area"
+              ],
+              "query": [
+                {
+                  "key": "areaId",
+                  "value": "{{areaId}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Exact q1_5_area_stats_payload schema from docs/analytics/kpi_queries.sql (no PII)."
+          },
+          "response": [
+            {
+              "name": "200 Area KPIs",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/stats/area",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "stats",
+                    "area"
+                  ],
+                  "query": [
+                    {
+                      "key": "areaId",
+                      "value": "{{areaId}}",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Exact q1_5_area_stats_payload schema from docs/analytics/kpi_queries.sql (no PII)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"areaId\": \"60000000-0000-0000-0000-000000000001\",\n  \"areaName\": \"Heliopolis District\",\n  \"totalReports\": 2,\n  \"resolvedReports\": 1,\n  \"activeReports\": 1,\n  \"resolutionRatePct\": 50.0,\n  \"avgCleanupHours\": 4.25,\n  \"topCategories\": [\n    {\n      \"categoryName\": \"Plastic\",\n      \"reportCount\": 1,\n      \"sharePct\": 50.0\n    },\n    {\n      \"categoryName\": \"UNCLASSIFIED\",\n      \"reportCount\": 1,\n      \"sharePct\": 50.0\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Operations Manager KPIs [Sprint 3]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stats/operations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stats",
+                "operations"
+              ]
+            },
+            "description": "Exact q2_9_ops_stats_payload schema from docs/analytics/kpi_queries.sql."
+          },
+          "response": [
+            {
+              "name": "200 Ops KPIs",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/stats/operations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "stats",
+                    "operations"
+                  ]
+                },
+                "description": "Exact q2_9_ops_stats_payload schema from docs/analytics/kpi_queries.sql."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"opsManagerId\": \"20000000-0000-0000-0000-000000000007\",\n  \"scopeAreas\": [\n    {\n      \"areaId\": \"60000000-0000-0000-0000-000000000001\"\n    }\n  ],\n  \"openBacklogCount\": 1,\n  \"pendingAiCount\": 1,\n  \"reopenedCount\": 0,\n  \"reopenRatePct\": 0.0,\n  \"avgDispatchLagHours\": 1.5,\n  \"avgFieldWorkHours\": 2.0,\n  \"proofRejectionRatePct\": 0.0,\n  \"openReportIssueTickets\": 1,\n  \"severityDistribution\": [],\n  \"priorityDistribution\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Company Manager KPIs [Sprint 3]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stats/company",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stats",
+                "company"
+              ]
+            },
+            "description": "Exact q3_7_company_stats_payload schema from docs/analytics/kpi_queries.sql."
+          },
+          "response": [
+            {
+              "name": "200 Company KPIs",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/stats/company",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "stats",
+                    "company"
+                  ]
+                },
+                "description": "Exact q3_7_company_stats_payload schema from docs/analytics/kpi_queries.sql."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"companyId\": \"40000000-0000-0000-0000-000000000001\",\n  \"companyName\": \"GreenCairo Waste Services\",\n  \"regionName\": \"Cairo Governorate\",\n  \"totalReports\": 3,\n  \"resolvedReports\": 1,\n  \"openBacklogCount\": 2,\n  \"resolutionRatePct\": 33.33,\n  \"areas\": [\n    {\n      \"areaName\": \"Heliopolis District\",\n      \"totalReports\": 2,\n      \"resolvedReports\": 1,\n      \"openBacklogCount\": 1,\n      \"resolutionRatePct\": 50.0\n    }\n  ],\n  \"opsManagerUtilizationPct\": 40.0,\n  \"teamMemberUtilizationPct\": 16.0,\n  \"activeTeamsCount\": 2,\n  \"totalTeamsCount\": 2,\n  \"escalatedTicketsCount\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "Platform Admin Stats [Sprint 3]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/stats/platform",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "stats",
+                "platform"
+              ]
+            },
+            "description": "Platform-wide metrics for Admin Web dashboard."
+          },
+          "response": [
+            {
+              "name": "200 Admin Stats",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/stats/platform",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "stats",
+                    "platform"
+                  ]
+                },
+                "description": "Platform-wide metrics for Admin Web dashboard."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"pendingApplicationsCount\": 1,\n  \"activeCompaniesCount\": 1,\n  \"totalReportsCount\": 3,\n  \"openGeneralFeedbackTicketsCount\": 1\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Company, Staff, Teams & Areas [Sprint 3 Spec]",
+      "item": [
+        {
+          "name": "Get My Company Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/companies/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "companies",
+                "me"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Update Company Profile & Capacities",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/companies/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "companies",
+                "me"
+              ]
+            },
+            "description": "Returns 409 CAPACITY_EXCEEDED if new limits < ACTIVE + PENDING_APPROVAL count.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"GreenCairo Waste Services\",\n  \"regionName\": \"Cairo Governorate\",\n  \"headquartersAddress\": \"18 El-Thawra St, Heliopolis, Cairo\",\n  \"description\": \"Urban municipal waste response.\",\n  \"registrationNo\": \"CR-2026-88412\",\n  \"contactEmail\": \"ops@greencairo.com\",\n  \"contactPhone\": \"+20224100001\",\n  \"maxOpsManagers\": 5,\n  \"maxTeamMembers\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Regenerate Company Invite Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/companies/me/invite-code/regenerate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "companies",
+                "me",
+                "invite-code",
+                "regenerate"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Company Staff (or Own Team for Ops)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/companies/me/staff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "companies",
+                "me",
+                "staff"
+              ],
+              "query": [
+                {
+                  "key": "role",
+                  "value": "TEAM_MEMBER",
+                  "disabled": true
+                },
+                {
+                  "key": "accountStatus",
+                  "value": "PENDING_APPROVAL",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Approve / Reject / Assign Staff Member",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/companies/me/staff/{{staffUserId}}/decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "companies",
+                "me",
+                "staff",
+                "{{staffUserId}}",
+                "decision"
+              ]
+            },
+            "description": "decision: APPROVED | REJECTED. teamId required for TEAM_MEMBER, null for OPERATIONS_MANAGER.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVED\",\n  \"teamId\": \"{{teamId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Teams",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/teams",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "teams"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Create Team (Inactive Until Paired & >=1 Cleaner)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/teams",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "teams"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Maadi Charlie Team\",\n  \"opsManagerId\": \"20000000-0000-0000-0000-000000000007\",\n  \"maxMembers\": 8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Team",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/teams/{{teamId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "teams",
+                "{{teamId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Heliopolis Alpha Team\",\n  \"maxMembers\": 12\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Activate Team + Paired Area",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/teams/{{teamId}}/activate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "teams",
+                "{{teamId}}",
+                "activate"
+              ]
+            },
+            "description": "Enforces 1:1 Area + ACTIVE Ops Manager + >=1 ACTIVE TEAM_MEMBER (else 409 STATE_CONFLICT); flips team.active=TRUE & area.active=TRUE.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Areas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/areas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "areas"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Create Area (Paired 1:1 With Team)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/areas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "areas"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"teamId\": \"{{teamId}}\",\n  \"name\": \"Maadi Zone 1\",\n  \"zoneCode\": \"CAI-MAD\",\n  \"centerLatitude\": 29.9602,\n  \"centerLongitude\": 31.2569,\n  \"coverageRadiusKm\": 5.5,\n  \"description\": \"Covers Maadi Degla and Sarayat.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Area",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/areas/{{areaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "areas",
+                "{{areaId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Heliopolis District\",\n  \"zoneCode\": \"CAI-HEL\",\n  \"centerLatitude\": 30.091,\n  \"centerLongitude\": 31.322,\n  \"coverageRadiusKm\": 6.5,\n  \"description\": \"Covers Korba, Almaza, and El-Thawra corridor.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "9. Dispatch, Proofs, Ops/Admin Actions [Sprint 3 Spec]",
+      "item": [
+        {
+          "name": "Dispatch Report to Team (Ops Manager)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assignments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assignments"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reportId\": \"{{reportId}}\",\n  \"teamId\": \"{{teamId}}\",\n  \"instructions\": \"Collect plastic pile by school gate and photograph area cleanly.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Assignments (Role-Scoped)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assignments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assignments"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "ASSIGNED",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Start Cleanup (Team Member)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assignments/{{assignmentId}}/start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assignments",
+                "{{assignmentId}}",
+                "start"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel & Re-Route Assignment (Ops Manager)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assignments/{{assignmentId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assignments",
+                "{{assignmentId}}",
+                "cancel"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Team truck under maintenance; re-route to nearest backup area.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Cleanup Proof AFTER Photo (Team Member)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assignments/{{assignmentId}}/proofs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assignments",
+                "{{assignmentId}}",
+                "proofs"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"photoUrl\": \"https://lvpbcafecripjzhbmgri.supabase.co/storage/v1/object/public/cleanops-media/cleanops/proofs/a1/after.jpg\",\n  \"completionNotes\": \"Cleared all bags and swept curb.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Review Cleanup Proof (Ops Manager)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/proofs/{{proofId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "proofs",
+                "{{proofId}}",
+                "review"
+              ]
+            },
+            "description": "decision: APPROVED (-> COMPLETED + RESOLVED) | REJECTED (reviewNotes required -> rework IN_PROGRESS).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVED\",\n  \"reviewNotes\": \"Area completely clean.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Claim Ticket (Ops / Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/claim",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                "{{ticketId}}",
+                "claim"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Escalate REPORT_ISSUE Ticket to CM (Ops)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/escalate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                "{{ticketId}}",
+                "escalate"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resolve Ticket (Ops / CM / Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                "{{ticketId}}",
+                "resolve"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolutionNote\": \"Dispatched backup crew and verified alley cleanup.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Registered Companies (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/companies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "companies"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Create Waste Category (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "categories"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Electronic\",\n  \"description\": \"E-waste & small batteries\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Waste Category (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "categories",
+                "{{categoryId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plastic\",\n  \"description\": \"Plastic bottles, bags, containers\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         }
       ]
     }

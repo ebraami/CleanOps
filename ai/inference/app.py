@@ -313,36 +313,53 @@ def build_response(result: Any, image_size: tuple[int, int], settings: Settings,
 ModelLoader = Callable[[Path], Any]
 UrlFetcher = Callable[[str, int, float], bytes]
 
-
 def _check_ip_is_public(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> None:
-    """Reject loopback, private, link-local, unspecified, or reserved IP addresses."""
+    """Reject loopback, private, link-local, unspecified, multicast, or reserved IP addresses."""
     if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
         ip = ip.ipv4_mapped
-    if not ip.is_global or ip.is_multicast or ip.is_unspecified:
+    if (
+        not ip.is_global
+        or ip.is_private
+        or ip.is_loopback
+        or ip.is_link_local
+        or ip.is_multicast
+        or ip.is_unspecified
+        or ip.is_reserved
+    ):
         raise ValueError("image_url must point to a public host")
 
 
 def validate_image_url(raw_url: str) -> str:
-    """SSRF guard: http(s) only, no credentials, host must resolve to PUBLIC addresses only."""
-    parsed = urlparse(raw_url.strip())
+    """SSRF guard: http(s) only, block localhost/private/link-local/loopback, no credentials."""
+    cleaned = raw_url.strip()
+    if not cleaned or any(ch.isspace() for ch in cleaned):
+        raise ValueError("image_url must be a valid http or https URL")
+
+    parsed = urlparse(cleaned)
     scheme = parsed.scheme.lower()
     if scheme not in ("http", "https") or not parsed.hostname:
         raise ValueError("image_url must be a valid http or https URL")
-    if parsed.username or parsed.password:
+    if parsed.username is not None or parsed.password is not None:
         raise ValueError("image_url must not contain credentials")
     try:
         port = parsed.port or (443 if scheme == "https" else 80)
     except ValueError as exc:
         raise ValueError("image_url has an invalid port") from exc
+    if port <= 0 or port > 65535:
+        raise ValueError("image_url has an invalid port")
 
-    host = parsed.hostname.strip()
+    host = parsed.hostname.strip().rstrip(".").lower()
+    if not host or host == "localhost" or host.endswith(".localhost") or host.endswith(".local"):
+        raise ValueError("image_url must point to a public host")
+
     if host.isdigit():
         _check_ip_is_public(ipaddress.ip_address(int(host)))
-        return raw_url
+        return cleaned
+
     try:
         literal_ip = ipaddress.ip_address(host.split("%")[0])
         _check_ip_is_public(literal_ip)
-        return raw_url
+        return cleaned
     except ValueError as exc:
         if "public host" in str(exc):
             raise
@@ -350,11 +367,14 @@ def validate_image_url(raw_url: str) -> str:
     try:
         infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
     except socket.gaierror:
-        return raw_url  # unresolvable host fails downstream with 502; keeps offline mocked tests working
+        return cleaned
     for info in infos:
         ip = ipaddress.ip_address(info[4][0].split("%")[0])
         _check_ip_is_public(ip)
-    return raw_url
+    return cleaned
+
+
+ALLOWED_OCTET_TYPES = ("application/octet-stream", "binary/octet-stream")
 
 
 def default_url_fetcher(url: str, max_bytes: int, timeout_s: float = 10.0) -> bytes:
@@ -366,7 +386,7 @@ def default_url_fetcher(url: str, max_bytes: int, timeout_s: float = 10.0) -> by
             if resp.status_code >= 400:
                 raise ImageDecodeError(502, f"Remote image fetch failed with status {resp.status_code}")
             content_type = (resp.headers.get("content-type") or "").split(";")[0].strip().lower()
-            if content_type and not (content_type.startswith("image/") or content_type == "application/octet-stream"):
+            if content_type and not (content_type.startswith("image/") or content_type in ALLOWED_OCTET_TYPES):
                 raise ImageDecodeError(415, f"Unsupported remote content type '{content_type}'")
             buf = bytearray()
             for chunk in resp.iter_bytes(chunk_size=65_536):
@@ -489,7 +509,7 @@ def create_app(
             raise HTTPException(status_code=503, detail="Model is not loaded")
 
         content_type = (file.content_type or "").lower()
-        if not (content_type.startswith("image/") or content_type == "application/octet-stream"):
+        if not (content_type.startswith("image/") or content_type in ALLOWED_OCTET_TYPES):
             raise HTTPException(status_code=415, detail=f"Unsupported content type '{content_type}'; upload an image")
 
         limit = int(settings.max_upload_mb * 1024 * 1024)

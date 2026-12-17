@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon/hat">
+<path id="Vector" d="M2.66667 24C2.66667 24.3536 2.80714 24.6928 3.05719 24.9428C3.30724 25.1929 3.64638 25.3333 4 25.3333H28C28.3536 25.3333 28.6928 25.1929 28.9428 24.9428C29.1929 24.6928 29.3333 24.3536 29.3333 24V21.3333C29.3333 20.9797 29.1929 20.6406 28.9428 20.3905C28.6928 20.1405 28.3536 20 28 20H4C3.64638 20 3.30724 20.1405 3.05719 20.3905C2.80714 20.6406 2.66667 20.9797 2.66667 21.3333V24Z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="#F58220"/>
+<path id="Vector_2" d="M13.3333 13.3333V6.66667C13.3333 6.31304 13.4738 5.97391 13.7239 5.72386C13.9739 5.47381 14.313 5.33333 14.6667 5.33333H17.3333C17.687 5.33333 18.0261 5.47381 18.2761 5.72386C18.5262 5.97391 18.6667 6.31304 18.6667 6.66667V13.3333" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="#F58220"/>
+<path id="Vector_3" d="M5.33333 20V16C5.33333 13.8783 6.17619 11.8434 7.67648 10.3431C9.17677 8.84286 11.2116 8 13.3333 8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="#F58220"/>
+<path id="Vector_4" d="M18.6667 8C20.7884 8 22.8232 8.84286 24.3235 10.3431C25.8238 11.8434 26.6667 13.8783 26.6667 16V20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="#F58220"/>
+</g>
+</svg>
