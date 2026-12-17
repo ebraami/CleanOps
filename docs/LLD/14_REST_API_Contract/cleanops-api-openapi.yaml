@@ -111,6 +111,29 @@ components:
         addressText: { type: ["string", "null"], maxLength: 255 }
         photoUrl: { type: string, format: uri }
         description: { type: ["string", "null"], maxLength: 2000 }
+    UploadGrantRequest:
+      type: object
+      required: [purpose, contentType]
+      properties:
+        purpose: { type: string, enum: [REPORT_BEFORE, ASSIGNMENT_AFTER] }
+        assignmentId: { type: ["string", "null"], format: uuid, description: Required for ASSIGNMENT_AFTER and must belong to the authenticated team member. }
+        contentType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+    UploadGrantResponse:
+      type: object
+      required: [signedUploadUrl, publicPhotoUrl, objectPath, expiresInSeconds]
+      properties:
+        signedUploadUrl: { type: string, format: uri }
+        publicPhotoUrl: { type: string, format: uri }
+        objectPath: { type: string }
+        expiresInSeconds: { type: integer, minimum: 1 }
+    CategoryResponse:
+      type: object
+      required: [id, name, active]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        active: { type: boolean }
     ReportResponse:
       type: object
       required: [id, status, createdAt, location, beforePhotoUrl]
@@ -200,7 +223,13 @@ paths:
     delete: { security: [{ BearerAuth: [] }], summary: "AC-02 Citizen soft-delete + PII anonymization", responses: { "204": { description: Anonymized } } }
 
   /storage/upload-grant:
-    post: { security: [{ BearerAuth: [] }], summary: "ADR-004 Issue scoped Firebase Storage upload path & token", responses: { "200": { description: Scoped grant } } }
+    post:
+      security: [{ BearerAuth: [] }]
+      summary: "ADR-004 Issue scoped Supabase Storage upload grant"
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/UploadGrantRequest" } } } }
+      responses:
+        "200": { description: Scoped signed upload URL and public photo URL, content: { application/json: { schema: { $ref: "#/components/schemas/UploadGrantResponse" } } } }
+        "403": { description: Purpose or assignment is not permitted for this user }
 
   /applications/me:
     get: { security: [{ BearerAuth: [] }], summary: "AC-04 Pending CM views own Application status", responses: { "200": { description: Application DTO } } }
@@ -239,7 +268,11 @@ paths:
     patch: { security: [{ BearerAuth: [] }], summary: "AC-08 CM updates Area boundaries, center GPS, or radius", responses: { "200": { description: Updated } } }
 
   /categories:
-    get: { security: [{ BearerAuth: [] }], summary: "AC-09 List active YOLOv8 waste categories", responses: { "200": { description: Categories } } }
+    get:
+      security: [{ BearerAuth: [] }]
+      summary: "AC-09 List active YOLOv8 waste categories"
+      responses:
+        "200": { description: Active categories, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/CategoryResponse" } } } } }
   /admin/categories:
     post: { security: [{ BearerAuth: [] }], summary: "AC-09 Admin Web creates Category", responses: { "201": { description: Created } } }
   /admin/categories/{categoryId}:
@@ -256,8 +289,8 @@ paths:
     get: { security: [{ BearerAuth: [] }], summary: "AC-11 Scoped Report listing per role", responses: { "200": { description: Reports page } } }
   /reports/{reportId}:
     get: { security: [{ BearerAuth: [] }], summary: "AC-11 View Report + Proofs (BOLA guarded; Cleaner PII masked for Citizens)", responses: { "200": { description: Report detail } } }
-    patch: { security: [{ BearerAuth: [] }], summary: "AC-12 Citizen updates Pre-Assign Report (re-routes/re-runs AI)", responses: { "200": { description: Updated }, "409": { description: Already ASSIGNED } } }
-    delete: { security: [{ BearerAuth: [] }], summary: "AC-12 Citizen cancels Pre-Assign Report", responses: { "200": { description: CANCELLED }, "409": { description: Already ASSIGNED } } }
+    patch: { security: [{ BearerAuth: [] }], summary: "AC-12 Citizen updates owned Pre-Assign Report (re-routes/re-runs AI when photo changes)", responses: { "200": { description: Updated }, "403": { description: Report belongs to another user }, "404": { description: Missing report }, "409": { description: Report is no longer editable } } }
+    delete: { security: [{ BearerAuth: [] }], summary: "AC-12 Citizen cancels owned Pre-Assign Report", responses: { "200": { description: CANCELLED }, "403": { description: Report belongs to another user }, "404": { description: Missing report }, "409": { description: Report is no longer editable } } }
   /reports/{reportId}/reopen:
     post: { security: [{ BearerAuth: [] }], summary: "AC-13 Citizen reopens RESOLVED Report", responses: { "200": { description: REOPENED } } }
   /reports/{reportId}/retry-ai:

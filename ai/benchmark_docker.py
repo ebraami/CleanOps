@@ -1,28 +1,29 @@
 #!/usr/bin/env python3
-"""CleanOps AI container benchmark (real weights, RAM-capped). Python standard library only.
+"""CleanOps AI service - Docker + real-street benchmark (v2).
 
-Example (PowerShell):
-    python benchmark_docker.py --image cleanops-ai:bench --urls urls.txt
+One run does:
+  * (optional) starts the container with --memory=1024m and measures cold start
+  * GET /health, POST /api/v1/detect (multipart), POST /api/v1/detect-url
+    against every URL in the urls file
+  * checks the DetectResponse JSON schema and that both endpoints agree
+  * latency p50 / p95 (wall-clock and server-side inference_ms), first-request time
+  * per-category hit rate
+  * Supabase / octet-stream check (any HTTP 415 is counted and flagged)
+  * idle RAM, peak RAM, peak CPU (docker stats), docker inspect OOMKilled
 
-What it does
-  1. docker run --memory=1024m -p 8000:8000 <image>, and times the COLD START (docker run -> GET /health == 200)
-  2. samples `docker stats` the whole time to find the PEAK container RAM
-  3. reads /openapi.json to find how POST /api/v1/detect-url wants the image URL (json body / form / query)
-  4. sends 1 FIRST request, then N WARM rounds over every URL, and reports p50 / p95 latency
-  5. reads OOMKilled / restart count, then writes benchmark_results.json + benchmark_results.md
+Only the Python standard library is needed (plus the docker CLI for RAM/OOM).
 
-Use --no-docker --base-url http://127.0.0.1:8000 to benchmark a container that is already running
-(latency only: no cold start and no RAM numbers).
+Examples
+  python benchmark_docker.py --image cleanops-ai:bench --urls urls_benchmark.txt
+  python benchmark_docker.py --no-start --name cleanops-ai-bench --urls urls_benchmark.txt
 
-urls.txt format, one image per line:   <label> <https-url>      (lines starting with # are ignored)
+urls file format, one per line:   Category | https://...
+  Category = Plastic | Paper/Cardboard | Glass | Metal | Organic/Trash | Clean
+  Lines starting with # are ignored.
 """
-from __future__ import annotations
-
 import argparse
 import json
-import math
 import os
-import platform
 import re
 import subprocess
 import sys
@@ -31,358 +32,382 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
-from pathlib import Path
+import uuid
 
-UA = {"User-Agent": "Mozilla/5.0 (CleanOps benchmark)"}
-UNITS = {"b": 1, "kb": 1e3, "kib": 1024, "mb": 1e6, "mib": 1024 ** 2, "gb": 1e9, "gib": 1024 ** 3}
-
-
-# --------------------------------------------------------------------------- helpers
-def sh(cmd: list[str], timeout: float | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+UA = "CleanOpsBenchmark/2.0 (graduation project)"
+WASTE = ["Plastic", "Paper/Cardboard", "Glass", "Metal", "Organic/Trash"]
+TOP_KEYS = ["image", "model", "detections", "summary", "severity", "inference_ms"]
+SEV_KEYS = ["score", "level", "dominant_class", "worst_hazard_class"]
+DET_KEYS = ["id", "class_id", "class_name", "confidence", "bbox",
+            "bbox_normalized", "area_px", "coverage_ratio"]
 
 
-def percentile(values: list[float], q: float) -> float:
-    """Nearest-rank percentile."""
-    s = sorted(values)
-    return s[max(1, math.ceil(q / 100 * len(s))) - 1]
-
-
-def to_mib(text: str) -> float:
-    m = re.match(r"\s*([\d.]+)\s*([A-Za-z]+)", text)
-    return float(m.group(1)) * UNITS[m.group(2).lower()] / 1024 ** 2
-
-
-def parse_mem_usage(line: str) -> tuple[float, float]:
-    """'312.4MiB / 1GiB' -> (312.4, 1024.0) in MiB."""
-    used, limit = line.split("/")
-    return to_mib(used), to_mib(limit)
-
-
-def http(method: str, url: str, *, body=None, form=None, timeout: float = 120):
-    headers = dict(UA)
-    data = None
-    if body is not None:
-        data = json.dumps(body).encode()
-        headers["Content-Type"] = "application/json"
-    elif form is not None:
-        data = urllib.parse.urlencode(form).encode()
-        headers["Content-Type"] = "application/x-www-form-urlencoded"
-    req = urllib.request.Request(url, data=data, method=method, headers=headers)
+# ----------------------------------------------------------------- helpers
+def http(method, url, data=None, headers=None, timeout=120):
+    """Return (status, body_bytes, wall_ms). Never raises on HTTP errors."""
+    h = {"User-Agent": UA}
+    h.update(headers or {})
+    req = urllib.request.Request(url, data=data, headers=h, method=method)
     t0 = time.perf_counter()
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            raw, status = r.read(), r.status
+            body, status = r.read(), r.status
     except urllib.error.HTTPError as e:
-        raw, status = e.read(), e.code
-    except Exception as e:                     # connection refused, timeout ...
-        return 0, None, (time.perf_counter() - t0) * 1000, str(e)[:200]
-    ms = (time.perf_counter() - t0) * 1000
+        body, status = e.read(), e.code
+    except Exception as e:  # noqa: BLE001  (network error, timeout...)
+        body, status = str(e).encode(), 0
+    return status, body, (time.perf_counter() - t0) * 1000
+
+
+def multipart(field, filename, content_type, payload):
+    boundary = "----bench" + uuid.uuid4().hex
+    head = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; "
+            f"filename=\"{filename}\"\r\nContent-Type: {content_type}\r\n\r\n").encode()
+    body = head + payload + f"\r\n--{boundary}--\r\n".encode()
+    return body, {"Content-Type": f"multipart/form-data; boundary={boundary}"}
+
+
+def sh(cmd):
     try:
-        js = json.loads(raw)
-    except Exception:
-        js = None
-    return status, js, ms, raw[:200].decode("utf-8", "replace")
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        return p.returncode, (p.stdout or "").strip()
+    except Exception as e:  # noqa: BLE001
+        return 1, str(e)
 
 
-def read_urls(path: Path) -> list[tuple[str, str]]:
-    out = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+def to_mib(text):
+    m = re.match(r"\s*([\d.]+)\s*([A-Za-z]+)", text)
+    if not m:
+        return None
+    v, u = float(m.group(1)), m.group(2).lower()
+    f = {"b": 1 / 1048576, "kb": 1000 / 1048576, "kib": 1 / 1024, "mb": 1e6 / 1048576,
+         "mib": 1, "gb": 1e9 / 1048576, "gib": 1024}.get(u)
+    return v * f if f else None
+
+
+def docker_stats(name):
+    """Return (cpu_percent, mem_mib) or (None, None)."""
+    rc, out = sh(["docker", "stats", "--no-stream", "--format",
+                  "{{.CPUPerc}}|{{.MemUsage}}", name])
+    if rc != 0 or "|" not in out:
+        return None, None
+    cpu, mem = out.split("|", 1)
+    try:
+        cpu_v = float(cpu.strip().rstrip("%"))
+    except ValueError:
+        cpu_v = None
+    return cpu_v, to_mib(mem.split("/")[0])
+
+
+class Sampler(threading.Thread):
+    def __init__(self, name):
+        super().__init__(daemon=True)
+        self.name_, self.stop_, self.cpu, self.mem = name, threading.Event(), [], []
+
+    def run(self):
+        while not self.stop_.is_set():
+            c, m = docker_stats(self.name_)
+            if c is not None:
+                self.cpu.append(c)
+            if m is not None:
+                self.mem.append(m)
+            self.stop_.wait(0.3)
+
+
+def pct(values, p):
+    if not values:
+        return None
+    s = sorted(values)
+    k = max(0, min(len(s) - 1, int(round(p / 100 * len(s) + 0.5)) - 1))
+    return s[k]
+
+
+def fmt(x, nd=0):
+    return "-" if x is None else f"{x:.{nd}f}"
+
+
+# ------------------------------------------------------------ schema check
+def check_schema(resp):
+    problems = []
+    if not isinstance(resp, dict):
+        return ["response is not a JSON object"]
+    for k in TOP_KEYS:
+        if k not in resp:
+            problems.append(f"missing {k}")
+    summ = resp.get("summary") or {}
+    if "total_coverage_ratio" not in summ:
+        problems.append("missing summary.total_coverage_ratio")
+    sev = resp.get("severity") or {}
+    for k in SEV_KEYS:
+        if k not in sev:
+            problems.append(f"missing severity.{k}")
+    if not isinstance(resp.get("inference_ms"), (int, float)):
+        problems.append("inference_ms not a number")
+    dets = resp.get("detections")
+    if not isinstance(dets, list):
+        problems.append("detections not a list")
+    else:
+        for d in dets:
+            for k in DET_KEYS:
+                if k not in d:
+                    problems.append(f"detection missing {k}")
+                    break
+    return problems
+
+
+def strip_timing(resp):
+    r = dict(resp)
+    r.pop("inference_ms", None)
+    return json.dumps(r, sort_keys=True)
+
+
+# ------------------------------------------------------------------- main
+def load_urls(path):
+    items = []
+    for line in open(path, encoding="utf-8-sig"):
         line = line.strip()
         if not line or line.startswith("#"):
             continue
-        label, _, url = line.partition(" ")
-        if url.strip().startswith("http"):
-            out.append((label.strip(), url.strip()))
-    return out
+        if "|" in line:
+            cat, url = [x.strip() for x in line.split("|", 1)]
+        else:
+            cat, url = "Unknown", line
+        items.append((cat, url))
+    return items
 
 
-def check_image_url(url: str) -> tuple[bool, str]:
-    try:
-        req = urllib.request.Request(url, headers=UA)
-        with urllib.request.urlopen(req, timeout=30) as r:
-            ctype = r.headers.get("Content-Type", "")
-            r.read(512)
-            ok = r.status == 200 and ctype.lower().startswith("image/")
-            return ok, f"HTTP {r.status} {ctype}"
-    except Exception as e:
-        return False, str(e)[:80]
-
-
-# --------------------------------------------------------------------------- endpoint discovery
-def _resolve(spec: dict, schema: dict) -> dict:
-    while "$ref" in schema:
-        node = spec
-        for part in schema["$ref"].lstrip("#/").split("/"):
-            node = node[part]
-        schema = node
-    return schema
-
-
-def discover_endpoint(spec: dict, suffix: str):
-    """Return (path, kind, field) for the POST operation ending with `suffix`."""
-    for path, item in spec.get("paths", {}).items():
-        if not path.endswith(suffix) or "post" not in item:
-            continue
-        op = item["post"]
-        for p in op.get("parameters", []):
-            if p.get("in") == "query" and "url" in p["name"].lower():
-                return path, "query", p["name"]
-        content = op.get("requestBody", {}).get("content", {})
-        for ctype, kind in (("application/json", "json"), ("application/x-www-form-urlencoded", "form")):
-            if ctype in content:
-                props = _resolve(spec, content[ctype].get("schema", {})).get("properties", {})
-                cands = [k for k in props if "url" in k.lower()]
-                if cands:
-                    return path, kind, cands[0]
-    return None
-
-
-def send(base: str, path: str, kind: str, field: str, image_url: str, timeout: float):
-    if kind == "json":
-        return http("POST", base + path, body={field: image_url}, timeout=timeout)
-    if kind == "form":
-        return http("POST", base + path, form={field: image_url}, timeout=timeout)
-    return http("POST", base + path + "?" + urllib.parse.urlencode({field: image_url}), timeout=timeout)
-
-
-# --------------------------------------------------------------------------- RAM sampler
-class MemSampler(threading.Thread):
-    def __init__(self, name: str):
-        super().__init__(daemon=True)
-        self.container, self.samples, self.limit_mib, self._halt = name, [], None, threading.Event()
-
-    def run(self):
-        while not self._halt.is_set():
-            p = sh(["docker", "stats", "--no-stream", "--format", "{{.MemUsage}}", self.container])
-            if p.returncode == 0 and p.stdout.strip():
-                try:
-                    used, limit = parse_mem_usage(p.stdout.strip().splitlines()[0])
-                    self.samples.append(used)
-                    self.limit_mib = limit
-                except Exception:
-                    pass
-            self._halt.wait(0.2)
-
-    def stop(self):
-        self._halt.set()
-        self.join(timeout=15)
-
-
-# --------------------------------------------------------------------------- main
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--image", help="docker image to run, e.g. cleanops-ai:bench")
-    ap.add_argument("--urls", required=True, type=Path, help="urls.txt (label + https image URL per line)")
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--image", default="cleanops-ai:bench")
     ap.add_argument("--name", default="cleanops-ai-bench")
-    ap.add_argument("--memory", default="1024m", help="container RAM cap (the AWS compose uses mem_limit 1024m)")
+    ap.add_argument("--memory", default="1024m")
     ap.add_argument("--port", type=int, default=8000)
-    ap.add_argument("--rounds", type=int, default=5, help="warm rounds over every URL")
-    ap.add_argument("--startup-timeout", type=float, default=300)
-    ap.add_argument("--request-timeout", type=float, default=120)
-    ap.add_argument("--endpoint-suffix", default="/detect-url")
-    ap.add_argument("--no-docker", action="store_true", help="benchmark an already running service (use with --base-url)")
-    ap.add_argument("--base-url", help="e.g. http://127.0.0.1:8000 (only with --no-docker)")
-    ap.add_argument("--cleanup", action="store_true", help="stop and remove the container at the end")
-    ap.add_argument("--out", type=Path, default=Path("benchmark_output"))
+    ap.add_argument("--base-url", default=None)
+    ap.add_argument("--env", action="append", default=[], help="KEY=VALUE (repeatable)")
+    ap.add_argument("--urls", default="urls_benchmark.txt")
+    ap.add_argument("--out-dir", default="benchmark_out")
+    ap.add_argument("--no-start", action="store_true",
+                    help="use an already running container/service (no cold-start number)")
+    ap.add_argument("--keep", action="store_true", help="do not remove the container at the end")
     a = ap.parse_args()
 
-    if not a.no_docker and not a.image:
-        ap.error("--image is required unless --no-docker is used")
-    base = a.base_url if a.no_docker else f"http://127.0.0.1:{a.port}"
-    if a.no_docker and not a.base_url:
-        ap.error("--base-url is required with --no-docker")
-    a.out.mkdir(parents=True, exist_ok=True)
+    base = (a.base_url or f"http://localhost:{a.port}").rstrip("/")
+    os.makedirs(a.out_dir, exist_ok=True)
+    cache = os.path.join(a.out_dir, "images")
+    os.makedirs(cache, exist_ok=True)
+    R = {"base_url": base, "memory_limit": a.memory, "container": a.name}
+    items = load_urls(a.urls)
+    print(f"{len(items)} urls loaded from {a.urls}")
 
-    print("== 1/6 checking the image URLs")
-    rows = read_urls(a.urls)
-    if not rows:
-        sys.exit("urls.txt has no valid '<label> <https-url>' lines")
-    valid: list[tuple[str, str]] = []
-    url_check = []
-    for label, url in rows:
-        ok, info = check_image_url(url)
-        url_check.append({"label": label, "url": url, "ok": ok, "info": info})
-        print(f"   [{'OK ' if ok else 'BAD'}] {label:<16} {info}")
-        if ok:
-            valid.append((label, url))
-    if not valid:
-        sys.exit("none of the URLs is a reachable image; fix urls.txt and run again")
-
-    env = {"python": platform.python_version(), "os": platform.platform(), "host_cpus": os.cpu_count(),
-           "memory_cap": None if a.no_docker else a.memory, "image": a.image}
-    cold_start_s, sampler, idle_mib = None, None, None
-
-    if not a.no_docker:
-        print("== 2/6 starting the container")
-        v = sh(["docker", "version", "--format", "{{.Server.Version}}"])
-        env["docker_server"] = v.stdout.strip() or "unknown"
-        info = sh(["docker", "image", "inspect", a.image, "--format", "{{.Id}} {{.Size}}"])
-        if info.returncode != 0:
-            sys.exit(f"image '{a.image}' not found. Build it first (docker build ...).")
-        iid, size = info.stdout.split()
-        env["image_id"], env["image_size_mb"] = iid[:19], round(int(size) / 1024 ** 2, 1)
+    # ---- 1. start container + cold start
+    if not a.no_start:
         sh(["docker", "rm", "-f", a.name])
+        envs = {"CONF_THRESHOLD": "0.25", "CONFIDENT_THRESHOLD": "0.50"}
+        envs.update(dict(e.split("=", 1) for e in a.env))
+        cmd = ["docker", "run", "-d", "--name", a.name, f"--memory={a.memory}",
+               f"--memory-swap={a.memory}", "-p", f"{a.port}:8000"]
+        for k, v in envs.items():
+            cmd += ["-e", f"{k}={v}"]
+        cmd.append(a.image)
+        print("RUN:", " ".join(cmd))
         t0 = time.perf_counter()
-        r = sh(["docker", "run", "-d", "--name", a.name, f"--memory={a.memory}", "-p", f"{a.port}:8000", a.image])
-        if r.returncode != 0:
-            sys.exit("docker run failed:\n" + r.stderr)
-        print("   waiting for GET /health == 200 ...")
-        deadline = time.perf_counter() + a.startup_timeout
+        rc, out = sh(cmd)
+        if rc != 0:
+            sys.exit(f"docker run failed: {out}")
+        R["docker_run_cmd"] = " ".join(cmd)
         while True:
-            st, _, _, _ = http("GET", base + "/health", timeout=3)
-            if st == 200:
-                cold_start_s = time.perf_counter() - t0
+            st, body, _ = http("GET", base + "/health", timeout=5)
+            if st == 200 and b'"model_loaded":true' in body.replace(b" ", b""):
+                R["cold_start_s"] = round(time.perf_counter() - t0, 1)
                 break
-            state = sh(["docker", "inspect", "-f", "{{.State.Status}}", a.name]).stdout.strip()
-            if state in ("exited", "dead") or time.perf_counter() > deadline:
-                print(sh(["docker", "logs", "--tail", "40", a.name]).stdout)
-                sys.exit(f"container never became healthy (state={state})")
-            time.sleep(0.25)
-        print(f"   cold start: {cold_start_s:.1f} s")
-        sampler = MemSampler(a.name)
-        sampler.start()
-        time.sleep(1.5)
-        idle_mib = sampler.samples[-1] if sampler.samples else None
+            if time.perf_counter() - t0 > 300:
+                sys.exit("service did not become healthy in 300 s - check: docker logs " + a.name)
+            time.sleep(1)
+        print(f"cold start (docker run -> /health ok + model loaded): {R['cold_start_s']} s")
     else:
-        print("== 2/6 --no-docker: using the running service at", base)
+        R["cold_start_s"] = None
 
-    print("== 3/6 finding the detect-url request format (/openapi.json)")
-    st, spec, _, _ = http("GET", base + "/openapi.json", timeout=15)
-    found = discover_endpoint(spec, a.endpoint_suffix) if st == 200 and spec else None
-    if not found:
-        sys.exit(f"could not find a POST endpoint ending with '{a.endpoint_suffix}' in /openapi.json.\n"
-                 "Open http://127.0.0.1:8000/docs and send me a screenshot of that endpoint.")
-    path, kind, field = found
-    print(f"   POST {path}   ({kind} field '{field}')")
+    # ---- 2. /health
+    st, body, ms = http("GET", base + "/health")
+    health = json.loads(body) if st == 200 else {}
+    R["health"] = {"status": st, "ms": round(ms), "body": health}
+    print("/health:", st, health.get("status"), health.get("classes"))
+    if st != 200:
+        sys.exit("/health failed")
 
-    print("== 4/6 first request (cold model)")
-    results = []
+    # ---- 3. idle RAM
+    time.sleep(3)
+    cpu, mem = docker_stats(a.name)
+    R["idle_ram_mib"], R["idle_cpu_pct"] = mem, cpu
+    print(f"idle RAM: {fmt(mem, 1)} MiB   CPU: {fmt(cpu, 2)} %")
 
-    def one(label, url, phase):
-        status, js, ms, snippet = send(base, path, kind, field, url, a.request_timeout)
-        inf = js.get("inference_ms") if isinstance(js, dict) and isinstance(js.get("inference_ms"), (int, float)) else None
-        dets = []
-        if isinstance(js, dict) and isinstance(js.get("detections"), list):
-            dets = [f"{d.get('class_name', d.get('label', '?'))} {d.get('confidence', '')}".strip()
-                    for d in js["detections"][:4] if isinstance(d, dict)]
-        n = js.get("summary", {}).get("detection_count") if isinstance(js, dict) and isinstance(js.get("summary"), dict) else \
-            (len(js["detections"]) if isinstance(js, dict) and isinstance(js.get("detections"), list) else None)
-        rec = {"phase": phase, "label": label, "url": url, "status": status, "total_ms": round(ms, 1),
-               "inference_ms": inf, "detections": n, "top": dets, "error": None if status == 200 else snippet}
-        results.append(rec)
-        return rec
+    sampler = Sampler(a.name)
+    sampler.start()
 
-    first = one(*valid[0], "first")
-    print(f"   {first['label']}: HTTP {first['status']} in {first['total_ms']:.0f} ms")
+    # ---- 4. benchmark loop
+    rows = []
+    first_ok = None
+    status_415 = 0
+    for i, (cat, url) in enumerate(items, 1):
+        row = {"i": i, "category": cat, "url": url,
+               "supabase": "supabase" in urlparse_host(url)}
+        # endpoint A: /detect-url
+        st, body, ms = http("POST", base + "/api/v1/detect-url",
+                            json.dumps({"image_url": url}).encode(),
+                            {"Content-Type": "application/json"})
+        row["url_status"], row["url_wall_ms"] = st, ms
+        status_415 += st == 415
+        ju = None
+        if st == 200:
+            if first_ok is None:
+                first_ok = ("/detect-url", ms)
+                row["first_url"] = True
+            ju = json.loads(body)
+            row["url_infer_ms"] = ju.get("inference_ms")
+            row["url_schema_problems"] = check_schema(ju)
+            row["classes"] = sorted({d["class_name"] for d in ju.get("detections", [])})
+            row["n_det"] = len(ju.get("detections", []))
+            row["severity"] = (ju.get("severity") or {})
+            row["coverage"] = (ju.get("summary") or {}).get("total_coverage_ratio")
+        else:
+            row["error"] = body[:200].decode("utf-8", "replace")
+        # endpoint B: /detect with the same image bytes
+        fp = os.path.join(cache, f"{i:02d}.img")
+        if not os.path.exists(fp):
+            s2, b2, _ = http("GET", url)
+            if s2 == 200:
+                open(fp, "wb").write(b2)
+            time.sleep(1)  # be polite to Wikimedia
+        if os.path.exists(fp):
+            payload = open(fp, "rb").read()
+            ctype = "image/png" if payload[:4] == b"\x89PNG" else (
+                "image/webp" if payload[8:12] == b"WEBP" else "image/jpeg")
+            mp, hdr = multipart("file", f"{i:02d}.jpg", ctype, payload)
+            st, body, ms = http("POST", base + "/api/v1/detect", mp, hdr)
+            row["up_status"], row["up_wall_ms"] = st, ms
+            status_415 += st == 415
+            if st == 200:
+                if first_ok is None:
+                    first_ok = ("/detect", ms)
+                    row["first_up"] = True
+                jd = json.loads(body)
+                row["up_classes"] = sorted({d["class_name"] for d in jd.get("detections", [])})
+                row["up_n_det"] = len(jd.get("detections", []))
+                row["up_infer_ms"] = jd.get("inference_ms")
+                row["up_schema_problems"] = check_schema(jd)
+                if ju is not None:
+                    row["same_result"] = strip_timing(jd) == strip_timing(ju)
+        else:
+            row["up_status"] = "download_failed"
+        print(f"[{i:02d}/{len(items)}] {cat:16s} url={row['url_status']} "
+              f"up={row.get('up_status')} det={row.get('n_det')} "
+              f"{fmt(row['url_wall_ms'])} ms")
+        rows.append(row)
 
-    print(f"== 5/6 warm requests ({a.rounds} rounds x {len(valid)} images)")
-    for _ in range(a.rounds):
-        for label, url in valid:
-            one(label, url, "warm")
-    if sampler:
-        time.sleep(1.0)
-        sampler.stop()
+    # ---- 5. octet-stream upload check (Supabase-style content type)
+    octet = None
+    for f in sorted(os.listdir(cache)):
+        mp, hdr = multipart("file", "t.jpg", "application/octet-stream",
+                            open(os.path.join(cache, f), "rb").read())
+        octet, _, _ = http("POST", base + "/api/v1/detect", mp, hdr)
+        status_415 += octet == 415
+        break
+    R["octet_stream_upload_status"] = octet
 
-    oom = restarts = state = None
-    if not a.no_docker:
-        ins = sh(["docker", "inspect", "-f", "{{.State.OOMKilled}} {{.RestartCount}} {{.State.Status}}", a.name])
-        parts = ins.stdout.split()
-        if len(parts) >= 3:
-            oom, restarts, state = parts[0] == "true", int(parts[1]), parts[2]
-        (a.out / "container_logs_tail.txt").write_text(
-            sh(["docker", "logs", "--tail", "60", a.name]).stdout + sh(["docker", "logs", "--tail", "0", a.name]).stderr,
-            encoding="utf-8")
+    sampler.stop_.set()
+    sampler.join(timeout=15)
+    R["peak_ram_mib"] = max(sampler.mem) if sampler.mem else None
+    R["peak_cpu_pct"] = max(sampler.cpu) if sampler.cpu else None
+    R["ram_samples"] = len(sampler.mem)
 
-    print("== 6/6 computing the numbers")
-    warm = [r for r in results if r["phase"] == "warm" and r["status"] == 200]
-    failed = [r for r in results if r["status"] != 200]
-    if not warm:
-        sys.exit("no successful warm request; see the errors above / benchmark_results.json")
-    tot = [r["total_ms"] for r in warm]
-    inf = [r["inference_ms"] for r in warm if r["inference_ms"] is not None]
-    stat = lambda v: {"n": len(v), "min": round(min(v), 1), "mean": round(sum(v) / len(v), 1),
-                      "p50": round(percentile(v, 50), 1), "p95": round(percentile(v, 95), 1), "max": round(max(v), 1)}
-    ceil500 = lambda x: int(math.ceil(x / 500.0) * 500)
-    first_ok = first["status"] == 200
-    read_timeout = max(5000, ceil500(max(3 * percentile(tot, 95), 1.5 * first["total_ms"] if first_ok else 0)))
-    mem = None
-    if sampler and sampler.samples:
-        peak = max(sampler.samples)
-        mem = {"idle_mib": round(idle_mib, 1) if idle_mib else None, "peak_mib": round(peak, 1),
-               "limit_mib": sampler.limit_mib, "peak_percent_of_limit": round(peak / sampler.limit_mib * 100, 1),
-               "headroom_mib": round(sampler.limit_mib - peak, 1), "samples": len(sampler.samples),
-               "oom_killed": oom, "restart_count": restarts, "final_state": state}
+    # ---- 6. OOM
+    rc, out = sh(["docker", "inspect", "-f",
+                  "{{.State.OOMKilled}} {{.State.Status}} {{.RestartCount}}", a.name])
+    R["docker_inspect_oom_status_restarts"] = out if rc == 0 else None
+    R["oom_killed"] = out.split()[0] if rc == 0 and out else None
 
-    data = {"generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "environment": env,
-            "endpoint": {"path": path, "kind": kind, "field": field}, "url_check": url_check,
-            "cold_start_s": round(cold_start_s, 1) if cold_start_s else None,
-            "first_request_ms": first["total_ms"] if first_ok else None,
-            "warm_total_ms": stat(tot), "warm_inference_ms": stat(inf) if inf else None,
-            "memory": mem, "failed_requests": len(failed),
-            "recommended_spring_boot_timeouts_ms": {"connectTimeout": 3000, "readTimeout": read_timeout},
-            "requests": results}
-    (a.out / "benchmark_results.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
+    # ---- 7. aggregate
+    def lat(key, status_key, first_key):
+        v = [r[key] for r in rows if r.get(status_key) == 200
+             and not r.get(first_key) and isinstance(r.get(key), (int, float))]
+        return {"p50": pct(v, 50), "p95": pct(v, 95), "n": len(v)}
+    R["first_ok_request"] = {"endpoint": first_ok[0], "wall_ms": first_ok[1]} if first_ok else None
+    L = R["latency"] = {
+        "detect_url_wall_ms": lat("url_wall_ms", "url_status", "first_url"),
+        "detect_wall_ms": lat("up_wall_ms", "up_status", "first_up"),
+        "detect_url_inference_ms": lat("url_infer_ms", "url_status", "first_url"),
+        "detect_inference_ms": lat("up_infer_ms", "up_status", "first_up"),
+    }
+    ok_url = sum(1 for r in rows if r["url_status"] == 200)
+    ok_up = sum(1 for r in rows if r.get("up_status") == 200)
+    bad_schema = sum(1 for r in rows if r.get("url_schema_problems") or r.get("up_schema_problems"))
+    R["totals"] = {"urls": len(rows), "detect_url_200": ok_url, "detect_200": ok_up,
+                   "schema_failures": bad_schema, "http_415_total": status_415,
+                   "same_result_both_endpoints": sum(1 for r in rows if r.get("same_result")),
+                   "compared": sum(1 for r in rows if "same_result" in r)}
+    cats = {}
+    for r in rows:
+        c = cats.setdefault(r["category"], {"n": 0, "up_ok": 0, "up_class_hit": 0, "up_any": 0,
+                                            "url_ok": 0, "url_class_hit": 0, "url_any": 0})
+        c["n"] += 1
+        if r.get("up_status") == 200:
+            c["up_ok"] += 1
+            c["up_any"] += r["up_n_det"] > 0
+            c["up_class_hit"] += (r["category"] in r["up_classes"]) if r["category"] != "Clean" else (r["up_n_det"] == 0)
+        if r["url_status"] == 200:
+            c["url_ok"] += 1
+            c["url_any"] += r["n_det"] > 0
+            c["url_class_hit"] += (r["category"] in r["classes"]) if r["category"] != "Clean" else (r["n_det"] == 0)
+    R["per_category"] = cats
+    R["rows"] = rows
 
-    L = []
-    L.append("### Test environment")
-    L.append(f"- Host: {env['os']}, {env['host_cpus']} CPUs, Python {env['python']}")
-    if not a.no_docker:
-        L.append(f"- Docker server {env.get('docker_server')}, image `{a.image}` ({env.get('image_size_mb')} MB), "
-                 f"`docker run --memory={a.memory} -p {a.port}:8000`")
-    L.append(f"- Endpoint: `POST {path}` ({kind} field `{field}`); {len(valid)} valid image URLs, "
-             f"{a.rounds} warm rounds ({len(warm)} successful warm requests, {len(failed)} failed)")
-    L.append("")
-    L.append("### Cold start")
-    L.append(f"- `docker run` -> `GET /health` = 200: **{cold_start_s:.1f} s**" if cold_start_s else "- not measured (--no-docker)")
-    L.append("")
-    L.append("### Latency (ms, client side = includes downloading the image from its URL)")
-    L.append("| | n | min | mean | p50 | p95 | max |")
-    L.append("|---|---|---|---|---|---|---|")
-    L.append(f"| first request (cold model) | 1 | | {first['total_ms']:.0f} | | | |" if first_ok else "| first request | failed | | | | | |")
-    s = data["warm_total_ms"]
-    L.append(f"| warm, total | {s['n']} | {s['min']} | {s['mean']} | {s['p50']} | {s['p95']} | {s['max']} |")
-    if data["warm_inference_ms"]:
-        s = data["warm_inference_ms"]
-        L.append(f"| warm, model only (`inference_ms`) | {s['n']} | {s['min']} | {s['mean']} | {s['p50']} | {s['p95']} | {s['max']} |")
-    L.append("")
-    L.append("Percentiles use the nearest-rank method.")
-    L.append("")
-    L.append("### Memory")
-    if mem:
-        L.append(f"- Idle after start: {mem['idle_mib']} MiB; **peak under load: {mem['peak_mib']} MiB of {mem['limit_mib']:.0f} MiB "
-                 f"({mem['peak_percent_of_limit']}%)**, headroom {mem['headroom_mib']} MiB ({mem['samples']} `docker stats` samples)")
-        L.append(f"- OOMKilled: **{mem['oom_killed']}**, restart count: {mem['restart_count']}, final state: {mem['final_state']}")
-    else:
-        L.append("- not measured (--no-docker)")
-    L.append("")
-    L.append("### Recommended Spring Boot HTTP timeouts")
-    L.append(f"- `connectTimeout` = **3000 ms** (same Docker network / host)")
-    L.append(f"- `readTimeout` = **{read_timeout} ms** = max(5000, 3 x warm p95 total, 1.5 x first request), rounded up to 500 ms")
-    L.append("")
-    L.append("### Per-image results")
-    L.append("| phase | label | HTTP | total ms | model ms | detections | top detections |")
-    L.append("|---|---|---|---|---|---|---|")
-    for r in results:
-        if r["phase"] == "first" or (r["phase"] == "warm" and r is next(x for x in results if x["phase"] == "warm" and x["label"] == r["label"])):
-            L.append(f"| {r['phase']} | {r['label']} | {r['status']} | {r['total_ms']:.0f} | {r['inference_ms'] if r['inference_ms'] is not None else ''} | "
-                     f"{r['detections'] if r['detections'] is not None else ''} | {'; '.join(r['top'])} |")
-    if failed:
-        L.append("")
-        L.append("### Failed requests")
-        for r in failed[:10]:
-            L.append(f"- {r['label']}: HTTP {r['status']} {r['error']}")
-    (a.out / "benchmark_results.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    json.dump(R, open(os.path.join(a.out_dir, "benchmark_results.json"), "w"), indent=2, default=str)
 
-    if a.cleanup and not a.no_docker:
-        sh(["docker", "rm", "-f", a.name])
-    print("\n".join(L))
-    print(f"\nWritten: {a.out / 'benchmark_results.md'}  and  benchmark_results.json")
-    if not a.no_docker and not a.cleanup:
-        print(f"Container '{a.name}' is still running (take your screenshots now). Remove it with: docker rm -f {a.name}")
-    return 0
+    # ---- 8. markdown summary
+    md = []
+    md.append("| Metric | Value |\n|---|---|")
+    md.append(f"| Memory limit | {a.memory} (swap = same) |")
+    md.append(f"| Cold start (docker run to healthy) | {fmt(R['cold_start_s'], 1)} s |")
+    fo = R["first_ok_request"]
+    md.append(f"| First successful request (cold model) | {fmt(fo['wall_ms']) if fo else '-'} ms ({fo['endpoint'] if fo else '-'}) |")
+    md.append(f"| Idle RAM | {fmt(R['idle_ram_mib'], 1)} MiB |")
+    md.append(f"| Peak RAM during benchmark | {fmt(R['peak_ram_mib'], 1)} MiB ({R['ram_samples']} samples) |")
+    md.append(f"| Peak CPU | {fmt(R['peak_cpu_pct'], 0)} % |")
+    md.append(f"| OOMKilled | {R['oom_killed']} |")
+    for k, label in [("detect_url_wall_ms", "/detect-url wall"), ("detect_wall_ms", "/detect wall"),
+                     ("detect_url_inference_ms", "/detect-url inference_ms"),
+                     ("detect_inference_ms", "/detect inference_ms")]:
+        md.append(f"| {label} p50 / p95 | {fmt(L[k]['p50'])} / {fmt(L[k]['p95'])} ms (n={L[k]['n']}) |")
+    t = R["totals"]
+    md.append(f"| /detect-url 200 | {t['detect_url_200']}/{t['urls']} |")
+    md.append(f"| /detect 200 | {t['detect_200']}/{t['urls']} |")
+    md.append(f"| Schema failures | {t['schema_failures']} |")
+    md.append(f"| Same result both endpoints | {t['same_result_both_endpoints']}/{t['compared']} |")
+    md.append(f"| HTTP 415 responses | {t['http_415_total']} |")
+    md.append(f"| /detect with application/octet-stream | HTTP {octet} |")
+    md.append("\n| Category | URLs | /detect ok | /detect class hit | /detect any det | /detect-url ok | /detect-url class hit |\n|---|---|---|---|---|---|---|")
+    for c, v in cats.items():
+        md.append(f"| {c} | {v['n']} | {v['up_ok']} | {v['up_class_hit']} | {v['up_any']} | {v['url_ok']} | {v['url_class_hit']} |")
+    md.append("\n(For the Clean category, 'class hit' means no detection.)")
+    text = "\n".join(md)
+    open(os.path.join(a.out_dir, "benchmark_summary.md"), "w", encoding="utf-8").write(text + "\n")
+    print("\n" + text)
+
+    fails = [r for r in rows if r["url_status"] != 200 or r.get("up_status") != 200]
+    if fails:
+        print("\nFAILED REQUESTS:")
+        for r in fails:
+            print(f"  #{r['i']} {r['category']} url={r['url_status']} up={r.get('up_status')} "
+                  f"{r.get('error', '')[:100]}")
+    print(f"\nFull data: {os.path.join(a.out_dir, 'benchmark_results.json')}")
+    if not a.no_start and not a.keep:
+        print("Container left running for docker stats / inspect screenshots; "
+              f"remove later with: docker rm -f {a.name}")
+
+
+def urlparse_host(url):
+    return urllib.parse.urlparse(url).netloc.lower()
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
