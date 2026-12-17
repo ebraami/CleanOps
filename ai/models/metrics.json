@@ -1,43 +1,6 @@
 {
-    "model_version": "v2_leakage_free",
-    "model_file": "ai/models/yolov8n_cleanops_best.pt",
-    "model_size_mb": 6.16,
-    "mode": "fast_cpu_run",
-    "epochs": 3,
-    "imgsz": 320,
-    "dataset": {
-        "path": "/content/TACO_clean_v2",
-        "splits": {
-            "train": 4801,
-            "valid": 602,
-            "test": 601
-        },
-        "leakage_free": true
-    },
-    "val": {
-        "mAP50": 0.0987,
-        "mAP50-95": 0.0631,
-        "precision": 0.7366,
-        "recall": 0.1228,
-        "ap50_per_class": {
-            "Plastic": 0.3018,
-            "Paper/Cardboard": 0.1446,
-            "Glass": 0.0,
-            "Metal": 0.0258,
-            "Organic/Trash": 0.0212
-        }
-    },
-    "test": {
-        "mAP50": 0.0988,
-        "mAP50-95": 0.0633,
-        "precision": 0.3227,
-        "recall": 0.2237,
-        "ap50_per_class": {
-            "Plastic": 0.3128,
-            "Paper/Cardboard": 0.0665,
-            "Glass": 0.0,
-            "Metal": 0.1,
-            "Organic/Trash": 0.0144
-        }
-    }
+    "mAP50": 0.3915721526741949,
+    "mAP50-95": 0.2747849864758301,
+    "precision": 0.5048935291197612,
+    "recall": 0.39354009046253274
 }
