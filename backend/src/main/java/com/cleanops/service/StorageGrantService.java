@@ -1,0 +1,15 @@
+package com.cleanops.service;
+import com.cleanops.dto.*; import com.cleanops.exception.ApiException; import com.cleanops.model.*; import com.cleanops.repository.*; import java.net.URI; import java.util.*; import org.springframework.beans.factory.annotation.Autowired; import org.springframework.beans.factory.annotation.Value; import org.springframework.http.*; import org.springframework.stereotype.Service; import org.springframework.web.client.RestClient;
+@Service public class StorageGrantService {
+ private final UserRepository users; private final AssignmentRepository assignments; private final RestClient http;
+ @Value("${supabase.url:}") private String supabaseUrl=""; @Value("${supabase.service-role-key:}") private String serviceKey=""; @Value("${supabase.storage-bucket:cleanops-media}") private String bucket="cleanops-media"; @Value("${app.storage.grant-ttl-seconds:120}") private long ttl=120;
+ @Autowired public StorageGrantService(UserRepository u,AssignmentRepository a){this(u,a,RestClient.create());}
+ StorageGrantService(UserRepository u,AssignmentRepository a,RestClient http){users=u;assignments=a;this.http=http;}
+ public UploadGrantResponse createGrant(UUID uid,UploadGrantRequest req){User u=users.findById(uid).orElseThrow(()->err("NOT_FOUND",HttpStatus.NOT_FOUND,"User not found")); if(u.getAccountStatus()!=AccountStatus.ACTIVE)throw forbidden(); boolean before="REPORT_BEFORE".equals(req.purpose()); String root;
+ if(before&&u.getRole()==Role.CITIZEN)root="cleanops/reports/"+uid+"/"; else if(!before&&u.getRole()==Role.TEAM_MEMBER&&req.assignmentId()!=null&&assignments.findActiveAssignmentForMember(req.assignmentId(),uid,AssignmentStatus.CANCELLED).isPresent())root="cleanops/proofs/"+req.assignmentId()+"/"; else throw forbidden();
+ String ext=switch(req.contentType()){case "image/jpeg"->"jpg";case "image/png"->"png";default->"webp";};String path=root+UUID.randomUUID()+"."+ext;
+ if(supabaseUrl==null||supabaseUrl.isBlank()){String stub="http://localhost/test-storage/"+path;return new UploadGrantResponse(stub,stub,path,ttl);}
+ if(serviceKey==null||serviceKey.isBlank())throw err("STORAGE_UNAVAILABLE",HttpStatus.SERVICE_UNAVAILABLE,"Storage is not configured");String base=supabaseUrl.replaceAll("/+$","");
+ try{var response=http.post().uri(URI.create(base+"/storage/v1/object/upload/sign/"+bucket+"/"+path)).header("apikey",serviceKey).contentType(MediaType.APPLICATION_JSON).body(Map.of("expiresIn",ttl)).retrieve().body(Map.class);if(response==null||response.get("signedURL")==null)throw new IllegalStateException();String signed=String.valueOf(response.get("signedURL"));if(signed.startsWith("/"))signed=base+signed;return new UploadGrantResponse(signed,base+"/storage/v1/object/public/"+bucket+"/"+path,path,ttl);}catch(Exception e){throw err("STORAGE_UNAVAILABLE",HttpStatus.BAD_GATEWAY,"Could not create upload grant");}}
+ private static ApiException forbidden(){return err("FORBIDDEN",HttpStatus.FORBIDDEN,"Upload grant is not permitted");} private static ApiException err(String c,HttpStatus s,String m){return new ApiException(c,s,m);}
+}
