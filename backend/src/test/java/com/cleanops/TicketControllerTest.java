@@ -78,6 +78,7 @@ class TicketControllerTest {
         member.setTeam(team);
         User citizen = stubUser(UUID.randomUUID(), Role.CITIZEN);
         Report report = new Report(); report.setCitizen(citizen);
+        ReflectionTestUtils.setField(report, "id", reportId);
         when(reports.findById(reportId)).thenReturn(Optional.of(report));
         Assignment assignment = new Assignment(); assignment.setTeam(team); assignment.setStatus(AssignmentStatus.ASSIGNED);
         when(assignments.findTopByReport_IdOrderByAssignedAtDesc(reportId)).thenReturn(Optional.of(assignment));
