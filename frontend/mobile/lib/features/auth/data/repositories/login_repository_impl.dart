@@ -12,4 +12,9 @@ class LoginRepositoryImpl implements LoginRepository {
   Future<CitizenRegisterResponseModel> login(LoginRequestModel request) {
     return remoteDataSource.login(request);
   }
+
+  @override
+  Future<CitizenRegisterResponseModel> loginWithGoogle(String idToken) {
+    return remoteDataSource.loginWithGoogle(idToken);
+  }
 }

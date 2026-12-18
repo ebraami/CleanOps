@@ -2,37 +2,35 @@ import 'package:clean_ops/core/network/api_consumer.dart';
 import 'package:clean_ops/core/network/api_endpoints.dart';
 import 'package:clean_ops/core/storage/token_storage.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 class DioConsumer implements ApiConsumer {
   final Dio dio;
   final TokenStorage tokenStorage;
+  VoidCallback? onUnauthorized;
 
-  DioConsumer({Dio? dio, TokenStorage? tokenStorage})
-    : dio =
-          dio ??
-          Dio(
-            BaseOptions(
-              baseUrl: ApiEndpoint.baseUrl,
-              connectTimeout: ApiEndpoint.connectTimeout,
-              receiveTimeout: ApiEndpoint.receiveTimeout,
-              headers: {
-                'Accept': 'application/json',
-                'Content-Type': 'application/json',
-              },
-            ),
-          ),
-      tokenStorage = tokenStorage ?? const TokenStorage() {
+  DioConsumer({
+    Dio? dio,
+    TokenStorage? tokenStorage,
+    this.onUnauthorized,
+  }) : dio =
+           dio ??
+           Dio(
+             BaseOptions(
+               baseUrl: ApiEndpoint.baseUrl,
+               connectTimeout: ApiEndpoint.connectTimeout,
+               receiveTimeout: ApiEndpoint.receiveTimeout,
+               headers: {
+                 'Accept': 'application/json',
+                 'Content-Type': 'application/json',
+               },
+             ),
+           ),
+       tokenStorage = tokenStorage ?? const TokenStorage() {
     this.dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          final isPublicEndpoint =
-              options.path == ApiEndpoint.login ||
-              options.path == ApiEndpoint.registerCitizen ||
-              options.path == ApiEndpoint.registerCompanyApplication ||
-              options.path == ApiEndpoint.validateInviteCode ||
-              options.path == ApiEndpoint.registerStaff;
-
-          if (isPublicEndpoint) {
+          if (_isPublicEndpoint(options.path)) {
             options.headers.remove('Authorization');
             handler.next(options);
             return;
@@ -51,8 +49,26 @@ class DioConsumer implements ApiConsumer {
 
           handler.next(options);
         },
+        onError: (error, handler) async {
+          if (error.response?.statusCode == 401 &&
+              !_isPublicEndpoint(error.requestOptions.path)) {
+            await this.tokenStorage.deleteAccessToken();
+            onUnauthorized?.call();
+          }
+
+          handler.next(error);
+        },
       ),
     );
+  }
+
+  static bool _isPublicEndpoint(String path) {
+    return path == ApiEndpoint.login ||
+        path == ApiEndpoint.googleAuth ||
+        path == ApiEndpoint.registerCitizen ||
+        path == ApiEndpoint.registerCompanyApplication ||
+        path == ApiEndpoint.validateInviteCode ||
+        path == ApiEndpoint.registerStaff;
   }
 
   @override
@@ -76,6 +92,15 @@ class DioConsumer implements ApiConsumer {
     Map<String, dynamic>? queryParameters,
   }) {
     return dio.put(path, data: data, queryParameters: queryParameters);
+  }
+
+  @override
+  Future<Response> patch(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+  }) {
+    return dio.patch(path, data: data, queryParameters: queryParameters);
   }
 
   @override

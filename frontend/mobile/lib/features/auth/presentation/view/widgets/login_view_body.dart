@@ -1,5 +1,5 @@
 import 'package:clean_ops/core/errors/auth_banner_content.dart';
-import 'package:clean_ops/core/routing/app_router.dart';
+import 'package:clean_ops/core/routing/auth_session_navigator.dart';
 import 'package:clean_ops/core/utils/responsive_spacing.dart';
 import 'package:clean_ops/features/auth/presentation/models/login/login_notice.dart';
 import 'package:clean_ops/features/auth/presentation/cubit/auth_login_cubit.dart';
@@ -12,7 +12,6 @@ import 'package:clean_ops/features/auth/presentation/view/widgets/login_banner_s
 import 'package:clean_ops/features/auth/presentation/view/widgets/login_brand_header.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/login_form_section.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/login_google_section.dart';
-import 'package:clean_ops/features/profile/presentation/models/profile_display_data.dart';
 import 'package:clean_ops/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -83,29 +82,10 @@ class _LoginViewBodyState extends State<LoginViewBody> {
     final response = state.loginResponse;
     if (response == null) return;
 
-    final user = response.user;
+    final destination = AuthSessionNavigator.resolve(response.user);
+    if (!destination.isAllowed) return;
 
-    // Active Citizen
-    if (user.role == 'CITIZEN' && user.accountStatus == 'ACTIVE') {
-      final profileData = ProfileDisplayData(
-        fullName: user.fullName,
-        email: user.email,
-        phone: user.phone,
-        role: user.role,
-        accountStatus: user.accountStatus,
-        authProvider: user.authProvider,
-      );
-
-      context.go(AppRouter.kCitizenProfileView, extra: profileData);
-      return;
-    }
-
-    // Pending Company
-    if (user.role == 'COMPANY_MANAGER' &&
-        user.accountStatus == 'PENDING_APPROVAL') {
-      context.go(AppRouter.kPendingCompanyView);
-      return;
-    }
+    context.go(destination.route!, extra: destination.extra);
   }
 
   @override
@@ -158,7 +138,9 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                     SizedBox(height: context.gap(26)),
                     LoginGoogleSection(
                       isLoading: isLoading,
-                      onGoogleSignIn: widget.onGoogleSignIn ?? () {},
+                      onGoogleSignIn:
+                          widget.onGoogleSignIn ??
+                          () => context.read<AuthLoginCubit>().loginWithGoogle(),
                     ),
                   ],
                 ),

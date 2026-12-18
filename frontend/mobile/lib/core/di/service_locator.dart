@@ -24,6 +24,7 @@ import 'package:clean_ops/features/auth/domain/repositories/withdraw_company_app
 // Login
 import 'package:clean_ops/features/auth/data/datasources/login_remote_data_source.dart';
 import 'package:clean_ops/features/auth/data/repositories/login_repository_impl.dart';
+import 'package:clean_ops/features/auth/data/services/google_identity_service.dart';
 import 'package:clean_ops/features/auth/domain/repositories/login_repository.dart';
 import 'package:clean_ops/features/auth/presentation/cubit/auth_login_cubit.dart';
 
@@ -33,10 +34,13 @@ import 'package:clean_ops/features/auth/data/repositories/staff_auth_repository_
 import 'package:clean_ops/features/auth/domain/repositories/staff_auth_repository.dart';
 import 'package:clean_ops/features/auth/presentation/cubit/staff_auth_cubit.dart';
 
-// Profile - Delete Account
+// Profile - User & Delete Account
 import 'package:clean_ops/features/profile/data/datasources/delete_account_remote_data_source.dart';
+import 'package:clean_ops/features/profile/data/datasources/user_remote_data_source.dart';
 import 'package:clean_ops/features/profile/data/repositories/delete_account_repository_impl.dart';
+import 'package:clean_ops/features/profile/data/repositories/user_repository_impl.dart';
 import 'package:clean_ops/features/profile/domain/repositories/delete_account_repository.dart';
+import 'package:clean_ops/features/profile/domain/repositories/user_repository.dart';
 import 'package:clean_ops/features/profile/presentation/cubit/delete_account_cubit.dart';
 
 // Other Cubits
@@ -142,6 +146,13 @@ void configureDependencies() {
     );
   }
 
+  // Google Identity
+  if (!getIt.isRegistered<GoogleIdentityService>()) {
+    getIt.registerLazySingleton<GoogleIdentityService>(
+      () => GoogleSignInIdentityService(),
+    );
+  }
+
   // Delete Account Remote Data Source
   if (!getIt.isRegistered<DeleteAccountRemoteDataSource>()) {
     getIt.registerLazySingleton<DeleteAccountRemoteDataSource>(
@@ -159,6 +170,22 @@ void configureDependencies() {
     );
   }
 
+  // User Remote Data Source
+  if (!getIt.isRegistered<UserRemoteDataSource>()) {
+    getIt.registerLazySingleton<UserRemoteDataSource>(
+      () => UserRemoteDataSourceImpl(apiConsumer: getIt<ApiConsumer>()),
+    );
+  }
+
+  // User Repository
+  if (!getIt.isRegistered<UserRepository>()) {
+    getIt.registerLazySingleton<UserRepository>(
+      () => UserRepositoryImpl(
+        remoteDataSource: getIt<UserRemoteDataSource>(),
+      ),
+    );
+  }
+
   // Cubits
   if (!getIt.isRegistered<LoginFormCubit>()) {
     getIt.registerFactory<LoginFormCubit>(() => LoginFormCubit());
@@ -169,13 +196,19 @@ void configureDependencies() {
       () => AuthLoginCubit(
         repository: getIt<LoginRepository>(),
         tokenStorage: getIt<TokenStorage>(),
+        googleIdentityService: getIt<GoogleIdentityService>(),
       ),
     );
   }
 
   if (!getIt.isRegistered<CitizenSignupCubit>()) {
     getIt.registerFactory<CitizenSignupCubit>(
-      () => CitizenSignupCubit(repository: getIt<CitizenAuthRepository>()),
+      () => CitizenSignupCubit(
+        repository: getIt<CitizenAuthRepository>(),
+        tokenStorage: getIt<TokenStorage>(),
+        loginRepository: getIt<LoginRepository>(),
+        googleIdentityService: getIt<GoogleIdentityService>(),
+      ),
     );
   }
 

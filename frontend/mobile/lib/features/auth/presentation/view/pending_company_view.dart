@@ -45,6 +45,7 @@ class PendingCompanyView extends StatefulWidget {
       regionName: 'Assigned Coverage Region',
       submittedAt: 'Submitted just now',
     ),
+    this.fetchOnInit = false,
     this.onRefreshStatus,
     this.onWithdraw,
     this.onLogout,
@@ -52,6 +53,7 @@ class PendingCompanyView extends StatefulWidget {
   });
 
   final PendingCompanyDisplayData initialData;
+  final bool fetchOnInit;
   final Future<PendingCompanyDisplayData?> Function()? onRefreshStatus;
   final Future<String?> Function()? onWithdraw;
   final Future<void> Function()? onLogout;
@@ -68,6 +70,31 @@ class _PendingCompanyViewState extends State<PendingCompanyView> {
   void initState() {
     super.initState();
     _data = widget.initialData;
+    if (widget.fetchOnInit && widget.onRefreshStatus != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _loadInitialStatus();
+        }
+      });
+    }
+  }
+
+  Future<void> _loadInitialStatus() async {
+    if (widget.onRefreshStatus == null || _isRefreshing) return;
+
+    setState(() => _isRefreshing = true);
+
+    try {
+      final next = await widget.onRefreshStatus!();
+      if (!mounted || next == null) return;
+      setState(() => _data = next);
+    } catch (_) {
+      // Preserve fallback data when silent startup sync fails.
+    } finally {
+      if (mounted) {
+        setState(() => _isRefreshing = false);
+      }
+    }
   }
 
   @override
@@ -107,6 +134,14 @@ class _PendingCompanyViewState extends State<PendingCompanyView> {
                 ? 'Application status is REJECTED.'
                 : 'Application is still pending admin review.',
           ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not refresh status. Please try again.'),
         ),
       );
     } finally {

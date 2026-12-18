@@ -1,9 +1,16 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:clean_ops/core/di/service_locator.dart';
+import 'package:clean_ops/core/network/api_consumer.dart';
+import 'package:clean_ops/core/network/dio_consumer.dart';
+import 'package:clean_ops/core/routing/auth_session_navigator.dart';
 import 'package:clean_ops/core/storage/token_storage.dart';
 
+import 'package:clean_ops/features/auth/data/services/google_identity_service.dart';
+import 'package:clean_ops/features/auth/domain/repositories/company_application_repository.dart';
 import 'package:clean_ops/features/auth/domain/repositories/withdraw_company_application_repository.dart';
 
 import 'package:clean_ops/features/auth/presentation/cubit/staff_auth_cubit.dart';
@@ -18,8 +25,9 @@ import 'package:clean_ops/features/auth/presentation/view/staff_signup_view.dart
 import 'package:clean_ops/features/auth/company_application/presentation/view/company_application_view.dart';
 
 import 'package:clean_ops/features/onboarding/presentation/view/onboarding_view.dart';
+import 'package:clean_ops/features/profile/domain/repositories/user_repository.dart';
 import 'package:clean_ops/features/profile/presentation/models/profile_display_data.dart';
-import 'package:clean_ops/features/profile/presentation/view/citizen_profile_view.dart';
+import 'package:clean_ops/features/profile/presentation/view/citizen_profile_route_view.dart';
 import 'package:clean_ops/features/splash/presentation/view/splash_view.dart';
 
 abstract class AppRouter {
@@ -36,108 +44,260 @@ abstract class AppRouter {
   static const kPendingStaffView = '/onboarding/pending-staff';
   static const kLoginPendingView = kLoginView;
 
-  static final GoRouter router = GoRouter(
-    initialLocation: kSplashView,
-    routes: [
-      GoRoute(path: '/', redirect: (context, state) => kSplashView),
-      GoRoute(
-        path: kSplashView,
-        builder: (context, state) =>
-            SplashView(onFinished: () => context.go(kOnboardingView)),
-      ),
-      GoRoute(
-        path: kOnboardingView,
-        builder: (context, state) =>
-            OnboardingView(onComplete: () => context.go(kLoginView)),
-      ),
-      GoRoute(path: kLoginView, builder: (context, state) => const LoginView()),
-      GoRoute(
-        path: kRegisterRoleView,
-        builder: (context, state) => const AuthRoleSelectionView(),
-      ),
-      GoRoute(
-        path: kCitizenSignupView,
-        builder: (context, state) => const CitizenSignupView(),
-      ),
-      GoRoute(
-        path: kStaffSignupView,
-        builder: (context, state) {
-          return BlocProvider(
-            create: (_) => getIt<StaffAuthCubit>(),
-            child: const StaffSignupView(),
-          );
-        },
-      ),
-      GoRoute(
-        path: kCompanyApplicationView,
-        builder: (context, state) => const CompanyApplicationView(),
-      ),
-      GoRoute(
-        path: kPendingCompanyView,
-        builder: (context, state) {
-          final extra = state.extra;
+  static final GoRouter router = _createRouter();
 
-          return PendingCompanyView(
-            initialData: extra is PendingCompanyDisplayData
-                ? extra
-                : const PendingCompanyDisplayData(
-                    companyName: 'Your Waste Services Co.',
-                    regionName: 'Assigned Coverage Region',
-                    submittedAt: 'Submitted just now',
-                  ),
-            onWithdraw: () async {
+  static GoRouter _createRouter() {
+    final goRouter = GoRouter(
+      initialLocation: kSplashView,
+      routes: [
+        GoRoute(path: '/', redirect: (context, state) => kSplashView),
+        GoRoute(
+          path: kSplashView,
+          builder: (context, state) => SplashView(
+            onResolveSession: () async {
+              final token = await getIt<TokenStorage>().getAccessToken();
+              if (!context.mounted) return;
+
+              if (token == null || token.trim().isEmpty) {
+                context.go(kOnboardingView);
+                return;
+              }
+
               try {
-                await getIt<WithdrawCompanyApplicationRepository>()
-                    .withdrawApplication();
+                final user = await getIt<UserRepository>().getMe();
+                if (!context.mounted) return;
 
-                await getIt<TokenStorage>().deleteAccessToken();
+                final destination = AuthSessionNavigator.resolve(user);
+                if (destination.isAllowed) {
+                  context.go(destination.route!, extra: destination.extra);
+                  return;
+                }
 
-                return null;
-              } catch (error) {
-                return 'Could not withdraw application. Please try again.';
+                await _clearSession();
+                if (context.mounted) {
+                  context.go(kLoginView);
+                }
+              } on DioException catch (error) {
+                final code = error.response?.statusCode;
+                if (code == 401 || code == 403 || code == 404) {
+                  await _clearSession();
+                }
+                if (context.mounted) {
+                  context.go(kLoginView);
+                }
+              } catch (_) {
+                if (context.mounted) {
+                  context.go(kLoginView);
+                }
               }
             },
+          ),
+        ),
+        GoRoute(
+          path: kOnboardingView,
+          builder: (context, state) =>
+              OnboardingView(onComplete: () => context.go(kLoginView)),
+        ),
+        GoRoute(
+          path: kLoginView,
+          builder: (context, state) => const LoginView(),
+        ),
+        GoRoute(
+          path: kRegisterRoleView,
+          builder: (context, state) => const AuthRoleSelectionView(),
+        ),
+        GoRoute(
+          path: kCitizenSignupView,
+          builder: (context, state) => const CitizenSignupView(),
+        ),
+        GoRoute(
+          path: kStaffSignupView,
+          builder: (context, state) {
+            return BlocProvider(
+              create: (_) => getIt<StaffAuthCubit>(),
+              child: const StaffSignupView(),
+            );
+          },
+        ),
+        GoRoute(
+          path: kCompanyApplicationView,
+          builder: (context, state) => const CompanyApplicationView(),
+        ),
+        GoRoute(
+          path: kPendingCompanyView,
+          builder: (context, state) {
+            final extra = state.extra;
+
+            return PendingCompanyView(
+              initialData: extra is PendingCompanyDisplayData
+                  ? extra
+                  : const PendingCompanyDisplayData(
+                      companyName: 'Your Waste Services Co.',
+                      regionName: 'Assigned Coverage Region',
+                      submittedAt: 'Submitted just now',
+                    ),
+              fetchOnInit: true,
+              onRefreshStatus: () async {
+                final details = await getIt<CompanyApplicationRepository>()
+                    .getMyApplication();
+
+                if (details.status.toUpperCase() == 'APPROVED') {
+                  final user = await getIt<UserRepository>().getMe();
+                  if (!context.mounted) return null;
+
+                  final destination = AuthSessionNavigator.resolve(user);
+                  if (destination.isAllowed) {
+                    context.go(destination.route!, extra: destination.extra);
+                  }
+                  return null;
+                }
+
+                return PendingCompanyDisplayData(
+                  companyName: details.companyName.isNotEmpty
+                      ? details.companyName
+                      : 'Your Waste Services Co.',
+                  regionName: details.regionName.isNotEmpty
+                      ? details.regionName
+                      : 'Assigned Coverage Region',
+                  submittedAt: _formatTimestamp(details.submittedAt),
+                  status: details.status,
+                  rejectionReason: details.rejectionReason,
+                );
+              },
+              onWithdraw: () async {
+                try {
+                  await getIt<WithdrawCompanyApplicationRepository>()
+                      .withdrawApplication();
+
+                  await _clearSession();
+
+                  return null;
+                } catch (_) {
+                  return 'Could not withdraw application. Please try again.';
+                }
+              },
+              onLogout: () async {
+                await _clearSession();
+
+                if (context.mounted) {
+                  context.go(kLoginView);
+                }
+              },
+            );
+          },
+        ),
+        GoRoute(
+          path: kPendingStaffView,
+          builder: (context, state) => PendingStaffView(
+            onCheckStatus: () async {
+              final user = await getIt<UserRepository>().getMe();
+              if (!context.mounted) return true;
+
+              if (user.accountStatus == 'PENDING_APPROVAL') {
+                return false;
+              }
+
+              final destination = AuthSessionNavigator.resolve(user);
+              if (destination.isAllowed) {
+                context.go(destination.route!, extra: destination.extra);
+                return true;
+              }
+
+              await _clearSession();
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      destination.blockedMessage ??
+                          'Your account status has changed. Please sign in again.',
+                    ),
+                  ),
+                );
+                context.go(kLoginView);
+              }
+              return true;
+            },
             onLogout: () async {
-              await getIt<TokenStorage>().deleteAccessToken();
+              await _clearSession();
 
               if (context.mounted) {
                 context.go(kLoginView);
               }
             },
-          );
-        },
-      ),
-      GoRoute(
-        path: kPendingStaffView,
-        builder: (context, state) => PendingStaffView(
-          onLogout: () async {
-            await getIt<TokenStorage>().deleteAccessToken();
+          ),
+        ),
+        GoRoute(
+          path: kCitizenProfileView,
+          builder: (context, state) {
+            final extra = state.extra;
 
-            if (context.mounted) {
-              context.go(kLoginView);
-            }
+            return CitizenProfileRouteView(
+              initialUser: extra is ProfileDisplayData
+                  ? extra
+                  : const ProfileDisplayData(
+                      fullName: '',
+                      email: '',
+                      role: 'CITIZEN',
+                      accountStatus: '—',
+                      authProvider: '—',
+                    ),
+              userRepository: getIt<UserRepository>(),
+              tokenStorage: getIt<TokenStorage>(),
+              googleIdentityService: getIt<GoogleIdentityService>(),
+              onSignedOut: () => context.go(kLoginView),
+            );
           },
         ),
-      ),
-      GoRoute(
-        path: kCitizenProfileView,
-        builder: (context, state) {
-          final extra = state.extra;
+      ],
+    );
 
-          return CitizenProfileView(
-            user: extra is ProfileDisplayData
-                ? extra
-                : const ProfileDisplayData(
-                    fullName: '',
-                    email: '',
-                    role: 'CITIZEN',
-                    accountStatus: '—',
-                    authProvider: '—',
-                  ),
-            onLogout: () => context.go(kLoginView),
-          );
-        },
-      ),
-    ],
-  );
+    if (getIt.isRegistered<ApiConsumer>()) {
+      final consumer = getIt<ApiConsumer>();
+      if (consumer is DioConsumer) {
+        consumer.onUnauthorized = () {
+          final path = goRouter.routerDelegate.currentConfiguration.uri.path;
+          if (path != kSplashView &&
+              path != kOnboardingView &&
+              path != kLoginView) {
+            goRouter.go(kLoginView);
+          }
+        };
+      }
+    }
+
+    return goRouter;
+  }
+
+  static Future<void> _clearSession() async {
+    await getIt<TokenStorage>().deleteAccessToken();
+    await getIt<GoogleIdentityService>().signOut();
+  }
+
+  static String _formatTimestamp(String? iso) {
+    if (iso == null || iso.trim().isEmpty) {
+      return 'Submitted recently';
+    }
+    final parsed = DateTime.tryParse(iso)?.toLocal();
+    if (parsed == null) {
+      return iso;
+    }
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    final month = months[parsed.month - 1];
+    final hour = parsed.hour.toString().padLeft(2, '0');
+    final minute = parsed.minute.toString().padLeft(2, '0');
+    return '${parsed.day} $month ${parsed.year}, $hour:$minute';
+  }
 }

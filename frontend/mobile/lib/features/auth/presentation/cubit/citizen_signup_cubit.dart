@@ -1,8 +1,12 @@
-import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:clean_ops/core/errors/problem_detail_parser.dart';
+import 'package:clean_ops/core/storage/token_storage.dart';
 import 'package:clean_ops/core/utils/validators.dart';
 import 'package:clean_ops/features/auth/data/models/citizen_register_request_model.dart';
+import 'package:clean_ops/features/auth/data/services/google_identity_service.dart';
 import 'package:clean_ops/features/auth/domain/repositories/citizen_auth_repository.dart';
+import 'package:clean_ops/features/auth/domain/repositories/login_repository.dart';
+import 'package:clean_ops/features/auth/presentation/logic/google_auth_coordinator.dart';
 import 'package:clean_ops/features/auth/presentation/logic/password_strength.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,9 +14,18 @@ import 'citizen_signup_state.dart';
 
 class CitizenSignupCubit extends Cubit<CitizenSignupState> {
   final CitizenAuthRepository repository;
+  final TokenStorage? tokenStorage;
+  final LoginRepository? loginRepository;
+  final GoogleIdentityService _googleIdentityService;
 
-  CitizenSignupCubit({required this.repository})
-    : super(const CitizenSignupState());
+  CitizenSignupCubit({
+    required this.repository,
+    this.tokenStorage,
+    this.loginRepository,
+    GoogleIdentityService? googleIdentityService,
+  }) : _googleIdentityService =
+           googleIdentityService ?? GoogleSignInIdentityService(),
+       super(const CitizenSignupState());
 
   static const termsError =
       'Please accept the Terms of Service and Privacy Policy.';
@@ -111,6 +124,7 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
       );
 
       final response = await repository.registerCitizen(request);
+      await tokenStorage?.saveAccessToken(response.accessToken);
 
       emit(
         CitizenSignupState(
@@ -137,39 +151,71 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
     }
   }
 
+  Future<void> signUpWithGoogle() async {
+    final googleLoginRepo = loginRepository;
+    final storage = tokenStorage;
+    if (googleLoginRepo == null || storage == null) {
+      emit(
+        CitizenSignupState(
+          status: CitizenSignupStatus.failure,
+          generalError: 'Google Sign-In is unavailable right now.',
+          passwordStrength: state.passwordStrength,
+        ),
+      );
+      return;
+    }
+
+    emit(
+      CitizenSignupState(
+        status: CitizenSignupStatus.loading,
+        passwordStrength: state.passwordStrength,
+      ),
+    );
+
+    final outcome = await GoogleAuthCoordinator(
+      googleIdentityService: _googleIdentityService,
+      loginRepository: googleLoginRepo,
+      tokenStorage: storage,
+    ).execute();
+
+    switch (outcome.status) {
+      case GoogleAuthOutcomeStatus.canceled:
+        emit(
+          CitizenSignupState(
+            status: CitizenSignupStatus.initial,
+            passwordStrength: state.passwordStrength,
+          ),
+        );
+      case GoogleAuthOutcomeStatus.success:
+        emit(
+          CitizenSignupState(
+            status: CitizenSignupStatus.success,
+            passwordStrength: state.passwordStrength,
+            registerResponse: outcome.response,
+          ),
+        );
+      case GoogleAuthOutcomeStatus.failure:
+        emit(
+          CitizenSignupState(
+            status: CitizenSignupStatus.failure,
+            generalError: outcome.message ?? 'Google Sign-In failed.',
+            passwordStrength: state.passwordStrength,
+          ),
+        );
+    }
+  }
+
   void _handleDioError(DioException error) {
-    dynamic responseData = error.response?.data;
+    final parsed = ProblemDetailParser.parse(error);
 
     debugPrint('========== CITIZEN SIGNUP DIO ERROR ==========');
     debugPrint('Dio Type: ${error.type}');
-    debugPrint('Message: ${error.message}');
     debugPrint('HTTP Status: ${error.response?.statusCode}');
-    debugPrint(
-      'Content-Type: ${error.response?.headers.value('content-type')}',
-    );
-    debugPrint('Response Data Type: ${responseData.runtimeType}');
-
-    if (responseData is String) {
-      try {
-        responseData = jsonDecode(responseData);
-      } catch (parseError) {
-        debugPrint('JSON Parse Error: $parseError');
-        responseData = null;
-      }
-    }
-
-    if (responseData is Map) {
-      final data = Map<String, dynamic>.from(responseData);
-
-      debugPrint('Server Code: ${data['code']}');
-      debugPrint('Server Detail: ${data['detail']}');
-    } else {
-      debugPrint('Response is not a JSON Map.');
-    }
-
+    debugPrint('Server Code: ${parsed?.code}');
+    debugPrint('Server Detail: ${parsed?.detail}');
     debugPrint('==============================================');
 
-    if (responseData is! Map) {
+    if (parsed == null) {
       emit(
         CitizenSignupState(
           status: CitizenSignupStatus.failure,
@@ -180,11 +226,7 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
       return;
     }
 
-    final data = Map<String, dynamic>.from(responseData);
-    final code = data['code']?.toString();
-    final detail = data['detail']?.toString();
-
-    if (code == 'DUPLICATE_EMAIL') {
+    if (parsed.code == 'DUPLICATE_EMAIL') {
       emit(
         CitizenSignupState(
           status: CitizenSignupStatus.failure,
@@ -195,21 +237,12 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
       return;
     }
 
-    if (code == 'VALIDATION_ERROR') {
-      final rawErrors = data['fieldErrors'];
-      final fieldErrors = <String, String>{};
-
-      if (rawErrors is Map) {
-        for (final entry in rawErrors.entries) {
-          fieldErrors[entry.key.toString()] = entry.value.toString();
-        }
-      }
-
+    if (parsed.code == 'VALIDATION_ERROR') {
       emit(
         CitizenSignupState(
           status: CitizenSignupStatus.failure,
-          fieldErrors: Map.unmodifiable(fieldErrors),
-          generalError: fieldErrors.isEmpty ? detail : null,
+          fieldErrors: parsed.fieldErrors,
+          generalError: parsed.fieldErrors.isEmpty ? parsed.detail : null,
           passwordStrength: state.passwordStrength,
         ),
       );
@@ -219,7 +252,8 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
     emit(
       CitizenSignupState(
         status: CitizenSignupStatus.failure,
-        generalError: detail ?? 'Registration failed. Please try again.',
+        generalError:
+            parsed.detail ?? 'Registration failed. Please try again.',
         passwordStrength: state.passwordStrength,
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:clean_ops/core/errors/problem_detail_parser.dart';
 import 'package:clean_ops/core/storage/token_storage.dart';
 import 'package:clean_ops/features/auth/data/models/staff_register_request_model.dart';
 import 'package:clean_ops/features/auth/domain/repositories/staff_auth_repository.dart';
@@ -18,6 +19,7 @@ class StaffAuthCubit extends Cubit<StaffAuthState> {
         status: StaffAuthStatus.loading,
         registerStatus: state.registerStatus,
         registerResponse: state.registerResponse,
+        registerErrorCode: state.registerErrorCode,
         registerErrorMessage: state.registerErrorMessage,
       ),
     );
@@ -31,21 +33,21 @@ class StaffAuthCubit extends Cubit<StaffAuthState> {
           inviteCodeResponse: response,
           registerStatus: state.registerStatus,
           registerResponse: state.registerResponse,
+          registerErrorCode: state.registerErrorCode,
           registerErrorMessage: state.registerErrorMessage,
         ),
       );
     } on DioException catch (error) {
-      final responseData = error.response?.data;
-      final message = responseData is Map
-          ? responseData['detail']?.toString()
-          : null;
+      final parsed = ProblemDetailParser.parse(error);
 
       emit(
         StaffAuthState(
           status: StaffAuthStatus.failure,
-          errorMessage: message ?? 'Unable to validate invite code.',
+          errorMessage:
+              parsed?.detail ?? 'Unable to validate invite code.',
           registerStatus: state.registerStatus,
           registerResponse: state.registerResponse,
+          registerErrorCode: state.registerErrorCode,
           registerErrorMessage: state.registerErrorMessage,
         ),
       );
@@ -56,6 +58,7 @@ class StaffAuthCubit extends Cubit<StaffAuthState> {
           errorMessage: 'Something went wrong. Please try again.',
           registerStatus: state.registerStatus,
           registerResponse: state.registerResponse,
+          registerErrorCode: state.registerErrorCode,
           registerErrorMessage: state.registerErrorMessage,
         ),
       );
@@ -87,10 +90,7 @@ class StaffAuthCubit extends Cubit<StaffAuthState> {
         ),
       );
     } on DioException catch (error) {
-      final responseData = error.response?.data;
-      final message = responseData is Map
-          ? responseData['detail']?.toString()
-          : null;
+      final parsed = ProblemDetailParser.parse(error);
 
       emit(
         StaffAuthState(
@@ -98,8 +98,9 @@ class StaffAuthCubit extends Cubit<StaffAuthState> {
           inviteCodeResponse: state.inviteCodeResponse,
           errorMessage: state.errorMessage,
           registerStatus: StaffAuthStatus.failure,
+          registerErrorCode: parsed?.code,
           registerErrorMessage:
-              message ?? 'Unable to register. Please try again.',
+              parsed?.detail ?? 'Unable to register. Please try again.',
         ),
       );
     } catch (_) {

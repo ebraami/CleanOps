@@ -1,4 +1,5 @@
 import 'package:clean_ops/core/routing/app_router.dart';
+import 'package:clean_ops/core/routing/auth_session_navigator.dart';
 import 'package:clean_ops/core/utils/responsive_spacing.dart';
 import 'package:clean_ops/core/widgets/error_banner.dart';
 import 'package:clean_ops/features/auth/presentation/cubit/citizen_signup_cubit.dart';
@@ -9,7 +10,6 @@ import 'package:clean_ops/features/auth/presentation/view/widgets/auth_terms_agr
 import 'package:clean_ops/features/auth/presentation/view/widgets/citizen_signup_actions.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/citizen_signup_fields.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/citizen_signup_header.dart';
-import 'package:clean_ops/features/profile/presentation/models/profile_display_data.dart';
 import 'package:clean_ops/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -95,18 +95,12 @@ class _CitizenSignupViewBodyState extends State<CitizenSignupViewBody> {
     return BlocConsumer<CitizenSignupCubit, CitizenSignupState>(
       listener: (context, state) {
         if (state.isSuccess && state.registerResponse != null) {
-          final user = state.registerResponse!.user;
-
-          final profileData = ProfileDisplayData(
-            fullName: user.fullName,
-            email: user.email,
-            role: user.role,
-            accountStatus: user.accountStatus,
-            authProvider: user.authProvider,
-            phone: user.phone,
+          final destination = AuthSessionNavigator.resolve(
+            state.registerResponse!.user,
           );
-
-          context.go(AppRouter.kCitizenProfileView, extra: profileData);
+          if (destination.isAllowed) {
+            context.go(destination.route!, extra: destination.extra);
+          }
         }
       },
       builder: (context, state) {
@@ -170,7 +164,11 @@ class _CitizenSignupViewBodyState extends State<CitizenSignupViewBody> {
                       isEnabled: _filled && _termsAccepted,
                       isLoading: state.isLoading,
                       onSubmit: _submit,
-                      onGoogleSignup: widget.onGoogleSignup ?? () {},
+                      onGoogleSignup:
+                          widget.onGoogleSignup ??
+                          () => context
+                              .read<CitizenSignupCubit>()
+                              .signUpWithGoogle(),
                     ),
                   ],
                 ),

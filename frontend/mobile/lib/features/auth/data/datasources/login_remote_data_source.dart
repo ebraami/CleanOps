@@ -7,6 +7,8 @@ abstract class LoginRemoteDataSource {
   Future<CitizenRegisterResponseModel> login(
     LoginRequestModel request,
   );
+
+  Future<CitizenRegisterResponseModel> loginWithGoogle(String idToken);
 }
 
 class LoginRemoteDataSourceImpl implements LoginRemoteDataSource {
@@ -26,7 +28,19 @@ class LoginRemoteDataSourceImpl implements LoginRemoteDataSource {
     );
 
     return CitizenRegisterResponseModel.fromJson(
-      response.data as Map<String, dynamic>,
+      Map<String, dynamic>.from(response.data as Map),
+    );
+  }
+
+  @override
+  Future<CitizenRegisterResponseModel> loginWithGoogle(String idToken) async {
+    final response = await apiConsumer.post(
+      ApiEndpoint.googleAuth,
+      data: {'idToken': idToken},
+    );
+
+    return CitizenRegisterResponseModel.fromJson(
+      Map<String, dynamic>.from(response.data as Map),
     );
   }
 }

@@ -11,6 +11,7 @@ class StaffAuthState extends Equatable {
     this.errorMessage,
     this.registerStatus = StaffAuthStatus.initial,
     this.registerResponse,
+    this.registerErrorCode,
     this.registerErrorMessage,
   });
 
@@ -22,6 +23,7 @@ class StaffAuthState extends Equatable {
   // Staff Registration
   final StaffAuthStatus registerStatus;
   final CitizenRegisterResponseModel? registerResponse;
+  final String? registerErrorCode;
   final String? registerErrorMessage;
 
   @override
@@ -38,6 +40,7 @@ class StaffAuthState extends Equatable {
     registerResponse?.user.id,
     registerResponse?.user.role,
     registerResponse?.user.accountStatus,
+    registerErrorCode,
     registerErrorMessage,
   ];
 }

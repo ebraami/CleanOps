@@ -253,6 +253,15 @@ class _StaffSignupViewState extends State<StaffSignupView> {
       return const StaffSignupResult(status: StaffSignupResultStatus.created);
     }
 
+    if (state.registerErrorCode == 'CAPACITY_EXCEEDED') {
+      return StaffSignupResult(
+        status: StaffSignupResultStatus.capacityExceeded,
+        message:
+            state.registerErrorMessage ??
+            'The selected role has reached its capacity.',
+      );
+    }
+
     return StaffSignupResult(
       status: StaffSignupResultStatus.failed,
       message:

@@ -18,6 +18,12 @@ abstract class ApiConsumer {
     Map<String, dynamic>? queryParameters,
   });
 
+  Future<Response> patch(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+  });
+
   Future<Response> delete(
     String path, {
     Object? data,
