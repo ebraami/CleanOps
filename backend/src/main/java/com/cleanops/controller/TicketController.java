@@ -99,17 +99,76 @@ public class TicketController {
             @Valid @RequestBody ConfirmResolutionRequest body) {
         Ticket ticket = creatorTicket(authentication, ticketId);
         if (ticket.getStatus() != TicketStatus.RESOLVED) throw stateConflict("Only RESOLVED tickets can be confirmed");
-<<<<<<< HEAD
-        ticket.setStatus(Boolean.TRUE.equals(body.confirmed()) ? TicketStatus.CLOSED : TicketStatus.IN_REVIEW);
-=======
         if (Boolean.TRUE.equals(body.confirmed())) {
             ticket.setStatus(TicketStatus.CLOSED);
         } else {
             ticket.setStatus(TicketStatus.IN_REVIEW);
             ticket.setResolvedAt(null);
         }
->>>>>>> origin
         return view(tickets.save(ticket));
+    }
+
+    @PostMapping("/{ticketId}/claim")
+    @Transactional
+    public TicketView claim(Authentication authentication, @PathVariable UUID ticketId) {
+        User caller = currentUser(authentication);
+        Ticket ticket = tickets.findByIdForUpdate(ticketId).orElseThrow(() -> new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "Ticket not found"));
+        if (ticket.getTicketType() == TicketType.REPORT_ISSUE) {
+            if (caller.getRole() != Role.OPERATIONS_MANAGER || ticket.getReport() == null
+                    || ticket.getReport().getLocation().getArea().getTeam().getOperationsManager() == null
+                    || !caller.getId().equals(ticket.getReport().getLocation().getArea().getTeam().getOperationsManager().getId()))
+                throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, "Only the area's Operations Manager may claim this ticket");
+        } else if (caller.getRole() != Role.PLATFORM_ADMIN) {
+            throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, "Only Platform Admin may claim app feedback");
+        }
+        if (ticket.getStatus() != TicketStatus.OPEN) throw stateConflict("Only OPEN tickets can be claimed");
+        ticket.setStatus(TicketStatus.IN_REVIEW); ticket.setReviewedBy(caller);
+        return view(tickets.save(ticket));
+    }
+
+    @PostMapping("/{ticketId}/escalate")
+    @Transactional
+    public TicketView escalate(Authentication authentication, @PathVariable UUID ticketId) {
+        User caller = currentUser(authentication);
+        Ticket ticket = tickets.findByIdForUpdate(ticketId).orElseThrow(() -> new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "Ticket not found"));
+        requireOpsForArea(caller, ticket);
+        if (ticket.getTicketType() != TicketType.REPORT_ISSUE) throw badRequest("Only REPORT_ISSUE tickets can be escalated");
+        if (ticket.getStatus() != TicketStatus.IN_REVIEW) throw stateConflict("Only IN_REVIEW tickets can be escalated");
+        ticket.setStatus(TicketStatus.ESCALATED);
+        return view(tickets.save(ticket));
+    }
+
+    @PostMapping("/{ticketId}/resolve")
+    @Transactional
+    public TicketView resolve(Authentication authentication, @PathVariable UUID ticketId,
+            @Valid @RequestBody ResolveTicketRequest body) {
+        User caller = currentUser(authentication);
+        Ticket ticket = tickets.findByIdForUpdate(ticketId).orElseThrow(() -> new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "Ticket not found"));
+        if (body.resolutionNote() == null || body.resolutionNote().isBlank()) throw badRequest("resolutionNote is required");
+        if (ticket.getTicketType() == TicketType.GENERAL_APP_FEEDBACK) {
+            if (caller.getRole() != Role.PLATFORM_ADMIN)
+                throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, "Only Platform Admin may resolve feedback");
+            if (ticket.getStatus() != TicketStatus.IN_REVIEW) throw stateConflict("Only IN_REVIEW feedback can be resolved");
+        } else if (caller.getRole() == Role.OPERATIONS_MANAGER) {
+            requireOpsForArea(caller, ticket);
+            if (ticket.getStatus() != TicketStatus.IN_REVIEW) throw stateConflict("Operations can resolve only IN_REVIEW tickets");
+        } else if (caller.getRole() == Role.COMPANY_MANAGER) {
+            if (ticket.getReport() == null || caller.getCompany() == null || ticket.getReport().getLocation() == null
+                    || ticket.getReport().getLocation().getArea() == null || ticket.getReport().getLocation().getArea().getCompany() == null
+                    || !caller.getCompany().getId().equals(ticket.getReport().getLocation().getArea().getCompany().getId()))
+                throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, "Ticket is outside your company");
+            if (ticket.getStatus() != TicketStatus.ESCALATED) throw stateConflict("Company Managers can resolve only ESCALATED tickets");
+        } else throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, "Role cannot resolve this ticket");
+        ticket.setStatus(TicketStatus.RESOLVED); ticket.setResolutionNote(body.resolutionNote().trim());
+        ticket.setResolvedAt(Instant.now()); ticket.setReviewedBy(caller);
+        return view(tickets.save(ticket));
+    }
+
+    private static void requireOpsForArea(User caller, Ticket ticket) {
+        if (caller.getRole() != Role.OPERATIONS_MANAGER || ticket.getReport() == null
+                || ticket.getReport().getLocation().getArea().getTeam().getOperationsManager() == null
+                || !ticket.getReport().getLocation().getArea().getTeam().getOperationsManager().getId().equals(caller.getId()))
+            throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, "Ticket is outside your area");
     }
 
     private Ticket creatorTicket(Authentication auth, UUID id) {
@@ -141,13 +200,9 @@ public class TicketController {
                         && area.getTeam().getOperationsManager().getId().equals(caller.getId())
                         && ticket.getReport() != null && ticket.getReport().getLocation().getArea().getId().equals(area.getId()));
             case COMPANY_MANAGER -> ticket.getTicketType() == TicketType.REPORT_ISSUE
-<<<<<<< HEAD
-                    && ticket.getStatus() == TicketStatus.ESCALATED && caller.getCompany() != null
-=======
                     && (ticket.getStatus() == TicketStatus.ESCALATED
                         || ticket.getStatus() == TicketStatus.RESOLVED
                         || ticket.getStatus() == TicketStatus.CLOSED) && caller.getCompany() != null
->>>>>>> origin
                     && ticket.getReport() != null && ticket.getReport().getLocation().getArea().getCompany().getId()
                         .equals(caller.getCompany().getId());
             case PLATFORM_ADMIN -> ticket.getTicketType() == TicketType.GENERAL_APP_FEEDBACK
@@ -166,12 +221,8 @@ public class TicketController {
     private static TicketView view(Ticket t) {
         return new TicketView(t.getId(), t.getCreatedBy().getId(),
                 t.getReport() == null ? null : t.getReport().getId(), t.getTicketType(), t.getSubject(),
-<<<<<<< HEAD
-                t.getDescription(), t.getStatus(), t.getCreatedAt(), t.getResolvedAt());
-=======
                 t.getDescription(), t.getStatus(), t.getCreatedAt(), t.getResolvedAt(),
                 t.getReviewedBy() == null ? null : t.getReviewedBy().getId(), t.getResolutionNote());
->>>>>>> origin
     }
     private static ApiException badRequest(String detail) { return new ApiException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST, detail); }
     private static ApiException stateConflict(String detail) { return new ApiException("STATE_CONFLICT", HttpStatus.CONFLICT, detail); }
@@ -181,11 +232,8 @@ public class TicketController {
     public record UpdateTicketRequest(@NotBlank @Size(min=3,max=200) String subject,
             @NotBlank @Size(min=5) String description) {}
     public record ConfirmResolutionRequest(@NotNull Boolean confirmed) {}
+    public record ResolveTicketRequest(@NotBlank @Size(min=1,max=5000) String resolutionNote) {}
     public record TicketView(UUID id, UUID createdBy, UUID reportId, TicketType ticketType,
-<<<<<<< HEAD
-            String subject, String description, TicketStatus status, Instant createdAt, Instant resolvedAt) {}
-=======
             String subject, String description, TicketStatus status, Instant createdAt, Instant resolvedAt,
             UUID reviewedBy, String resolutionNote) {}
->>>>>>> origin
 }

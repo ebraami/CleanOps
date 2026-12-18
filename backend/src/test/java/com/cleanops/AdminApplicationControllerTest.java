@@ -75,8 +75,6 @@ class AdminApplicationControllerTest {
         org.junit.jupiter.api.Assertions.assertEquals(AccountStatus.REJECTED, manager.getAccountStatus());
     }
 
-<<<<<<< HEAD
-=======
     @Test void blankRejectionReasonReturns400ValidationProblem() throws Exception {
         UUID adminId = UUID.randomUUID(); UUID appId = UUID.randomUUID();
         User admin = user(adminId, Role.PLATFORM_ADMIN);
@@ -106,7 +104,6 @@ class AdminApplicationControllerTest {
         verify(companies, never()).save(any(Company.class));
     }
 
->>>>>>> origin
     private User user(UUID id, Role role) {
         User user = new User(); ReflectionTestUtils.setField(user, "id", id);
         user.setFullName("Test User"); user.setEmail("test@example.com"); user.setRole(role);

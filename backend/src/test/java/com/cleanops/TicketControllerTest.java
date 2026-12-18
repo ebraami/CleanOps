@@ -71,8 +71,6 @@ class TicketControllerTest {
                 .andExpect(jsonPath("$.status").value("OPEN"));
     }
 
-<<<<<<< HEAD
-=======
     @Test void assignedActiveTeamMemberMayCreateReportIssue() throws Exception {
         UUID memberId = UUID.randomUUID(); UUID reportId = UUID.randomUUID(); UUID teamId = UUID.randomUUID();
         User member = stubUser(memberId, Role.TEAM_MEMBER);
@@ -112,7 +110,6 @@ class TicketControllerTest {
         verify(tickets, never()).save(any(Ticket.class));
     }
 
->>>>>>> origin
     @Test void anotherUserCannotEditCreatorTicket() throws Exception {
         UUID ownerId = UUID.randomUUID(); UUID callerId = UUID.randomUUID(); UUID ticketId = UUID.randomUUID();
         User owner = stubUser(ownerId, Role.CITIZEN); stubUser(callerId, Role.CITIZEN);
@@ -143,11 +140,8 @@ class TicketControllerTest {
         UUID userId = UUID.randomUUID(); UUID closedId = UUID.randomUUID(); UUID reopenId = UUID.randomUUID();
         User creator = stubUser(userId, Role.CITIZEN);
         Ticket close = openTicket(creator); close.setStatus(TicketStatus.RESOLVED);
-<<<<<<< HEAD
-=======
         User reviewer = stubUser(UUID.randomUUID(), Role.OPERATIONS_MANAGER);
         close.setReviewedBy(reviewer); close.setResolutionNote("Cleanup confirmed. Please verify.");
->>>>>>> origin
         Ticket reopen = openTicket(creator); reopen.setStatus(TicketStatus.RESOLVED);
         when(tickets.findById(closedId)).thenReturn(Optional.of(close));
         when(tickets.findById(reopenId)).thenReturn(Optional.of(reopen));
@@ -155,12 +149,6 @@ class TicketControllerTest {
         String auth = token(userId, Role.CITIZEN);
         mvc.perform(post("/api/v1/tickets/" + closedId + "/confirm").header("Authorization", auth)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"confirmed\":true}"))
-<<<<<<< HEAD
-                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CLOSED"));
-        mvc.perform(post("/api/v1/tickets/" + reopenId + "/confirm").header("Authorization", auth)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"confirmed\":false}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("IN_REVIEW"));
-=======
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CLOSED"))
                 .andExpect(jsonPath("$.reviewedBy").value(reviewer.getId().toString()))
                 .andExpect(jsonPath("$.resolutionNote").value("Cleanup confirmed. Please verify."));
@@ -237,7 +225,38 @@ class TicketControllerTest {
         mvc.perform(post("/api/v1/tickets/" + ticketId + "/confirm").header("Authorization", auth)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"confirmed\":true}"))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("STATE_CONFLICT"));
->>>>>>> origin
+    }
+
+    @Test void platformAdminClaimsGeneralFeedbackAndOpsEscalatesAreaIssue() throws Exception {
+        UUID adminId=UUID.randomUUID(), citizenId=UUID.randomUUID(), feedbackId=UUID.randomUUID();
+        User admin=stubUser(adminId,Role.PLATFORM_ADMIN);
+        Ticket feedback=openTicket(stubUser(citizenId,Role.CITIZEN));
+        when(tickets.findByIdForUpdate(feedbackId)).thenReturn(Optional.of(feedback));
+        when(tickets.save(any(Ticket.class))).thenAnswer(i->i.getArgument(0));
+        mvc.perform(post("/api/v1/tickets/"+feedbackId+"/claim").header("Authorization",token(adminId,Role.PLATFORM_ADMIN)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("IN_REVIEW"));
+        org.junit.jupiter.api.Assertions.assertEquals(admin,feedback.getReviewedBy());
+
+        UUID opsId=UUID.randomUUID(), issueId=UUID.randomUUID(); User ops=stubUser(opsId,Role.OPERATIONS_MANAGER);
+        CleaningTeam team=new CleaningTeam(); team.setOperationsManager(ops); Area area=new Area(); area.setTeam(team);
+        Ticket issue=reportTicket(reportIn(area,citizenId),UUID.randomUUID()); issue.setStatus(TicketStatus.IN_REVIEW);
+        when(tickets.findByIdForUpdate(issueId)).thenReturn(Optional.of(issue));
+        mvc.perform(post("/api/v1/tickets/"+issueId+"/escalate").header("Authorization",token(opsId,Role.OPERATIONS_MANAGER)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ESCALATED"));
+    }
+
+    @Test void onlyInReviewTicketCanBeClaimedAndResolutionRequiresNote() throws Exception {
+        UUID adminId=UUID.randomUUID(), citizenId=UUID.randomUUID(), ticketId=UUID.randomUUID();
+        stubUser(adminId,Role.PLATFORM_ADMIN);
+        Ticket ticket=openTicket(stubUser(citizenId,Role.CITIZEN)); ticket.setStatus(TicketStatus.CLOSED);
+        when(tickets.findByIdForUpdate(ticketId)).thenReturn(Optional.of(ticket));
+        String auth=token(adminId,Role.PLATFORM_ADMIN);
+        mvc.perform(post("/api/v1/tickets/"+ticketId+"/claim").header("Authorization",auth))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("STATE_CONFLICT"));
+        ticket.setStatus(TicketStatus.IN_REVIEW);
+        mvc.perform(post("/api/v1/tickets/"+ticketId+"/resolve").header("Authorization",auth)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"resolutionNote\":\" \"}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     }
 
     private User stubUser(UUID id, Role role) {
@@ -252,8 +271,6 @@ class TicketControllerTest {
         Ticket ticket = new Ticket(); ticket.setCreatedBy(user); ticket.setTicketType(TicketType.GENERAL_APP_FEEDBACK);
         ticket.setSubject("App issue"); ticket.setDescription("Something failed"); return ticket;
     }
-<<<<<<< HEAD
-=======
     private Report reportIn(Area area, UUID citizenId) {
         Report report = new Report(); Location location = new Location(); location.setArea(area);
         report.setLocation(location); report.setCitizen(stubUser(citizenId, Role.CITIZEN)); return report;
@@ -263,5 +280,4 @@ class TicketControllerTest {
         ticket.setCreatedBy(report.getCitizen()); ticket.setReport(report); ticket.setTicketType(TicketType.REPORT_ISSUE);
         ticket.setSubject("Issue"); ticket.setDescription("Details"); return ticket;
     }
->>>>>>> origin
 }
