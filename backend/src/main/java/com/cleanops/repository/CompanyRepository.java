@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import jakarta.persistence.LockModeType;
 @Repository
 public interface CompanyRepository extends JpaRepository<Company, UUID> {
+    long countByActiveTrue();
     Optional<Company> findByInviteCode(String inviteCode);
     boolean existsByInviteCode(String inviteCode);
     Optional<Company> findByApplication_Id(UUID applicationId);

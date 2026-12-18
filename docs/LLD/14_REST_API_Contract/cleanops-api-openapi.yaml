@@ -20,6 +20,65 @@ components:
       bearerFormat: JWT
       description: Stateless signed JWT carrying {sub, role, accountStatus, companyId, teamId, exp}
   schemas:
+    AdminCategoryRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: ["string", "null"], maxLength: 2000 }
+        active: { type: boolean, default: true }
+    AdminCategoryResponse:
+      type: object
+      required: [id, name, active]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        active: { type: boolean }
+    AdminCategoryPatch:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: ["string", "null"], maxLength: 2000 }
+        active: { type: boolean }
+    AdminCompanyResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        applicationId: { type: string, format: uuid }
+        managerUserId: { type: string, format: uuid }
+        name: { type: string }
+        regionName: { type: string }
+        registrationNo: { type: ["string", "null"] }
+        contactEmail: { type: string, format: email }
+        contactPhone: { type: ["string", "null"] }
+        maxOpsManagers: { type: integer }
+        maxTeamMembers: { type: integer }
+        active: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        occupiedOpsManagers: { type: integer }
+        occupiedTeamMembers: { type: integer }
+        activeTeamsCount: { type: integer }
+    AdminPlatformStats:
+      type: object
+      properties:
+        totalCompanies: { type: integer }
+        activeCompanies: { type: integer }
+        pendingApplicationsCount: { type: integer }
+        citizens: { type: integer }
+        opsManagers: { type: integer }
+        teamMembers: { type: integer }
+        companyManagers: { type: integer }
+        totalReports: { type: integer }
+        resolvedReports: { type: integer }
+        pendingAiReports: { type: integer }
+        openBacklogCount: { type: integer }
+        resolutionRatePct: { type: number }
+        activeCategoriesCount: { type: integer }
+        openFeedbackCount: { type: integer }
+        inReviewFeedbackCount: { type: integer }
+        resolvedFeedbackCount: { type: integer }
     ProblemDetail:
       type: object
       required: [type, title, status, detail, instance, code, timestamp]
@@ -252,7 +311,15 @@ paths:
   /companies/me/staff/{userId}/decision:
     patch: { security: [{ BearerAuth: [] }], summary: "AC-07 CM approves/rejects/assigns staff member", responses: { "200": { description: Staff updated } } }
   /admin/companies:
-    get: { security: [{ BearerAuth: [] }], summary: "AC-06 Admin Web overview of registered Companies", responses: { "200": { description: Companies list } } }
+    get:
+      security: [{ BearerAuth: [] }]
+      summary: "BE-3C Platform Admin lists registered companies"
+      parameters:
+        - { in: query, name: active, schema: { type: boolean } }
+        - { in: query, name: search, schema: { type: string } }
+      responses:
+        "200": { description: Companies with current staff/team occupancy, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminCompanyResponse" } } } } }
+        "403": { description: Platform Admin role required }
 
   /teams:
     get: { security: [{ BearerAuth: [] }], summary: "AC-08 List Company / own Teams", responses: { "200": { description: Teams } } }
@@ -274,9 +341,25 @@ paths:
       responses:
         "200": { description: Active categories, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/CategoryResponse" } } } } }
   /admin/categories:
-    post: { security: [{ BearerAuth: [] }], summary: "AC-09 Admin Web creates Category", responses: { "201": { description: Created } } }
+    post:
+      security: [{ BearerAuth: [] }]
+      summary: "BE-3C Platform Admin creates a waste category"
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminCategoryRequest" } } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/AdminCategoryResponse" } } } }
+        "409": { description: Case-insensitive duplicate category name }
+        "403": { description: Platform Admin role required }
   /admin/categories/{categoryId}:
-    patch: { security: [{ BearerAuth: [] }], summary: "AC-09 Admin Web updates/toggles Category", responses: { "200": { description: Updated } } }
+    patch:
+      security: [{ BearerAuth: [] }]
+      summary: "BE-3C Platform Admin updates a category"
+      parameters: [{ in: path, name: categoryId, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminCategoryPatch" } } } }
+      responses:
+        "200": { description: Updated, content: { application/json: { schema: { $ref: "#/components/schemas/AdminCategoryResponse" } } } }
+        "404": { description: Category not found }
+        "409": { description: Case-insensitive duplicate category name }
+        "403": { description: Platform Admin role required }
 
   /reports:
     post:
@@ -330,4 +413,10 @@ paths:
   /stats/area: { get: { security: [{ BearerAuth: [] }], summary: "AC-20 Citizen aggregated Area stats (no PII)", responses: { "200": { description: Metrics } } } }
   /stats/operations: { get: { security: [{ BearerAuth: [] }], summary: "AC-20 Ops Manager Area KPIs", responses: { "200": { description: Metrics } } } }
   /stats/company: { get: { security: [{ BearerAuth: [] }], summary: "AC-20 Company Manager Company KPIs", responses: { "200": { description: Metrics } } } }
-  /admin/stats/platform: { get: { security: [{ BearerAuth: [] }], summary: "AC-20 Platform Admin global KPIs (Flutter Web)", responses: { "200": { description: Metrics } } } }
+  /admin/stats/platform:
+    get:
+      security: [{ BearerAuth: [] }]
+      summary: "BE-3C Platform Admin global dashboard KPIs"
+      responses:
+        "200": { description: Global platform totals, content: { application/json: { schema: { $ref: "#/components/schemas/AdminPlatformStats" } } } }
+        "403": { description: Platform Admin role required }
