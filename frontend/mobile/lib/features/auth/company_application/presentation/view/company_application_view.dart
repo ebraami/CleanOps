@@ -1,3 +1,4 @@
+import 'package:clean_ops/core/di/service_locator.dart';
 import 'package:clean_ops/core/routing/app_router.dart';
 import 'package:clean_ops/features/auth/company_application/presentation/view/widgets/company_application/application_header.dart';
 import 'package:clean_ops/features/auth/company_application/presentation/view/widgets/company_application/application_submit_button.dart';
@@ -18,7 +19,7 @@ class CompanyApplicationView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => CompanyApplicationCubit(),
+      create: (_) => getIt<CompanyApplicationCubit>(),
       child: const _CompanyApplicationContent(),
     );
   }
@@ -71,25 +72,15 @@ class _CompanyApplicationContent extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           ApplicationHeader(onBackPressed: () => context.pop()),
-
                           const SizedBox(height: 28),
-
                           const ManagerAccountSection(),
-
                           const SizedBox(height: 28),
-
                           const CompanyDetailsSection(),
-
                           const SizedBox(height: 28),
-
                           const CapacitySection(),
-
                           const SizedBox(height: 30),
-
                           const ApplicationSubmitButton(),
-
                           const SizedBox(height: 20),
-
                           Center(
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -119,7 +110,6 @@ class _CompanyApplicationContent extends StatelessWidget {
                               ],
                             ),
                           ),
-
                           const SizedBox(height: 24),
                         ],
                       ),
