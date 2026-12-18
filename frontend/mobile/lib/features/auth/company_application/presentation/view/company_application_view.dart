@@ -1,9 +1,11 @@
+import 'package:clean_ops/core/di/service_locator.dart';
 import 'package:clean_ops/core/routing/app_router.dart';
 import 'package:clean_ops/features/auth/company_application/presentation/view/widgets/company_application/application_header.dart';
 import 'package:clean_ops/features/auth/company_application/presentation/view/widgets/company_application/application_submit_button.dart';
 import 'package:clean_ops/features/auth/company_application/presentation/view/widgets/company_application/capacity_section.dart';
 import 'package:clean_ops/features/auth/company_application/presentation/view/widgets/company_application/company_details_section.dart';
 import 'package:clean_ops/features/auth/company_application/presentation/view/widgets/company_application/manager_account_section.dart';
+import 'package:clean_ops/features/auth/presentation/view/pending_company_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -17,7 +19,7 @@ class CompanyApplicationView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => CompanyApplicationCubit(),
+      create: (_) => getIt<CompanyApplicationCubit>(),
       child: const _CompanyApplicationContent(),
     );
   }
@@ -32,9 +34,12 @@ class _CompanyApplicationContent extends StatelessWidget {
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
         if (state.status == CompanyApplicationStatus.success) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Application submitted successfully.'),
+          context.go(
+            AppRouter.kPendingCompanyView,
+            extra: PendingCompanyDisplayData(
+              companyName: state.companyName,
+              regionName: state.regionName,
+              submittedAt: 'Submitted just now',
             ),
           );
         }
@@ -67,25 +72,15 @@ class _CompanyApplicationContent extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           ApplicationHeader(onBackPressed: () => context.pop()),
-
                           const SizedBox(height: 28),
-
                           const ManagerAccountSection(),
-
                           const SizedBox(height: 28),
-
                           const CompanyDetailsSection(),
-
                           const SizedBox(height: 28),
-
                           const CapacitySection(),
-
                           const SizedBox(height: 30),
-
                           const ApplicationSubmitButton(),
-
                           const SizedBox(height: 20),
-
                           Center(
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -115,7 +110,6 @@ class _CompanyApplicationContent extends StatelessWidget {
                               ],
                             ),
                           ),
-
                           const SizedBox(height: 24),
                         ],
                       ),

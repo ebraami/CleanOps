@@ -1,6 +1,17 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:clean_ops/core/di/service_locator.dart';
+import 'package:clean_ops/core/storage/token_storage.dart';
+
+import 'package:clean_ops/features/auth/domain/repositories/withdraw_company_application_repository.dart';
+
+import 'package:clean_ops/features/auth/presentation/cubit/staff_auth_cubit.dart';
+
 import 'package:clean_ops/features/auth/presentation/view/citizen_signup_view.dart';
 import 'package:clean_ops/features/auth/presentation/view/login_view.dart';
-import 'package:clean_ops/features/auth/presentation/view/pending_approval_screen.dart';
+import 'package:clean_ops/features/auth/presentation/view/pending_company_view.dart';
+import 'package:clean_ops/features/auth/presentation/view/pending_staff_view.dart';
 import 'package:clean_ops/features/auth/presentation/view/role_selection_screen.dart';
 import 'package:clean_ops/features/auth/presentation/view/staff_signup_view.dart';
 
@@ -10,7 +21,6 @@ import 'package:clean_ops/features/onboarding/presentation/view/onboarding_view.
 import 'package:clean_ops/features/profile/presentation/models/profile_display_data.dart';
 import 'package:clean_ops/features/profile/presentation/view/citizen_profile_view.dart';
 import 'package:clean_ops/features/splash/presentation/view/splash_view.dart';
-import 'package:go_router/go_router.dart';
 
 abstract class AppRouter {
   static const kSplashView = '/splash';
@@ -51,7 +61,12 @@ abstract class AppRouter {
       ),
       GoRoute(
         path: kStaffSignupView,
-        builder: (context, state) => const StaffSignupView(),
+        builder: (context, state) {
+          return BlocProvider(
+            create: (_) => getIt<StaffAuthCubit>(),
+            child: const StaffSignupView(),
+          );
+        },
       ),
       GoRoute(
         path: kCompanyApplicationView,
@@ -59,16 +74,56 @@ abstract class AppRouter {
       ),
       GoRoute(
         path: kPendingCompanyView,
-        builder: (context, state) => const PendingApprovalView(),
+        builder: (context, state) {
+          final extra = state.extra;
+
+          return PendingCompanyView(
+            initialData: extra is PendingCompanyDisplayData
+                ? extra
+                : const PendingCompanyDisplayData(
+                    companyName: 'Your Waste Services Co.',
+                    regionName: 'Assigned Coverage Region',
+                    submittedAt: 'Submitted just now',
+                  ),
+            onWithdraw: () async {
+              try {
+                await getIt<WithdrawCompanyApplicationRepository>()
+                    .withdrawApplication();
+
+                await getIt<TokenStorage>().deleteAccessToken();
+
+                return null;
+              } catch (error) {
+                return 'Could not withdraw application. Please try again.';
+              }
+            },
+            onLogout: () async {
+              await getIt<TokenStorage>().deleteAccessToken();
+
+              if (context.mounted) {
+                context.go(kLoginView);
+              }
+            },
+          );
+        },
       ),
       GoRoute(
         path: kPendingStaffView,
-        builder: (context, state) => const PendingApprovalView(),
+        builder: (context, state) => PendingStaffView(
+          onLogout: () async {
+            await getIt<TokenStorage>().deleteAccessToken();
+
+            if (context.mounted) {
+              context.go(kLoginView);
+            }
+          },
+        ),
       ),
       GoRoute(
         path: kCitizenProfileView,
         builder: (context, state) {
           final extra = state.extra;
+
           return CitizenProfileView(
             user: extra is ProfileDisplayData
                 ? extra
@@ -79,6 +134,7 @@ abstract class AppRouter {
                     accountStatus: '—',
                     authProvider: '—',
                   ),
+            onLogout: () => context.go(kLoginView),
           );
         },
       ),

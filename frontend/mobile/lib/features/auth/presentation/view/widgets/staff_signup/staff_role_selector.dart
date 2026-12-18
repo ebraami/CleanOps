@@ -83,60 +83,71 @@ class _RoleCard extends StatelessWidget {
 
     return AbsorbPointer(
       absorbing: !enabled,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
-        decoration: BoxDecoration(
-          color: !enabled
-              ? const Color(0xFFF3F4F6)
-              : selected
-              ? const Color(0xFFFFF4E8)
-              : AppColors.white,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: enabled ? onTap : null,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: !enabled
-                ? AppColors.border.withValues(alpha: 0.55)
-                : selected
-                ? AppColors.orange
-                : AppColors.border,
-            width: selected && enabled ? 1.7 : 1,
-          ),
-        ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              size: 27,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+            decoration: BoxDecoration(
               color: !enabled
-                  ? disabledColor
+                  ? const Color(0xFFF3F4F6)
                   : selected
-                  ? AppColors.orange
-                  : AppColors.navy,
-            ),
-            const SizedBox(height: 10),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: enabled ? AppColors.navy : disabledColor,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+                  ? const Color(0xFFFFF4E8)
+                  : AppColors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: !enabled
+                    ? AppColors.border.withValues(alpha: 0.55)
+                    : selected
+                    ? AppColors.orange
+                    : AppColors.border,
+                width: selected && enabled ? 1.7 : 1,
               ),
             ),
-            const SizedBox(height: 5),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: enabled ? AppColors.textSecondary : disabledColor,
-                fontSize: 10,
-              ),
+            child: Column(
+              children: [
+                Icon(
+                  icon,
+                  size: 27,
+                  color: !enabled
+                      ? disabledColor
+                      : selected
+                      ? AppColors.orange
+                      : AppColors.navy,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: enabled ? AppColors.navy : disabledColor,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  subtitle,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: enabled ? AppColors.textSecondary : disabledColor,
+                    fontSize: 10,
+                  ),
+                ),
+                if (selected && enabled) ...[
+                  const SizedBox(height: 8),
+                  const Icon(
+                    Icons.check_circle,
+                    color: AppColors.orange,
+                    size: 17,
+                  ),
+                ],
+              ],
             ),
-            if (selected && enabled) ...[
-              const SizedBox(height: 8),
-              const Icon(Icons.check_circle, color: AppColors.orange, size: 17),
-            ],
-          ],
+          ),
         ),
       ),
     );
