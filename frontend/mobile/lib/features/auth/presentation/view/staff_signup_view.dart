@@ -80,6 +80,7 @@ class _StaffSignupViewState extends State<StaffSignupView> {
   String _selectedRole = 'OPERATIONS_MANAGER';
 
   InviteCodeStatus _inviteStatus = InviteCodeStatus.idle;
+  String? _inviteStatusMessage;
 
   String? _errorMessage;
   bool _isWarning = false;
@@ -132,6 +133,7 @@ class _StaffSignupViewState extends State<StaffSignupView> {
 
     setState(() {
       _inviteStatus = InviteCodeStatus.idle;
+      _inviteStatusMessage = null;
       _errorMessage = null;
       _isWarning = false;
     });
@@ -151,6 +153,7 @@ class _StaffSignupViewState extends State<StaffSignupView> {
 
     setState(() {
       _inviteStatus = InviteCodeStatus.checking;
+      _inviteStatusMessage = null;
     });
 
     try {
@@ -162,8 +165,15 @@ class _StaffSignupViewState extends State<StaffSignupView> {
         return;
       }
 
+      final cubitState = widget.onValidateInviteCode == null
+          ? context.read<StaffAuthCubit>().state
+          : null;
+
       setState(() {
         _inviteStatus = result;
+        _inviteStatusMessage = result == InviteCodeStatus.valid
+            ? null
+            : cubitState?.errorMessage;
       });
     } catch (_) {
       if (!mounted || _inviteCodeController.text != code) {
@@ -172,6 +182,7 @@ class _StaffSignupViewState extends State<StaffSignupView> {
 
       setState(() {
         _inviteStatus = InviteCodeStatus.unavailable;
+        _inviteStatusMessage = null;
       });
     }
   }
@@ -184,9 +195,41 @@ class _StaffSignupViewState extends State<StaffSignupView> {
     final state = cubit.state;
 
     if (state.status == StaffAuthStatus.success) {
-      return state.inviteCodeResponse?.valid == true
-          ? InviteCodeStatus.valid
-          : InviteCodeStatus.invalid;
+      final response = state.inviteCodeResponse;
+      final opsLeft = response?.remainingOpsManagers;
+      final teamLeft = response?.remainingTeamMembers;
+      final hasCapacity =
+          opsLeft == null ||
+          teamLeft == null ||
+          opsLeft > 0 ||
+          teamLeft > 0;
+
+      if (response?.valid == true) {
+        return hasCapacity
+            ? InviteCodeStatus.valid
+            : InviteCodeStatus.capacityFull;
+      }
+
+      return hasCapacity
+          ? InviteCodeStatus.invalid
+          : InviteCodeStatus.capacityFull;
+    }
+
+    final errorCode = state.inviteErrorCode;
+    final statusCode = state.inviteStatusCode;
+
+    if (errorCode == 'RATE_LIMIT_EXCEEDED' || statusCode == 429) {
+      return InviteCodeStatus.rateLimited;
+    }
+
+    if (errorCode == 'CAPACITY_EXCEEDED' || statusCode == 409) {
+      return InviteCodeStatus.capacityFull;
+    }
+
+    if (errorCode == 'INVALID_INVITE_CODE' ||
+        statusCode == 404 ||
+        statusCode == 400) {
+      return InviteCodeStatus.invalid;
     }
 
     return InviteCodeStatus.unavailable;
@@ -377,7 +420,11 @@ class _StaffSignupViewState extends State<StaffSignupView> {
           children: [
             Row(
               children: [
-                AuthBackButton(onPressed: () => context.pop()),
+                AuthBackButton(
+                  onPressed: () => context.canPop()
+                      ? context.pop()
+                      : context.go(AppRouter.kRegisterRoleView),
+                ),
                 const Spacer(),
                 const Text(
                   'Staff Registration',
@@ -404,7 +451,10 @@ class _StaffSignupViewState extends State<StaffSignupView> {
               enabled: !_isLoading,
             ),
 
-            InviteCodeStatusView(status: _inviteStatus),
+            InviteCodeStatusView(
+              status: _inviteStatus,
+              message: _inviteStatusMessage,
+            ),
 
             const SizedBox(height: 25),
 

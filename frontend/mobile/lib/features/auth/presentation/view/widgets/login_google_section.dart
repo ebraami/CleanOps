@@ -9,11 +9,13 @@ class LoginGoogleSection extends StatelessWidget {
   const LoginGoogleSection({
     required this.isLoading,
     required this.onGoogleSignIn,
+    this.isGoogleLoading = false,
     super.key,
   });
 
   final bool isLoading;
   final VoidCallback onGoogleSignIn;
+  final bool isGoogleLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -25,8 +27,9 @@ class LoginGoogleSection extends StatelessWidget {
         AuthDivider(label: l10n.orContinueWith),
         SizedBox(height: context.gap(16)),
         GoogleSignInButton(
-          label: l10n.continueWithGoogle,
-          onPressed: isLoading ? null : onGoogleSignIn,
+          label: isGoogleLoading ? 'Connecting...' : l10n.continueWithGoogle,
+          isLoading: isGoogleLoading,
+          onPressed: isLoading || isGoogleLoading ? null : onGoogleSignIn,
         ),
         SizedBox(height: context.gap(8)),
         const GoogleCitizensCaption(),

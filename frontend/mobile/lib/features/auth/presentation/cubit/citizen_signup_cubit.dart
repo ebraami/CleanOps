@@ -168,6 +168,7 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
     emit(
       CitizenSignupState(
         status: CitizenSignupStatus.loading,
+        isGoogleLoading: true,
         passwordStrength: state.passwordStrength,
       ),
     );
