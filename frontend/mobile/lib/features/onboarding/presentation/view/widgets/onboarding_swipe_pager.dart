@@ -6,19 +6,17 @@ class CustomOnboardingPageView extends StatelessWidget {
   const CustomOnboardingPageView({
     required this.controller,
     required this.slides,
+    required this.heroHeight,
+    required this.scale,
     required this.onPageChanged,
-    required this.onBack,
-    required this.onSkip,
-    required this.onContinue,
     super.key,
   });
 
   final PageController controller;
   final List<OnboardingSlide> slides;
+  final double heroHeight;
+  final double scale;
   final ValueChanged<int> onPageChanged;
-  final VoidCallback onBack;
-  final VoidCallback onSkip;
-  final VoidCallback onContinue;
 
   @override
   Widget build(BuildContext context) {
@@ -28,11 +26,8 @@ class CustomOnboardingPageView extends StatelessWidget {
       onPageChanged: onPageChanged,
       itemBuilder: (context, index) => OnboardingSlideLayout(
         slide: slides[index],
-        pageIndex: index,
-        pageCount: slides.length,
-        onBack: onBack,
-        onSkip: onSkip,
-        onContinue: onContinue,
+        heroHeight: heroHeight,
+        scale: scale,
       ),
     );
   }

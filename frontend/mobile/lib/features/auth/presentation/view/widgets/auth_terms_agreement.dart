@@ -15,6 +15,66 @@ class AuthTermsAgreement extends StatelessWidget {
   final double fontSize;
   final String? errorText;
 
+  void _showPolicyDialog(
+    BuildContext context, {
+    required String title,
+    required String body,
+  }) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: AppColors.navy,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        content: Text(
+          body,
+          style: const TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 13.5,
+            height: 1.45,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text(
+              'Close',
+              style: TextStyle(color: AppColors.orange),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  InlineSpan _linkSpan(
+    BuildContext context, {
+    required String label,
+    required String title,
+    required String body,
+  }) => WidgetSpan(
+    alignment: PlaceholderAlignment.baseline,
+    baseline: TextBaseline.alphabetic,
+    child: GestureDetector(
+      onTap: () => _showPolicyDialog(context, title: title, body: body),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: AppColors.orange,
+          fontSize: fontSize,
+          height: 1.46,
+          fontWeight: FontWeight.w600,
+          decoration: TextDecoration.underline,
+          decorationColor: AppColors.orange,
+        ),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => AnimatedSize(
     duration: const Duration(milliseconds: 160),
@@ -57,24 +117,22 @@ class AuthTermsAgreement extends StatelessWidget {
                       fontSize: fontSize,
                       height: 1.46,
                     ),
-                    children: const [
-                      TextSpan(text: 'I agree to the '),
-                      TextSpan(
-                        text: 'Terms of Service',
-                        style: TextStyle(
-                          color: AppColors.orange,
-                          fontWeight: FontWeight.w600,
-                          decoration: TextDecoration.underline,
-                        ),
+                    children: [
+                      const TextSpan(text: 'I agree to the '),
+                      _linkSpan(
+                        context,
+                        label: 'Terms of Service',
+                        title: 'Terms of Service',
+                        body:
+                            'By creating a CleanOps Citizen account, you agree to submit accurate street-waste reports and refrain from uploading inappropriate or misleading photos.',
                       ),
-                      TextSpan(text: '\nand '),
-                      TextSpan(
-                        text: 'Privacy Policy',
-                        style: TextStyle(
-                          color: AppColors.orange,
-                          fontWeight: FontWeight.w600,
-                          decoration: TextDecoration.underline,
-                        ),
+                      const TextSpan(text: '\nand '),
+                      _linkSpan(
+                        context,
+                        label: 'Privacy Policy',
+                        title: 'Privacy Policy',
+                        body:
+                            'CleanOps stores your profile details and report media solely to coordinate municipal waste cleanup. You can edit your profile or delete your account at any time from My Profile.',
                       ),
                     ],
                   ),

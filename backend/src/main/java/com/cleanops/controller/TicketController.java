@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -108,6 +109,84 @@ public class TicketController {
         return view(tickets.save(ticket));
     }
 
+    @PostMapping("/{ticketId}/claim")
+    @Transactional
+    public TicketView claim(Authentication authentication, @PathVariable UUID ticketId) {
+        User caller = currentUser(authentication);
+        Ticket ticket = tickets.findByIdForUpdate(ticketId).orElseThrow(() -> new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "Ticket not found"));
+        if (ticket.getTicketType() == TicketType.REPORT_ISSUE) {
+            if (!isOpsManagerForTicket(caller, ticket))
+                throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, "Only the area's Operations Manager may claim this ticket");
+        } else if (caller.getRole() != Role.PLATFORM_ADMIN) {
+            throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, "Only Platform Admin may claim app feedback");
+        }
+        if (ticket.getStatus() != TicketStatus.OPEN) throw stateConflict("Only OPEN tickets can be claimed");
+        ticket.setStatus(TicketStatus.IN_REVIEW); ticket.setReviewedBy(caller);
+        return view(tickets.save(ticket));
+    }
+
+    @PostMapping("/{ticketId}/escalate")
+    @Transactional
+    public TicketView escalate(Authentication authentication, @PathVariable UUID ticketId) {
+        User caller = currentUser(authentication);
+        Ticket ticket = tickets.findByIdForUpdate(ticketId).orElseThrow(() -> new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "Ticket not found"));
+        requireOpsForArea(caller, ticket);
+        if (ticket.getTicketType() != TicketType.REPORT_ISSUE) throw badRequest("Only REPORT_ISSUE tickets can be escalated");
+        if (ticket.getStatus() != TicketStatus.IN_REVIEW) throw stateConflict("Only IN_REVIEW tickets can be escalated");
+        ticket.setStatus(TicketStatus.ESCALATED);
+        return view(tickets.save(ticket));
+    }
+
+    @PostMapping("/{ticketId}/resolve")
+    @Transactional
+    public TicketView resolve(Authentication authentication, @PathVariable UUID ticketId,
+            @Valid @RequestBody ResolveTicketRequest body) {
+        User caller = currentUser(authentication);
+        Ticket ticket = tickets.findByIdForUpdate(ticketId).orElseThrow(() -> new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "Ticket not found"));
+        if (body.resolutionNote() == null || body.resolutionNote().isBlank()) throw badRequest("resolutionNote is required");
+        if (ticket.getTicketType() == TicketType.GENERAL_APP_FEEDBACK) {
+            if (caller.getRole() != Role.PLATFORM_ADMIN)
+                throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, "Only Platform Admin may resolve feedback");
+            if (ticket.getStatus() != TicketStatus.IN_REVIEW) throw stateConflict("Only IN_REVIEW feedback can be resolved");
+        } else if (caller.getRole() == Role.OPERATIONS_MANAGER) {
+            requireOpsForArea(caller, ticket);
+            if (ticket.getStatus() != TicketStatus.IN_REVIEW) throw stateConflict("Operations can resolve only IN_REVIEW tickets");
+        } else if (caller.getRole() == Role.COMPANY_MANAGER) {
+            if (!isCompanyManagerForTicket(caller, ticket))
+                throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, "Ticket is outside your company");
+            if (ticket.getStatus() != TicketStatus.ESCALATED) throw stateConflict("Company Managers can resolve only ESCALATED tickets");
+        } else throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, "Role cannot resolve this ticket");
+        ticket.setStatus(TicketStatus.RESOLVED); ticket.setResolutionNote(body.resolutionNote().trim());
+        ticket.setResolvedAt(Instant.now()); ticket.setReviewedBy(caller);
+        return view(tickets.save(ticket));
+    }
+
+    private static void requireOpsForArea(User caller, Ticket ticket) {
+        if (!isOpsManagerForTicket(caller, ticket))
+            throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, "Ticket is outside your area");
+    }
+
+    private static boolean isOpsManagerForTicket(User caller, Ticket ticket) {
+        if (caller.getRole() != Role.OPERATIONS_MANAGER || ticket.getReport() == null) {
+            return false;
+        }
+        Location location = ticket.getReport().getLocation();
+        Area area = location == null ? null : location.getArea();
+        CleaningTeam team = area == null ? null : area.getTeam();
+        User opsManager = team == null ? null : team.getOperationsManager();
+        return opsManager != null && caller.getId().equals(opsManager.getId());
+    }
+
+    private static boolean isCompanyManagerForTicket(User caller, Ticket ticket) {
+        if (caller.getCompany() == null || ticket.getReport() == null) {
+            return false;
+        }
+        Location location = ticket.getReport().getLocation();
+        Area area = location == null ? null : location.getArea();
+        Company company = area == null ? null : area.getCompany();
+        return company != null && caller.getCompany().getId().equals(company.getId());
+    }
+
     private Ticket creatorTicket(Authentication auth, UUID id) {
         UUID userId = userId(auth);
         Ticket ticket = tickets.findById(id).orElseThrow(() ->
@@ -132,16 +211,25 @@ public class TicketController {
     private boolean visibleTo(User caller, Ticket ticket) {
         return switch (caller.getRole()) {
             case CITIZEN, TEAM_MEMBER -> ticket.getCreatedBy().getId().equals(caller.getId());
-            case OPERATIONS_MANAGER -> ticket.getTicketType() == TicketType.REPORT_ISSUE
-                    && areas.findAll().stream().anyMatch(area -> Boolean.TRUE.equals(area.getActive())
-                        && area.getTeam().getOperationsManager().getId().equals(caller.getId())
-                        && ticket.getReport() != null && ticket.getReport().getLocation().getArea().getId().equals(area.getId()));
+            case OPERATIONS_MANAGER -> {
+                if (ticket.getTicketType() != TicketType.REPORT_ISSUE
+                        || ticket.getReport() == null
+                        || ticket.getReport().getLocation() == null
+                        || ticket.getReport().getLocation().getArea() == null) {
+                    yield false;
+                }
+                UUID reportAreaId = ticket.getReport().getLocation().getArea().getId();
+                yield areas.findAll().stream().anyMatch(area -> Boolean.TRUE.equals(area.getActive())
+                        && area.getTeam() != null
+                        && area.getTeam().getOperationsManager() != null
+                        && caller.getId().equals(area.getTeam().getOperationsManager().getId())
+                        && Objects.equals(reportAreaId, area.getId()));
+            }
             case COMPANY_MANAGER -> ticket.getTicketType() == TicketType.REPORT_ISSUE
                     && (ticket.getStatus() == TicketStatus.ESCALATED
                         || ticket.getStatus() == TicketStatus.RESOLVED
-                        || ticket.getStatus() == TicketStatus.CLOSED) && caller.getCompany() != null
-                    && ticket.getReport() != null && ticket.getReport().getLocation().getArea().getCompany().getId()
-                        .equals(caller.getCompany().getId());
+                        || ticket.getStatus() == TicketStatus.CLOSED)
+                    && isCompanyManagerForTicket(caller, ticket);
             case PLATFORM_ADMIN -> ticket.getTicketType() == TicketType.GENERAL_APP_FEEDBACK
                     && ticket.getReport() == null;
         };
@@ -169,6 +257,7 @@ public class TicketController {
     public record UpdateTicketRequest(@NotBlank @Size(min=3,max=200) String subject,
             @NotBlank @Size(min=5) String description) {}
     public record ConfirmResolutionRequest(@NotNull Boolean confirmed) {}
+    public record ResolveTicketRequest(@NotBlank @Size(min=1,max=5000) String resolutionNote) {}
     public record TicketView(UUID id, UUID createdBy, UUID reportId, TicketType ticketType,
             String subject, String description, TicketStatus status, Instant createdAt, Instant resolvedAt,
             UUID reviewedBy, String resolutionNote) {}

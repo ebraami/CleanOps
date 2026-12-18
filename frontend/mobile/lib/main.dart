@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clean_ops/core/di/service_locator.dart';
 import 'package:clean_ops/core/routing/app_router.dart';
 import 'package:clean_ops/core/theme/app_theme.dart';
 import 'package:clean_ops/features/citizen/shared/data/datasources/citizen_reports_mock_data_source.dart';
@@ -12,6 +13,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  configureDependencies();
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,

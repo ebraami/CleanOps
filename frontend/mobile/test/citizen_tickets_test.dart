@@ -1,3 +1,4 @@
+import 'package:clean_ops/core/di/service_locator.dart';
 import 'package:clean_ops/features/citizen/shared/data/datasources/citizen_reports_mock_data_source.dart';
 import 'package:clean_ops/features/citizen/shared/data/repositories/citizen_reports_repository.dart';
 import 'package:clean_ops/core/routing/app_router.dart';
@@ -422,6 +423,8 @@ void main() {
   testWidgets('actual GoRouter provides repositories and routes Citizen tabs', (
     tester,
   ) async {
+    configureDependencies();
+    addTearDown(getIt.reset);
     await tester.pumpWidget(const CleanOpsApp());
     AppRouter.router.go('/citizen/tickets');
     await tester.pumpAndSettle();

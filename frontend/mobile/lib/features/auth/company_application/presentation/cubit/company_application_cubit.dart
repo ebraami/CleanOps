@@ -1,11 +1,21 @@
-
+import 'package:clean_ops/core/errors/problem_detail_parser.dart';
+import 'package:clean_ops/core/storage/token_storage.dart';
+import 'package:clean_ops/core/utils/validators.dart';
+import 'package:clean_ops/features/auth/data/models/company_application_request_model.dart';
+import 'package:clean_ops/features/auth/domain/repositories/company_application_repository.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:clean_ops/core/utils/validators.dart';
 import 'company_application_state.dart';
 
 class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
-  CompanyApplicationCubit() : super(const CompanyApplicationState());
+  final CompanyApplicationRepository repository;
+  final TokenStorage tokenStorage;
+
+  CompanyApplicationCubit({
+    required this.repository,
+    required this.tokenStorage,
+  }) : super(const CompanyApplicationState());
 
   // Manager Account
 
@@ -78,10 +88,7 @@ class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
         Validators.fullName(state.fullName) == null &&
         Validators.email(state.email) == null &&
         Validators.password(state.password) == null &&
-        Validators.matchesPassword(
-              state.confirmPassword,
-              state.password,
-            ) ==
+        Validators.matchesPassword(state.confirmPassword, state.password) ==
             null &&
         Validators.notEmpty(state.companyName) == null &&
         Validators.notEmpty(state.regionName) == null &&
@@ -98,12 +105,7 @@ class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
   }
 
   void validateForm() {
-    emit(
-      state.copyWith(
-        isFormValid: _validateForm(state),
-        clearError: true,
-      ),
-    );
+    emit(state.copyWith(isFormValid: _validateForm(state), clearError: true));
   }
 
   // Update State
@@ -143,14 +145,10 @@ class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
       clearError: true,
     );
 
-    emit(
-      updatedState.copyWith(
-        isFormValid: _validateForm(updatedState),
-      ),
-    );
+    emit(updatedState.copyWith(isFormValid: _validateForm(updatedState)));
   }
 
-  // Temporary Local Submission (No Backend)
+  // Submit Company Application
 
   Future<void> submitApplication() async {
     if (!_validateForm(state)) {
@@ -165,12 +163,95 @@ class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
       ),
     );
 
-    // Temporary simulation until backend integration.
-    await Future.delayed(const Duration(milliseconds: 800));
+    try {
+      final request = CompanyApplicationRequestModel(
+        fullName: state.fullName.trim(),
+        email: state.email.trim(),
+        password: state.password,
+        phone: state.phone.trim().isEmpty ? null : state.phone.trim(),
+        companyName: state.companyName.trim(),
+        regionName: state.regionName.trim(),
+        headquartersAddress: state.headquartersAddress.trim(),
+        description: state.description.trim(),
+        registrationNo: state.registrationNumber.trim(),
+        contactEmail: state.companyEmail.trim(),
+        contactPhone: state.companyPhone.trim().isEmpty
+            ? null
+            : state.companyPhone.trim(),
+        maxOpsManagers: state.maxOperationsManagers,
+        maxTeamMembers: state.maxTeamMembers,
+      );
+
+      final response = await repository.submitApplication(request);
+
+      await tokenStorage.saveAccessToken(response.accessToken);
+
+      emit(
+        state.copyWith(
+          status: CompanyApplicationStatus.success,
+          clearError: true,
+        ),
+      );
+    } on DioException catch (error) {
+      _handleDioError(error);
+    } catch (_) {
+      emit(
+        state.copyWith(
+          status: CompanyApplicationStatus.failure,
+          errorMessage: 'Something went wrong. Please try again.',
+        ),
+      );
+    }
+  }
+
+  // API Error Handling
+
+  void _handleDioError(DioException error) {
+    final parsed = ProblemDetailParser.parse(error);
+
+    if (parsed == null) {
+      emit(
+        state.copyWith(
+          status: CompanyApplicationStatus.failure,
+          errorMessage: 'Unable to connect to the server. Please try again.',
+        ),
+      );
+      return;
+    }
+
+    if (parsed.code == 'DUPLICATE_EMAIL') {
+      emit(
+        state.copyWith(
+          status: CompanyApplicationStatus.failure,
+          errorMessage: 'Email is already registered.',
+        ),
+      );
+      return;
+    }
+
+    if (parsed.code == 'VALIDATION_ERROR') {
+      final validationMessage = parsed.fieldErrors.isNotEmpty
+          ? parsed.fieldErrors.entries
+              .map((entry) => '${entry.key}: ${entry.value}')
+              .join('\n')
+          : null;
+
+      emit(
+        state.copyWith(
+          status: CompanyApplicationStatus.failure,
+          errorMessage:
+              validationMessage ??
+              parsed.detail ??
+              'Please check the submitted information.',
+        ),
+      );
+      return;
+    }
 
     emit(
       state.copyWith(
-        status: CompanyApplicationStatus.success,
+        status: CompanyApplicationStatus.failure,
+        errorMessage: parsed.detail ?? 'Application submission failed.',
       ),
     );
   }

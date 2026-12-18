@@ -1,0 +1,1005 @@
+{
+ "generated_at": "2026-12-16T20:56:04+00:00",
+ "task": "DA-4 Part A - BE-2B area stats regression fixtures",
+ "query_under_test": {
+  "id": "q1_5_area_stats_payload",
+  "source": "docs/analytics/kpi_queries.sql",
+  "sha256": "994c30904a52aac86ca730a0976503e5787259d951e3f25ed715bc69295115df",
+  "parameters": [
+   "area_id"
+  ],
+  "statement": "SELECT jsonb_build_object(\n           'areaId',           :area_id::uuid,\n           'areaName',         (SELECT a.name FROM areas a WHERE a.id = :area_id),\n           'totalReports',     t.total_reports,\n           'resolvedReports',  t.resolved_reports,\n           'activeReports',    t.active_reports,\n           'resolutionRatePct', COALESCE(t.resolution_rate_pct, 0),\n           'avgCleanupHours',  COALESCE(av.avg_cleanup_hours, 0),\n           'topCategories',    COALESCE(tc.items, '[]'::jsonb)\n       ) AS payload\nFROM (\n    SELECT count(*)                                                      AS total_reports,\n           count(*) FILTER (WHERE r.status = 'RESOLVED')                 AS resolved_reports,\n           count(*) FILTER (WHERE r.status IN ('SUBMITTED', 'ANALYZED', 'PENDING_AI',\n                                               'ASSIGNED', 'IN_PROGRESS', 'PENDING_REVIEW',\n                                               'REOPENED'))              AS active_reports,\n           round(100.0 * count(*) FILTER (WHERE r.status = 'RESOLVED')\n                 / NULLIF(count(*), 0), 2)                               AS resolution_rate_pct\n    FROM reports r\n    JOIN locations l ON l.id = r.location_id\n    WHERE l.area_id = :area_id\n      AND r.status <> 'CANCELLED'\n) t\nLEFT JOIN LATERAL (\n    SELECT round(avg(EXTRACT(EPOCH FROM (r.resolved_at - r.created_at)) / 3600.0)::numeric, 2)\n               AS avg_cleanup_hours\n    FROM reports r\n    JOIN locations l ON l.id = r.location_id\n    WHERE l.area_id = :area_id\n      AND r.status = 'RESOLVED'\n      AND r.resolved_at IS NOT NULL\n      AND r.resolved_at >= r.created_at\n) av ON TRUE\nLEFT JOIN LATERAL (\n    SELECT jsonb_agg(jsonb_build_object('categoryName', c.category_name,\n                                        'reportCount',  c.report_count,\n                                        'sharePct',     c.share_pct)\n                     ORDER BY c.report_count DESC, c.category_name ASC) AS items\n    FROM (\n        SELECT COALESCE(cat.name, 'UNCLASSIFIED')                        AS category_name,\n               count(*)                                                  AS report_count,\n               round(100.0 * count(*) / NULLIF(sum(count(*)) OVER (), 0), 2) AS share_pct\n        FROM reports r\n        JOIN locations l      ON l.id = r.location_id\n        LEFT JOIN categories cat ON cat.id = r.category_id\n        WHERE l.area_id = :area_id\n          AND r.status <> 'CANCELLED'\n        GROUP BY COALESCE(cat.name, 'UNCLASSIFIED')\n    ) c\n) tc ON TRUE"
+ },
+ "database": "CleanOps_db",
+ "server_version": "PostgreSQL 18.7 (1a43115) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+ "session": "read-only (BEGIN READ ONLY ... COMMIT on every execution)",
+ "seed_cases": [
+  {
+   "case": "seeded-active-area",
+   "area_id": "60000000-0000-0000-0000-000000000001",
+   "note": "Heliopolis District: 1 RESOLVED, 1 PENDING_AI (no category)",
+   "expected_payload": {
+    "areaId": "60000000-0000-0000-0000-000000000001",
+    "areaName": "Heliopolis District",
+    "totalReports": 2,
+    "activeReports": 1,
+    "topCategories": [
+     {
+      "sharePct": 50.0,
+      "reportCount": 1,
+      "categoryName": "Plastic"
+     },
+     {
+      "sharePct": 50.0,
+      "reportCount": 1,
+      "categoryName": "UNCLASSIFIED"
+     }
+    ],
+    "avgCleanupHours": 5.5,
+    "resolvedReports": 1,
+    "resolutionRatePct": 50.0
+   },
+   "duration_ms": 149.0
+  },
+  {
+   "case": "seeded-active-area-2",
+   "area_id": "60000000-0000-0000-0000-000000000002",
+   "note": "Nasr City District: the re-routed report, 1 ANALYZED",
+   "expected_payload": {
+    "areaId": "60000000-0000-0000-0000-000000000002",
+    "areaName": "Nasr City District",
+    "totalReports": 1,
+    "activeReports": 1,
+    "topCategories": [
+     {
+      "sharePct": 100.0,
+      "reportCount": 1,
+      "categoryName": "Glass"
+     }
+    ],
+    "avgCleanupHours": 0,
+    "resolvedReports": 0,
+    "resolutionRatePct": 0.0
+   },
+   "duration_ms": 191.5
+  },
+  {
+   "case": "seeded-unknown-area",
+   "area_id": "00000000-0000-0000-0000-000000000000",
+   "note": "identifier matching no area: areaName null, all zeros",
+   "expected_payload": {
+    "areaId": "00000000-0000-0000-0000-000000000000",
+    "areaName": null,
+    "totalReports": 0,
+    "activeReports": 0,
+    "topCategories": [],
+    "avgCleanupHours": 0,
+    "resolvedReports": 0,
+    "resolutionRatePct": 0
+   },
+   "duration_ms": 139.1
+  }
+ ],
+ "harness_proof": [
+  {
+   "area_id": "60000000-0000-0000-0000-000000000001",
+   "direct": {
+    "areaId": "60000000-0000-0000-0000-000000000001",
+    "areaName": "Heliopolis District",
+    "totalReports": 2,
+    "activeReports": 1,
+    "topCategories": [
+     {
+      "sharePct": 50.0,
+      "reportCount": 1,
+      "categoryName": "Plastic"
+     },
+     {
+      "sharePct": 50.0,
+      "reportCount": 1,
+      "categoryName": "UNCLASSIFIED"
+     }
+    ],
+    "avgCleanupHours": 5.5,
+    "resolvedReports": 1,
+    "resolutionRatePct": 50.0
+   },
+   "via_harness": {
+    "areaId": "60000000-0000-0000-0000-000000000001",
+    "areaName": "Heliopolis District",
+    "totalReports": 2,
+    "activeReports": 1,
+    "topCategories": [
+     {
+      "sharePct": 50.0,
+      "reportCount": 1,
+      "categoryName": "Plastic"
+     },
+     {
+      "sharePct": 50.0,
+      "reportCount": 1,
+      "categoryName": "UNCLASSIFIED"
+     }
+    ],
+    "avgCleanupHours": 5.5,
+    "resolvedReports": 1,
+    "resolutionRatePct": 50.0
+   },
+   "identical": true
+  },
+  {
+   "area_id": "60000000-0000-0000-0000-000000000002",
+   "direct": {
+    "areaId": "60000000-0000-0000-0000-000000000002",
+    "areaName": "Nasr City District",
+    "totalReports": 1,
+    "activeReports": 1,
+    "topCategories": [
+     {
+      "sharePct": 100.0,
+      "reportCount": 1,
+      "categoryName": "Glass"
+     }
+    ],
+    "avgCleanupHours": 0,
+    "resolvedReports": 0,
+    "resolutionRatePct": 0.0
+   },
+   "via_harness": {
+    "areaId": "60000000-0000-0000-0000-000000000002",
+    "areaName": "Nasr City District",
+    "totalReports": 1,
+    "activeReports": 1,
+    "topCategories": [
+     {
+      "sharePct": 100.0,
+      "reportCount": 1,
+      "categoryName": "Glass"
+     }
+    ],
+    "avgCleanupHours": 0,
+    "resolvedReports": 0,
+    "resolutionRatePct": 0.0
+   },
+   "identical": true
+  },
+  {
+   "area_id": "00000000-0000-0000-0000-000000000000",
+   "direct": {
+    "areaId": "00000000-0000-0000-0000-000000000000",
+    "areaName": null,
+    "totalReports": 0,
+    "activeReports": 0,
+    "topCategories": [],
+    "avgCleanupHours": 0,
+    "resolvedReports": 0,
+    "resolutionRatePct": 0
+   },
+   "via_harness": {
+    "areaId": "00000000-0000-0000-0000-000000000000",
+    "areaName": null,
+    "totalReports": 0,
+    "activeReports": 0,
+    "topCategories": [],
+    "avgCleanupHours": 0,
+    "resolvedReports": 0,
+    "resolutionRatePct": 0
+   },
+   "identical": true
+  }
+ ],
+ "fixture_cases": [
+  {
+   "cases": "K-01/K-02",
+   "area_id": "be2b0000-0000-4000-8000-000000000001",
+   "purpose": "active mixed area: every status, CANCELLED excluded, null-category bucket",
+   "expected_payload": {
+    "areaId": "be2b0000-0000-4000-8000-000000000001",
+    "areaName": "BE-2B Fixture Mixed District",
+    "totalReports": 10,
+    "activeReports": 7,
+    "topCategories": [
+     {
+      "sharePct": 30.0,
+      "reportCount": 3,
+      "categoryName": "Metal"
+     },
+     {
+      "sharePct": 30.0,
+      "reportCount": 3,
+      "categoryName": "Plastic"
+     },
+     {
+      "sharePct": 10.0,
+      "reportCount": 1,
+      "categoryName": "Glass"
+     },
+     {
+      "sharePct": 10.0,
+      "reportCount": 1,
+      "categoryName": "Organic/Trash"
+     },
+     {
+      "sharePct": 10.0,
+      "reportCount": 1,
+      "categoryName": "Paper/Cardboard"
+     },
+     {
+      "sharePct": 10.0,
+      "reportCount": 1,
+      "categoryName": "UNCLASSIFIED"
+     }
+    ],
+    "avgCleanupHours": 4.25,
+    "resolvedReports": 3,
+    "resolutionRatePct": 30.0
+   },
+   "duration_ms": 137.5
+  },
+  {
+   "cases": "K-03",
+   "area_id": "be2b0000-0000-4000-8000-000000000002",
+   "purpose": "existing area with no reports",
+   "expected_payload": {
+    "areaId": "be2b0000-0000-4000-8000-000000000002",
+    "areaName": "BE-2B Fixture Empty District",
+    "totalReports": 0,
+    "activeReports": 0,
+    "topCategories": [],
+    "avgCleanupHours": 0,
+    "resolvedReports": 0,
+    "resolutionRatePct": 0
+   },
+   "duration_ms": 137.4
+  },
+  {
+   "cases": "K-04",
+   "area_id": "be2b0000-0000-4000-8000-000000000003",
+   "purpose": "area whose only reports are CANCELLED",
+   "expected_payload": {
+    "areaId": "be2b0000-0000-4000-8000-000000000003",
+    "areaName": "BE-2B Fixture Cancelled-Only District",
+    "totalReports": 0,
+    "activeReports": 0,
+    "topCategories": [],
+    "avgCleanupHours": 0,
+    "resolvedReports": 0,
+    "resolutionRatePct": 0
+   },
+   "duration_ms": 137.0
+  },
+  {
+   "cases": "K-05",
+   "area_id": "be2b0000-0000-4000-8000-000000000004",
+   "purpose": "re-routed report counted under its current location's area",
+   "expected_payload": {
+    "areaId": "be2b0000-0000-4000-8000-000000000004",
+    "areaName": "BE-2B Fixture Rerouted Current District",
+    "totalReports": 1,
+    "activeReports": 1,
+    "topCategories": [
+     {
+      "sharePct": 100.0,
+      "reportCount": 1,
+      "categoryName": "Glass"
+     }
+    ],
+    "avgCleanupHours": 0,
+    "resolvedReports": 0,
+    "resolutionRatePct": 0.0
+   },
+   "duration_ms": 137.6
+  },
+  {
+   "cases": "K-05",
+   "area_id": "be2b0000-0000-4000-8000-000000000005",
+   "purpose": "origin area of the re-route: must not count the report",
+   "expected_payload": {
+    "areaId": "be2b0000-0000-4000-8000-000000000005",
+    "areaName": "BE-2B Fixture Rerouted Origin District",
+    "totalReports": 0,
+    "activeReports": 0,
+    "topCategories": [],
+    "avgCleanupHours": 0,
+    "resolvedReports": 0,
+    "resolutionRatePct": 0
+   },
+   "duration_ms": 143.6
+  }
+ ],
+ "fixture_dataset": {
+  "note": "Deterministic rows; every report has its own location and image because reports.location_id and reports.image_id are UNIQUE.",
+  "depends_on_seed": {
+   "company_id": "40000000-0000-0000-0000-000000000001",
+   "categories": {
+    "Plastic": "10000000-0000-0000-0000-000000000001",
+    "Paper/Cardboard": "10000000-0000-0000-0000-000000000002",
+    "Glass": "10000000-0000-0000-0000-000000000003",
+    "Metal": "10000000-0000-0000-0000-000000000004",
+    "Organic/Trash": "10000000-0000-0000-0000-000000000005"
+   }
+  },
+  "areas": [
+   {
+    "id": "be2b0000-0000-4000-8000-000000000001",
+    "name": "BE-2B Fixture Mixed District",
+    "zone_code": "FIX-MIX",
+    "company_id": "40000000-0000-0000-0000-000000000001",
+    "team_id": "be2b1000-0000-4000-8000-000000000001",
+    "active": true
+   },
+   {
+    "id": "be2b0000-0000-4000-8000-000000000002",
+    "name": "BE-2B Fixture Empty District",
+    "zone_code": "FIX-EMP",
+    "company_id": "40000000-0000-0000-0000-000000000001",
+    "team_id": "be2b1000-0000-4000-8000-000000000002",
+    "active": true
+   },
+   {
+    "id": "be2b0000-0000-4000-8000-000000000003",
+    "name": "BE-2B Fixture Cancelled-Only District",
+    "zone_code": "FIX-CAN",
+    "company_id": "40000000-0000-0000-0000-000000000001",
+    "team_id": "be2b1000-0000-4000-8000-000000000003",
+    "active": true
+   },
+   {
+    "id": "be2b0000-0000-4000-8000-000000000004",
+    "name": "BE-2B Fixture Rerouted Current District",
+    "zone_code": "FIX-RRC",
+    "company_id": "40000000-0000-0000-0000-000000000001",
+    "team_id": "be2b1000-0000-4000-8000-000000000004",
+    "active": true
+   },
+   {
+    "id": "be2b0000-0000-4000-8000-000000000005",
+    "name": "BE-2B Fixture Rerouted Origin District",
+    "zone_code": "FIX-RRO",
+    "company_id": "40000000-0000-0000-0000-000000000001",
+    "team_id": "be2b1000-0000-4000-8000-000000000005",
+    "active": true
+   }
+  ],
+  "teams": [
+   {
+    "id": "be2b1000-0000-4000-8000-000000000001",
+    "name": "BE-2B Fixture Team 1",
+    "ops_manager_id": "be2b2000-0000-4000-8000-000000000001",
+    "company_id": "40000000-0000-0000-0000-000000000001",
+    "active": true
+   },
+   {
+    "id": "be2b1000-0000-4000-8000-000000000002",
+    "name": "BE-2B Fixture Team 2",
+    "ops_manager_id": "be2b2000-0000-4000-8000-000000000002",
+    "company_id": "40000000-0000-0000-0000-000000000001",
+    "active": true
+   },
+   {
+    "id": "be2b1000-0000-4000-8000-000000000003",
+    "name": "BE-2B Fixture Team 3",
+    "ops_manager_id": "be2b2000-0000-4000-8000-000000000003",
+    "company_id": "40000000-0000-0000-0000-000000000001",
+    "active": true
+   },
+   {
+    "id": "be2b1000-0000-4000-8000-000000000004",
+    "name": "BE-2B Fixture Team 4",
+    "ops_manager_id": "be2b2000-0000-4000-8000-000000000004",
+    "company_id": "40000000-0000-0000-0000-000000000001",
+    "active": true
+   },
+   {
+    "id": "be2b1000-0000-4000-8000-000000000005",
+    "name": "BE-2B Fixture Team 5",
+    "ops_manager_id": "be2b2000-0000-4000-8000-000000000005",
+    "company_id": "40000000-0000-0000-0000-000000000001",
+    "active": true
+   }
+  ],
+  "users": [
+   {
+    "id": "be2b6000-0000-4000-8000-000000000001",
+    "role": "CITIZEN",
+    "email": "be2b.citizen@fixture.invalid"
+   },
+   {
+    "id": "be2b2000-0000-4000-8000-000000000001",
+    "role": "OPERATIONS_MANAGER",
+    "email": "be2b.ops1@fixture.invalid",
+    "company_id": "40000000-0000-0000-0000-000000000001"
+   },
+   {
+    "id": "be2b2000-0000-4000-8000-000000000002",
+    "role": "OPERATIONS_MANAGER",
+    "email": "be2b.ops2@fixture.invalid",
+    "company_id": "40000000-0000-0000-0000-000000000001"
+   },
+   {
+    "id": "be2b2000-0000-4000-8000-000000000003",
+    "role": "OPERATIONS_MANAGER",
+    "email": "be2b.ops3@fixture.invalid",
+    "company_id": "40000000-0000-0000-0000-000000000001"
+   },
+   {
+    "id": "be2b2000-0000-4000-8000-000000000004",
+    "role": "OPERATIONS_MANAGER",
+    "email": "be2b.ops4@fixture.invalid",
+    "company_id": "40000000-0000-0000-0000-000000000001"
+   },
+   {
+    "id": "be2b2000-0000-4000-8000-000000000005",
+    "role": "OPERATIONS_MANAGER",
+    "email": "be2b.ops5@fixture.invalid",
+    "company_id": "40000000-0000-0000-0000-000000000001"
+   }
+  ],
+  "locations": [
+   {
+    "id": "be2b3000-0000-4000-8000-000000000001",
+    "area_id": "be2b0000-0000-4000-8000-000000000001",
+    "address_text": "BE-2B fixture location 01"
+   },
+   {
+    "id": "be2b3000-0000-4000-8000-000000000002",
+    "area_id": "be2b0000-0000-4000-8000-000000000001",
+    "address_text": "BE-2B fixture location 02"
+   },
+   {
+    "id": "be2b3000-0000-4000-8000-000000000003",
+    "area_id": "be2b0000-0000-4000-8000-000000000001",
+    "address_text": "BE-2B fixture location 03"
+   },
+   {
+    "id": "be2b3000-0000-4000-8000-000000000004",
+    "area_id": "be2b0000-0000-4000-8000-000000000001",
+    "address_text": "BE-2B fixture location 04"
+   },
+   {
+    "id": "be2b3000-0000-4000-8000-000000000005",
+    "area_id": "be2b0000-0000-4000-8000-000000000001",
+    "address_text": "BE-2B fixture location 05"
+   },
+   {
+    "id": "be2b3000-0000-4000-8000-000000000006",
+    "area_id": "be2b0000-0000-4000-8000-000000000001",
+    "address_text": "BE-2B fixture location 06"
+   },
+   {
+    "id": "be2b3000-0000-4000-8000-000000000007",
+    "area_id": "be2b0000-0000-4000-8000-000000000001",
+    "address_text": "BE-2B fixture location 07"
+   },
+   {
+    "id": "be2b3000-0000-4000-8000-000000000008",
+    "area_id": "be2b0000-0000-4000-8000-000000000001",
+    "address_text": "BE-2B fixture location 08"
+   },
+   {
+    "id": "be2b3000-0000-4000-8000-000000000009",
+    "area_id": "be2b0000-0000-4000-8000-000000000001",
+    "address_text": "BE-2B fixture location 09"
+   },
+   {
+    "id": "be2b3000-0000-4000-8000-000000000010",
+    "area_id": "be2b0000-0000-4000-8000-000000000001",
+    "address_text": "BE-2B fixture location 10"
+   },
+   {
+    "id": "be2b3000-0000-4000-8000-000000000011",
+    "area_id": "be2b0000-0000-4000-8000-000000000001",
+    "address_text": "BE-2B fixture location 11"
+   },
+   {
+    "id": "be2b3000-0000-4000-8000-000000000012",
+    "area_id": "be2b0000-0000-4000-8000-000000000001",
+    "address_text": "BE-2B fixture location 12"
+   },
+   {
+    "id": "be2b3000-0000-4000-8000-000000000021",
+    "area_id": "be2b0000-0000-4000-8000-000000000003",
+    "address_text": "BE-2B fixture location 21"
+   },
+   {
+    "id": "be2b3000-0000-4000-8000-000000000022",
+    "area_id": "be2b0000-0000-4000-8000-000000000003",
+    "address_text": "BE-2B fixture location 22"
+   },
+   {
+    "id": "be2b3000-0000-4000-8000-000000000023",
+    "area_id": "be2b0000-0000-4000-8000-000000000003",
+    "address_text": "BE-2B fixture location 23"
+   },
+   {
+    "id": "be2b3000-0000-4000-8000-000000000031",
+    "area_id": "be2b0000-0000-4000-8000-000000000004",
+    "address_text": "BE-2B fixture location 31"
+   },
+   {
+    "id": "be2b3000-0000-4000-8000-000000000099",
+    "area_id": "be2b0000-0000-4000-8000-000000000002",
+    "address_text": "BE-2B fixture location empty-area"
+   }
+  ],
+  "images": [
+   {
+    "id": "be2b4000-0000-4000-8000-000000000001",
+    "photo_url": "https://fixture.invalid/be2b/01.jpg"
+   },
+   {
+    "id": "be2b4000-0000-4000-8000-000000000002",
+    "photo_url": "https://fixture.invalid/be2b/02.jpg"
+   },
+   {
+    "id": "be2b4000-0000-4000-8000-000000000003",
+    "photo_url": "https://fixture.invalid/be2b/03.jpg"
+   },
+   {
+    "id": "be2b4000-0000-4000-8000-000000000004",
+    "photo_url": "https://fixture.invalid/be2b/04.jpg"
+   },
+   {
+    "id": "be2b4000-0000-4000-8000-000000000005",
+    "photo_url": "https://fixture.invalid/be2b/05.jpg"
+   },
+   {
+    "id": "be2b4000-0000-4000-8000-000000000006",
+    "photo_url": "https://fixture.invalid/be2b/06.jpg"
+   },
+   {
+    "id": "be2b4000-0000-4000-8000-000000000007",
+    "photo_url": "https://fixture.invalid/be2b/07.jpg"
+   },
+   {
+    "id": "be2b4000-0000-4000-8000-000000000008",
+    "photo_url": "https://fixture.invalid/be2b/08.jpg"
+   },
+   {
+    "id": "be2b4000-0000-4000-8000-000000000009",
+    "photo_url": "https://fixture.invalid/be2b/09.jpg"
+   },
+   {
+    "id": "be2b4000-0000-4000-8000-000000000010",
+    "photo_url": "https://fixture.invalid/be2b/10.jpg"
+   },
+   {
+    "id": "be2b4000-0000-4000-8000-000000000011",
+    "photo_url": "https://fixture.invalid/be2b/11.jpg"
+   },
+   {
+    "id": "be2b4000-0000-4000-8000-000000000012",
+    "photo_url": "https://fixture.invalid/be2b/12.jpg"
+   },
+   {
+    "id": "be2b4000-0000-4000-8000-000000000021",
+    "photo_url": "https://fixture.invalid/be2b/21.jpg"
+   },
+   {
+    "id": "be2b4000-0000-4000-8000-000000000022",
+    "photo_url": "https://fixture.invalid/be2b/22.jpg"
+   },
+   {
+    "id": "be2b4000-0000-4000-8000-000000000023",
+    "photo_url": "https://fixture.invalid/be2b/23.jpg"
+   },
+   {
+    "id": "be2b4000-0000-4000-8000-000000000031",
+    "photo_url": "https://fixture.invalid/be2b/31.jpg"
+   }
+  ],
+  "reports": [
+   {
+    "id": "be2b5000-0000-4000-8000-000000000001",
+    "citizen_id": "be2b6000-0000-4000-8000-000000000001",
+    "location_id": "be2b3000-0000-4000-8000-000000000001",
+    "image_id": "be2b4000-0000-4000-8000-000000000001",
+    "category_id": "10000000-0000-0000-0000-000000000001",
+    "status": "RESOLVED",
+    "created_at": "2026-12-01T08:00:00Z",
+    "resolved_at": "2026-12-01T13:30:00Z",
+    "note": "resolved, 5.5 h cleanup"
+   },
+   {
+    "id": "be2b5000-0000-4000-8000-000000000002",
+    "citizen_id": "be2b6000-0000-4000-8000-000000000001",
+    "location_id": "be2b3000-0000-4000-8000-000000000002",
+    "image_id": "be2b4000-0000-4000-8000-000000000002",
+    "category_id": "10000000-0000-0000-0000-000000000001",
+    "status": "RESOLVED",
+    "created_at": "2026-12-02T09:00:00Z",
+    "resolved_at": "2026-12-02T12:00:00Z",
+    "note": "resolved, 3.0 h cleanup"
+   },
+   {
+    "id": "be2b5000-0000-4000-8000-000000000003",
+    "citizen_id": "be2b6000-0000-4000-8000-000000000001",
+    "location_id": "be2b3000-0000-4000-8000-000000000003",
+    "image_id": "be2b4000-0000-4000-8000-000000000003",
+    "category_id": "10000000-0000-0000-0000-000000000002",
+    "status": "SUBMITTED",
+    "created_at": "2026-12-03T08:00:00Z",
+    "resolved_at": null,
+    "note": "active"
+   },
+   {
+    "id": "be2b5000-0000-4000-8000-000000000004",
+    "citizen_id": "be2b6000-0000-4000-8000-000000000001",
+    "location_id": "be2b3000-0000-4000-8000-000000000004",
+    "image_id": "be2b4000-0000-4000-8000-000000000004",
+    "category_id": "10000000-0000-0000-0000-000000000004",
+    "status": "ANALYZED",
+    "created_at": "2026-12-03T09:00:00Z",
+    "resolved_at": null,
+    "note": "active"
+   },
+   {
+    "id": "be2b5000-0000-4000-8000-000000000005",
+    "citizen_id": "be2b6000-0000-4000-8000-000000000001",
+    "location_id": "be2b3000-0000-4000-8000-000000000005",
+    "image_id": "be2b4000-0000-4000-8000-000000000005",
+    "category_id": null,
+    "status": "PENDING_AI",
+    "created_at": "2026-12-03T10:00:00Z",
+    "resolved_at": null,
+    "note": "active, no category yet -> UNCLASSIFIED bucket"
+   },
+   {
+    "id": "be2b5000-0000-4000-8000-000000000006",
+    "citizen_id": "be2b6000-0000-4000-8000-000000000001",
+    "location_id": "be2b3000-0000-4000-8000-000000000006",
+    "image_id": "be2b4000-0000-4000-8000-000000000006",
+    "category_id": "10000000-0000-0000-0000-000000000003",
+    "status": "ASSIGNED",
+    "created_at": "2026-12-03T11:00:00Z",
+    "resolved_at": null,
+    "note": "active"
+   },
+   {
+    "id": "be2b5000-0000-4000-8000-000000000007",
+    "citizen_id": "be2b6000-0000-4000-8000-000000000001",
+    "location_id": "be2b3000-0000-4000-8000-000000000007",
+    "image_id": "be2b4000-0000-4000-8000-000000000007",
+    "category_id": "10000000-0000-0000-0000-000000000005",
+    "status": "IN_PROGRESS",
+    "created_at": "2026-12-03T12:00:00Z",
+    "resolved_at": null,
+    "note": "active"
+   },
+   {
+    "id": "be2b5000-0000-4000-8000-000000000008",
+    "citizen_id": "be2b6000-0000-4000-8000-000000000001",
+    "location_id": "be2b3000-0000-4000-8000-000000000008",
+    "image_id": "be2b4000-0000-4000-8000-000000000008",
+    "category_id": "10000000-0000-0000-0000-000000000001",
+    "status": "PENDING_REVIEW",
+    "created_at": "2026-12-04T08:00:00Z",
+    "resolved_at": null,
+    "note": "active"
+   },
+   {
+    "id": "be2b5000-0000-4000-8000-000000000009",
+    "citizen_id": "be2b6000-0000-4000-8000-000000000001",
+    "location_id": "be2b3000-0000-4000-8000-000000000009",
+    "image_id": "be2b4000-0000-4000-8000-000000000009",
+    "category_id": "10000000-0000-0000-0000-000000000004",
+    "status": "REOPENED",
+    "created_at": "2026-12-04T09:00:00Z",
+    "resolved_at": null,
+    "note": "active"
+   },
+   {
+    "id": "be2b5000-0000-4000-8000-000000000010",
+    "citizen_id": "be2b6000-0000-4000-8000-000000000001",
+    "location_id": "be2b3000-0000-4000-8000-000000000010",
+    "image_id": "be2b4000-0000-4000-8000-000000000010",
+    "category_id": "10000000-0000-0000-0000-000000000001",
+    "status": "CANCELLED",
+    "created_at": "2026-12-04T10:00:00Z",
+    "resolved_at": null,
+    "note": "cancelled -> excluded from every field, including topCategories"
+   },
+   {
+    "id": "be2b5000-0000-4000-8000-000000000011",
+    "citizen_id": "be2b6000-0000-4000-8000-000000000001",
+    "location_id": "be2b3000-0000-4000-8000-000000000011",
+    "image_id": "be2b4000-0000-4000-8000-000000000011",
+    "category_id": null,
+    "status": "CANCELLED",
+    "created_at": "2026-12-04T11:00:00Z",
+    "resolved_at": null,
+    "note": "cancelled with no category -> must not create an UNCLASSIFIED row"
+   },
+   {
+    "id": "be2b5000-0000-4000-8000-000000000012",
+    "citizen_id": "be2b6000-0000-4000-8000-000000000001",
+    "location_id": "be2b3000-0000-4000-8000-000000000012",
+    "image_id": "be2b4000-0000-4000-8000-000000000012",
+    "category_id": "10000000-0000-0000-0000-000000000004",
+    "status": "RESOLVED",
+    "created_at": "2026-12-05T08:00:00Z",
+    "resolved_at": null,
+    "note": "resolved but resolved_at IS NULL -> counted in resolvedReports, excluded from avgCleanupHours"
+   },
+   {
+    "id": "be2b5000-0000-4000-8000-000000000021",
+    "citizen_id": "be2b6000-0000-4000-8000-000000000001",
+    "location_id": "be2b3000-0000-4000-8000-000000000021",
+    "image_id": "be2b4000-0000-4000-8000-000000000021",
+    "category_id": "10000000-0000-0000-0000-000000000001",
+    "status": "CANCELLED",
+    "created_at": "2026-12-06T08:00:00Z",
+    "resolved_at": null,
+    "note": "cancelled"
+   },
+   {
+    "id": "be2b5000-0000-4000-8000-000000000022",
+    "citizen_id": "be2b6000-0000-4000-8000-000000000001",
+    "location_id": "be2b3000-0000-4000-8000-000000000022",
+    "image_id": "be2b4000-0000-4000-8000-000000000022",
+    "category_id": null,
+    "status": "CANCELLED",
+    "created_at": "2026-12-06T09:00:00Z",
+    "resolved_at": null,
+    "note": "cancelled, no category"
+   },
+   {
+    "id": "be2b5000-0000-4000-8000-000000000023",
+    "citizen_id": "be2b6000-0000-4000-8000-000000000001",
+    "location_id": "be2b3000-0000-4000-8000-000000000023",
+    "image_id": "be2b4000-0000-4000-8000-000000000023",
+    "category_id": "10000000-0000-0000-0000-000000000003",
+    "status": "CANCELLED",
+    "created_at": "2026-12-06T10:00:00Z",
+    "resolved_at": null,
+    "note": "cancelled"
+   },
+   {
+    "id": "be2b5000-0000-4000-8000-000000000031",
+    "citizen_id": "be2b6000-0000-4000-8000-000000000001",
+    "location_id": "be2b3000-0000-4000-8000-000000000031",
+    "image_id": "be2b4000-0000-4000-8000-000000000031",
+    "category_id": "10000000-0000-0000-0000-000000000003",
+    "status": "ANALYZED",
+    "created_at": "2026-12-07T14:10:04Z",
+    "resolved_at": null,
+    "note": "re-routed: location in current area, cancelled assignment in the origin area"
+   }
+  ],
+  "assignments": [
+   {
+    "id": "be2b7000-0000-4000-8000-000000000001",
+    "report_id": "be2b5000-0000-4000-8000-000000000031",
+    "team_id": "be2b1000-0000-4000-8000-000000000005",
+    "ops_manager_id": "be2b2000-0000-4000-8000-000000000005",
+    "status": "CANCELLED"
+   }
+  ],
+  "load_sql": "-- BE-2B area-stats fixture dataset. Load once into a throwaway/test database,\n-- then assert the payloads recorded in be2b_area_stats_fixtures.json.\n-- Depends on the seeded company 40000000-0000-0000-0000-000000000001 and the seeded categories.\nBEGIN;\nINSERT INTO users (id, full_name, email, password_hash, auth_provider, role, account_status, approved_at, company_id) VALUES ('be2b2000-0000-4000-8000-000000000001', 'BE-2B Fixture Ops 1', 'be2b.ops1@fixture.invalid', '$2a$10$be2bfixturebe2bfixturebe2bfixturebe2bfixturebe2bfixtur', 'LOCAL', 'OPERATIONS_MANAGER', 'ACTIVE', '2026-12-01T00:00:00Z', '40000000-0000-0000-0000-000000000001');\nINSERT INTO users (id, full_name, email, password_hash, auth_provider, role, account_status, approved_at, company_id) VALUES ('be2b2000-0000-4000-8000-000000000002', 'BE-2B Fixture Ops 2', 'be2b.ops2@fixture.invalid', '$2a$10$be2bfixturebe2bfixturebe2bfixturebe2bfixturebe2bfixtur', 'LOCAL', 'OPERATIONS_MANAGER', 'ACTIVE', '2026-12-01T00:00:00Z', '40000000-0000-0000-0000-000000000001');\nINSERT INTO users (id, full_name, email, password_hash, auth_provider, role, account_status, approved_at, company_id) VALUES ('be2b2000-0000-4000-8000-000000000003', 'BE-2B Fixture Ops 3', 'be2b.ops3@fixture.invalid', '$2a$10$be2bfixturebe2bfixturebe2bfixturebe2bfixturebe2bfixtur', 'LOCAL', 'OPERATIONS_MANAGER', 'ACTIVE', '2026-12-01T00:00:00Z', '40000000-0000-0000-0000-000000000001');\nINSERT INTO users (id, full_name, email, password_hash, auth_provider, role, account_status, approved_at, company_id) VALUES ('be2b2000-0000-4000-8000-000000000004', 'BE-2B Fixture Ops 4', 'be2b.ops4@fixture.invalid', '$2a$10$be2bfixturebe2bfixturebe2bfixturebe2bfixturebe2bfixtur', 'LOCAL', 'OPERATIONS_MANAGER', 'ACTIVE', '2026-12-01T00:00:00Z', '40000000-0000-0000-0000-000000000001');\nINSERT INTO users (id, full_name, email, password_hash, auth_provider, role, account_status, approved_at, company_id) VALUES ('be2b2000-0000-4000-8000-000000000005', 'BE-2B Fixture Ops 5', 'be2b.ops5@fixture.invalid', '$2a$10$be2bfixturebe2bfixturebe2bfixturebe2bfixturebe2bfixtur', 'LOCAL', 'OPERATIONS_MANAGER', 'ACTIVE', '2026-12-01T00:00:00Z', '40000000-0000-0000-0000-000000000001');\nINSERT INTO users (id, full_name, email, password_hash, auth_provider, role, account_status) VALUES ('be2b6000-0000-4000-8000-000000000001', 'BE-2B Fixture Citizen', 'be2b.citizen@fixture.invalid', '$2a$10$be2bfixturebe2bfixturebe2bfixturebe2bfixturebe2bfixtur', 'LOCAL', 'CITIZEN', 'ACTIVE');\nINSERT INTO teams (id, company_id, ops_manager_id, name, max_members, active) VALUES ('be2b1000-0000-4000-8000-000000000001', '40000000-0000-0000-0000-000000000001', 'be2b2000-0000-4000-8000-000000000001', 'BE-2B Fixture Team 1', 10, TRUE);\nINSERT INTO teams (id, company_id, ops_manager_id, name, max_members, active) VALUES ('be2b1000-0000-4000-8000-000000000002', '40000000-0000-0000-0000-000000000001', 'be2b2000-0000-4000-8000-000000000002', 'BE-2B Fixture Team 2', 10, TRUE);\nINSERT INTO teams (id, company_id, ops_manager_id, name, max_members, active) VALUES ('be2b1000-0000-4000-8000-000000000003', '40000000-0000-0000-0000-000000000001', 'be2b2000-0000-4000-8000-000000000003', 'BE-2B Fixture Team 3', 10, TRUE);\nINSERT INTO teams (id, company_id, ops_manager_id, name, max_members, active) VALUES ('be2b1000-0000-4000-8000-000000000004', '40000000-0000-0000-0000-000000000001', 'be2b2000-0000-4000-8000-000000000004', 'BE-2B Fixture Team 4', 10, TRUE);\nINSERT INTO teams (id, company_id, ops_manager_id, name, max_members, active) VALUES ('be2b1000-0000-4000-8000-000000000005', '40000000-0000-0000-0000-000000000001', 'be2b2000-0000-4000-8000-000000000005', 'BE-2B Fixture Team 5', 10, TRUE);\nINSERT INTO areas (id, company_id, team_id, name, zone_code, center_latitude, center_longitude, coverage_radius_km, active) VALUES ('be2b0000-0000-4000-8000-000000000001', '40000000-0000-0000-0000-000000000001', 'be2b1000-0000-4000-8000-000000000001', 'BE-2B Fixture Mixed District', 'FIX-MIX', 30.1000, 31.4000, 5.000, TRUE);\nINSERT INTO areas (id, company_id, team_id, name, zone_code, center_latitude, center_longitude, coverage_radius_km, active) VALUES ('be2b0000-0000-4000-8000-000000000002', '40000000-0000-0000-0000-000000000001', 'be2b1000-0000-4000-8000-000000000002', 'BE-2B Fixture Empty District', 'FIX-EMP', 30.1000, 31.4000, 5.000, TRUE);\nINSERT INTO areas (id, company_id, team_id, name, zone_code, center_latitude, center_longitude, coverage_radius_km, active) VALUES ('be2b0000-0000-4000-8000-000000000003', '40000000-0000-0000-0000-000000000001', 'be2b1000-0000-4000-8000-000000000003', 'BE-2B Fixture Cancelled-Only District', 'FIX-CAN', 30.1000, 31.4000, 5.000, TRUE);\nINSERT INTO areas (id, company_id, team_id, name, zone_code, center_latitude, center_longitude, coverage_radius_km, active) VALUES ('be2b0000-0000-4000-8000-000000000004', '40000000-0000-0000-0000-000000000001', 'be2b1000-0000-4000-8000-000000000004', 'BE-2B Fixture Rerouted Current District', 'FIX-RRC', 30.1000, 31.4000, 5.000, TRUE);\nINSERT INTO areas (id, company_id, team_id, name, zone_code, center_latitude, center_longitude, coverage_radius_km, active) VALUES ('be2b0000-0000-4000-8000-000000000005', '40000000-0000-0000-0000-000000000001', 'be2b1000-0000-4000-8000-000000000005', 'BE-2B Fixture Rerouted Origin District', 'FIX-RRO', 30.1000, 31.4000, 5.000, TRUE);\nINSERT INTO locations (id, area_id, latitude, longitude, address_text) VALUES ('be2b3000-0000-4000-8000-000000000001', 'be2b0000-0000-4000-8000-000000000001', 30.1000, 31.4000, 'BE-2B fixture location 01');\nINSERT INTO locations (id, area_id, latitude, longitude, address_text) VALUES ('be2b3000-0000-4000-8000-000000000002', 'be2b0000-0000-4000-8000-000000000001', 30.1000, 31.4000, 'BE-2B fixture location 02');\nINSERT INTO locations (id, area_id, latitude, longitude, address_text) VALUES ('be2b3000-0000-4000-8000-000000000003', 'be2b0000-0000-4000-8000-000000000001', 30.1000, 31.4000, 'BE-2B fixture location 03');\nINSERT INTO locations (id, area_id, latitude, longitude, address_text) VALUES ('be2b3000-0000-4000-8000-000000000004', 'be2b0000-0000-4000-8000-000000000001', 30.1000, 31.4000, 'BE-2B fixture location 04');\nINSERT INTO locations (id, area_id, latitude, longitude, address_text) VALUES ('be2b3000-0000-4000-8000-000000000005', 'be2b0000-0000-4000-8000-000000000001', 30.1000, 31.4000, 'BE-2B fixture location 05');\nINSERT INTO locations (id, area_id, latitude, longitude, address_text) VALUES ('be2b3000-0000-4000-8000-000000000006', 'be2b0000-0000-4000-8000-000000000001', 30.1000, 31.4000, 'BE-2B fixture location 06');\nINSERT INTO locations (id, area_id, latitude, longitude, address_text) VALUES ('be2b3000-0000-4000-8000-000000000007', 'be2b0000-0000-4000-8000-000000000001', 30.1000, 31.4000, 'BE-2B fixture location 07');\nINSERT INTO locations (id, area_id, latitude, longitude, address_text) VALUES ('be2b3000-0000-4000-8000-000000000008', 'be2b0000-0000-4000-8000-000000000001', 30.1000, 31.4000, 'BE-2B fixture location 08');\nINSERT INTO locations (id, area_id, latitude, longitude, address_text) VALUES ('be2b3000-0000-4000-8000-000000000009', 'be2b0000-0000-4000-8000-000000000001', 30.1000, 31.4000, 'BE-2B fixture location 09');\nINSERT INTO locations (id, area_id, latitude, longitude, address_text) VALUES ('be2b3000-0000-4000-8000-000000000010', 'be2b0000-0000-4000-8000-000000000001', 30.1000, 31.4000, 'BE-2B fixture location 10');\nINSERT INTO locations (id, area_id, latitude, longitude, address_text) VALUES ('be2b3000-0000-4000-8000-000000000011', 'be2b0000-0000-4000-8000-000000000001', 30.1000, 31.4000, 'BE-2B fixture location 11');\nINSERT INTO locations (id, area_id, latitude, longitude, address_text) VALUES ('be2b3000-0000-4000-8000-000000000012', 'be2b0000-0000-4000-8000-000000000001', 30.1000, 31.4000, 'BE-2B fixture location 12');\nINSERT INTO locations (id, area_id, latitude, longitude, address_text) VALUES ('be2b3000-0000-4000-8000-000000000021', 'be2b0000-0000-4000-8000-000000000003', 30.1000, 31.4000, 'BE-2B fixture location 21');\nINSERT INTO locations (id, area_id, latitude, longitude, address_text) VALUES ('be2b3000-0000-4000-8000-000000000022', 'be2b0000-0000-4000-8000-000000000003', 30.1000, 31.4000, 'BE-2B fixture location 22');\nINSERT INTO locations (id, area_id, latitude, longitude, address_text) VALUES ('be2b3000-0000-4000-8000-000000000023', 'be2b0000-0000-4000-8000-000000000003', 30.1000, 31.4000, 'BE-2B fixture location 23');\nINSERT INTO locations (id, area_id, latitude, longitude, address_text) VALUES ('be2b3000-0000-4000-8000-000000000031', 'be2b0000-0000-4000-8000-000000000004', 30.1000, 31.4000, 'BE-2B fixture location 31');\nINSERT INTO locations (id, area_id, latitude, longitude, address_text) VALUES ('be2b3000-0000-4000-8000-000000000099', 'be2b0000-0000-4000-8000-000000000002', 30.1000, 31.4000, 'BE-2B fixture location empty-area');\nINSERT INTO images (id, photo_url, uploaded_at) VALUES ('be2b4000-0000-4000-8000-000000000001', 'https://fixture.invalid/be2b/01.jpg', '2026-12-01T00:00:00Z');\nINSERT INTO images (id, photo_url, uploaded_at) VALUES ('be2b4000-0000-4000-8000-000000000002', 'https://fixture.invalid/be2b/02.jpg', '2026-12-01T00:00:00Z');\nINSERT INTO images (id, photo_url, uploaded_at) VALUES ('be2b4000-0000-4000-8000-000000000003', 'https://fixture.invalid/be2b/03.jpg', '2026-12-01T00:00:00Z');\nINSERT INTO images (id, photo_url, uploaded_at) VALUES ('be2b4000-0000-4000-8000-000000000004', 'https://fixture.invalid/be2b/04.jpg', '2026-12-01T00:00:00Z');\nINSERT INTO images (id, photo_url, uploaded_at) VALUES ('be2b4000-0000-4000-8000-000000000005', 'https://fixture.invalid/be2b/05.jpg', '2026-12-01T00:00:00Z');\nINSERT INTO images (id, photo_url, uploaded_at) VALUES ('be2b4000-0000-4000-8000-000000000006', 'https://fixture.invalid/be2b/06.jpg', '2026-12-01T00:00:00Z');\nINSERT INTO images (id, photo_url, uploaded_at) VALUES ('be2b4000-0000-4000-8000-000000000007', 'https://fixture.invalid/be2b/07.jpg', '2026-12-01T00:00:00Z');\nINSERT INTO images (id, photo_url, uploaded_at) VALUES ('be2b4000-0000-4000-8000-000000000008', 'https://fixture.invalid/be2b/08.jpg', '2026-12-01T00:00:00Z');\nINSERT INTO images (id, photo_url, uploaded_at) VALUES ('be2b4000-0000-4000-8000-000000000009', 'https://fixture.invalid/be2b/09.jpg', '2026-12-01T00:00:00Z');\nINSERT INTO images (id, photo_url, uploaded_at) VALUES ('be2b4000-0000-4000-8000-000000000010', 'https://fixture.invalid/be2b/10.jpg', '2026-12-01T00:00:00Z');\nINSERT INTO images (id, photo_url, uploaded_at) VALUES ('be2b4000-0000-4000-8000-000000000011', 'https://fixture.invalid/be2b/11.jpg', '2026-12-01T00:00:00Z');\nINSERT INTO images (id, photo_url, uploaded_at) VALUES ('be2b4000-0000-4000-8000-000000000012', 'https://fixture.invalid/be2b/12.jpg', '2026-12-01T00:00:00Z');\nINSERT INTO images (id, photo_url, uploaded_at) VALUES ('be2b4000-0000-4000-8000-000000000021', 'https://fixture.invalid/be2b/21.jpg', '2026-12-01T00:00:00Z');\nINSERT INTO images (id, photo_url, uploaded_at) VALUES ('be2b4000-0000-4000-8000-000000000022', 'https://fixture.invalid/be2b/22.jpg', '2026-12-01T00:00:00Z');\nINSERT INTO images (id, photo_url, uploaded_at) VALUES ('be2b4000-0000-4000-8000-000000000023', 'https://fixture.invalid/be2b/23.jpg', '2026-12-01T00:00:00Z');\nINSERT INTO images (id, photo_url, uploaded_at) VALUES ('be2b4000-0000-4000-8000-000000000031', 'https://fixture.invalid/be2b/31.jpg', '2026-12-01T00:00:00Z');\nINSERT INTO reports (id, citizen_id, location_id, image_id, category_id, description, status, created_at, resolved_at) VALUES ('be2b5000-0000-4000-8000-000000000001', 'be2b6000-0000-4000-8000-000000000001', 'be2b3000-0000-4000-8000-000000000001', 'be2b4000-0000-4000-8000-000000000001', '10000000-0000-0000-0000-000000000001', 'BE-2B fixture report 01', 'RESOLVED', '2026-12-01T08:00:00Z', '2026-12-01T13:30:00Z');\nINSERT INTO reports (id, citizen_id, location_id, image_id, category_id, description, status, created_at, resolved_at) VALUES ('be2b5000-0000-4000-8000-000000000002', 'be2b6000-0000-4000-8000-000000000001', 'be2b3000-0000-4000-8000-000000000002', 'be2b4000-0000-4000-8000-000000000002', '10000000-0000-0000-0000-000000000001', 'BE-2B fixture report 02', 'RESOLVED', '2026-12-02T09:00:00Z', '2026-12-02T12:00:00Z');\nINSERT INTO reports (id, citizen_id, location_id, image_id, category_id, description, status, created_at, resolved_at) VALUES ('be2b5000-0000-4000-8000-000000000003', 'be2b6000-0000-4000-8000-000000000001', 'be2b3000-0000-4000-8000-000000000003', 'be2b4000-0000-4000-8000-000000000003', '10000000-0000-0000-0000-000000000002', 'BE-2B fixture report 03', 'SUBMITTED', '2026-12-03T08:00:00Z', NULL);\nINSERT INTO reports (id, citizen_id, location_id, image_id, category_id, description, status, created_at, resolved_at) VALUES ('be2b5000-0000-4000-8000-000000000004', 'be2b6000-0000-4000-8000-000000000001', 'be2b3000-0000-4000-8000-000000000004', 'be2b4000-0000-4000-8000-000000000004', '10000000-0000-0000-0000-000000000004', 'BE-2B fixture report 04', 'ANALYZED', '2026-12-03T09:00:00Z', NULL);\nINSERT INTO reports (id, citizen_id, location_id, image_id, category_id, description, status, created_at, resolved_at) VALUES ('be2b5000-0000-4000-8000-000000000005', 'be2b6000-0000-4000-8000-000000000001', 'be2b3000-0000-4000-8000-000000000005', 'be2b4000-0000-4000-8000-000000000005', NULL, 'BE-2B fixture report 05', 'PENDING_AI', '2026-12-03T10:00:00Z', NULL);\nINSERT INTO reports (id, citizen_id, location_id, image_id, category_id, description, status, created_at, resolved_at) VALUES ('be2b5000-0000-4000-8000-000000000006', 'be2b6000-0000-4000-8000-000000000001', 'be2b3000-0000-4000-8000-000000000006', 'be2b4000-0000-4000-8000-000000000006', '10000000-0000-0000-0000-000000000003', 'BE-2B fixture report 06', 'ASSIGNED', '2026-12-03T11:00:00Z', NULL);\nINSERT INTO reports (id, citizen_id, location_id, image_id, category_id, description, status, created_at, resolved_at) VALUES ('be2b5000-0000-4000-8000-000000000007', 'be2b6000-0000-4000-8000-000000000001', 'be2b3000-0000-4000-8000-000000000007', 'be2b4000-0000-4000-8000-000000000007', '10000000-0000-0000-0000-000000000005', 'BE-2B fixture report 07', 'IN_PROGRESS', '2026-12-03T12:00:00Z', NULL);\nINSERT INTO reports (id, citizen_id, location_id, image_id, category_id, description, status, created_at, resolved_at) VALUES ('be2b5000-0000-4000-8000-000000000008', 'be2b6000-0000-4000-8000-000000000001', 'be2b3000-0000-4000-8000-000000000008', 'be2b4000-0000-4000-8000-000000000008', '10000000-0000-0000-0000-000000000001', 'BE-2B fixture report 08', 'PENDING_REVIEW', '2026-12-04T08:00:00Z', NULL);\nINSERT INTO reports (id, citizen_id, location_id, image_id, category_id, description, status, created_at, resolved_at) VALUES ('be2b5000-0000-4000-8000-000000000009', 'be2b6000-0000-4000-8000-000000000001', 'be2b3000-0000-4000-8000-000000000009', 'be2b4000-0000-4000-8000-000000000009', '10000000-0000-0000-0000-000000000004', 'BE-2B fixture report 09', 'REOPENED', '2026-12-04T09:00:00Z', NULL);\nINSERT INTO reports (id, citizen_id, location_id, image_id, category_id, description, status, created_at, resolved_at) VALUES ('be2b5000-0000-4000-8000-000000000010', 'be2b6000-0000-4000-8000-000000000001', 'be2b3000-0000-4000-8000-000000000010', 'be2b4000-0000-4000-8000-000000000010', '10000000-0000-0000-0000-000000000001', 'BE-2B fixture report 10', 'CANCELLED', '2026-12-04T10:00:00Z', NULL);\nINSERT INTO reports (id, citizen_id, location_id, image_id, category_id, description, status, created_at, resolved_at) VALUES ('be2b5000-0000-4000-8000-000000000011', 'be2b6000-0000-4000-8000-000000000001', 'be2b3000-0000-4000-8000-000000000011', 'be2b4000-0000-4000-8000-000000000011', NULL, 'BE-2B fixture report 11', 'CANCELLED', '2026-12-04T11:00:00Z', NULL);\nINSERT INTO reports (id, citizen_id, location_id, image_id, category_id, description, status, created_at, resolved_at) VALUES ('be2b5000-0000-4000-8000-000000000012', 'be2b6000-0000-4000-8000-000000000001', 'be2b3000-0000-4000-8000-000000000012', 'be2b4000-0000-4000-8000-000000000012', '10000000-0000-0000-0000-000000000004', 'BE-2B fixture report 12', 'RESOLVED', '2026-12-05T08:00:00Z', NULL);\nINSERT INTO reports (id, citizen_id, location_id, image_id, category_id, description, status, created_at, resolved_at) VALUES ('be2b5000-0000-4000-8000-000000000021', 'be2b6000-0000-4000-8000-000000000001', 'be2b3000-0000-4000-8000-000000000021', 'be2b4000-0000-4000-8000-000000000021', '10000000-0000-0000-0000-000000000001', 'BE-2B fixture report 21', 'CANCELLED', '2026-12-06T08:00:00Z', NULL);\nINSERT INTO reports (id, citizen_id, location_id, image_id, category_id, description, status, created_at, resolved_at) VALUES ('be2b5000-0000-4000-8000-000000000022', 'be2b6000-0000-4000-8000-000000000001', 'be2b3000-0000-4000-8000-000000000022', 'be2b4000-0000-4000-8000-000000000022', NULL, 'BE-2B fixture report 22', 'CANCELLED', '2026-12-06T09:00:00Z', NULL);\nINSERT INTO reports (id, citizen_id, location_id, image_id, category_id, description, status, created_at, resolved_at) VALUES ('be2b5000-0000-4000-8000-000000000023', 'be2b6000-0000-4000-8000-000000000001', 'be2b3000-0000-4000-8000-000000000023', 'be2b4000-0000-4000-8000-000000000023', '10000000-0000-0000-0000-000000000003', 'BE-2B fixture report 23', 'CANCELLED', '2026-12-06T10:00:00Z', NULL);\nINSERT INTO reports (id, citizen_id, location_id, image_id, category_id, description, status, created_at, resolved_at) VALUES ('be2b5000-0000-4000-8000-000000000031', 'be2b6000-0000-4000-8000-000000000001', 'be2b3000-0000-4000-8000-000000000031', 'be2b4000-0000-4000-8000-000000000031', '10000000-0000-0000-0000-000000000003', 'BE-2B fixture report 31', 'ANALYZED', '2026-12-07T14:10:04Z', NULL);\nINSERT INTO assignments (id, report_id, team_id, ops_manager_id, status, assigned_at) VALUES ('be2b7000-0000-4000-8000-000000000001', 'be2b5000-0000-4000-8000-000000000031', 'be2b1000-0000-4000-8000-000000000005', 'be2b2000-0000-4000-8000-000000000005', 'CANCELLED', '2026-12-07T14:20:00Z');\nCOMMIT;\n"
+ },
+ "execution_method": {
+  "seed_cases": "q1_5_area_stats_payload executed verbatim, area_id bound, inside BEGIN READ ONLY.",
+  "fixture_cases": "Same statement text with only the four table identifiers replaced (reports->fixture_reports, locations->fixture_locations, areas->fixture_areas, categories->fixture_categories) and the fixture rows supplied as CTEs. Nothing is written to the database.",
+  "harness_proof": "For every seed area the substituted statement, reading the real tables, returns a payload identical to the direct run; see harness_proof.",
+  "reproduce_fixture_payloads": "Load fixture_dataset.load_sql into a test database, then run q1_5_area_stats_payload with the area_id from each fixture case. The payloads must equal the recorded ones."
+ },
+ "load_sql_check": {
+  "statements_prepared": 66,
+  "failures": [],
+  "executed": false,
+  "note": "PREPARE plans each INSERT (syntax, table and column names) and is deallocated without executing it, so no row is written. Foreign keys and the PENDING_AI check are enforced at execution time and are therefore not covered by this check."
+ },
+ "contract": {
+  "source": "docs/analytics/operational_kpi_spec.md sections 9.1 (K-01..K-06) and 14.1 (sample response)",
+  "fields": [
+   {
+    "name": "areaId",
+    "type": "string (uuid)",
+    "kpi": "-",
+    "note": "echoes the :area_id parameter"
+   },
+   {
+    "name": "areaName",
+    "type": "string | null",
+    "kpi": "-",
+    "note": "null when no area row matches the id"
+   },
+   {
+    "name": "totalReports",
+    "type": "integer",
+    "kpi": "K-01",
+    "note": "CANCELLED excluded"
+   },
+   {
+    "name": "resolvedReports",
+    "type": "integer",
+    "kpi": "K-02",
+    "note": "RESOLVED only"
+   },
+   {
+    "name": "activeReports",
+    "type": "integer",
+    "kpi": "K-03",
+    "note": "the seven S_active statuses"
+   },
+   {
+    "name": "resolutionRatePct",
+    "type": "number",
+    "kpi": "K-04",
+    "note": "2 dp; 0, never null, when totalReports = 0"
+   },
+   {
+    "name": "avgCleanupHours",
+    "type": "number",
+    "kpi": "K-05",
+    "note": "2 dp; 0, never null, when no resolved row has a usable resolved_at"
+   },
+   {
+    "name": "topCategories",
+    "type": "array<{categoryName, reportCount, sharePct}>",
+    "kpi": "K-06",
+    "note": "ordered by reportCount DESC, categoryName ASC; [] when nothing qualifies"
+   }
+  ]
+ },
+ "verification_notes": [
+  {
+   "id": "K-01",
+   "kpi": "totalReports",
+   "rule": "count of reports in the area whose status is not CANCELLED; area scope via locations.area_id",
+   "proven_by": [
+    "fixture mixed area",
+    "fixture cancelled-only area",
+    "fixture empty area",
+    "seeded Heliopolis"
+   ],
+   "assertions": [
+    "mixed area be2b0000-0000-4000-8000-000000000001: totalReports == 10 (12 reports in the area, 2 of them CANCELLED)",
+    "cancelled-only area be2b0000-0000-4000-8000-000000000003: totalReports == 0",
+    "empty area be2b0000-0000-4000-8000-000000000002: totalReports == 0",
+    "seeded Heliopolis: totalReports == 2"
+   ],
+   "junit": "jsonPath(\"$.totalReports\").value(10)",
+   "watch_out": "A CANCELLED report must not move this count even when it is the area's only report; that is the cancelled-only case, and it is the difference between this KPI and a raw row count."
+  },
+  {
+   "id": "K-02",
+   "kpi": "resolvedReports",
+   "rule": "count of reports whose status is RESOLVED; PENDING_REVIEW is not resolved",
+   "proven_by": [
+    "fixture mixed area",
+    "fixture cancelled-only area",
+    "seeded Heliopolis"
+   ],
+   "assertions": [
+    "mixed area: resolvedReports == 3 (two RESOLVED with a cleanup interval, one RESOLVED with resolved_at NULL)",
+    "cancelled-only area: resolvedReports == 0",
+    "seeded Heliopolis: resolvedReports == 1"
+   ],
+   "junit": "jsonPath(\"$.resolvedReports\").value(3)",
+   "watch_out": "RESOLVED with resolved_at NULL still counts here (report ...-0012); it is only the cleanup mean that drops it. A PENDING_REVIEW report is active, not resolved."
+  },
+  {
+   "id": "K-03",
+   "kpi": "activeReports",
+   "rule": "count of reports in SUBMITTED, ANALYZED, PENDING_AI, ASSIGNED, IN_PROGRESS, PENDING_REVIEW, REOPENED",
+   "proven_by": [
+    "fixture mixed area",
+    "fixture cancelled-only area",
+    "fixture empty area"
+   ],
+   "assertions": [
+    "mixed area: activeReports == 7 (one report per active status, so each of the seven values is counted)",
+    "mixed area: activeReports + resolvedReports == totalReports (7 + 3 == 10)",
+    "cancelled-only area: activeReports == 0",
+    "empty area: activeReports == 0"
+   ],
+   "junit": "jsonPath(\"$.activeReports\").value(7)",
+   "watch_out": "The sum identity holds only while no report is both RESOLVED and CANCELLED, which the status column makes impossible; assert the seven statuses individually if a regression is suspected."
+  },
+  {
+   "id": "K-04",
+   "kpi": "resolutionRatePct",
+   "rule": "100 * resolvedReports / totalReports, rounded to 2 dp; 0 when totalReports is 0",
+   "proven_by": [
+    "fixture mixed area",
+    "fixture cancelled-only area",
+    "fixture empty area",
+    "seeded Heliopolis"
+   ],
+   "assertions": [
+    "mixed area: resolutionRatePct == 30.0 (100 * 3 / 10 = 30.00)",
+    "cancelled-only area: resolutionRatePct == 0 (zero denominator, not an error)",
+    "empty area: resolutionRatePct == 0",
+    "seeded Heliopolis: resolutionRatePct == 50.0"
+   ],
+   "junit": "jsonPath(\"$.resolutionRatePct\").value(30.0)",
+   "watch_out": "The zero-denominator path is the point: the field must be the number 0, never JSON null and never a 500. Assert 0 in the cancelled-only and empty cases."
+  },
+  {
+   "id": "K-05",
+   "kpi": "avgCleanupHours",
+   "rule": "mean over RESOLVED reports with resolved_at set and resolved_at >= created_at, in hours, 2 dp; 0 when the set is empty",
+   "proven_by": [
+    "fixture mixed area",
+    "fixture cancelled-only area",
+    "fixture re-routed current area"
+   ],
+   "assertions": [
+    "mixed area: avgCleanupHours == 4.25 (5.5 h and 3.0 h, mean 4.25)",
+    "cancelled-only area: avgCleanupHours == 0",
+    "re-routed current area: avgCleanupHours == 0 (no resolved report)"
+   ],
+   "junit": "jsonPath(\"$.avgCleanupHours\").value(4.25)",
+   "watch_out": "Both fixture intervals are exact halves and quarters of an hour, so 4.25 is a clean equality. On the seeded data 5.5 comes from a 19,795 s interval rounded in SQL."
+  },
+  {
+   "id": "K-06",
+   "kpi": "topCategories",
+   "rule": "per non-cancelled category in the area: reportCount and sharePct = 100 * count / totalReports; NULL category becomes UNCLASSIFIED; ordered by reportCount DESC, categoryName ASC",
+   "proven_by": [
+    "fixture mixed area",
+    "fixture cancelled-only area",
+    "fixture empty area",
+    "seeded Heliopolis"
+   ],
+   "assertions": [
+    "mixed area, in this exact order: Metal 3 (30.0); Plastic 3 (30.0); Glass 1 (10.0); Organic/Trash 1 (10.0); Paper/Cardboard 1 (10.0); UNCLASSIFIED 1 (10.0)",
+    "mixed area: 6 rows, shares summing to 100.0",
+    "cancelled-only area: topCategories == [] (an UNCLASSIFIED row here would be a bug)",
+    "empty area: topCategories == []",
+    "seeded Heliopolis: [('Plastic', 1, 50.0), ('UNCLASSIFIED', 1, 50.0)]"
+   ],
+   "junit": "jsonPath(\"$.topCategories[0].categoryName\").value(\"Metal\") and jsonPath(\"$.topCategories[*].categoryName\").value(contains(\"UNCLASSIFIED\"))",
+   "watch_out": "Two ties exist on purpose: Metal and Plastic both hold 3 reports (30.00 each), so the order proves the categoryName ASC tie-break; the UNCLASSIFIED row comes from the PENDING_AI report with NULL category_id, and the CANCELLED NULL-category report must not add a second one."
+  },
+  {
+   "id": "S-01 (area scope, re-route)",
+   "kpi": "area scope",
+   "rule": "area membership follows locations.area_id, i.e. the report's current location, not any assignment history",
+   "proven_by": [
+    "fixture re-routed current/origin pair",
+    "seeded Nasr City vs Heliopolis"
+   ],
+   "assertions": [
+    "current area be2b0000-0000-4000-8000-000000000004: totalReports == 1, activeReports == 1",
+    "origin area be2b0000-0000-4000-8000-000000000005: totalReports == 0 (the report's CANCELLED assignment points at this area's team)",
+    "seeded Nasr City: totalReports == 1 for report 90000000-...-0003, whose only assignment is CANCELLED on the Heliopolis team",
+    "seeded Heliopolis: totalReports == 2, i.e. ...-0003 is not counted there"
+   ],
+   "junit": "GET /stats/area for both fixture areas; assert 1 and 0 totalReports respectively",
+   "watch_out": "A service that joins assignments to resolve the area will double-count or lose this report. The query joins reports -> locations only, and these two cases pin that."
+  }
+ ],
+ "audit_notes": [
+  "q1_5_area_stats_payload does not filter on areas.active: an inactive area returns the same payload shape and counts. Every fixture area is active = TRUE, so no case here depends on that column. If GET /api/v1/stats/area must refuse inactive areas, that rule belongs in the service layer, not in this SQL.",
+  "An area_id that matches no area row still returns a payload: areaName null with every count at 0. A 404 for an unknown area therefore cannot come from this query; the service must decide it.",
+  "sharePct is rounded per row, so the shares can sum to 99.99 or 100.01 for other fixtures. Both seeded and mixed-fixture payloads sum to exactly 100.00, so assert each row's value rather than the sum.",
+  "Spec prose for K-01 describes CANCELLED as excluded by FILTER on the count, while q1_5 excludes it in the subquery WHERE. The observable payload is the same and the fixtures assert the payload, not the clause.",
+  "avgCleanupHours uses only RESOLVED rows that also have resolved_at set. Fixture report ...-0012 is RESOLVED with resolved_at NULL on purpose: it counts in resolvedReports and in the rate, and is excluded from the mean."
+ ],
+ "seed_expected_outputs_cross_check": {
+  "source": "docs/analytics/query_results/seed_expected_outputs.json",
+  "recorded_at": "2026-12-14T20:41:35+00:00",
+  "checks": [
+   {
+    "area_id": "60000000-0000-0000-0000-000000000001",
+    "recorded": true,
+    "matches_recorded": true
+   },
+   {
+    "area_id": "60000000-0000-0000-0000-000000000002",
+    "recorded": false,
+    "matches_recorded": null
+   },
+   {
+    "area_id": "00000000-0000-0000-0000-000000000000",
+    "recorded": true,
+    "matches_recorded": true
+   }
+  ],
+  "compared": 2,
+  "all_match": true,
+  "note": "The 2026-12-14 run recorded q1_5 for Heliopolis and for the zero-match identifier only; Nasr City was not part of that run, so it has no recorded value to compare against and is reported as recorded=false rather than as a mismatch."
+ }
+}

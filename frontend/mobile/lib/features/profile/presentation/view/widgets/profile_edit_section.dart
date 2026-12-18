@@ -26,14 +26,14 @@ class ProfileEditSection extends StatelessWidget {
         SizedBox(height: context.gap(10)),
         CleanOpsInput(
           hint: 'Full Name',
-          iconAsset: 'icon_person.svg',
+          iconAsset: 'assets/images/figma/icon_person.svg',
           controller: nameController,
           validator: Validators.fullName,
         ),
         SizedBox(height: context.gap(10)),
         CleanOpsInput(
           hint: 'Phone (optional)',
-          iconAsset: 'icon_phone.svg',
+          iconAsset: 'assets/images/figma/icon_phone.svg',
           controller: phoneController,
           keyboardType: TextInputType.phone,
           textInputAction: TextInputAction.done,

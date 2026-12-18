@@ -7,8 +7,10 @@ import com.cleanops.model.AccountStatus;
 import com.cleanops.model.AuthProvider;
 import com.cleanops.model.ApplicationStatus;
 import com.cleanops.model.Company;
+import com.cleanops.model.CompanyApplication;
 import com.cleanops.model.Role;
 import com.cleanops.model.User;
+import com.cleanops.repository.ApplicationRepository;
 import com.cleanops.repository.CompanyRepository;
 import com.cleanops.repository.UserRepository;
 import com.cleanops.security.JwtService;
@@ -35,15 +37,18 @@ public class AuthController {
 
     private final UserRepository users;
     private final CompanyRepository companies;
+    private final ApplicationRepository applications;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final LoginAttemptService attempts;
 
     public AuthController(UserRepository users, CompanyRepository companies,
+                          ApplicationRepository applications,
                           PasswordEncoder passwordEncoder, JwtService jwtService,
                           LoginAttemptService attempts) {
         this.users = users;
         this.companies = companies;
+        this.applications = applications;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.attempts = attempts;
@@ -159,6 +164,21 @@ public class AuthController {
 
         if (status != AccountStatus.ACTIVE
                 && status != AccountStatus.PENDING_APPROVAL) {
+            if (status == AccountStatus.REJECTED && user.getRole() == Role.COMPANY_MANAGER) {
+                CompanyApplication application = applications
+                        .findFirstByApplicantUser_IdOrderBySubmittedAtDesc(user.getId())
+                        .orElse(null);
+                if (application != null && application.getStatus() == ApplicationStatus.WITHDRAWN) {
+                    throw new ApiException(
+                            "APPLICATION_WITHDRAWN", HttpStatus.FORBIDDEN,
+                            "Your company application was withdrawn.");
+                }
+                if (application != null && application.getStatus() == ApplicationStatus.REJECTED) {
+                    throw new ApiException(
+                            "FORBIDDEN", HttpStatus.FORBIDDEN,
+                            "Your company application was rejected.");
+                }
+            }
             throw new ApiException(
                     "FORBIDDEN", HttpStatus.FORBIDDEN,
                     "Account is " + status);
