@@ -403,3 +403,25 @@ def test_validate_image_url_accepts_firebase_https_url(monkeypatch):
     _public_dns(monkeypatch)
     url = "https://firebasestorage.googleapis.com/v0/b/cleanops.appspot.com/o/a.jpg?alt=media&token=t"
     assert validate_image_url(url) == url
+
+
+def test_default_url_fetcher_accepts_binary_octet_stream_and_rejects_html(monkeypatch):
+    class FakeResp:
+        def __init__(self, content_type, data):
+            self.status_code = 200
+            self.headers = {"content-type": content_type}
+            self._data = data
+        def iter_bytes(self, chunk_size=0):
+            return iter([self._data])
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    sample = png_bytes()
+    monkeypatch.setattr(app_module.httpx, "stream", lambda *a, **k: FakeResp("binary/octet-stream", sample))
+    assert app_module.default_url_fetcher("https://example.supabase.co/storage/v1/object/public/cleanops-media/a.jpg", 1024 * 1024, 5.0) == sample
+
+    monkeypatch.setattr(app_module.httpx, "stream", lambda *a, **k: FakeResp("text/html", b"<html>nope</html>"))
+    with pytest.raises(ImageDecodeError) as exc:
+        app_module.default_url_fetcher("https://example.com/a.html", 1024 * 1024, 5.0)
+    assert exc.value.status_code == 415
+
