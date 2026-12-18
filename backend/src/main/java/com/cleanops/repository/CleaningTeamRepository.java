@@ -13,6 +13,8 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface CleaningTeamRepository extends JpaRepository<CleaningTeam, UUID> {
+    long countByCompany_IdAndActiveTrue(UUID companyId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select t from CleaningTeam t where t.id = :id")
     Optional<CleaningTeam> findByIdForUpdate(@Param("id") UUID id);

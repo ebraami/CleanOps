@@ -11,6 +11,8 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 @Repository
 public interface UserRepository extends JpaRepository<User, UUID> {
+    long countByRoleAndAccountStatus(Role role, AccountStatus accountStatus);
+
     Optional<User> findByEmail(String email);
     Optional<User> findByGoogleId(String googleId);
     boolean existsByEmail(String email);
