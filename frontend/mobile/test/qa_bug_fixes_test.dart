@@ -335,14 +335,12 @@ void main() {
         phone: '+201000000099',
       );
 
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(
-            size: Size(390, 844),
-            textScaler: TextScaler.linear(1.5),
-          ),
-          child: _localizedApp(
-            const Scaffold(
+      final router = GoRouter(
+        initialLocation: AppRouter.kCitizenProfileView,
+        routes: [
+          GoRoute(
+            path: AppRouter.kCitizenProfileView,
+            builder: (_, _) => const Scaffold(
               body: Padding(
                 padding: EdgeInsets.all(16),
                 child: ProfileReadonlyCard(user: user),
@@ -350,13 +348,27 @@ void main() {
               bottomNavigationBar: ProfileBottomNavigationBar(),
             ),
           ),
+          GoRoute(
+            path: '/citizen/reports',
+            builder: (_, _) => const Scaffold(body: Text('REPORTS_ROUTE')),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(
+            size: Size(390, 844),
+            textScaler: TextScaler.linear(1.5),
+          ),
+          child: MaterialApp.router(routerConfig: router),
         ),
       );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Reports'));
-      await tester.pump();
-      expect(find.text('Reports is coming soon.'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.text('REPORTS_ROUTE'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // Ensure CitizenProfileView also renders cleanly with full asset paths

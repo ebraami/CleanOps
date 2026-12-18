@@ -24,6 +24,15 @@ import 'package:clean_ops/features/auth/presentation/view/role_selection_screen.
 import 'package:clean_ops/features/auth/presentation/view/staff_signup_view.dart';
 
 import 'package:clean_ops/features/auth/company_application/presentation/view/company_application_view.dart';
+import 'package:clean_ops/features/citizen/home/presentation/view/citizen_home_view.dart';
+import 'package:clean_ops/features/citizen/home/data/datasources/citizen_home_mock_data_source.dart';
+import 'package:clean_ops/features/citizen/home/data/repositories/citizen_home_repository.dart';
+import 'package:clean_ops/features/citizen/shared/data/repositories/citizen_reports_repository.dart';
+import 'package:clean_ops/features/citizen/new_report/presentation/view/new_report_view.dart';
+import 'package:clean_ops/features/citizen/reports/presentation/view/citizen_reports_view.dart';
+import 'package:clean_ops/features/citizen/report_details/presentation/view/report_details_view.dart';
+import 'package:clean_ops/features/citizen/tickets/presentation/view/citizen_tickets_view.dart';
+import 'package:clean_ops/features/citizen/tickets/data/repositories/citizen_tickets_repository.dart';
 
 import 'package:clean_ops/features/onboarding/presentation/view/onboarding_view.dart';
 import 'package:clean_ops/features/profile/domain/repositories/user_repository.dart';
@@ -252,6 +261,46 @@ abstract class AppRouter {
               onSignedOut: () => context.go(kLoginView),
             );
           },
+        ),
+        GoRoute(
+          path: '/citizen/home',
+          builder: (context, state) => CitizenHomeView(
+            repository: CitizenHomeRepository(
+              const CitizenHomeMockDataSource(),
+              context.read<CitizenReportsRepository>(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/citizen/report/new',
+          builder: (context, state) => NewReportView(
+            repository: context.read<CitizenReportsRepository>(),
+          ),
+        ),
+        GoRoute(
+          path: '/citizen/reports',
+          builder: (context, state) => CitizenReportsView(
+            repository: context.read<CitizenReportsRepository>(),
+          ),
+        ),
+        GoRoute(
+          path: '/citizen/reports/:id/edit',
+          builder: (context, state) => NewReportView(
+            repository: context.read<CitizenReportsRepository>(),
+            reportId: state.pathParameters['id']!,
+          ),
+        ),
+        GoRoute(
+          path: '/citizen/reports/:id',
+          builder: (context, state) =>
+              ReportDetailsView(reportId: state.pathParameters['id']!),
+        ),
+        GoRoute(
+          path: '/citizen/tickets',
+          builder: (context, state) => CitizenTicketsView(
+            ticketsRepository: context.read<CitizenTicketsRepository>(),
+            reportsRepository: context.read<CitizenReportsRepository>(),
+          ),
         ),
       ],
     );
