@@ -1,0 +1,37 @@
+{
+  "version": "v2_leakage_free",
+  "model": "yolov8n",
+  "epochs": 50,
+  "imgsz": 640,
+  "fraction": 1.0,
+  "seed": 42,
+  "split_counts": {
+    "train": 4801,
+    "valid": 602,
+    "test": 601
+  },
+  "val": {
+    "mAP50": 0.4400286938116269,
+    "mAP50-95": 0.3188713191175826,
+    "precision": 0.76866057455683,
+    "recall": 0.4323033015436485,
+    "ap50_per_class": {
+      "Plastic": 0.5487608167631641,
+      "Paper/Cardboard": 0.7040954531321812,
+      "Glass": 0.0,
+      "Metal": 0.5072585053511622
+    }
+  },
+  "test": {
+    "mAP50": 0.8070029257626852,
+    "mAP50-95": 0.4694389027392985,
+    "precision": 0.852244041252804,
+    "recall": 0.7051964644917859,
+    "ap50_per_class": {
+      "Plastic": 1.0,
+      "Paper/Cardboard": 0.6305986204943014,
+      "Glass": 0.8389502017569173,
+      "Metal": 0.758462880799522
+    }
+  }
+}
