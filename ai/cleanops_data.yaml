@@ -1,11 +1,12 @@
 # CleanOps TACO Dataset Configuration for YOLOv8
-# Canonical 5-class mapping generated from cleanops_yolov8_training.ipynb (Cell 6)
+# Repo-relative layout matching scripts/analytics/build_leakage_free_split.py
 
-path: ./TACO_clean  # Base directory of the cleaned TACO dataset
+path: ./TACO_clean
 train: train/images
 val: valid/images
 test: test/images
 
+nc: 5
 names:
   0: Plastic
   1: Paper/Cardboard
