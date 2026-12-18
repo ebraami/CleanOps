@@ -8,11 +8,13 @@ class AuthGradientShell extends StatelessWidget {
   const AuthGradientShell({
     required this.child,
     this.bottomNavigationBar,
+    this.scrollController,
     super.key,
   });
 
   final Widget child;
   final Widget? bottomNavigationBar;
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +31,7 @@ class AuthGradientShell extends StatelessWidget {
         child: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
+              controller: scrollController,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: EdgeInsets.symmetric(
                 horizontal: (MediaQuery.sizeOf(context).width * .062)

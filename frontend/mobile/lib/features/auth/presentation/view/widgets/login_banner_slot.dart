@@ -17,6 +17,12 @@ class LoginBannerSlot extends StatelessWidget {
       message: 'Your company manager has not approved your request yet.',
       type: AuthNoticeType.warning,
     ),
+    LoginNotice.withdrawn => const AuthBannerContent(
+      title: 'Application Withdrawn',
+      message:
+          'You withdrew your company application. It was not rejected.',
+      type: AuthNoticeType.warning,
+    ),
     LoginNotice.rejected => const AuthBannerContent(
       title: 'Application Rejected',
       message: 'Your application was rejected. Contact support.',

@@ -45,14 +45,33 @@ class LoginViewBody extends StatefulWidget {
 
 class _LoginViewBodyState extends State<LoginViewBody> {
   final _formKey = GlobalKey<FormState>();
+  final _scrollController = ScrollController();
   final _email = TextEditingController();
   final _password = TextEditingController();
 
+  bool _wasGoogleLoading = false;
+
   @override
   void dispose() {
+    _scrollController.dispose();
     _email.dispose();
     _password.dispose();
     super.dispose();
+  }
+
+  void _scrollToTopBanner() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          !_scrollController.hasClients ||
+          _scrollController.offset <= 0) {
+        return;
+      }
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   void _submit() {
@@ -94,8 +113,27 @@ class _LoginViewBodyState extends State<LoginViewBody> {
 
     return BlocConsumer<AuthLoginCubit, AuthLoginState>(
       listener: (context, state) {
+        final canceledGoogle =
+            _wasGoogleLoading &&
+            !state.isGoogleLoading &&
+            state.status == AuthLoginStatus.initial;
+        _wasGoogleLoading = state.isGoogleLoading;
+
         if (state.status == AuthLoginStatus.success) {
           _handleLoginSuccess(state);
+        } else if (state.status == AuthLoginStatus.failure &&
+            state.banner != null) {
+          _scrollToTopBanner();
+        } else if (canceledGoogle) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Google Sign-In did not complete. Please select a Google account or try again.',
+                ),
+              ),
+            );
         }
       },
       builder: (context, state) {
@@ -105,6 +143,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
         final activeBanner = state.banner ?? widget.banner;
 
         return AuthGradientShell(
+          scrollController: _scrollController,
           child: Form(
             key: _formKey,
             child: Column(

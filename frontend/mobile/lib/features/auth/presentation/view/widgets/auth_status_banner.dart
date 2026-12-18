@@ -12,8 +12,11 @@ class AuthStatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pending = notice == LoginNotice.pending;
+    final withdrawn = notice == LoginNotice.withdrawn;
+    final warning = pending || withdrawn;
     final title = switch (notice) {
       LoginNotice.pending => 'Account Pending Approval',
+      LoginNotice.withdrawn => 'Application Withdrawn',
       LoginNotice.rejected => 'Application Rejected',
       LoginNotice.suspended => 'Account Suspended',
       LoginNotice.restricted => 'Account Access Restricted',
@@ -21,6 +24,8 @@ class AuthStatusBanner extends StatelessWidget {
     final message = switch (notice) {
       LoginNotice.pending =>
         'Your application is still under review. You can sign in once it is approved.',
+      LoginNotice.withdrawn =>
+        'You withdrew your company application. It was not rejected.',
       LoginNotice.rejected =>
         'Your application was rejected. Contact CleanOps support for help.',
       LoginNotice.suspended =>
@@ -28,11 +33,11 @@ class AuthStatusBanner extends StatelessWidget {
       LoginNotice.restricted =>
         'This account cannot access the application. Contact support.',
     };
-    final background = pending
+    final background = warning
         ? const Color(0xFFFFF4DF)
         : const Color(0xFFFDEBEC);
-    final border = pending ? const Color(0xFFFFB547) : const Color(0xFFFF6262);
-    final titleColor = pending
+    final border = warning ? const Color(0xFFFFB547) : const Color(0xFFFF6262);
+    final titleColor = warning
         ? const Color(0xFF8A5500)
         : const Color(0xFF9A2222);
 
@@ -50,7 +55,7 @@ class AuthStatusBanner extends StatelessWidget {
           ),
           child: Row(
             children: [
-              AuthStatusIcon(pending: pending),
+              AuthStatusIcon(pending: pending, warning: withdrawn),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(

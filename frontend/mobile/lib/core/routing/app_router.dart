@@ -15,6 +15,7 @@ import 'package:clean_ops/features/auth/domain/repositories/withdraw_company_app
 
 import 'package:clean_ops/features/auth/presentation/cubit/staff_auth_cubit.dart';
 
+import 'package:clean_ops/features/auth/presentation/models/login/login_notice.dart';
 import 'package:clean_ops/features/auth/presentation/view/citizen_signup_view.dart';
 import 'package:clean_ops/features/auth/presentation/view/login_view.dart';
 import 'package:clean_ops/features/auth/presentation/view/pending_company_view.dart';
@@ -100,7 +101,11 @@ abstract class AppRouter {
         ),
         GoRoute(
           path: kLoginView,
-          builder: (context, state) => const LoginView(),
+          builder: (context, state) => LoginView(
+            notice: state.extra is LoginNotice
+                ? state.extra as LoginNotice
+                : null,
+          ),
         ),
         GoRoute(
           path: kRegisterRoleView,
