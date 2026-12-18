@@ -1,4 +1,4 @@
-path: /content/TACO_clean_v2
+path: ../data/TACO_clean_v2
 train: images/train
 val: images/val
 test: images/test
