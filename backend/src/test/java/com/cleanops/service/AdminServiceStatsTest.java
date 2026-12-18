@@ -46,7 +46,8 @@ class AdminServiceStatsTest {
         assertThat(stats.pendingAiReports()).isEqualTo(2L);
         assertThat(stats.resolutionRatePct()).isEqualTo(16.67);
         verify(reports).countByStatusIn(org.mockito.ArgumentMatchers.argThat(statuses ->
-                !statuses.contains(ReportStatus.CANCELLED)));
+                statuses.size() == ReportStatus.values().length - 1
+                        && !statuses.contains(ReportStatus.CANCELLED)));
         verify(reports).countByStatusIn(List.of(ReportStatus.SUBMITTED, ReportStatus.ANALYZED,
                 ReportStatus.PENDING_AI, ReportStatus.ASSIGNED, ReportStatus.IN_PROGRESS,
                 ReportStatus.PENDING_REVIEW, ReportStatus.REOPENED));
