@@ -1,0 +1,134 @@
+import 'dart:async';
+
+import 'package:clean_ops/features/citizen/report_details/presentation/cubit/report_details_state.dart';
+import 'package:clean_ops/features/citizen/shared/data/models/citizen_report.dart';
+import 'package:clean_ops/features/citizen/shared/data/repositories/citizen_reports_repository.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+class ReportDetailsCubit extends Cubit<ReportDetailsState> {
+  ReportDetailsCubit(this._repository, {required this.reportId})
+    : super(const ReportDetailsState()) {
+    _subscription = _repository.changes.listen((_) => _readReport());
+  }
+
+  final CitizenReportsRepository _repository;
+  final String reportId;
+  late final StreamSubscription<void> _subscription;
+
+  bool get canEdit => state.report?.status.canEdit ?? false;
+
+  bool get canDelete => canEdit;
+
+  bool get canReopen => state.report?.status == CitizenReportStatus.resolved;
+
+  void load() => _readReport();
+
+  Future<void> retry() async => _readReport();
+
+  void _readReport() {
+    if (isClosed) return;
+    try {
+      final report = _repository.getReportById(reportId);
+      if (report == null) {
+        emit(
+          state.copyWith(
+            status: ReportDetailsStatus.notFound,
+            report: null,
+            message: 'This report could not be found.',
+            actionError: null,
+          ),
+        );
+        return;
+      }
+      emit(
+        state.copyWith(
+          status: ReportDetailsStatus.loaded,
+          report: report,
+          message: null,
+          actionError: null,
+        ),
+      );
+    } catch (_) {
+      emit(
+        state.copyWith(
+          status: ReportDetailsStatus.error,
+          message: 'Could not load this report. Try again.',
+        ),
+      );
+    }
+  }
+
+  Future<bool> deleteReport() async {
+    if (isClosed || state.isActionBusy || !canDelete) return false;
+    emit(
+      state.copyWith(action: ReportDetailsAction.deleting, actionError: null),
+    );
+    try {
+      final cancelledReport = _repository.deleteReport(reportId);
+      if (isClosed) return true;
+      emit(
+        state.copyWith(
+          status: ReportDetailsStatus.loaded,
+          report: cancelledReport,
+          message: null,
+          action: ReportDetailsAction.none,
+          actionError: null,
+        ),
+      );
+      return true;
+    } catch (_) {
+      if (!isClosed) {
+        _readReport();
+        emit(
+          state.copyWith(
+            action: ReportDetailsAction.none,
+            actionError: state.status == ReportDetailsStatus.notFound
+                ? 'This report is no longer available.'
+                : 'Could not delete this report. Try again.',
+          ),
+        );
+      }
+      return false;
+    }
+  }
+
+  Future<bool> reopenReport() async {
+    if (isClosed || state.isActionBusy || !canReopen) return false;
+    emit(
+      state.copyWith(action: ReportDetailsAction.reopening, actionError: null),
+    );
+    try {
+      final reopenedReport = _repository.reopenReport(reportId);
+      if (isClosed) return true;
+      emit(
+        state.copyWith(
+          status: ReportDetailsStatus.loaded,
+          report: reopenedReport,
+          message: null,
+          action: ReportDetailsAction.none,
+          actionError: null,
+        ),
+      );
+      return reopenedReport.status == CitizenReportStatus.reopened;
+    } catch (_) {
+      if (!isClosed) {
+        _readReport();
+        emit(
+          state.copyWith(
+            action: ReportDetailsAction.none,
+            actionError: state.status == ReportDetailsStatus.notFound
+                ? 'This report is no longer available.'
+                : 'Could not reopen this report. Try again.',
+          ),
+        );
+      }
+      return false;
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    await _subscription.cancel();
+    return super.close();
+  }
+}
