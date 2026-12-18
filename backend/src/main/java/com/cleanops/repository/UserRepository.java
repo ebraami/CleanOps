@@ -3,6 +3,7 @@ package com.cleanops.repository;
 import com.cleanops.model.User;
 import java.util.UUID;
 import java.util.Collection;
+import java.util.List;
 import com.cleanops.model.AccountStatus;
 import com.cleanops.model.Role;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,4 +16,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     boolean existsByEmail(String email);
     long countByCompany_IdAndRoleAndAccountStatusIn(UUID companyId, Role role,
             Collection<AccountStatus> accountStatuses);
+    List<User> findByCompany_IdAndRoleIn(UUID companyId, Collection<Role> roles);
+    List<User> findByTeam_OperationsManager_IdAndRole(UUID operationsManagerId, Role role);
+    long countByTeam_IdAndRoleAndAccountStatus(UUID teamId, Role role, AccountStatus accountStatus);
 }
