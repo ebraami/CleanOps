@@ -1,6 +1,10 @@
 import 'package:clean_ops/core/errors/auth_banner_content.dart';
+import 'package:clean_ops/core/routing/auth_session_navigator.dart';
 import 'package:clean_ops/core/utils/responsive_spacing.dart';
 import 'package:clean_ops/features/auth/presentation/models/login/login_notice.dart';
+import 'package:clean_ops/features/auth/presentation/cubit/auth_login_cubit.dart';
+import 'package:clean_ops/features/auth/presentation/cubit/auth_login_state.dart';
+import 'package:clean_ops/features/auth/presentation/cubit/login_form_cubit.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/auth_footer_link.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/auth_gradient_shell.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/auth_page_heading.dart';
@@ -10,10 +14,22 @@ import 'package:clean_ops/features/auth/presentation/view/widgets/login_form_sec
 import 'package:clean_ops/features/auth/presentation/view/widgets/login_google_section.dart';
 import 'package:clean_ops/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class LoginViewBody extends StatefulWidget {
-  const LoginViewBody({this.notice, this.banner, this.fieldErrors = const {}, this.isLoading = false, this.isRateLimited = false, this.onLogin, this.onGoogleSignIn, this.onCreateAccount, super.key});
+  const LoginViewBody({
+    this.notice,
+    this.banner,
+    this.fieldErrors = const {},
+    this.isLoading = false,
+    this.isRateLimited = false,
+    this.onLogin,
+    this.onGoogleSignIn,
+    this.onCreateAccount,
+    super.key,
+  });
+
   final LoginNotice? notice;
   final AuthBannerContent? banner;
   final Map<String, String> fieldErrors;
@@ -41,56 +57,108 @@ class _LoginViewBodyState extends State<LoginViewBody> {
 
   void _submit() {
     FocusScope.of(context).unfocus();
-    if (_formKey.currentState?.validate() ?? false) {
-      widget.onLogin?.call(_email.text.trim(), _password.text);
+
+    final formIsValid = _formKey.currentState?.validate() ?? false;
+
+    final cubitIsValid = context.read<LoginFormCubit>().validate(
+      email: _email.text,
+      password: _password.text,
+    );
+
+    if (!formIsValid || !cubitIsValid) return;
+
+    if (widget.onLogin != null) {
+      widget.onLogin!(_email.text.trim(), _password.text);
+      return;
     }
+
+    context.read<AuthLoginCubit>().login(
+      email: _email.text.trim(),
+      password: _password.text,
+    );
+  }
+
+  void _handleLoginSuccess(AuthLoginState state) {
+    final response = state.loginResponse;
+    if (response == null) return;
+
+    final destination = AuthSessionNavigator.resolve(response.user);
+    if (!destination.isAllowed) return;
+
+    context.go(destination.route!, extra: destination.extra);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AuthGradientShell(
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Column(
+
+    return BlocConsumer<AuthLoginCubit, AuthLoginState>(
+      listener: (context, state) {
+        if (state.status == AuthLoginStatus.success) {
+          _handleLoginSuccess(state);
+        }
+      },
+      builder: (context, state) {
+        final isLoading = state.isLoading || widget.isLoading;
+        final activeBanner = state.banner ?? widget.banner;
+
+        return AuthGradientShell(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(height: context.gap(20)),
-                const LoginBrandHeader(),
-                SizedBox(height: context.gap(16)),
-                AuthPageHeading(title: l10n.loginTitle, subtitle: l10n.loginSubtitle),
-                LoginBannerSlot(stateBanner: widget.banner, initialNotice: widget.notice),
-                SizedBox(height: context.gap(24)),
-                LoginFormSection(
-                  emailController: _email,
-                  passwordController: _password,
-                  fieldErrors: widget.fieldErrors,
-                  isLoading: widget.isLoading,
-                  isRateLimited: widget.isRateLimited,
-                  onSubmit: _submit,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(height: context.gap(20)),
+                    const LoginBrandHeader(),
+                    SizedBox(height: context.gap(16)),
+                    AuthPageHeading(
+                      title: l10n.loginTitle,
+                      subtitle: l10n.loginSubtitle,
+                    ),
+                    LoginBannerSlot(
+                      stateBanner: activeBanner,
+                      initialNotice: widget.notice,
+                    ),
+                    SizedBox(height: context.gap(24)),
+                    LoginFormSection(
+                      emailController: _email,
+                      passwordController: _password,
+                      fieldErrors: widget.fieldErrors,
+                      isLoading: isLoading,
+                      isRateLimited: widget.isRateLimited,
+                      onFieldChanged: (field) {
+                        context.read<LoginFormCubit>().fieldChanged(field);
+                      },
+                      onSubmit: _submit,
+                    ),
+                    SizedBox(height: context.gap(26)),
+                    LoginGoogleSection(
+                      isLoading: isLoading,
+                      onGoogleSignIn:
+                          widget.onGoogleSignIn ??
+                          () => context.read<AuthLoginCubit>().loginWithGoogle(),
+                    ),
+                  ],
                 ),
-                SizedBox(height: context.gap(26)),
-                LoginGoogleSection(
-                  isLoading: widget.isLoading,
-                  onGoogleSignIn: widget.onGoogleSignIn ?? () {},
+                Padding(
+                  padding: EdgeInsets.only(top: context.gap(24), bottom: 12),
+                  child: AuthFooterLink(
+                    prefix: l10n.noAccountPrefix,
+                    linkLabel: l10n.createAccountLink,
+                    onTap:
+                        widget.onCreateAccount ??
+                        () => context.push('/register-role'),
+                  ),
                 ),
               ],
             ),
-            Padding(
-              padding: EdgeInsets.only(top: context.gap(24), bottom: 12),
-              child: AuthFooterLink(
-                prefix: l10n.noAccountPrefix,
-                linkLabel: l10n.createAccountLink,
-                onTap: widget.onCreateAccount ?? () => context.push('/register-role'),
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

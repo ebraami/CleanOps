@@ -14,6 +14,8 @@ class OnboardingViewBody extends StatefulWidget {
 class _OnboardingViewBodyState extends State<OnboardingViewBody> {
   late final PageController _pageController;
   int _currentPage = 0;
+  bool _isAnimating = false;
+  bool _completionSent = false;
 
   @override
   void initState() {
@@ -28,24 +30,44 @@ class _OnboardingViewBodyState extends State<OnboardingViewBody> {
   }
 
   Future<void> _goBack() async {
-    if (_currentPage > 0) {
+    if (_isAnimating || _currentPage == 0 || !_pageController.hasClients) {
+      return;
+    }
+
+    _isAnimating = true;
+    try {
       await _pageController.previousPage(
         duration: const Duration(milliseconds: 250),
         curve: Curves.easeOut,
       );
+    } finally {
+      _isAnimating = false;
     }
   }
 
+  void _complete() {
+    if (_completionSent) return;
+    _completionSent = true;
+    widget.onComplete?.call();
+  }
+
   Future<void> _continue(int pageCount) async {
+    if (_isAnimating || pageCount <= 0 || !_pageController.hasClients) return;
+
     if (_currentPage == pageCount - 1) {
-      widget.onComplete?.call();
+      _complete();
       return;
     }
 
-    await _pageController.nextPage(
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOut,
-    );
+    _isAnimating = true;
+    try {
+      await _pageController.nextPage(
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOut,
+      );
+    } finally {
+      _isAnimating = false;
+    }
   }
 
   @override
@@ -54,12 +76,12 @@ class _OnboardingViewBodyState extends State<OnboardingViewBody> {
     return Scaffold(
       backgroundColor: AppColors.white,
       body: CustomOnboardingPageView(
-          controller: _pageController,
-          slides: slides,
-          onPageChanged: (page) => setState(() => _currentPage = page),
-          onBack: _goBack,
-          onSkip: () => widget.onComplete?.call(),
-          onContinue: () => _continue(slides.length),
+        controller: _pageController,
+        slides: slides,
+        onPageChanged: (page) => setState(() => _currentPage = page),
+        onBack: _goBack,
+        onSkip: _complete,
+        onContinue: () => _continue(slides.length),
       ),
     );
   }
