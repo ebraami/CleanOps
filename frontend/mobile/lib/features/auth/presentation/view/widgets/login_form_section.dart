@@ -12,6 +12,7 @@ class LoginFormSection extends StatelessWidget {
     required this.isLoading,
     required this.isRateLimited,
     required this.onSubmit,
+    this.isInteractionDisabled = false,
     this.onFieldChanged,
     this.fieldErrors = const {},
     super.key,
@@ -20,6 +21,7 @@ class LoginFormSection extends StatelessWidget {
   final TextEditingController passwordController;
   final bool isLoading;
   final bool isRateLimited;
+  final bool isInteractionDisabled;
   final VoidCallback onSubmit;
   final ValueChanged<String>? onFieldChanged;
   final Map<String, String> fieldErrors;
@@ -27,12 +29,13 @@ class LoginFormSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final disabled = isLoading || isRateLimited || isInteractionDisabled;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LoginField(
           hint: 'Email',
-          iconAsset: 'icon_mail.svg',
+          iconAsset: 'assets/images/figma/icon_mail.svg',
           controller: emailController,
           keyboardType: TextInputType.emailAddress,
           validator: Validators.email,
@@ -42,7 +45,7 @@ class LoginFormSection extends StatelessWidget {
         SizedBox(height: context.gap(10)),
         LoginField(
           hint: 'Password',
-          iconAsset: 'icon_lock.svg',
+          iconAsset: 'assets/images/figma/icon_lock.svg',
           controller: passwordController,
           keyboardType: TextInputType.visiblePassword,
           textInputAction: TextInputAction.done,
@@ -57,7 +60,7 @@ class LoginFormSection extends StatelessWidget {
           label: l10n.loginButton,
           loadingLabel: l10n.loggingIn,
           isLoading: isLoading,
-          onPressed: isLoading || isRateLimited ? null : onSubmit,
+          onPressed: disabled ? null : onSubmit,
         ),
       ],
     );

@@ -79,7 +79,12 @@ class AuthLoginCubit extends Cubit<AuthLoginState> {
   }
 
   Future<void> loginWithGoogle() async {
-    emit(const AuthLoginState(status: AuthLoginStatus.loading));
+    emit(
+      const AuthLoginState(
+        status: AuthLoginStatus.loading,
+        isGoogleLoading: true,
+      ),
+    );
 
     final outcome = await GoogleAuthCoordinator(
       googleIdentityService: googleIdentityService,

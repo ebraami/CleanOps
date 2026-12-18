@@ -1,6 +1,50 @@
 {
+  "version": "v1_baseline_audited",
+  "note": "Restored proven v1 production checkpoint (6,508,458 bytes) evaluated on Meray's audited leakage-free 601-image test split from docs/analytics/split_verification.json. PR #44's 3-epoch CPU weights (0.0988 mAP@50) and 4-class unverified metrics were rejected to prevent production regression.",
+  "model": "yolov8n",
+  "epochs": 50,
+  "imgsz": 640,
+  "fraction": 1.0,
+  "seed": 42,
+  "split_counts": {
+    "train": 4801,
+    "valid": 602,
+    "test": 601
+  },
+  "original_val_reported": {
     "mAP50": 0.3915721526741949,
     "mAP50-95": 0.2747849864758301,
     "precision": 0.5048935291197612,
     "recall": 0.39354009046253274
+  },
+  "test_original_607": {
+    "images": 607,
+    "instances": 1821,
+    "mAP50": 0.4224,
+    "mAP50-95": 0.3191,
+    "precision": 0.5369,
+    "recall": 0.4257,
+    "ap50_per_class": {
+      "Plastic": 0.6498,
+      "Paper/Cardboard": 0.5422,
+      "Glass": 0.1109,
+      "Metal": 0.6326,
+      "Organic/Trash": 0.1764
+    }
+  },
+  "test_leakage_free_601": {
+    "images": 601,
+    "instances": 1621,
+    "mAP50": 0.5759,
+    "mAP50-95": 0.4374,
+    "precision": 0.89,
+    "recall": 0.4961,
+    "ap50_per_class": {
+      "Plastic": 0.8132,
+      "Paper/Cardboard": 0.8712,
+      "Glass": 0.0,
+      "Metal": 0.7203,
+      "Organic/Trash": 0.4746
+    }
+  }
 }

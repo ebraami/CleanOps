@@ -19,4 +19,8 @@ public interface CompanyRepository extends JpaRepository<Company, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Company c where c.inviteCode = :inviteCode")
     Optional<Company> findByInviteCodeForUpdate(@Param("inviteCode") String inviteCode);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from Company c where c.id = :id")
+    Optional<Company> findByIdForUpdate(@Param("id") UUID id);
 }

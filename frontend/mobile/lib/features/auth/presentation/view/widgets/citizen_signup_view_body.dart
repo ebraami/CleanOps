@@ -163,6 +163,7 @@ class _CitizenSignupViewBodyState extends State<CitizenSignupViewBody> {
                     CitizenSignupActions(
                       isEnabled: _filled && _termsAccepted,
                       isLoading: state.isLoading,
+                      isGoogleLoading: state.isGoogleLoading,
                       onSubmit: _submit,
                       onGoogleSignup:
                           widget.onGoogleSignup ??

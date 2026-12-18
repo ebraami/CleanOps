@@ -11,6 +11,7 @@ class CitizenSignupState extends Equatable {
     this.passwordStrength = PasswordStrength.empty,
     this.generalError,
     this.registerResponse,
+    this.isGoogleLoading = false,
   });
 
   final CitizenSignupStatus status;
@@ -18,6 +19,7 @@ class CitizenSignupState extends Equatable {
   final PasswordStrength passwordStrength;
   final String? generalError;
   final CitizenRegisterResponseModel? registerResponse;
+  final bool isGoogleLoading;
 
   bool get isLoading => status == CitizenSignupStatus.loading;
 
@@ -30,5 +32,6 @@ class CitizenSignupState extends Equatable {
     passwordStrength,
     generalError,
     registerResponse,
+    isGoogleLoading,
   ];
 }
