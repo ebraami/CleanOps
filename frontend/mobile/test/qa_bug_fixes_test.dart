@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clean_ops/core/di/service_locator.dart';
+import 'package:clean_ops/core/errors/auth_notice_type.dart';
 import 'package:clean_ops/core/routing/app_router.dart';
 import 'package:clean_ops/core/storage/token_storage.dart';
 import 'package:clean_ops/core/widgets/clean_ops_input_prefix_icon.dart';
@@ -22,11 +23,15 @@ import 'package:clean_ops/features/auth/presentation/cubit/auth_login_cubit.dart
 import 'package:clean_ops/features/auth/presentation/cubit/login_form_cubit.dart';
 import 'package:clean_ops/features/auth/presentation/cubit/staff_auth_cubit.dart';
 import 'package:clean_ops/features/auth/presentation/view/login_view.dart';
+import 'package:clean_ops/features/auth/presentation/view/pending_company_view.dart';
 import 'package:clean_ops/features/auth/presentation/view/role_selection_screen.dart';
 import 'package:clean_ops/features/auth/presentation/view/staff_signup_view.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/auth_back_button.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/auth_terms_agreement.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/login_view_body.dart';
+import 'package:clean_ops/features/onboarding/presentation/view/onboarding_view.dart';
+import 'package:clean_ops/features/onboarding/presentation/view/widgets/onboarding_primary_action_button.dart';
+import 'package:clean_ops/features/onboarding/presentation/view/widgets/onboarding_step_indicator.dart';
 import 'package:clean_ops/features/profile/presentation/models/profile_display_data.dart';
 import 'package:clean_ops/features/profile/presentation/view/citizen_profile_view.dart';
 import 'package:clean_ops/features/profile/presentation/view/widgets/profile_bottom_navigation_bar.dart';
@@ -38,6 +43,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class _MemTokenStorage implements TokenStorage {
   String? _token;
@@ -185,8 +191,36 @@ void main() {
 
       googleService.completer.complete(null);
       await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Google Sign-In did not complete. Please select a Google account or try again.',
+        ),
+        findsOneWidget,
+      );
       await loginCubit.close();
       await formCubit.close();
+    },
+  );
+
+  test(
+    'GoogleSignInIdentityService surfaces Android CredentialManager config errors disguised as cancel',
+    () {
+      final configCancel = GoogleSignInIdentityService.exceptionForGoogleSignIn(
+        const GoogleSignInException(
+          code: GoogleSignInExceptionCode.canceled,
+          description: '[28444] Developer console is not set up correctly.',
+        ),
+      );
+      expect(configCancel, isNotNull);
+      expect(configCancel!.message, contains('28444'));
+
+      final realCancel = GoogleSignInIdentityService.exceptionForGoogleSignIn(
+        const GoogleSignInException(
+          code: GoogleSignInExceptionCode.canceled,
+          description: 'User canceled the sign-in flow',
+        ),
+      );
+      expect(realCancel, isNull);
     },
   );
 
@@ -384,4 +418,212 @@ void main() {
 
     await cubit.close();
   });
+
+  testWidgets(
+    'Onboarding keeps Skip, dots, and Next button static while sliding page content',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const MaterialApp(home: OnboardingView()));
+      await tester.pumpAndSettle();
+
+      final skipBefore = tester.getRect(find.text('Skip'));
+      final nextBefore = tester.getRect(find.byType(CustomOnboardingButton));
+      final dotsBefore = tester.getRect(
+        find.byType(CustomOnboardingPageIndicator),
+      );
+      final titleBefore = tester.getRect(find.text('Welcome to\nCleanOps!'));
+
+      final gesture = await tester.startGesture(const Offset(320, 560));
+      await gesture.moveBy(const Offset(-30, 0));
+      await tester.pump();
+      await gesture.moveBy(const Offset(-140, 0));
+      await tester.pump();
+
+      expect(tester.getRect(find.text('Skip')), skipBefore);
+      expect(
+        tester.getRect(find.byType(CustomOnboardingButton)),
+        nextBefore,
+      );
+      expect(
+        tester.getRect(find.byType(CustomOnboardingPageIndicator)),
+        dotsBefore,
+      );
+      expect(
+        tester.getRect(find.text('Welcome to\nCleanOps!')).left,
+        lessThan(titleBefore.left),
+      );
+
+      await gesture.moveBy(const Offset(-150, 0));
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Snap a Photo\nof the Problem'), findsOneWidget);
+      expect(tester.getRect(find.text('Skip')), skipBefore);
+      expect(
+        tester.getRect(find.byType(CustomOnboardingButton)),
+        nextBefore,
+      );
+    },
+  );
+
+  testWidgets(
+    'Citizen Google sign-in navigates from LoginViewBody to citizen profile route',
+    (tester) async {
+      final googleService = _TokenGoogleService('valid-google-id-token');
+      final loginCubit = AuthLoginCubit(
+        repository: _GoogleCitizenLoginRepo(),
+        tokenStorage: _MemTokenStorage(),
+        googleIdentityService: googleService,
+      );
+      final formCubit = LoginFormCubit();
+      String? navigatedExtraEmail;
+
+      final router = GoRouter(
+        initialLocation: AppRouter.kLoginView,
+        routes: [
+          GoRoute(
+            path: AppRouter.kLoginView,
+            builder: (_, _) => MultiBlocProvider(
+              providers: [
+                BlocProvider.value(value: loginCubit),
+                BlocProvider.value(value: formCubit),
+              ],
+              child: const LoginViewBody(),
+            ),
+          ),
+          GoRoute(
+            path: AppRouter.kCitizenProfileView,
+            builder: (_, state) {
+              navigatedExtraEmail = (state.extra as ProfileDisplayData?)?.email;
+              return const Scaffold(body: Text('CITIZEN_PROFILE_ROUTE'));
+            },
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Continue with Google'));
+      await tester.tap(find.text('Continue with Google'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('CITIZEN_PROFILE_ROUTE'), findsOneWidget);
+      expect(navigatedExtraEmail, 'citizen.google@cleanops.test');
+
+      await loginCubit.close();
+      await formCubit.close();
+    },
+  );
+
+  test(
+    'AuthLoginCubit maps APPLICATION_WITHDRAWN to Application Withdrawn warning notice',
+    () async {
+      final req = RequestOptions(path: '/api/v1/auth/login');
+      final repo = _WithdrawnLoginRepo(
+        DioException(
+          requestOptions: req,
+          type: DioExceptionType.badResponse,
+          response: Response(
+            requestOptions: req,
+            statusCode: 403,
+            data: {
+              'code': 'APPLICATION_WITHDRAWN',
+              'status': 403,
+              'detail': 'Your company application was withdrawn.',
+            },
+          ),
+        ),
+      );
+
+      final cubit = AuthLoginCubit(
+        repository: repo,
+        tokenStorage: _MemTokenStorage(),
+        googleIdentityService: _HungGoogleService(),
+      );
+
+      await cubit.login(
+        email: 'manager@cleanops.test',
+        password: 'Password123!',
+      );
+
+      expect(cubit.state.banner?.title, 'Application Withdrawn');
+      expect(cubit.state.banner?.message, 'You withdrew your company application.');
+      expect(cubit.state.banner?.type, AuthNoticeType.warning);
+      await cubit.close();
+    },
+  );
+
+  testWidgets('PendingCompanyView displays Application Withdrawn state clearly', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: PendingCompanyView(
+          initialData: PendingCompanyDisplayData(
+            companyName: 'Withdrawn Co',
+            regionName: 'Cairo',
+            submittedAt: '18 Dec 2026',
+            status: 'WITHDRAWN',
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Application Withdrawn'), findsOneWidget);
+    expect(find.text('WITHDRAWN'), findsOneWidget);
+    expect(find.text('Application Rejected'), findsNothing);
+    expect(find.text('Withdraw Application'), findsNothing);
+  });
+}
+
+class _TokenGoogleService implements GoogleIdentityService {
+  _TokenGoogleService(this.token);
+  final String token;
+
+  @override
+  Future<String?> authenticateAndGetIdToken() async => token;
+
+  @override
+  Future<void> signOut() async {}
+}
+
+class _GoogleCitizenLoginRepo implements LoginRepository {
+  @override
+  Future<CitizenRegisterResponseModel> login(LoginRequestModel request) =>
+      throw UnimplementedError();
+
+  @override
+  Future<CitizenRegisterResponseModel> loginWithGoogle(String idToken) async {
+    return const CitizenRegisterResponseModel(
+      accessToken: 'jwt-google-123',
+      tokenType: 'Bearer',
+      expiresInSeconds: 3600,
+      user: CitizenUserModel(
+        id: 'u-google-1',
+        fullName: 'Citizen Google',
+        email: 'citizen.google@cleanops.test',
+        authProvider: 'GOOGLE',
+        role: 'CITIZEN',
+        accountStatus: 'ACTIVE',
+      ),
+    );
+  }
+}
+
+class _WithdrawnLoginRepo implements LoginRepository {
+  _WithdrawnLoginRepo(this.error);
+  final DioException error;
+
+  @override
+  Future<CitizenRegisterResponseModel> login(LoginRequestModel request) async =>
+      throw error;
+
+  @override
+  Future<CitizenRegisterResponseModel> loginWithGoogle(String idToken) =>
+      throw UnimplementedError();
 }

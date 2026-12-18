@@ -1,5 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/features/onboarding/presentation/models/onboarding_slide_content.dart';
+import 'package:clean_ops/features/onboarding/presentation/view/widgets/onboarding_page_header.dart';
+import 'package:clean_ops/features/onboarding/presentation/view/widgets/onboarding_slide_actions.dart';
 import 'package:clean_ops/features/onboarding/presentation/view/widgets/onboarding_swipe_pager.dart';
 import 'package:flutter/material.dart';
 
@@ -73,15 +77,62 @@ class _OnboardingViewBodyState extends State<OnboardingViewBody> {
   @override
   Widget build(BuildContext context) {
     final slides = getOnboardingSlides();
+    final size = MediaQuery.sizeOf(context);
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    final isLandscape = size.width > size.height;
+    final scale = math
+        .min(size.width / 390, size.height / 844)
+        .clamp(0.72, 1.15)
+        .toDouble();
+    final heroHeight = math.min(
+      470 * scale,
+      size.height * (isLandscape ? 0.42 : 0.62),
+    );
+    final safePage = _currentPage.clamp(0, slides.length - 1);
+
     return Scaffold(
       backgroundColor: AppColors.white,
-      body: CustomOnboardingPageView(
-        controller: _pageController,
-        slides: slides,
-        onPageChanged: (page) => setState(() => _currentPage = page),
-        onBack: _goBack,
-        onSkip: _complete,
-        onContinue: () => _continue(slides.length),
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              Expanded(
+                child: CustomOnboardingPageView(
+                  controller: _pageController,
+                  slides: slides,
+                  heroHeight: heroHeight,
+                  scale: scale,
+                  onPageChanged: (page) => setState(() => _currentPage = page),
+                ),
+              ),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 390),
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      0,
+                      8 * scale,
+                      0,
+                      bottomInset + 20 * scale,
+                    ),
+                    child: OnboardingSlideActions(
+                      slide: slides[safePage],
+                      pageIndex: safePage,
+                      pageCount: slides.length,
+                      scale: scale,
+                      onContinue: () => _continue(slides.length),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          CustomOnboardingHeader(
+            showBackButton: safePage > 0,
+            onBack: _goBack,
+            onSkip: _complete,
+          ),
+        ],
       ),
     );
   }

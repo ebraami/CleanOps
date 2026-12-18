@@ -1,6 +1,7 @@
 import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/core/routing/app_router.dart';
 import 'package:clean_ops/core/widgets/confirm_modal.dart';
+import 'package:clean_ops/features/auth/presentation/models/login/login_notice.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/approval_progress_card.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/auth_primary_button.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/auth_screen_shell.dart';
@@ -106,6 +107,7 @@ class _PendingCompanyViewState extends State<PendingCompanyView> {
   }
 
   bool get _isRejected => _data.status.toUpperCase() == 'REJECTED';
+  bool get _isWithdrawn => _data.status.toUpperCase() == 'WITHDRAWN';
   bool get _isPending => _data.status.toUpperCase() == 'PENDING';
 
   Future<void> _handleRefresh() async {
@@ -132,6 +134,8 @@ class _PendingCompanyViewState extends State<PendingCompanyView> {
           content: Text(
             _isRejected
                 ? 'Application status is REJECTED.'
+                : _isWithdrawn
+                ? 'Application status is WITHDRAWN.'
                 : 'Application is still pending admin review.',
           ),
         ),
@@ -163,7 +167,7 @@ class _PendingCompanyViewState extends State<PendingCompanyView> {
         const SnackBar(content: Text('Company application withdrawn.')),
       );
 
-      context.go(AppRouter.kLoginView);
+      context.go(AppRouter.kLoginView, extra: LoginNotice.withdrawn);
     }
   }
 
@@ -193,6 +197,8 @@ class _PendingCompanyViewState extends State<PendingCompanyView> {
               Text(
                 _isRejected
                     ? 'Application Rejected'
+                    : _isWithdrawn
+                    ? 'Application Withdrawn'
                     : 'Application Pending\nApproval',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
