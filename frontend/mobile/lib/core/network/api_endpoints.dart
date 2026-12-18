@@ -30,6 +30,12 @@ class ApiEndpoint {
   static const String withdrawCompanyApplication =
       '/api/v1/applications/me/withdraw';
 
+  // Citizen Reports, Storage, Area Stats & Tickets
+  static const String storageUploadGrant = '/api/v1/storage/upload-grant';
+  static const String reports = '/api/v1/reports';
+  static const String areaStats = '/api/v1/stats/area';
+  static const String tickets = '/api/v1/tickets';
+
   static const Duration connectTimeout = Duration(seconds: 20);
   static const Duration receiveTimeout = Duration(seconds: 20);
 }

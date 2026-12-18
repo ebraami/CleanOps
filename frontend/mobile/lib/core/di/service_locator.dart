@@ -43,6 +43,13 @@ import 'package:clean_ops/features/profile/domain/repositories/delete_account_re
 import 'package:clean_ops/features/profile/domain/repositories/user_repository.dart';
 import 'package:clean_ops/features/profile/presentation/cubit/delete_account_cubit.dart';
 
+// Citizen Live API
+import 'package:clean_ops/features/citizen/shared/data/datasources/citizen_remote_data_source.dart';
+import 'package:clean_ops/features/citizen/shared/data/datasources/citizen_reports_mock_data_source.dart';
+import 'package:clean_ops/features/citizen/shared/data/repositories/citizen_reports_repository.dart';
+import 'package:clean_ops/features/citizen/tickets/data/datasources/citizen_tickets_mock_data_source.dart';
+import 'package:clean_ops/features/citizen/tickets/data/repositories/citizen_tickets_repository.dart';
+
 // Other Cubits
 import 'package:clean_ops/features/auth/presentation/cubit/login_form_cubit.dart';
 import 'package:clean_ops/features/profile/presentation/cubit/profile_cubit.dart';
@@ -182,6 +189,31 @@ void configureDependencies() {
     getIt.registerLazySingleton<UserRepository>(
       () => UserRepositoryImpl(
         remoteDataSource: getIt<UserRemoteDataSource>(),
+      ),
+    );
+  }
+
+  // Citizen Remote Data Source & Repositories
+  if (!getIt.isRegistered<CitizenRemoteDataSource>()) {
+    getIt.registerLazySingleton<CitizenRemoteDataSource>(
+      () => CitizenRemoteDataSourceImpl(apiConsumer: getIt<ApiConsumer>()),
+    );
+  }
+
+  if (!getIt.isRegistered<CitizenReportsRepository>()) {
+    getIt.registerLazySingleton<CitizenReportsRepository>(
+      () => CitizenReportsRepository(
+        CitizenReportsMockDataSource(initialReports: const []),
+        remoteDataSource: getIt<CitizenRemoteDataSource>(),
+      ),
+    );
+  }
+
+  if (!getIt.isRegistered<CitizenTicketsRepository>()) {
+    getIt.registerLazySingleton<CitizenTicketsRepository>(
+      () => CitizenTicketsRepository(
+        CitizenTicketsMockDataSource(tickets: const []),
+        remoteDataSource: getIt<CitizenRemoteDataSource>(),
       ),
     );
   }

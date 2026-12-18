@@ -70,4 +70,12 @@ class CitizenTicketsMockDataSource {
   CitizenTicket? find(String id) => _tickets[id];
 
   void save(CitizenTicket ticket) => _tickets[ticket.id] = ticket;
+
+  void replaceAll(Iterable<CitizenTicket> tickets) {
+    _tickets
+      ..clear()
+      ..addEntries(tickets.map((ticket) => MapEntry(ticket.id, ticket)));
+  }
+
+  void clear() => _tickets.clear();
 }

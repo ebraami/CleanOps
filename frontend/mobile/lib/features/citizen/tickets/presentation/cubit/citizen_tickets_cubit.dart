@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clean_ops/features/citizen/shared/data/repositories/citizen_reports_repository.dart';
 import 'package:clean_ops/features/citizen/tickets/data/models/citizen_ticket.dart';
 import 'package:clean_ops/features/citizen/tickets/data/repositories/citizen_tickets_repository.dart';
@@ -34,7 +36,33 @@ class CitizenTicketsCubit extends Cubit<CitizenTicketsState> {
     emit(
       state.copyWith(status: CitizenTicketsStatus.loading, clearError: true),
     );
-    _refresh();
+    if (!_repository.hasRemote) {
+      _refresh();
+      return;
+    }
+    unawaited(_refreshRemote());
+  }
+
+  Future<void> _refreshRemote() async {
+    if (isClosed) return;
+    try {
+      await Future.wait([
+        _repository.refreshFromRemote(),
+        if (_reportsRepository.hasRemote)
+          _reportsRepository.refreshFromRemote(notify: false),
+      ]);
+      if (isClosed) return;
+      _emitSnapshot(isBusy: false);
+    } catch (_) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          status: CitizenTicketsStatus.error,
+          isBusy: false,
+          errorMessage: 'Tickets could not be loaded. Please retry.',
+        ),
+      );
+    }
   }
 
   void retry() => load();
@@ -50,7 +78,7 @@ class CitizenTicketsCubit extends Cubit<CitizenTicketsState> {
     if (reportError != null) return _reject(reportError);
     emit(state.copyWith(isBusy: true, clearError: true));
     try {
-      _repository.createTicket(
+      await _repository.createTicketAsync(
         ticketType: ticketType,
         subject: subject,
         description: description,
@@ -73,7 +101,11 @@ class CitizenTicketsCubit extends Cubit<CitizenTicketsState> {
     if (isClosed || state.isBusy) return false;
     emit(state.copyWith(isBusy: true, clearError: true));
     try {
-      _repository.updateTicket(id, subject: subject, description: description);
+      await _repository.updateTicketAsync(
+        id,
+        subject: subject,
+        description: description,
+      );
       _refreshAfterMutation();
       return true;
     } on TicketValidationException catch (error) {
@@ -85,25 +117,25 @@ class CitizenTicketsCubit extends Cubit<CitizenTicketsState> {
 
   Future<bool> cancelTicket(String id) => _runAction(
     id,
-    _repository.cancelTicket,
+    _repository.cancelTicketAsync,
     'Ticket could not be cancelled. Please try again.',
   );
 
   Future<bool> confirmResolution(String id) => _runAction(
     id,
-    _repository.confirmResolution,
+    _repository.confirmResolutionAsync,
     'Resolution could not be confirmed. Please try again.',
   );
 
   Future<bool> _runAction(
     String id,
-    Object Function(String) action,
+    Future<Object> Function(String) action,
     String failureMessage,
   ) async {
     if (isClosed || state.isBusy) return false;
     emit(state.copyWith(isBusy: true, clearError: true));
     try {
-      action(id);
+      await action(id);
       _refreshAfterMutation();
       return true;
     } catch (error) {

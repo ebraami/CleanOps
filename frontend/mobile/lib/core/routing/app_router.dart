@@ -27,6 +27,7 @@ import 'package:clean_ops/features/auth/company_application/presentation/view/co
 import 'package:clean_ops/features/citizen/home/presentation/view/citizen_home_view.dart';
 import 'package:clean_ops/features/citizen/home/data/datasources/citizen_home_mock_data_source.dart';
 import 'package:clean_ops/features/citizen/home/data/repositories/citizen_home_repository.dart';
+import 'package:clean_ops/features/citizen/shared/data/datasources/citizen_remote_data_source.dart';
 import 'package:clean_ops/features/citizen/shared/data/repositories/citizen_reports_repository.dart';
 import 'package:clean_ops/features/citizen/new_report/presentation/view/new_report_view.dart';
 import 'package:clean_ops/features/citizen/reports/presentation/view/citizen_reports_view.dart';
@@ -49,6 +50,7 @@ abstract class AppRouter {
   static const kStaffSignupView = '/register/staff';
   static const kCompanyApplicationView = '/register/company';
 
+  static const kCitizenHomeView = '/citizen/home';
   static const kCitizenProfileView = '/citizen/profile';
   static const kPendingCompanyView = '/onboarding/pending-company';
   static const kPendingStaffView = '/onboarding/pending-staff';
@@ -258,18 +260,32 @@ abstract class AppRouter {
               userRepository: getIt<UserRepository>(),
               tokenStorage: getIt<TokenStorage>(),
               googleIdentityService: getIt<GoogleIdentityService>(),
-              onSignedOut: () => context.go(kLoginView),
+              onSignedOut: () {
+                _clearCitizenCaches();
+                context.go(kLoginView);
+              },
             );
           },
         ),
         GoRoute(
-          path: '/citizen/home',
-          builder: (context, state) => CitizenHomeView(
-            repository: CitizenHomeRepository(
-              const CitizenHomeMockDataSource(),
-              context.read<CitizenReportsRepository>(),
-            ),
-          ),
+          path: kCitizenHomeView,
+          builder: (context, state) {
+            final reportsRepository = context.read<CitizenReportsRepository>();
+            final useRemote = reportsRepository.hasRemote;
+            return CitizenHomeView(
+              repository: CitizenHomeRepository(
+                const CitizenHomeMockDataSource(),
+                reportsRepository,
+                remoteDataSource:
+                    useRemote && getIt.isRegistered<CitizenRemoteDataSource>()
+                    ? getIt<CitizenRemoteDataSource>()
+                    : null,
+                userRepository: useRemote && getIt.isRegistered<UserRepository>()
+                    ? getIt<UserRepository>()
+                    : null,
+              ),
+            );
+          },
         ),
         GoRoute(
           path: '/citizen/report/new',
@@ -309,6 +325,7 @@ abstract class AppRouter {
       final consumer = getIt<ApiConsumer>();
       if (consumer is DioConsumer) {
         consumer.onUnauthorized = () {
+          _clearCitizenCaches();
           final path = goRouter.routerDelegate.currentConfiguration.uri.path;
           if (path != kSplashView &&
               path != kOnboardingView &&
@@ -322,7 +339,17 @@ abstract class AppRouter {
     return goRouter;
   }
 
+  static void _clearCitizenCaches() {
+    if (getIt.isRegistered<CitizenReportsRepository>()) {
+      getIt<CitizenReportsRepository>().clear(notify: false);
+    }
+    if (getIt.isRegistered<CitizenTicketsRepository>()) {
+      getIt<CitizenTicketsRepository>().clear();
+    }
+  }
+
   static Future<void> _clearSession() async {
+    _clearCitizenCaches();
     await getIt<TokenStorage>().deleteAccessToken();
     await getIt<GoogleIdentityService>().signOut();
   }

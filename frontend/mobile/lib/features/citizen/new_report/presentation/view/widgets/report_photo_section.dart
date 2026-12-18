@@ -1,5 +1,6 @@
 import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/core/theme/app_text_styles.dart';
+import 'package:clean_ops/features/citizen/shared/presentation/widgets/citizen_image.dart';
 import 'package:flutter/material.dart';
 
 class ReportPhotoSection extends StatelessWidget {
@@ -119,11 +120,19 @@ class ReportPhotoSection extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.asset(
-                  photo!,
+                child: CitizenImage(
+                  source: photo!,
                   width: double.infinity,
                   height: 126,
                   fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const SizedBox(
+                    height: 126,
+                    width: double.infinity,
+                    child: ColoredBox(
+                      color: AppColors.inputBorder,
+                      child: Icon(Icons.image_outlined, color: AppColors.muted),
+                    ),
+                  ),
                 ),
               ),
               if (uploading)
