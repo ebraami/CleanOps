@@ -11,6 +11,7 @@ class CitizenSignupActions extends StatelessWidget {
     required this.isLoading,
     required this.onSubmit,
     required this.onGoogleSignup,
+    this.isGoogleLoading = false,
     super.key,
   });
 
@@ -18,25 +19,29 @@ class CitizenSignupActions extends StatelessWidget {
   final bool isLoading;
   final VoidCallback onSubmit;
   final VoidCallback onGoogleSignup;
+  final bool isGoogleLoading;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isEmailLoading = isLoading && !isGoogleLoading;
+    final disableActions = isLoading || isGoogleLoading;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PrimaryButton(
           label: l10n.createAccountButton,
-          isLoading: isLoading,
-          onPressed: !isEnabled || isLoading ? null : onSubmit,
+          isLoading: isEmailLoading,
+          onPressed: !isEnabled || disableActions ? null : onSubmit,
         ),
         SizedBox(height: context.gap(20)),
         AuthDivider(label: l10n.orDivider),
         SizedBox(height: context.gap(14)),
         GoogleSignInButton(
-          label: l10n.signUpWithGoogle,
-          onPressed: isLoading ? null : onGoogleSignup,
+          label: isGoogleLoading ? 'Connecting...' : l10n.signUpWithGoogle,
+          isLoading: isGoogleLoading,
+          onPressed: disableActions ? null : onGoogleSignup,
         ),
       ],
     );

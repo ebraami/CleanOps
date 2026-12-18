@@ -9,6 +9,8 @@ class StaffAuthState extends Equatable {
     this.status = StaffAuthStatus.initial,
     this.inviteCodeResponse,
     this.errorMessage,
+    this.inviteErrorCode,
+    this.inviteStatusCode,
     this.registerStatus = StaffAuthStatus.initial,
     this.registerResponse,
     this.registerErrorCode,
@@ -19,6 +21,8 @@ class StaffAuthState extends Equatable {
   final StaffAuthStatus status;
   final InviteCodeValidationModel? inviteCodeResponse;
   final String? errorMessage;
+  final String? inviteErrorCode;
+  final int? inviteStatusCode;
 
   // Staff Registration
   final StaffAuthStatus registerStatus;
@@ -35,6 +39,8 @@ class StaffAuthState extends Equatable {
     inviteCodeResponse?.remainingOpsManagers,
     inviteCodeResponse?.remainingTeamMembers,
     errorMessage,
+    inviteErrorCode,
+    inviteStatusCode,
     registerStatus,
     registerResponse?.accessToken,
     registerResponse?.user.id,

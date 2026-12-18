@@ -21,7 +21,7 @@ class ProfileBottomNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) => SafeArea(
     top: false,
     child: Container(
-      height: 56,
+      constraints: const BoxConstraints(minHeight: 60),
       decoration: const BoxDecoration(
         color: AppColors.white,
         border: Border(top: BorderSide(color: AppColors.border)),
@@ -29,7 +29,23 @@ class ProfileBottomNavigationBar extends StatelessWidget {
       child: Row(
         children: [
           for (final item in _items)
-            Expanded(child: _ProfileBottomNavigationTab(item: item)),
+            Expanded(
+              child: _ProfileBottomNavigationTab(
+                item: item,
+                onTap: item.selected
+                    ? null
+                    : () {
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text('${item.label} is coming soon.'),
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                      },
+              ),
+            ),
         ],
       ),
     ),
@@ -49,47 +65,55 @@ class _ProfileNavigationItem {
 }
 
 class _ProfileBottomNavigationTab extends StatelessWidget {
-  const _ProfileBottomNavigationTab({required this.item});
+  const _ProfileBottomNavigationTab({required this.item, this.onTap});
 
   final _ProfileNavigationItem item;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final color = item.selected ? AppColors.orange : const Color(0xFF8A93A6);
 
-    return Column(
-      children: [
-        SizedBox(
-          height: 3,
-          child: item.selected
-              ? Container(
-                  width: 26,
-                  decoration: BoxDecoration(
-                    color: AppColors.orange,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                )
-              : null,
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: 3,
+              child: item.selected
+                  ? Container(
+                      width: 26,
+                      decoration: BoxDecoration(
+                        color: AppColors.orange,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    )
+                  : null,
+            ),
+            const SizedBox(height: 10),
+            SvgPicture.asset(
+              'assets/images/figma/${item.iconAsset}',
+              width: 24,
+              height: 24,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              item.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.plusJakartaSans(
+                color: color,
+                fontSize: 11,
+                height: 1.1,
+                fontWeight: item.selected ? FontWeight.w700 : FontWeight.w600,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 11),
-        SvgPicture.asset(
-          'assets/images/figma/${item.iconAsset}',
-          width: 24,
-          height: 24,
-        ),
-        const SizedBox(height: 6),
-        Text(
-          item.label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.plusJakartaSans(
-            color: color,
-            fontSize: 11,
-            height: 1,
-            fontWeight: item.selected ? FontWeight.w700 : FontWeight.w600,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

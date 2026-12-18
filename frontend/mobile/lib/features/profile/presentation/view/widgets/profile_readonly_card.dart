@@ -10,14 +10,17 @@ class ProfileReadonlyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
-    height: 172,
+    constraints: const BoxConstraints(minHeight: 172),
     padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 9),
     decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.border)),
-    child: Column(children: [
-      SizedBox(height: 38, child: ProfileReadonlyRow(label: 'Email', value: user.email, showLock: true)),
-      SizedBox(height: 38, child: ProfileReadonlyRow(label: 'Role', value: user.role)),
-      SizedBox(height: 38, child: ProfileReadonlyRow(label: 'Account status', value: user.accountStatus)),
-      SizedBox(height: 38, child: ProfileReadonlyRow(label: 'Sign-in method', value: user.authProvider)),
-    ]),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ConstrainedBox(constraints: const BoxConstraints(minHeight: 38), child: ProfileReadonlyRow(label: 'Email', value: user.email, showLock: true)),
+        ConstrainedBox(constraints: const BoxConstraints(minHeight: 38), child: ProfileReadonlyRow(label: 'Role', value: user.role)),
+        ConstrainedBox(constraints: const BoxConstraints(minHeight: 38), child: ProfileReadonlyRow(label: 'Account status', value: user.accountStatus)),
+        ConstrainedBox(constraints: const BoxConstraints(minHeight: 38), child: ProfileReadonlyRow(label: 'Sign-in method', value: user.authProvider)),
+      ],
+    ),
   );
 }

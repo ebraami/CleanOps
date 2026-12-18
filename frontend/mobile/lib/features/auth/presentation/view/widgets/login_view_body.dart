@@ -100,6 +100,8 @@ class _LoginViewBodyState extends State<LoginViewBody> {
       },
       builder: (context, state) {
         final isLoading = state.isLoading || widget.isLoading;
+        final isGoogleLoading = state.isGoogleLoading;
+        final isEmailLoading = isLoading && !isGoogleLoading;
         final activeBanner = state.banner ?? widget.banner;
 
         return AuthGradientShell(
@@ -128,7 +130,8 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                       emailController: _email,
                       passwordController: _password,
                       fieldErrors: widget.fieldErrors,
-                      isLoading: isLoading,
+                      isLoading: isEmailLoading,
+                      isInteractionDisabled: isLoading,
                       isRateLimited: widget.isRateLimited,
                       onFieldChanged: (field) {
                         context.read<LoginFormCubit>().fieldChanged(field);
@@ -138,6 +141,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                     SizedBox(height: context.gap(26)),
                     LoginGoogleSection(
                       isLoading: isLoading,
+                      isGoogleLoading: isGoogleLoading,
                       onGoogleSignIn:
                           widget.onGoogleSignIn ??
                           () => context.read<AuthLoginCubit>().loginWithGoogle(),

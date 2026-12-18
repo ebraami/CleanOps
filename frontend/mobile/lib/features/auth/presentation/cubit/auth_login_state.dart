@@ -9,11 +9,13 @@ class AuthLoginState extends Equatable {
     this.status = AuthLoginStatus.initial,
     this.banner,
     this.loginResponse,
+    this.isGoogleLoading = false,
   });
 
   final AuthLoginStatus status;
   final AuthBannerContent? banner;
   final CitizenRegisterResponseModel? loginResponse;
+  final bool isGoogleLoading;
 
   bool get isLoading => status == AuthLoginStatus.loading;
 
@@ -26,5 +28,6 @@ class AuthLoginState extends Equatable {
     banner?.message,
     banner?.type,
     loginResponse,
+    isGoogleLoading,
   ];
 }

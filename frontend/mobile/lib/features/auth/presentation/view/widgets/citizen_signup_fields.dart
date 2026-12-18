@@ -31,7 +31,7 @@ class CitizenSignupFields extends StatelessWidget {
     children: [
       CitizenSignupField(
         hint: 'Full Name',
-        iconAsset: 'icon_person.svg',
+        iconAsset: 'assets/images/figma/icon_person.svg',
         controller: nameController,
         validator: Validators.fullName,
         errorText: fieldErrors['fullName'],
@@ -41,7 +41,7 @@ class CitizenSignupFields extends StatelessWidget {
       SizedBox(height: context.gap(10)),
       CitizenSignupField(
         hint: 'Email',
-        iconAsset: 'icon_mail.svg',
+        iconAsset: 'assets/images/figma/icon_mail.svg',
         controller: emailController,
         keyboardType: TextInputType.emailAddress,
         validator: Validators.email,
@@ -51,7 +51,7 @@ class CitizenSignupFields extends StatelessWidget {
       SizedBox(height: context.gap(10)),
       CitizenSignupField(
         hint: 'Phone (optional)',
-        iconAsset: 'icon_phone.svg',
+        iconAsset: 'assets/images/figma/icon_phone.svg',
         controller: phoneController,
         keyboardType: TextInputType.phone,
         validator: Validators.optionalPhone,
@@ -62,7 +62,7 @@ class CitizenSignupFields extends StatelessWidget {
       SizedBox(height: context.gap(10)),
       CitizenSignupField(
         hint: 'Password',
-        iconAsset: 'icon_lock.svg',
+        iconAsset: 'assets/images/figma/icon_lock.svg',
         controller: passwordController,
         keyboardType: TextInputType.visiblePassword,
         validator: Validators.password,
@@ -80,7 +80,7 @@ class CitizenSignupFields extends StatelessWidget {
       SizedBox(height: context.gap(8)),
       CitizenSignupField(
         hint: 'Confirm Password',
-        iconAsset: 'icon_lock.svg',
+        iconAsset: 'assets/images/figma/icon_lock.svg',
         controller: confirmController,
         keyboardType: TextInputType.visiblePassword,
         textInputAction: TextInputAction.done,
