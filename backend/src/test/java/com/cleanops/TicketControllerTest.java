@@ -259,6 +259,16 @@ class TicketControllerTest {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     }
 
+    @Test void claimHandlesMissingReportLocationWithoutNpe() throws Exception {
+        UUID opsId=UUID.randomUUID(), citizenId=UUID.randomUUID(), ticketId=UUID.randomUUID();
+        stubUser(opsId,Role.OPERATIONS_MANAGER);
+        Report malformed=new Report(); malformed.setCitizen(stubUser(citizenId,Role.CITIZEN));
+        Ticket issue=reportTicket(malformed,ticketId);
+        when(tickets.findByIdForUpdate(ticketId)).thenReturn(Optional.of(issue));
+        mvc.perform(post("/api/v1/tickets/"+ticketId+"/claim").header("Authorization",token(opsId,Role.OPERATIONS_MANAGER)))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
+
     private User stubUser(UUID id, Role role) {
         User user = new User(); ReflectionTestUtils.setField(user, "id", id);
         user.setRole(role); user.setAccountStatus(AccountStatus.ACTIVE);

@@ -185,6 +185,35 @@ class AssignmentControllerTest {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     }
 
+    @Test void proofSubmissionRejectsPathTraversalUrls() throws Exception {
+        UUID memberId=UUID.randomUUID(), assignmentId=UUID.randomUUID(); User member=stubUser(memberId,Role.TEAM_MEMBER);
+        Assignment a=assignmentFixture(member); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.IN_PROGRESS);
+        when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a)); when(proofs.existsByAssignment_IdAndReviewStatus(assignmentId,ReviewStatus.PENDING)).thenReturn(false);
+        mvc.perform(post("/api/v1/assignments/"+assignmentId+"/proofs").header("Authorization",token(memberId,Role.TEAM_MEMBER)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"photoUrl\":\"https://abc.supabase.co/storage/v1/object/public/proofs/../secret.jpg\"}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        mvc.perform(post("/api/v1/assignments/"+assignmentId+"/proofs").header("Authorization",token(memberId,Role.TEAM_MEMBER)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"photoUrl\":\"https://abc.supabase.co/storage/v1/object/public/proofs/%2e%2e/secret.jpg\"}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
+    @Test void cancelClearsPartialAiFieldsBeforeRevertingToPendingAi() throws Exception {
+        UUID managerId=UUID.randomUUID(), assignmentId=UUID.randomUUID(); User manager=stubUser(managerId,Role.OPERATIONS_MANAGER);
+        Assignment a=assignmentFixture(manager); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.ASSIGNED);
+        a.getReport().setSeverityScore(java.math.BigDecimal.valueOf(7.5));
+        Area backup=backupArea("Backup Partial",30.0,31.0,UUID.randomUUID());
+        when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
+        when(reports.findByIdForUpdate(a.getReport().getId())).thenReturn(Optional.of(a.getReport()));
+        when(assignments.findByReport_IdAndStatus(a.getReport().getId(),AssignmentStatus.CANCELLED)).thenReturn(List.of());
+        when(assignments.save(any(Assignment.class))).thenAnswer(i->i.getArgument(0));
+        when(areas.findAll()).thenReturn(List.of(backup));
+        when(proofs.findByAssignment_IdOrderBySubmittedAtDesc(assignmentId)).thenReturn(List.of());
+        mvc.perform(post("/api/v1/assignments/"+assignmentId+"/cancel").header("Authorization",token(managerId,Role.OPERATIONS_MANAGER)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELLED"));
+        org.junit.jupiter.api.Assertions.assertEquals(ReportStatus.PENDING_AI,a.getReport().getStatus());
+        org.junit.jupiter.api.Assertions.assertNull(a.getReport().getSeverityScore());
+    }
+
     @Test void rejectionRequiresNotesAndDecisionContractWorks() throws Exception {
         UUID managerId=UUID.randomUUID(), assignmentId=UUID.randomUUID(), proofId=UUID.randomUUID(); User manager=stubUser(managerId,Role.OPERATIONS_MANAGER);
         Assignment a=assignmentFixture(manager); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.PENDING_REVIEW);

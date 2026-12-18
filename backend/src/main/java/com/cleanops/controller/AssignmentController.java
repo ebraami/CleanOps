@@ -99,14 +99,29 @@ public class AssignmentController {
         if (a.getStatus() != AssignmentStatus.ASSIGNED && a.getStatus() != AssignmentStatus.IN_PROGRESS)
             throw conflict("Only ASSIGNED or IN_PROGRESS assignments can be cancelled");
         a.setStatus(AssignmentStatus.CANCELLED);
-        report.setStatus(report.getCategory() != null && report.getSeverityLevel() != null && report.getPriority() != null
-                ? ReportStatus.ANALYZED : ReportStatus.PENDING_AI);
+        boolean fullyAnalyzed = report.getCategory() != null
+                && report.getSeverityScore() != null
+                && report.getSeverityLevel() != null
+                && report.getPriority() != null;
+        if (fullyAnalyzed) {
+            report.setStatus(ReportStatus.ANALYZED);
+        } else {
+            // chk_reports_pending_ai_nullable requires all four AI fields to be null in PENDING_AI.
+            report.setCategory(null);
+            report.setSeverityScore(null);
+            report.setSeverityLevel(null);
+            report.setPriority(null);
+            report.setStatus(ReportStatus.PENDING_AI);
+        }
         Assignment saved = assignments.save(a);
         Set<UUID> previouslyCancelled = new HashSet<>();
+        previouslyCancelled.add(a.getTeam().getId());
         assignments.findByReport_IdAndStatus(report.getId(), AssignmentStatus.CANCELLED)
                 .forEach(cancelled -> previouslyCancelled.add(cancelled.getTeam().getId()));
         Optional<Area> backup = areas.findAll().stream()
-                .filter(x -> Boolean.TRUE.equals(x.getActive()) && Boolean.TRUE.equals(x.getTeam().getActive()))
+                .filter(x -> Boolean.TRUE.equals(x.getActive())
+                        && x.getTeam() != null
+                        && Boolean.TRUE.equals(x.getTeam().getActive()))
                 .filter(x -> !previouslyCancelled.contains(x.getTeam().getId()))
                 .filter(x -> x.getCompany() != null && Boolean.TRUE.equals(x.getCompany().getActive()))
                 .filter(x -> within(x, report.getLocation().getLatitude(), report.getLocation().getLongitude()))
@@ -175,13 +190,34 @@ public class AssignmentController {
     private static ProofView proofView(Proof p) { return new ProofView(p.getId(), p.getPhotoUrl(), p.getCompletionNotes(), p.getReviewStatus(), p.getReviewNotes(), p.getSubmittedAt(), p.getReviewedAt()); }
     private boolean validSupabaseUrl(String value) {
         try {
+            String base = supabaseUrl == null ? "" : supabaseUrl.trim().replaceAll("/+$", "");
+            if (base.isEmpty()) {
+                return false;
+            }
             URI u = URI.create(value.trim());
-            URI configured = URI.create(supabaseUrl == null ? "" : supabaseUrl.trim());
-            if (!"https".equalsIgnoreCase(u.getScheme()) || u.getHost() == null || u.getUserInfo() != null
-                    || !Objects.equals(u.getHost(), configured.getHost()) || u.getPort() != configured.getPort() || u.getRawPath() == null) return false;
-            String prefix = "/storage/v1/object/public/" + storageBucket + "/";
-            return u.getRawPath().startsWith(prefix) && u.getRawPath().length() > prefix.length() && u.getRawQuery() == null && u.getRawFragment() == null;
-        } catch (RuntimeException ex) { return false; }
+            URI configured = URI.create(base + "/storage/v1/object/public/" + storageBucket + "/");
+            String rawPath = u.getRawPath();
+            if (!"https".equalsIgnoreCase(u.getScheme())
+                    || !"https".equalsIgnoreCase(configured.getScheme())
+                    || u.getHost() == null
+                    || u.getUserInfo() != null
+                    || !Objects.equals(u.getHost(), configured.getHost())
+                    || u.getPort() != configured.getPort()
+                    || rawPath == null
+                    || rawPath.indexOf('%') >= 0
+                    || rawPath.indexOf('\\') >= 0
+                    || u.getRawQuery() != null
+                    || u.getRawFragment() != null) {
+                return false;
+            }
+            String normalizedPath = u.normalize().getRawPath();
+            String expectedPrefix = configured.getRawPath();
+            return normalizedPath != null
+                    && normalizedPath.startsWith(expectedPrefix)
+                    && normalizedPath.length() > expectedPrefix.length();
+        } catch (RuntimeException ex) {
+            return false;
+        }
     }
     private static double roundedDistanceKm(double lat1, double lon1, double lat2, double lon2) {
         return Math.round(distanceKm(lat1, lon1, lat2, lon2) * 10_000d) / 10_000d;
