@@ -1,7 +1,10 @@
-path: ../data/TACO_clean_v2
-train: images/train
-val: images/val
-test: images/test
+# CleanOps TACO Dataset Configuration for YOLOv8
+# Repo-relative layout matching scripts/analytics/build_leakage_free_split.py
+
+path: ./TACO_clean
+train: train/images
+val: valid/images
+test: test/images
 
 nc: 5
 names:
@@ -10,4 +13,3 @@ names:
   2: Glass
   3: Metal
   4: Organic/Trash
-
