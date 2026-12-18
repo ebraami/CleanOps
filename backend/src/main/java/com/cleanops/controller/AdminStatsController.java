@@ -4,7 +4,6 @@ import com.cleanops.dto.AdminDtos.PlatformStats;
 import com.cleanops.exception.ApiException;
 import com.cleanops.model.Role;
 import com.cleanops.service.AdminService;
-import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,7 +24,10 @@ public class AdminStatsController {
 
     static void requireAdmin(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()
-                || authentication.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_" + Role.PLATFORM_ADMIN))) {
+                || authentication.getAuthorities().stream().noneMatch(a ->
+                        a.getAuthority().equals("ROLE_" + Role.PLATFORM_ADMIN))
+                || authentication.getAuthorities().stream().noneMatch(a ->
+                        a.getAuthority().equals("STATUS_ACTIVE"))) {
             throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, "Platform administrator access required");
         }
     }

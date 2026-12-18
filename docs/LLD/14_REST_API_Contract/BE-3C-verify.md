@@ -1,6 +1,12 @@
 # BE-3C verification and Postman guide
 
-This standalone copy uses the CleanOps backend sources but does not modify the original `CleanOps` folder. From this folder, run the API using the backend instructions / Maven from `backend`.
+Run these commands from the repository's `backend/` directory. The endpoints require an ACTIVE `PLATFORM_ADMIN` JWT. The JWT filter loads the current account from the database, rejects inactive accounts, and supplies the current database role to the request authorization check.
+
+## Suggested pull request
+
+**Title:** `BE-3C: Add platform admin endpoints and JPA verification tests`
+
+**Summary:** Adds platform admin stats and company listing endpoints, category create/update endpoints, active-account KPI counts, OpenAPI contract details, and MockMvc/Hibernate tests for the admin API.
 
 ## Postman setup
 
@@ -52,4 +58,4 @@ Expected: `200`; unknown ID returns `404`; duplicate name returns `409`.
 
 ## Tests
 
-From `BE-3C-Standalone/backend`, run `mvn -B test`. The `AdminJpaBootAndQueryTest` boots Hibernate against the configured H2 PostgreSQL-mode test database, asserts all 12 entities are mapped, and executes the custom repository queries.
+From `backend/`, run `mvn -B test`. `AdminJpaBootAndQueryTest` boots Hibernate against the configured H2 PostgreSQL-mode test database, asserts all 12 entities are mapped, and executes the custom repository queries. `AdminEndpointsControllerTest` exercises the endpoint response codes, query filters, validation, and role guard.

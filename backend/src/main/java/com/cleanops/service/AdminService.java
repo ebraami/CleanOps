@@ -7,6 +7,7 @@ import com.cleanops.repository.*;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -59,7 +60,7 @@ public class AdminService {
     }
 
     @Transactional
-    public CategoryResponse updateCategory(UUID id, CategoryRequest request) {
+    public CategoryResponse updateCategory(UUID id, CategoryPatchRequest request) {
         Category category = categories.findById(id).orElseThrow(() ->
                 new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "Category not found"));
         String name = request.name() == null ? category.getName() : requireName(request.name());
@@ -71,17 +72,24 @@ public class AdminService {
 
     @Transactional(readOnly = true)
     public PlatformStats stats() {
-        long totalReports = reports.count();
+        List<ReportStatus> nonCancelledStatuses = Stream.of(ReportStatus.values())
+                .filter(status -> status != ReportStatus.CANCELLED).toList();
+        long totalReports = reports.countByStatusIn(nonCancelledStatuses);
         long resolved = reports.countByStatus(ReportStatus.RESOLVED);
         long pendingAi = reports.countByStatus(ReportStatus.PENDING_AI);
         long backlog = reports.countByStatusIn(List.of(ReportStatus.SUBMITTED, ReportStatus.ANALYZED,
-                ReportStatus.ASSIGNED, ReportStatus.IN_PROGRESS, ReportStatus.PENDING_REVIEW, ReportStatus.REOPENED));
+                ReportStatus.PENDING_AI, ReportStatus.ASSIGNED, ReportStatus.IN_PROGRESS,
+                ReportStatus.PENDING_REVIEW, ReportStatus.REOPENED));
+        double resolutionRate = totalReports == 0 ? 0.0
+                : Math.round(resolved * 10000.0 / totalReports) / 100.0;
         return new PlatformStats(companies.count(), companies.countByActiveTrue(),
                 applications.countByStatus(ApplicationStatus.PENDING),
-                users.countByRole(Role.CITIZEN), users.countByRole(Role.OPERATIONS_MANAGER),
-                users.countByRole(Role.TEAM_MEMBER), users.countByRole(Role.COMPANY_MANAGER),
+                users.countByRoleAndAccountStatus(Role.CITIZEN, AccountStatus.ACTIVE),
+                users.countByRoleAndAccountStatus(Role.OPERATIONS_MANAGER, AccountStatus.ACTIVE),
+                users.countByRoleAndAccountStatus(Role.TEAM_MEMBER, AccountStatus.ACTIVE),
+                users.countByRoleAndAccountStatus(Role.COMPANY_MANAGER, AccountStatus.ACTIVE),
                 totalReports, resolved, pendingAi, backlog,
-                totalReports == 0 ? 0.0 : resolved * 100.0 / totalReports,
+                resolutionRate,
                 categories.countByActiveTrue(), tickets.countByTicketTypeAndStatusIn(TicketType.GENERAL_APP_FEEDBACK,
                         List.of(TicketStatus.OPEN)),
                 tickets.countByTicketTypeAndStatusIn(TicketType.GENERAL_APP_FEEDBACK,

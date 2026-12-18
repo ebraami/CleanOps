@@ -1,6 +1,8 @@
 package com.cleanops.repository;
 
 import com.cleanops.model.Report;
+import com.cleanops.model.ReportStatus;
+import java.util.Collection;
 import java.util.UUID;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
@@ -13,6 +15,9 @@ import org.springframework.data.repository.query.Param;
 
 @Repository
 public interface ReportRepository extends JpaRepository<Report, UUID> {
+    long countByStatus(ReportStatus status);
+    long countByStatusIn(Collection<ReportStatus> statuses);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from Report r where r.id = :id")
     java.util.Optional<Report> findByIdForUpdate(@Param("id") UUID id);

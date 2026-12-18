@@ -8,8 +8,14 @@ import java.util.UUID;
 public final class AdminDtos {
     private AdminDtos() {}
 
-    public record CategoryRequest(@Size(max = 100) String name,
+    public record CategoryRequest(@NotBlank @Size(max = 100) String name,
             @Size(max = 2000) String description, Boolean active) {}
+    public record CategoryPatchRequest(@Size(max = 100) String name,
+            @Size(max = 2000) String description, Boolean active) {
+        public boolean hasAnyChange() {
+            return name != null || description != null || active != null;
+        }
+    }
     public record CategoryResponse(UUID id, String name, String description, Boolean active) {}
     public record CompanyResponse(UUID id, UUID applicationId, UUID managerUserId,
             String name, String regionName, String registrationNo, String contactEmail,

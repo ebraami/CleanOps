@@ -66,15 +66,15 @@ components:
         totalCompanies: { type: integer }
         activeCompanies: { type: integer }
         pendingApplicationsCount: { type: integer }
-        citizens: { type: integer }
-        opsManagers: { type: integer }
-        teamMembers: { type: integer }
-        companyManagers: { type: integer }
-        totalReports: { type: integer }
+        citizens: { type: integer, description: Count of ACTIVE citizen accounts }
+        opsManagers: { type: integer, description: Count of ACTIVE operations manager accounts }
+        teamMembers: { type: integer, description: Count of ACTIVE team member accounts }
+        companyManagers: { type: integer, description: Count of ACTIVE company manager accounts }
+        totalReports: { type: integer, description: Excludes CANCELLED reports }
         resolvedReports: { type: integer }
         pendingAiReports: { type: integer }
-        openBacklogCount: { type: integer }
-        resolutionRatePct: { type: number }
+        openBacklogCount: { type: integer, description: Includes PENDING_AI reports; those are also counted separately in pendingAiReports }
+        resolutionRatePct: { type: number, description: RESOLVED divided by non-CANCELLED totalReports, rounded to two decimal places }
         activeCategoriesCount: { type: integer }
         openFeedbackCount: { type: integer }
         inReviewFeedbackCount: { type: integer }
@@ -357,6 +357,7 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminCategoryPatch" } } } }
       responses:
         "200": { description: Updated, content: { application/json: { schema: { $ref: "#/components/schemas/AdminCategoryResponse" } } } }
+        "400": { description: Empty patch body or invalid field values }
         "404": { description: Category not found }
         "409": { description: Case-insensitive duplicate category name }
         "403": { description: Platform Admin role required }

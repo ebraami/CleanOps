@@ -1,7 +1,9 @@
 package com.cleanops.controller;
 
+import com.cleanops.dto.AdminDtos.CategoryPatchRequest;
 import com.cleanops.dto.AdminDtos.CategoryRequest;
 import com.cleanops.dto.AdminDtos.CategoryResponse;
+import com.cleanops.exception.ApiException;
 import com.cleanops.service.AdminService;
 import jakarta.validation.Valid;
 import java.util.UUID;
@@ -28,8 +30,12 @@ public class AdminCategoryController {
     }
     @PatchMapping("/{categoryId}")
     public CategoryResponse update(Authentication authentication, @PathVariable UUID categoryId,
-            @RequestBody CategoryRequest body) {
+            @Valid @RequestBody CategoryPatchRequest body) {
         AdminStatsController.requireAdmin(authentication);
+        if (!body.hasAnyChange()) {
+            throw new ApiException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
+                    "At least one category field must be provided");
+        }
         return service.updateCategory(categoryId, body);
     }
 }
