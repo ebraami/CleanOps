@@ -174,8 +174,7 @@ class AuthLoginCubit extends Cubit<AuthLoginState> {
           status: AuthLoginStatus.failure,
           banner: AuthBannerContent(
             title: 'Application Withdrawn',
-            message:
-                'You withdrew your company application. It was not rejected.',
+            message: 'You withdrew your company application.',
             type: AuthNoticeType.warning,
           ),
         ),

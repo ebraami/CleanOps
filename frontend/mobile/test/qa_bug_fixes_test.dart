@@ -552,6 +552,7 @@ void main() {
       );
 
       expect(cubit.state.banner?.title, 'Application Withdrawn');
+      expect(cubit.state.banner?.message, 'You withdrew your company application.');
       expect(cubit.state.banner?.type, AuthNoticeType.warning);
       await cubit.close();
     },

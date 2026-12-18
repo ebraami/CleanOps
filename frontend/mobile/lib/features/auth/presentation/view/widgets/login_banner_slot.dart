@@ -19,8 +19,7 @@ class LoginBannerSlot extends StatelessWidget {
     ),
     LoginNotice.withdrawn => const AuthBannerContent(
       title: 'Application Withdrawn',
-      message:
-          'You withdrew your company application. It was not rejected.',
+      message: 'You withdrew your company application.',
       type: AuthNoticeType.warning,
     ),
     LoginNotice.rejected => const AuthBannerContent(

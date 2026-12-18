@@ -24,8 +24,7 @@ class AuthStatusBanner extends StatelessWidget {
     final message = switch (notice) {
       LoginNotice.pending =>
         'Your application is still under review. You can sign in once it is approved.',
-      LoginNotice.withdrawn =>
-        'You withdrew your company application. It was not rejected.',
+      LoginNotice.withdrawn => 'You withdrew your company application.',
       LoginNotice.rejected =>
         'Your application was rejected. Contact CleanOps support for help.',
       LoginNotice.suspended =>
