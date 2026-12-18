@@ -55,7 +55,7 @@ jobs:
 
       - name: Build Android release APK
         working-directory: frontend/mobile
-        run: flutter build apk --release
+        run: flutter build apk --release --android-skip-build-dependency-validation
 
       - name: Verify APK signing fingerprint
         run: |
