@@ -50,8 +50,10 @@ jobs:
           ANDROID_DEBUG_KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
         run: |
           if [ -n "$ANDROID_DEBUG_KEYSTORE_B64" ]; then
-            mkdir -p "$HOME/.android"
-            printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | base64 -d > "$HOME/.android/debug.keystore"
+            KEYSTORE_PATH="${{ runner.temp }}/cleanops-debug.keystore"
+            printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | base64 -d > "$KEYSTORE_PATH"
+            echo "CLEANOPS_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+            keytool -list -keystore "$KEYSTORE_PATH" -storepass android -alias androiddebugkey
           fi
 
       - name: Build Android release APK
@@ -60,7 +62,12 @@ jobs:
 
       - name: Verify APK signing fingerprint
         run: |
-          keytool -printcert -jarfile frontend/mobile/build/app/outputs/flutter-apk/app-release.apk | grep -E "SHA1:|SHA256:" || true
+          APKSIGNER="$(ls -1d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          OUT="$("$APKSIGNER" verify --print-certs frontend/mobile/build/app/outputs/flutter-apk/app-release.apk)"
+          printf '%s\n' "$OUT"
+          if [ -n "${CLEANOPS_KEYSTORE_PATH:-}" ]; then
+            printf '%s\n' "$OUT" | tr -d ':' | grep -qi "ee8ea4a54f59ba256a07dec1adaa3859fcc521f8"
+          fi
 
       - name: Upload CleanOps APK artifact
         uses: actions/upload-artifact@v4

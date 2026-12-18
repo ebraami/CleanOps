@@ -30,6 +30,18 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        getByName("debug") {
+            val customStore = System.getenv("CLEANOPS_KEYSTORE_PATH")?.let(::file)
+            if (customStore != null && customStore.exists()) {
+                storeFile = customStore
+                storePassword = System.getenv("CLEANOPS_KEYSTORE_PASSWORD") ?: "android"
+                keyAlias = System.getenv("CLEANOPS_KEY_ALIAS") ?: "androiddebugkey"
+                keyPassword = System.getenv("CLEANOPS_KEY_PASSWORD") ?: "android"
+            }
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
