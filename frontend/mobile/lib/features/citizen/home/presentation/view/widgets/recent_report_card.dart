@@ -3,6 +3,7 @@ import 'package:clean_ops/core/theme/app_text_styles.dart';
 import 'package:clean_ops/core/widgets/status_badge.dart';
 import 'package:clean_ops/core/widgets/status_badge_tone.dart';
 import 'package:clean_ops/features/citizen/shared/data/models/citizen_report.dart';
+import 'package:clean_ops/features/citizen/shared/presentation/widgets/citizen_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -207,22 +208,36 @@ class _PhotoTile extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Positioned(
-              left: cropAfter ? -width * 1.0758 : -width * 0.0252,
-              top: tag == null ? -52 * 0.109 : 0,
-              child: Image.asset(
-                asset,
-                width: imageWidth,
-                height: imageWidth / 1.7778,
-                fit: BoxFit.cover,
-                cacheWidth: cacheWidth,
-                filterQuality: FilterQuality.medium,
-                errorBuilder: (_, _, _) => const ColoredBox(
-                  color: AppColors.inputBorder,
-                  child: Icon(Icons.image_outlined, color: AppColors.muted),
+            if (CitizenImage.isNetworkUrl(asset))
+              Positioned.fill(
+                child: CitizenImage(
+                  source: asset,
+                  fit: BoxFit.cover,
+                  cacheWidth: cacheWidth,
+                  filterQuality: FilterQuality.medium,
+                  errorBuilder: (_, _, _) => const ColoredBox(
+                    color: AppColors.inputBorder,
+                    child: Icon(Icons.image_outlined, color: AppColors.muted),
+                  ),
+                ),
+              )
+            else
+              Positioned(
+                left: cropAfter ? -width * 1.0758 : -width * 0.0252,
+                top: tag == null ? -52 * 0.109 : 0,
+                child: Image.asset(
+                  asset,
+                  width: imageWidth,
+                  height: imageWidth / 1.7778,
+                  fit: BoxFit.cover,
+                  cacheWidth: cacheWidth,
+                  filterQuality: FilterQuality.medium,
+                  errorBuilder: (_, _, _) => const ColoredBox(
+                    color: AppColors.inputBorder,
+                    child: Icon(Icons.image_outlined, color: AppColors.muted),
+                  ),
                 ),
               ),
-            ),
             if (tag != null)
               Positioned(
                 top: 3,

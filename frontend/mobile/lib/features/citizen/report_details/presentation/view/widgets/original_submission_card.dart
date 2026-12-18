@@ -3,6 +3,7 @@ import 'package:clean_ops/core/theme/app_text_styles.dart';
 import 'package:clean_ops/features/citizen/report_details/presentation/view/widgets/details_section_card.dart';
 import 'package:clean_ops/features/citizen/report_details/presentation/view/widgets/report_status_pill.dart';
 import 'package:clean_ops/features/citizen/shared/data/models/citizen_report.dart';
+import 'package:clean_ops/features/citizen/shared/presentation/widgets/citizen_image.dart';
 import 'package:flutter/material.dart';
 
 class OriginalSubmissionCard extends StatelessWidget {
@@ -126,8 +127,8 @@ class _ReportPhoto extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            asset,
+          CitizenImage(
+            source: asset,
             fit: BoxFit.cover,
             errorBuilder: (context, error, stackTrace) => const ColoredBox(
               color: Color(0xFFF0F2F5),

@@ -1,6 +1,7 @@
 import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/core/theme/app_text_styles.dart';
 import 'package:clean_ops/features/citizen/shared/data/models/citizen_report.dart';
+import 'package:clean_ops/features/citizen/shared/presentation/widgets/citizen_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -354,19 +355,28 @@ class _ReportPhoto extends StatelessWidget {
               ),
             ),
             if (asset.trim().isNotEmpty)
-              Positioned(
-                left: paired
-                    ? -width * (tag == 'AFTER' ? 1.7222 : 0.2407)
-                    : -width * 0.0252,
-                top: paired ? 0 : -80 * 0.109,
-                width: width * (paired ? 2.963 : 2.1008),
-                height: paired ? 80 : 80 * 1.1817,
-                child: Image.asset(
-                  asset,
-                  fit: BoxFit.fill,
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              if (CitizenImage.isNetworkUrl(asset))
+                Positioned.fill(
+                  child: CitizenImage(
+                    source: asset,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                )
+              else
+                Positioned(
+                  left: paired
+                      ? -width * (tag == 'AFTER' ? 1.7222 : 0.2407)
+                      : -width * 0.0252,
+                  top: paired ? 0 : -80 * 0.109,
+                  width: width * (paired ? 2.963 : 2.1008),
+                  height: paired ? 80 : 80 * 1.1817,
+                  child: Image.asset(
+                    asset,
+                    fit: BoxFit.fill,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
                 ),
-              ),
             if (tag != null)
               Positioned(
                 top: 4,

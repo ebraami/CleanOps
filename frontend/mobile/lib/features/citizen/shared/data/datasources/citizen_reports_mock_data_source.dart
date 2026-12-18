@@ -71,4 +71,12 @@ class CitizenReportsMockDataSource {
   CitizenReport? find(String id) => _reports[id];
 
   void save(CitizenReport report) => _reports[report.id] = report;
+
+  void replaceAll(Iterable<CitizenReport> reports) {
+    _reports
+      ..clear()
+      ..addEntries(reports.map((report) => MapEntry(report.id, report)));
+  }
+
+  void clear() => _reports.clear();
 }

@@ -33,14 +33,22 @@ class CleanOpsApp extends StatefulWidget {
 }
 
 class _CleanOpsAppState extends State<CleanOpsApp> {
+  late final bool _ownsReportsRepository =
+      !getIt.isRegistered<CitizenReportsRepository>();
   late final CitizenReportsRepository _reportsRepository =
-      CitizenReportsRepository(CitizenReportsMockDataSource.seeded());
+      getIt.isRegistered<CitizenReportsRepository>()
+      ? getIt<CitizenReportsRepository>()
+      : CitizenReportsRepository(CitizenReportsMockDataSource.seeded());
   late final CitizenTicketsRepository _ticketsRepository =
-      CitizenTicketsRepository(CitizenTicketsMockDataSource.seeded());
+      getIt.isRegistered<CitizenTicketsRepository>()
+      ? getIt<CitizenTicketsRepository>()
+      : CitizenTicketsRepository(CitizenTicketsMockDataSource.seeded());
 
   @override
   void dispose() {
-    unawaited(_reportsRepository.dispose());
+    if (_ownsReportsRepository) {
+      unawaited(_reportsRepository.dispose());
+    }
     super.dispose();
   }
 

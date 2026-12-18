@@ -255,7 +255,7 @@ void main() {
   group('AuthSessionNavigator', () {
     test('resolves routes across citizen, pending staff/company, and active roles', () {
       final citizen = AuthSessionNavigator.resolve(_buildUser());
-      expect(citizen.route, AppRouter.kCitizenProfileView);
+      expect(citizen.route, AppRouter.kCitizenHomeView);
       expect(citizen.extra, isA<ProfileDisplayData>());
 
       final pendingCompany = AuthSessionNavigator.resolve(

@@ -423,6 +423,12 @@ void main() {
   testWidgets('actual GoRouter provides repositories and routes Citizen tabs', (
     tester,
   ) async {
+    getIt.registerSingleton<CitizenReportsRepository>(
+      CitizenReportsRepository(CitizenReportsMockDataSource.seeded()),
+    );
+    getIt.registerSingleton<CitizenTicketsRepository>(
+      CitizenTicketsRepository(CitizenTicketsMockDataSource.seeded()),
+    );
     configureDependencies();
     addTearDown(getIt.reset);
     await tester.pumpWidget(const CleanOpsApp());

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clean_ops/features/citizen/report_details/presentation/cubit/report_details_state.dart';
 import 'package:clean_ops/features/citizen/shared/data/models/citizen_report.dart';
 import 'package:clean_ops/features/citizen/shared/data/repositories/citizen_reports_repository.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ReportDetailsCubit extends Cubit<ReportDetailsState> {
@@ -21,9 +22,86 @@ class ReportDetailsCubit extends Cubit<ReportDetailsState> {
 
   bool get canReopen => state.report?.status == CitizenReportStatus.resolved;
 
-  void load() => _readReport();
+  void load() {
+    if (!_repository.hasRemote) {
+      _readReport();
+      return;
+    }
+    final cached = _repository.getReportById(reportId);
+    if (cached != null && !isClosed) {
+      emit(
+        state.copyWith(
+          status: ReportDetailsStatus.loaded,
+          report: cached,
+          message: null,
+          actionError: null,
+        ),
+      );
+    }
+    unawaited(_fetchRemote());
+  }
 
-  Future<void> retry() async => _readReport();
+  Future<void> retry() async {
+    if (!_repository.hasRemote) {
+      _readReport();
+      return;
+    }
+    await _fetchRemote();
+  }
+
+  Future<void> _fetchRemote() async {
+    if (isClosed) return;
+    try {
+      final report = await _repository.fetchReportByIdAsync(reportId);
+      if (isClosed) return;
+      if (report == null) {
+        emit(
+          state.copyWith(
+            status: ReportDetailsStatus.notFound,
+            report: null,
+            message: 'This report could not be found.',
+            actionError: null,
+          ),
+        );
+        return;
+      }
+      emit(
+        state.copyWith(
+          status: ReportDetailsStatus.loaded,
+          report: report,
+          message: null,
+          actionError: null,
+        ),
+      );
+    } on DioException catch (error) {
+      if (isClosed) return;
+      if (error.response?.statusCode == 404) {
+        emit(
+          state.copyWith(
+            status: ReportDetailsStatus.notFound,
+            report: null,
+            message: 'This report could not be found.',
+            actionError: null,
+          ),
+        );
+        return;
+      }
+      emit(
+        state.copyWith(
+          status: ReportDetailsStatus.error,
+          message: 'Could not load this report. Try again.',
+        ),
+      );
+    } catch (_) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          status: ReportDetailsStatus.error,
+          message: 'Could not load this report. Try again.',
+        ),
+      );
+    }
+  }
 
   void _readReport() {
     if (isClosed) return;
@@ -64,7 +142,7 @@ class ReportDetailsCubit extends Cubit<ReportDetailsState> {
       state.copyWith(action: ReportDetailsAction.deleting, actionError: null),
     );
     try {
-      final cancelledReport = _repository.deleteReport(reportId);
+      final cancelledReport = await _repository.deleteReportAsync(reportId);
       if (isClosed) return true;
       emit(
         state.copyWith(
@@ -98,7 +176,7 @@ class ReportDetailsCubit extends Cubit<ReportDetailsState> {
       state.copyWith(action: ReportDetailsAction.reopening, actionError: null),
     );
     try {
-      final reopenedReport = _repository.reopenReport(reportId);
+      final reopenedReport = await _repository.reopenReportAsync(reportId);
       if (isClosed) return true;
       emit(
         state.copyWith(

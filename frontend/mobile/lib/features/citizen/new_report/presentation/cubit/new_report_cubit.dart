@@ -98,12 +98,14 @@ class NewReportCubit extends Cubit<NewReportState> {
     if (!state.canSubmit) return;
     final form = state;
     emit(form.copyWith(phase: NewReportPhase.submitting));
-    await _pause();
+    if (!_repository.hasRemote) {
+      await _pause();
+    }
     if (isClosed) return;
     try {
       final description = form.description.trim();
       final result = form.isEditing
-          ? _repository.updateReport(
+          ? await _repository.updateReportAsync(
               form.reportId!,
               address: form.address.trim(),
               description: description.isEmpty ? null : description,
@@ -112,7 +114,7 @@ class NewReportCubit extends Cubit<NewReportState> {
               longitude: form.longitude,
               areaName: form.areaName,
             )
-          : _repository.createReport(
+          : await _repository.createReportAsync(
               address: form.address.trim(),
               description: description.isEmpty ? null : description,
               beforePhotoAsset: form.photo!,

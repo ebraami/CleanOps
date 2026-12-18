@@ -84,11 +84,14 @@ class AuthSessionNavigator {
 
     if (user.accountStatus == 'ACTIVE' &&
         _mobileActiveRoles.contains(user.role)) {
+      final isCitizen = user.role == 'CITIZEN';
       return AuthDestination(
-        kind: user.role == 'CITIZEN'
+        kind: isCitizen
             ? AuthDestinationKind.citizenProfile
             : AuthDestinationKind.activeStaffProfile,
-        route: AppRouter.kCitizenProfileView,
+        route: isCitizen
+            ? AppRouter.kCitizenHomeView
+            : AppRouter.kCitizenProfileView,
         extra: toProfileDisplayData(user),
       );
     }

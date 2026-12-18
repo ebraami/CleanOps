@@ -483,7 +483,7 @@ void main() {
   );
 
   testWidgets(
-    'Citizen Google sign-in navigates from LoginViewBody to citizen profile route',
+    'Citizen Google sign-in navigates from LoginViewBody to citizen home route',
     (tester) async {
       final googleService = _TokenGoogleService('valid-google-id-token');
       final loginCubit = AuthLoginCubit(
@@ -508,10 +508,10 @@ void main() {
             ),
           ),
           GoRoute(
-            path: AppRouter.kCitizenProfileView,
+            path: AppRouter.kCitizenHomeView,
             builder: (_, state) {
               navigatedExtraEmail = (state.extra as ProfileDisplayData?)?.email;
-              return const Scaffold(body: Text('CITIZEN_PROFILE_ROUTE'));
+              return const Scaffold(body: Text('CITIZEN_HOME_ROUTE'));
             },
           ),
         ],
@@ -524,7 +524,7 @@ void main() {
       await tester.tap(find.text('Continue with Google'));
       await tester.pumpAndSettle();
 
-      expect(find.text('CITIZEN_PROFILE_ROUTE'), findsOneWidget);
+      expect(find.text('CITIZEN_HOME_ROUTE'), findsOneWidget);
       expect(navigatedExtraEmail, 'citizen.google@cleanops.test');
 
       await loginCubit.close();
