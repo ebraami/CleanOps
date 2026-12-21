@@ -67,6 +67,15 @@ class CitizenTicketsCubit extends Cubit<CitizenTicketsState> {
 
   void retry() => load();
 
+  Future<void> refresh() async {
+    if (isClosed) return;
+    if (!_repository.hasRemote) {
+      _refresh();
+      return;
+    }
+    await _refreshRemote();
+  }
+
   Future<bool> createTicket({
     required CitizenTicketType? ticketType,
     required String subject,

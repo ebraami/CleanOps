@@ -1,3 +1,4 @@
+import 'package:clean_ops/features/citizen/new_report/data/services/location_service.dart';
 import 'package:clean_ops/features/citizen/shared/data/models/citizen_report.dart';
 
 enum NewReportPhase {
@@ -19,6 +20,11 @@ class NewReportState {
     this.latitude,
     this.longitude,
     this.areaName,
+    this.locationAccuracyMeters,
+    this.locating = false,
+    this.locationError,
+    this.locationFailureKind,
+    this.photoError,
     this.address = '',
     this.description = '',
     this.result,
@@ -31,6 +37,11 @@ class NewReportState {
   final double? latitude;
   final double? longitude;
   final String? areaName;
+  final double? locationAccuracyMeters;
+  final bool locating;
+  final String? locationError;
+  final LocationFailureKind? locationFailureKind;
+  final String? photoError;
   final String address;
   final String description;
   final CitizenReport? result;
@@ -41,6 +52,7 @@ class NewReportState {
       phase == NewReportPhase.uploading || phase == NewReportPhase.submitting;
   bool get canSubmit =>
       (phase == NewReportPhase.editing || phase == NewReportPhase.failure) &&
+      !locating &&
       (photo?.trim().isNotEmpty ?? false) &&
       validCoordinates(latitude, longitude) &&
       address.length <= 255 &&
@@ -62,6 +74,14 @@ class NewReportState {
     double? longitude,
     String? areaName,
     bool clearAreaName = false,
+    double? locationAccuracyMeters,
+    bool clearLocationAccuracy = false,
+    bool? locating,
+    String? locationError,
+    bool clearLocationError = false,
+    LocationFailureKind? locationFailureKind,
+    String? photoError,
+    bool clearPhotoError = false,
     String? address,
     String? description,
     CitizenReport? result,
@@ -73,6 +93,17 @@ class NewReportState {
     latitude: latitude ?? this.latitude,
     longitude: longitude ?? this.longitude,
     areaName: clearAreaName ? null : areaName ?? this.areaName,
+    locationAccuracyMeters: clearLocationAccuracy
+        ? null
+        : locationAccuracyMeters ?? this.locationAccuracyMeters,
+    locating: locating ?? this.locating,
+    locationError: clearLocationError
+        ? null
+        : locationError ?? this.locationError,
+    locationFailureKind: clearLocationError
+        ? null
+        : locationFailureKind ?? this.locationFailureKind,
+    photoError: clearPhotoError ? null : photoError ?? this.photoError,
     address: address ?? this.address,
     description: description ?? this.description,
     result: result ?? this.result,

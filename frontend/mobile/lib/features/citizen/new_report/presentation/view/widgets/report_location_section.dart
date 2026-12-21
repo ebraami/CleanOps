@@ -1,7 +1,7 @@
 import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/core/theme/app_text_styles.dart';
+import 'package:clean_ops/features/citizen/new_report/data/services/location_service.dart';
 import 'package:clean_ops/features/citizen/new_report/presentation/cubit/new_report_state.dart';
-import 'package:clean_ops/features/citizen/shared/data/datasources/citizen_reports_mock_data_source.dart';
 import 'package:flutter/material.dart';
 
 typedef ReportLocationSelected =
@@ -14,6 +14,12 @@ class ReportLocationSection extends StatelessWidget {
     required this.areaName,
     required this.enabled,
     required this.onSelect,
+    this.locating = false,
+    this.accuracyMeters,
+    this.errorMessage,
+    this.failureKind,
+    this.onDetectGps,
+    this.onOpenSettings,
     super.key,
   });
 
@@ -22,12 +28,19 @@ class ReportLocationSection extends StatelessWidget {
   final String? areaName;
   final bool enabled;
   final ReportLocationSelected onSelect;
+  final bool locating;
+  final double? accuracyMeters;
+  final String? errorMessage;
+  final LocationFailureKind? failureKind;
+  final VoidCallback? onDetectGps;
+  final VoidCallback? onOpenSettings;
 
   static Future<({double lat, double lng, String? area})?> showSelection(
     BuildContext context, {
     double? latitude,
     double? longitude,
     String? areaName,
+    Future<void> Function()? onDetectGps,
   }) => showModalBottomSheet<({double lat, double lng, String? area})>(
     context: context,
     isScrollControlled: true,
@@ -35,15 +48,17 @@ class ReportLocationSection extends StatelessWidget {
       latitude: latitude,
       longitude: longitude,
       areaName: areaName,
+      onDetectGps: onDetectGps,
     ),
   );
 
-  Future<void> _open(BuildContext context) async {
+  Future<void> _openManual(BuildContext context) async {
     final location = await showSelection(
       context,
       latitude: latitude,
       longitude: longitude,
       areaName: areaName,
+      onDetectGps: onDetectGps == null ? null : () async => onDetectGps!(),
     );
     if (location != null && context.mounted) {
       onSelect(location.lat, location.lng, location.area);
@@ -51,117 +66,180 @@ class ReportLocationSection extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text('LOCATION · REQUIRED', style: AppTextStyles.sectionLabel),
-      const SizedBox(height: 8),
-      ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: Material(
-          color: const Color(0xFFE3E9ED),
-          child: InkWell(
-            onTap: enabled ? () => _open(context) : null,
-            child: CustomPaint(
-              painter: const _MapSketch(),
-              child: SizedBox(
-                height: 130,
-                child: Stack(
-                  children: [
-                    if (latitude != null && longitude != null)
-                      const Center(
-                        child: Icon(
-                          Icons.location_on,
-                          color: AppColors.orange,
-                          size: 32,
-                        ),
-                      ),
-                    Positioned(
-                      left: 12,
-                      bottom: 12,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 7,
+  Widget build(BuildContext context) {
+    final hasFix = latitude != null && longitude != null;
+    final canOpenSettings =
+        failureKind == LocationFailureKind.serviceDisabled ||
+        failureKind == LocationFailureKind.permissionDeniedForever;
+    final coordText = hasFix
+        ? '${latitude!.toStringAsFixed(5)}, ${longitude!.toStringAsFixed(5)}'
+        : null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('GPS LOCATION · REQUIRED', style: AppTextStyles.sectionLabel),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: errorMessage != null
+                  ? AppColors.error
+                  : hasFix
+                  ? AppColors.success.withValues(alpha: .5)
+                  : AppColors.inputBorder,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: hasFix
+                        ? AppColors.successFill
+                        : locating
+                        ? AppColors.orangeBadgeFill
+                        : const Color(0xFFEEF2F8),
+                    child: locating
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.orange,
+                            ),
+                          )
+                        : Icon(
+                            hasFix ? Icons.gps_fixed : Icons.location_searching,
+                            color: hasFix
+                                ? AppColors.success
+                                : AppColors.navy,
+                            size: 20,
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.my_location,
-                                size: 15,
-                                color: AppColors.orange,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                latitude == null
-                                    ? 'Choose Location'
-                                    : 'Change Location',
-                                style: AppTextStyles.caption,
-                              ),
-                            ],
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          locating
+                              ? 'Detecting your precise GPS…'
+                              : hasFix
+                              ? (areaName?.trim().isNotEmpty == true
+                                    ? areaName!.trim()
+                                    : 'GPS location locked')
+                              : 'Location not captured yet',
+                          style: AppTextStyles.inputText.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.navy,
                           ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          locating
+                              ? 'Please wait while we acquire a high-accuracy fix.'
+                              : hasFix
+                              ? [
+                                  coordText!,
+                                  if (accuracyMeters != null)
+                                    '±${accuracyMeters!.round()} m',
+                                ].join(' · ')
+                              : 'Grant location permission to detect the exact waste spot automatically.',
+                          style: AppTextStyles.caption,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (errorMessage != null) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.errorFill,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    errorMessage!,
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.errorTitle,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  if (onDetectGps != null)
+                    Expanded(
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: hasFix
+                              ? AppColors.navy
+                              : AppColors.orange,
+                        ),
+                        onPressed: enabled && !locating ? onDetectGps : null,
+                        icon: Icon(
+                          hasFix ? Icons.refresh : Icons.my_location,
+                          size: 18,
+                        ),
+                        label: Text(
+                          locating
+                              ? 'Locating…'
+                              : hasFix
+                              ? 'Refresh GPS'
+                              : 'Use My GPS',
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  if (onDetectGps != null) const SizedBox(width: 10),
+                  OutlinedButton.icon(
+                    onPressed: enabled && !locating
+                        ? () => _openManual(context)
+                        : null,
+                    icon: const Icon(Icons.edit_location_alt_outlined, size: 18),
+                    label: const Text('Manual'),
+                  ),
+                ],
               ),
-            ),
+              if (canOpenSettings && onOpenSettings != null) ...[
+                const SizedBox(height: 6),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: onOpenSettings,
+                    icon: const Icon(Icons.settings_outlined, size: 16),
+                    label: const Text('Open Device Settings'),
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
-      ),
-      if (latitude != null && longitude != null)
-        Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Text(
-            areaName ?? '$latitude, $longitude',
-            style: AppTextStyles.caption,
-          ),
-        ),
-    ],
-  );
-}
-
-class _MapSketch extends CustomPainter {
-  const _MapSketch();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = const Color(0xFFF8FAFB);
-    canvas.drawRect(Rect.fromLTWH(0, size.height * .47, size.width, 14), paint);
-    canvas.drawRect(Rect.fromLTWH(size.width * .53, 0, 14, size.height), paint);
-    canvas.drawLine(
-      Offset(size.width * .12, size.height * .4),
-      Offset(size.width * .62, size.height * 1.1),
-      paint..strokeWidth = 10,
-    );
-    canvas.drawOval(
-      Rect.fromLTWH(
-        size.width * .61,
-        size.height * .59,
-        size.width * .27,
-        size.height * .47,
-      ),
-      Paint()..color = const Color(0xFFD4E4CF),
+      ],
     );
   }
-
-  @override
-  bool shouldRepaint(_MapSketch oldDelegate) => false;
 }
 
 class _LocationSheet extends StatefulWidget {
-  const _LocationSheet({this.latitude, this.longitude, this.areaName});
+  const _LocationSheet({
+    this.latitude,
+    this.longitude,
+    this.areaName,
+    this.onDetectGps,
+  });
 
   final double? latitude;
   final double? longitude;
   final String? areaName;
+  final Future<void> Function()? onDetectGps;
 
   @override
   State<_LocationSheet> createState() => _LocationSheetState();
@@ -173,22 +251,9 @@ class _LocationSheetState extends State<_LocationSheet> {
   late String? _area = widget.areaName;
   String? _error;
 
-  void _preset(bool outside) {
-    setState(() {
-      _area = outside ? null : 'Nasr City';
-      _lat.text = outside
-          ? CitizenReportsMockDataSource.demoUnservedLatitude.toString()
-          : '30.0567';
-      _lng.text = outside
-          ? CitizenReportsMockDataSource.demoUnservedLongitude.toString()
-          : '31.3308';
-      _error = null;
-    });
-  }
-
   void _confirm() {
-    final lat = double.tryParse(_lat.text);
-    final lng = double.tryParse(_lng.text);
+    final lat = double.tryParse(_lat.text.trim());
+    final lng = double.tryParse(_lng.text.trim());
     if (!NewReportState.validCoordinates(lat, lng)) {
       setState(() => _error = 'Enter valid latitude and longitude.');
       return;
@@ -228,25 +293,25 @@ class _LocationSheetState extends State<_LocationSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Select Location', style: AppTextStyles.modalTitle),
-          const SizedBox(height: 8),
+          Text('Adjust Coordinates', style: AppTextStyles.modalTitle),
+          const SizedBox(height: 6),
           Text(
-            'Choose a local demo location or enter coordinates.',
+            'Enter exact GPS coordinates or use automatic device GPS.',
             style: AppTextStyles.subtitle,
           ),
-          Wrap(
-            spacing: 8,
-            children: [
-              ActionChip(
-                label: const Text('Nasr City'),
-                onPressed: () => _preset(false),
-              ),
-              ActionChip(
-                label: const Text('Unserved demo location'),
-                onPressed: () => _preset(true),
-              ),
-            ],
-          ),
+          if (widget.onDetectGps != null) ...[
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(backgroundColor: AppColors.orange),
+              onPressed: () {
+                Navigator.pop(context);
+                widget.onDetectGps!();
+              },
+              icon: const Icon(Icons.my_location, size: 18),
+              label: const Text('Detect Automatically via GPS'),
+            ),
+          ],
+          const SizedBox(height: 12),
           TextField(
             controller: _lat,
             onChanged: _manualChange,
@@ -256,6 +321,7 @@ class _LocationSheetState extends State<_LocationSheet> {
             ),
             decoration: const InputDecoration(labelText: 'Latitude'),
           ),
+          const SizedBox(height: 10),
           TextField(
             controller: _lng,
             onChanged: _manualChange,
@@ -265,7 +331,10 @@ class _LocationSheetState extends State<_LocationSheet> {
             ),
             decoration: const InputDecoration(labelText: 'Longitude'),
           ),
-          if (_error != null) Text(_error!, style: AppTextStyles.helperError),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Text(_error!, style: AppTextStyles.helperError),
+          ],
           const SizedBox(height: 16),
           FilledButton(
             onPressed: _confirm,

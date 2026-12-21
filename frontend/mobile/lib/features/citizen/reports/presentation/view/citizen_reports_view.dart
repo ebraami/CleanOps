@@ -122,9 +122,18 @@ class _CitizenReportsContentState extends State<_CitizenReportsContent> {
                                 CitizenReportsStatus.failure) ...[
                               const ErrorBanner(
                                 title: 'Reports unavailable',
-                                message: 'Could not load the local reports.',
+                                message:
+                                    'Could not load your reports. Pull down to retry.',
                               ),
-                              const SizedBox(height: 12),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton.icon(
+                                  onPressed: cubit.refresh,
+                                  icon: const Icon(Icons.refresh, size: 18),
+                                  label: const Text('Retry'),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
                             ],
                             if (state.status == CitizenReportsStatus.loading)
                               for (var i = 0; i < 4; i++) ...[

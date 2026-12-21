@@ -44,6 +44,8 @@ import 'package:clean_ops/features/profile/domain/repositories/user_repository.d
 import 'package:clean_ops/features/profile/presentation/cubit/delete_account_cubit.dart';
 
 // Citizen Live API
+import 'package:clean_ops/features/citizen/new_report/data/services/location_service.dart';
+import 'package:clean_ops/features/citizen/new_report/data/services/photo_picker_service.dart';
 import 'package:clean_ops/features/citizen/shared/data/datasources/citizen_remote_data_source.dart';
 import 'package:clean_ops/features/citizen/shared/data/datasources/citizen_reports_mock_data_source.dart';
 import 'package:clean_ops/features/citizen/shared/data/repositories/citizen_reports_repository.dart';
@@ -215,6 +217,18 @@ void configureDependencies() {
         CitizenTicketsMockDataSource(tickets: const []),
         remoteDataSource: getIt<CitizenRemoteDataSource>(),
       ),
+    );
+  }
+
+  if (!getIt.isRegistered<LocationService>()) {
+    getIt.registerLazySingleton<LocationService>(
+      () => const GeolocatorLocationService(),
+    );
+  }
+
+  if (!getIt.isRegistered<PhotoPickerService>()) {
+    getIt.registerLazySingleton<PhotoPickerService>(
+      () => ImagePickerPhotoService(),
     );
   }
 

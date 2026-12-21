@@ -29,6 +29,8 @@ import 'package:clean_ops/features/citizen/home/data/datasources/citizen_home_mo
 import 'package:clean_ops/features/citizen/home/data/repositories/citizen_home_repository.dart';
 import 'package:clean_ops/features/citizen/shared/data/datasources/citizen_remote_data_source.dart';
 import 'package:clean_ops/features/citizen/shared/data/repositories/citizen_reports_repository.dart';
+import 'package:clean_ops/features/citizen/new_report/data/services/location_service.dart';
+import 'package:clean_ops/features/citizen/new_report/data/services/photo_picker_service.dart';
 import 'package:clean_ops/features/citizen/new_report/presentation/view/new_report_view.dart';
 import 'package:clean_ops/features/citizen/reports/presentation/view/citizen_reports_view.dart';
 import 'package:clean_ops/features/citizen/report_details/presentation/view/report_details_view.dart';
@@ -289,9 +291,20 @@ abstract class AppRouter {
         ),
         GoRoute(
           path: '/citizen/report/new',
-          builder: (context, state) => NewReportView(
-            repository: context.read<CitizenReportsRepository>(),
-          ),
+          builder: (context, state) {
+            final reportsRepository = context.read<CitizenReportsRepository>();
+            final useNative = reportsRepository.hasRemote;
+            return NewReportView(
+              repository: reportsRepository,
+              locationService: useNative && getIt.isRegistered<LocationService>()
+                  ? getIt<LocationService>()
+                  : null,
+              photoPickerService:
+                  useNative && getIt.isRegistered<PhotoPickerService>()
+                  ? getIt<PhotoPickerService>()
+                  : null,
+            );
+          },
         ),
         GoRoute(
           path: '/citizen/reports',
@@ -301,10 +314,21 @@ abstract class AppRouter {
         ),
         GoRoute(
           path: '/citizen/reports/:id/edit',
-          builder: (context, state) => NewReportView(
-            repository: context.read<CitizenReportsRepository>(),
-            reportId: state.pathParameters['id']!,
-          ),
+          builder: (context, state) {
+            final reportsRepository = context.read<CitizenReportsRepository>();
+            final useNative = reportsRepository.hasRemote;
+            return NewReportView(
+              repository: reportsRepository,
+              reportId: state.pathParameters['id']!,
+              locationService: useNative && getIt.isRegistered<LocationService>()
+                  ? getIt<LocationService>()
+                  : null,
+              photoPickerService:
+                  useNative && getIt.isRegistered<PhotoPickerService>()
+                  ? getIt<PhotoPickerService>()
+                  : null,
+            );
+          },
         ),
         GoRoute(
           path: '/citizen/reports/:id',

@@ -1,5 +1,6 @@
 import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/core/theme/app_text_styles.dart';
+import 'package:clean_ops/features/citizen/new_report/data/services/photo_picker_service.dart';
 import 'package:clean_ops/features/citizen/shared/presentation/widgets/citizen_image.dart';
 import 'package:flutter/material.dart';
 
@@ -10,6 +11,8 @@ class ReportPhotoSection extends StatelessWidget {
     required this.enabled,
     required this.onSelect,
     required this.onRemove,
+    this.onPickSource,
+    this.errorMessage,
     super.key,
   });
 
@@ -17,22 +20,28 @@ class ReportPhotoSection extends StatelessWidget {
   final bool uploading;
   final bool enabled;
   final ValueChanged<String> onSelect;
+  final ValueChanged<PhotoSource>? onPickSource;
   final VoidCallback onRemove;
+  final String? errorMessage;
 
-  static const samples = [
-    'assets/images/figma/citizen_report_nasr.png',
-    'assets/images/figma/citizen_report_makram.png',
-    'assets/images/figma/citizen_report_tahrir.png',
-  ];
-
-  Future<void> _choose(BuildContext context, String action) async {
+  Future<void> _handleSource(BuildContext context, PhotoSource source) async {
+    if (onPickSource != null) {
+      onPickSource!(source);
+      return;
+    }
+    // Fallback dialog only when a native picker is not wired (e.g. legacy tests).
+    const samples = [
+      'assets/images/figma/citizen_report_nasr.png',
+      'assets/images/figma/citizen_report_makram.png',
+      'assets/images/figma/citizen_report_tahrir.png',
+    ];
     final selected = await showModalBottomSheet<String>(
       context: context,
       builder: (context) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(title: Text('$action · local sample')),
+            const ListTile(title: Text('Select Photo')),
             for (final asset in samples)
               ListTile(
                 leading: Image.asset(
@@ -41,7 +50,7 @@ class ReportPhotoSection extends StatelessWidget {
                   height: 48,
                   fit: BoxFit.cover,
                 ),
-                title: Text('Sample ${samples.indexOf(asset) + 1}'),
+                title: Text('Photo ${samples.indexOf(asset) + 1}'),
                 onTap: () => Navigator.pop(context, asset),
               ),
             TextButton(
@@ -63,11 +72,15 @@ class ReportPhotoSection extends StatelessWidget {
       const SizedBox(height: 8),
       if (photo == null)
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.orange.withValues(alpha: .55)),
+            border: Border.all(
+              color: errorMessage != null
+                  ? AppColors.error
+                  : AppColors.orange.withValues(alpha: .55),
+            ),
           ),
           child: Column(
             children: [
@@ -75,33 +88,36 @@ class ReportPhotoSection extends StatelessWidget {
                 backgroundColor: AppColors.orangeBadgeFill,
                 child: Icon(Icons.camera_alt_outlined, color: AppColors.orange),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
-                'Add a photo of the waste',
+                'Capture or choose a photo',
                 style: AppTextStyles.secondaryButton,
               ),
+              const SizedBox(height: 2),
               Text('Required · JPG or PNG', style: AppTextStyles.caption),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
-                    child: FilledButton(
+                    child: FilledButton.icon(
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.orange,
                       ),
                       onPressed: enabled
-                          ? () => _choose(context, 'Take Photo')
+                          ? () => _handleSource(context, PhotoSource.camera)
                           : null,
-                      child: const Text('Take Photo'),
+                      icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                      label: const Text('Take Photo'),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: OutlinedButton(
+                    child: OutlinedButton.icon(
                       onPressed: enabled
-                          ? () => _choose(context, 'From Gallery')
+                          ? () => _handleSource(context, PhotoSource.gallery)
                           : null,
-                      child: const Text('From Gallery'),
+                      icon: const Icon(Icons.photo_library_outlined, size: 18),
+                      label: const Text('From Gallery'),
                     ),
                   ),
                 ],
@@ -115,6 +131,7 @@ class ReportPhotoSection extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.inputBorder),
           ),
           child: Column(
             children: [
@@ -123,10 +140,10 @@ class ReportPhotoSection extends StatelessWidget {
                 child: CitizenImage(
                   source: photo!,
                   width: double.infinity,
-                  height: 126,
+                  height: 180,
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => const SizedBox(
-                    height: 126,
+                    height: 180,
                     width: double.infinity,
                     child: ColoredBox(
                       color: AppColors.inputBorder,
@@ -135,21 +152,44 @@ class ReportPhotoSection extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 8),
               if (uploading)
-                const LinearProgressIndicator()
+                const LinearProgressIndicator(color: AppColors.orange)
               else
-                Text('Photo ready', style: AppTextStyles.caption),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.check_circle_outline,
+                      size: 16,
+                      color: AppColors.success,
+                    ),
+                    const SizedBox(width: 5),
+                    Text('Photo ready to upload', style: AppTextStyles.caption),
+                  ],
+                ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  TextButton(
+                  TextButton.icon(
                     onPressed: enabled
-                        ? () => _choose(context, 'Change Photo')
+                        ? () => _handleSource(context, PhotoSource.camera)
                         : null,
-                    child: const Text('Change'),
+                    icon: const Icon(Icons.photo_camera_outlined, size: 16),
+                    label: const Text('Retake'),
+                  ),
+                  TextButton.icon(
+                    onPressed: enabled
+                        ? () => _handleSource(context, PhotoSource.gallery)
+                        : null,
+                    icon: const Icon(Icons.photo_library_outlined, size: 16),
+                    label: const Text('Gallery'),
                   ),
                   TextButton(
                     onPressed: enabled ? onRemove : null,
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.error,
+                    ),
                     child: const Text('Remove'),
                   ),
                 ],
@@ -157,7 +197,14 @@ class ReportPhotoSection extends StatelessWidget {
             ],
           ),
         ),
-      if (uploading && photo == null) const LinearProgressIndicator(),
+      if (uploading && photo == null) ...[
+        const SizedBox(height: 6),
+        const LinearProgressIndicator(color: AppColors.orange),
+      ],
+      if (errorMessage != null) ...[
+        const SizedBox(height: 8),
+        Text(errorMessage!, style: AppTextStyles.helperError),
+      ],
     ],
   );
 }

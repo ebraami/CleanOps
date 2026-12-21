@@ -1,26 +1,50 @@
 import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/core/theme/app_text_styles.dart';
+import 'package:clean_ops/features/citizen/new_report/data/services/location_service.dart';
+import 'package:clean_ops/features/citizen/new_report/data/services/photo_picker_service.dart';
 import 'package:clean_ops/features/citizen/new_report/presentation/cubit/new_report_cubit.dart';
 import 'package:clean_ops/features/citizen/new_report/presentation/cubit/new_report_state.dart';
 import 'package:clean_ops/features/citizen/new_report/presentation/view/widgets/report_location_section.dart';
 import 'package:clean_ops/features/citizen/new_report/presentation/view/widgets/report_photo_section.dart';
-import 'package:clean_ops/features/citizen/new_report/presentation/view/widgets/report_text_fields.dart';
 import 'package:clean_ops/features/citizen/new_report/presentation/view/widgets/report_submission_result.dart';
+import 'package:clean_ops/features/citizen/new_report/presentation/view/widgets/report_text_fields.dart';
 import 'package:clean_ops/features/citizen/shared/data/repositories/citizen_reports_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class NewReportView extends StatelessWidget {
-  const NewReportView({required this.repository, this.reportId, super.key});
+  const NewReportView({
+    required this.repository,
+    this.reportId,
+    this.locationService,
+    this.photoPickerService,
+    super.key,
+  });
 
   final CitizenReportsRepository repository;
   final String? reportId;
+  final LocationService? locationService;
+  final PhotoPickerService? photoPickerService;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
     key: ValueKey(reportId),
-    create: (_) => NewReportCubit(repository, reportId: reportId),
+    create: (_) {
+      final cubit = NewReportCubit(
+        repository,
+        reportId: reportId,
+        locationService: locationService,
+        photoPickerService: photoPickerService,
+      );
+      if (reportId == null && locationService != null) {
+        // Automatically detect precise GPS right after opening a new report.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!cubit.isClosed) cubit.detectLocation();
+        });
+      }
+      return cubit;
+    },
     child: const _ReportContent(),
   );
 }
@@ -37,8 +61,9 @@ class _ReportContent extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Area Not Served Yet'),
-        content: const Text(
-          'CleanOps does not operate in this area/region yet. Try adjusting the pin or check back soon.',
+        content: Text(
+          state.error ??
+              'CleanOps does not operate in this area/region yet. Try adjusting the pin or refreshing GPS.',
         ),
         actions: [
           TextButton(
@@ -60,6 +85,7 @@ class _ReportContent extends StatelessWidget {
       latitude: state.latitude,
       longitude: state.longitude,
       areaName: state.areaName,
+      onDetectGps: cubit.hasLocationService ? cubit.detectLocation : null,
     );
     if (context.mounted && location != null) {
       cubit.selectLocation(location.lat, location.lng, areaName: location.area);
@@ -154,14 +180,28 @@ class _ReportContent extends StatelessWidget {
                         uploading: state.phase == NewReportPhase.uploading,
                         enabled: !state.busy,
                         onSelect: cubit.selectPhoto,
+                        onPickSource: cubit.hasPhotoPicker
+                            ? cubit.pickPhoto
+                            : null,
                         onRemove: cubit.removePhoto,
+                        errorMessage: state.photoError,
                       ),
                       const SizedBox(height: 20),
                       ReportLocationSection(
                         latitude: state.latitude,
                         longitude: state.longitude,
                         areaName: state.areaName,
+                        accuracyMeters: state.locationAccuracyMeters,
+                        locating: state.locating,
+                        errorMessage: state.locationError,
+                        failureKind: state.locationFailureKind,
                         enabled: !state.busy,
+                        onDetectGps: cubit.hasLocationService
+                            ? () => cubit.detectLocation(overwriteAddress: true)
+                            : null,
+                        onOpenSettings: cubit.hasLocationService
+                            ? cubit.openLocationSettings
+                            : null,
                         onSelect: (lat, lng, area) =>
                             cubit.selectLocation(lat, lng, areaName: area),
                       ),
@@ -184,28 +224,37 @@ class _ReportContent extends StatelessWidget {
                       const SizedBox(height: 20),
                       SizedBox(
                         height: 56,
-                        child: OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.navy,
-                            side: const BorderSide(
-                              color: AppColors.orange,
-                              width: 1.5,
-                            ),
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.orange,
+                            foregroundColor: Colors.white,
                             shape: const StadiumBorder(),
                           ),
                           onPressed: state.canSubmit ? cubit.submit : null,
                           child: state.phase == NewReportPhase.submitting
-                              ? const SizedBox.square(
-                                  dimension: 24,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
+                              ? const Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    SizedBox.square(
+                                      dimension: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    SizedBox(width: 10),
+                                    Text('Uploading & Submitting…'),
+                                  ],
                                 )
                               : Text(
                                   state.isEditing
                                       ? 'Save Changes'
                                       : 'Submit Report',
-                                  style: AppTextStyles.secondaryButton,
+                                  style: AppTextStyles.secondaryButton.copyWith(
+                                    color: state.canSubmit
+                                        ? Colors.white
+                                        : AppColors.muted,
+                                  ),
                                 ),
                         ),
                       ),
