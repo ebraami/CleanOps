@@ -27,6 +27,26 @@ class _ReportTextFieldsState extends State<ReportTextFields> {
   late final _description = TextEditingController(text: widget.description);
 
   @override
+  void didUpdateWidget(covariant ReportTextFields oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Sync reverse-geocoded GPS address into the field without moving cursor unnecessarily.
+    if (widget.address != oldWidget.address &&
+        widget.address != _address.text) {
+      _address.value = TextEditingValue(
+        text: widget.address,
+        selection: TextSelection.collapsed(offset: widget.address.length),
+      );
+    }
+    if (widget.description != oldWidget.description &&
+        widget.description != _description.text) {
+      _description.value = TextEditingValue(
+        text: widget.description,
+        selection: TextSelection.collapsed(offset: widget.description.length),
+      );
+    }
+  }
+
+  @override
   void dispose() {
     _address.dispose();
     _description.dispose();
@@ -55,7 +75,7 @@ class _ReportTextFieldsState extends State<ReportTextFields> {
         maxLength: 255,
         onChanged: widget.onAddressChanged,
         decoration: _decoration(
-          'Street / Landmark Address (Optional)',
+          'Street / Landmark Address (auto-filled by GPS)',
           Icons.location_on_outlined,
         ).copyWith(counterText: ''),
       ),

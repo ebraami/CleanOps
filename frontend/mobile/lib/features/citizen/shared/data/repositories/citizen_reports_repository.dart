@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:clean_ops/features/citizen/shared/data/datasources/citizen_remote_data_source.dart';
 import 'package:clean_ops/features/citizen/shared/data/datasources/citizen_reports_mock_data_source.dart';
@@ -250,7 +251,12 @@ class CitizenReportsRepository {
     if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
       return trimmed;
     }
-    final bytes = await _assetLoader(trimmed);
+    final Uint8List bytes;
+    if (trimmed.startsWith('assets/') || trimmed.startsWith('packages/')) {
+      bytes = await _assetLoader(trimmed);
+    } else {
+      bytes = await File(trimmed).readAsBytes();
+    }
     final contentType = _contentTypeForPath(trimmed);
     return remote.uploadReportPhotoBytes(bytes, contentType: contentType);
   }

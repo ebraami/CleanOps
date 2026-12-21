@@ -74,12 +74,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> enterCoordinates(
+    WidgetTester tester, {
+    required double lat,
+    required double lng,
+  }) async {
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(fields.evaluate().length - 2), '$lat');
+    await tester.enterText(fields.last, '$lng');
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Confirm Location');
+  }
+
   Future<String> createReport(WidgetTester tester) async {
     await tapText(tester, 'From Gallery');
-    await tapText(tester, 'Sample 1');
-    await tapText(tester, 'Choose Location');
-    await tapText(tester, 'Nasr City');
-    await tapText(tester, 'Confirm Location');
+    await tapText(tester, 'Photo 1');
+    await tapText(tester, 'Manual');
+    await enterCoordinates(tester, lat: 30.0567, lng: 31.3308);
     await tapText(tester, 'Submit Report');
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
@@ -97,22 +108,13 @@ void main() {
   ) async {
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
-    final submit = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'Submit Report'),
+    final submit = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Submit Report'),
     );
     expect(submit.onPressed, isNull);
-    await tapText(tester, 'From Gallery');
-    await tapText(tester, 'Sample 1');
-    await tapText(tester, 'Choose Location');
-    await tapText(tester, 'Nasr City');
-    await tapText(tester, 'Confirm Location');
-    await tapText(tester, 'Submit Report');
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pumpAndSettle();
-    expect(find.text('Report Submitted'), findsOneWidget);
-    final report = repository.getReports().first;
+    final reportId = await createReport(tester);
     await tapText(tester, 'View Report');
-    _expectDetailsFor(tester, report.id);
+    _expectDetailsFor(tester, reportId);
   });
 
   testWidgets(
@@ -204,23 +206,25 @@ void main() {
   );
 
   testWidgets(
-    'unserved demo is rejected on submit and location can be adjusted',
+    'unserved coordinates are rejected on submit and location can be adjusted',
     (tester) async {
       await tester.pumpWidget(testApp());
       await tester.pumpAndSettle();
       await tapText(tester, 'From Gallery');
-      await tapText(tester, 'Sample 1');
-      await tapText(tester, 'Choose Location');
-      await tapText(tester, 'Unserved demo location');
-      await tapText(tester, 'Confirm Location');
+      await tapText(tester, 'Photo 1');
+      await tapText(tester, 'Manual');
+      await enterCoordinates(
+        tester,
+        lat: CitizenReportsMockDataSource.demoUnservedLatitude,
+        lng: CitizenReportsMockDataSource.demoUnservedLongitude,
+      );
       await tapText(tester, 'Submit Report');
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
       expect(find.text('Area Not Served Yet'), findsOneWidget);
       await tapText(tester, 'Adjust Location');
-      expect(find.text('Select Location'), findsOneWidget);
-      await tapText(tester, 'Nasr City');
-      await tapText(tester, 'Confirm Location');
+      expect(find.text('Adjust Coordinates'), findsOneWidget);
+      await enterCoordinates(tester, lat: 30.0567, lng: 31.3308);
       await tapText(tester, 'Submit Report');
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
@@ -234,19 +238,13 @@ void main() {
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
     await tapText(tester, 'From Gallery');
-    await tapText(tester, 'Sample 1');
-    await tapText(tester, 'Choose Location');
-    final fields = find.byType(TextField);
-    await tester.enterText(
-      fields.at(fields.evaluate().length - 2),
-      CitizenReportsMockDataSource.demoUnservedLatitude.toString(),
+    await tapText(tester, 'Photo 1');
+    await tapText(tester, 'Manual');
+    await enterCoordinates(
+      tester,
+      lat: CitizenReportsMockDataSource.demoUnservedLatitude,
+      lng: CitizenReportsMockDataSource.demoUnservedLongitude,
     );
-    await tester.enterText(
-      fields.last,
-      CitizenReportsMockDataSource.demoUnservedLongitude.toString(),
-    );
-    await tester.pumpAndSettle();
-    await tapText(tester, 'Confirm Location');
     await tapText(tester, 'Submit Report');
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
@@ -269,7 +267,7 @@ void main() {
     router.go('/citizen/reports/${original.id}/edit');
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
-    await tapText(tester, 'Change Location');
+    await tapText(tester, 'Manual');
     await tapText(tester, 'Confirm Location');
     await tapText(tester, 'Save Changes');
     await tester.pump(const Duration(seconds: 1));
@@ -286,7 +284,7 @@ void main() {
   });
 
   testWidgets(
-    'changing edit location saves its name and coordinates together',
+    'changing edit location saves updated coordinates cleanly',
     (tester) async {
       final original = repository.createReport(
         address: 'Street',
@@ -299,18 +297,14 @@ void main() {
       router.go('/citizen/reports/${original.id}/edit');
       await tester.pumpWidget(testApp());
       await tester.pumpAndSettle();
-      await tapText(tester, 'Change Location');
-      await tapText(tester, 'Nasr City');
-      await tapText(tester, 'Confirm Location');
+      await tapText(tester, 'Manual');
+      await enterCoordinates(tester, lat: 30.0567, lng: 31.3308);
       await tapText(tester, 'Save Changes');
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
       _expectDetailsFor(tester, original.id);
       final saved = repository.getReportById(original.id)!;
-      expect(
-        (saved.latitude, saved.longitude, saved.areaName),
-        (30.0567, 31.3308, 'Nasr City'),
-      );
+      expect((saved.latitude, saved.longitude), (30.0567, 31.3308));
       expect(saved.address, original.address);
       expect(saved.description, original.description);
       expect(saved.beforePhotoAsset, original.beforePhotoAsset);

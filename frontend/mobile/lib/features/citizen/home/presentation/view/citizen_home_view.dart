@@ -43,46 +43,50 @@ class _CitizenHomeContent extends StatelessWidget {
         child: BlocBuilder<CitizenHomeCubit, CitizenHomeState>(
           builder: (context, state) {
             final loading = state.status == CitizenHomeStatus.loading;
-            return CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
-                  sliver: SliverList.list(
-                    children: [
-                      HomeHeader(
-                        fullName: state.data?.fullName,
-                        areaName: state.data?.areaName,
-                      ),
-                      const SizedBox(height: 16),
-                      ReportWasteButton(
-                        onTap: () => context.push('/citizen/report/new'),
-                      ),
-                      const SizedBox(height: 36),
-                      if (state.status == CitizenHomeStatus.error) ...[
-                        ErrorBanner(
-                          title: 'Area overview unavailable',
-                          message: state.errorMessage ?? 'Please try again.',
+            return RefreshIndicator(
+              color: AppColors.orange,
+              onRefresh: context.read<CitizenHomeCubit>().load,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+                    sliver: SliverList.list(
+                      children: [
+                        HomeHeader(
+                          fullName: state.data?.fullName,
+                          areaName: state.data?.areaName,
                         ),
-                        TextButton(
-                          onPressed: context.read<CitizenHomeCubit>().load,
-                          child: const Text('Try Again'),
+                        const SizedBox(height: 16),
+                        ReportWasteButton(
+                          onTap: () => context.push('/citizen/report/new'),
                         ),
-                      ] else ...[
-                        AreaImpactSection(data: state.data, isLoading: loading),
-                        const SizedBox(height: 24),
-                        RecentReportsSection(
-                          reports: state.data?.recentReports ?? const [],
-                          isLoading: loading,
-                          onViewAll: () => context.push('/citizen/reports'),
-                          onReportTap: (report) =>
-                              context.push('/citizen/reports/${report.id}'),
-                        ),
+                        const SizedBox(height: 36),
+                        if (state.status == CitizenHomeStatus.error) ...[
+                          ErrorBanner(
+                            title: 'Area overview unavailable',
+                            message: state.errorMessage ?? 'Please try again.',
+                          ),
+                          TextButton(
+                            onPressed: context.read<CitizenHomeCubit>().load,
+                            child: const Text('Try Again'),
+                          ),
+                        ] else ...[
+                          AreaImpactSection(data: state.data, isLoading: loading),
+                          const SizedBox(height: 24),
+                          RecentReportsSection(
+                            reports: state.data?.recentReports ?? const [],
+                            isLoading: loading,
+                            onViewAll: () => context.push('/citizen/reports'),
+                            onReportTap: (report) =>
+                                context.push('/citizen/reports/${report.id}'),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             );
           },
         ),

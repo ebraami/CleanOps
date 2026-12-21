@@ -43,6 +43,9 @@ dependencies:
   get_it: ^9.3.0
   flutter_secure_storage: ^11.2.0
   google_sign_in: ^7.2.0
+  geolocator: ^14.2.0
+  geocoding: ^5.1.0
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:

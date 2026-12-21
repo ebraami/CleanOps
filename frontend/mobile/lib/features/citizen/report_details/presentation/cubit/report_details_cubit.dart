@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clean_ops/core/errors/problem_detail_parser.dart';
 import 'package:clean_ops/features/citizen/report_details/presentation/cubit/report_details_state.dart';
 import 'package:clean_ops/features/citizen/shared/data/models/citizen_report.dart';
 import 'package:clean_ops/features/citizen/shared/data/repositories/citizen_reports_repository.dart';
@@ -154,6 +155,20 @@ class ReportDetailsCubit extends Cubit<ReportDetailsState> {
         ),
       );
       return true;
+    } on DioException catch (error) {
+      if (!isClosed) {
+        final parsed = ProblemDetailParser.parse(error);
+        _readReport();
+        emit(
+          state.copyWith(
+            action: ReportDetailsAction.none,
+            actionError: state.status == ReportDetailsStatus.notFound
+                ? 'This report is no longer available.'
+                : parsed?.detail ?? 'Could not delete this report. Try again.',
+          ),
+        );
+      }
+      return false;
     } catch (_) {
       if (!isClosed) {
         _readReport();
@@ -188,6 +203,20 @@ class ReportDetailsCubit extends Cubit<ReportDetailsState> {
         ),
       );
       return reopenedReport.status == CitizenReportStatus.reopened;
+    } on DioException catch (error) {
+      if (!isClosed) {
+        final parsed = ProblemDetailParser.parse(error);
+        _readReport();
+        emit(
+          state.copyWith(
+            action: ReportDetailsAction.none,
+            actionError: state.status == ReportDetailsStatus.notFound
+                ? 'This report is no longer available.'
+                : parsed?.detail ?? 'Could not reopen this report. Try again.',
+          ),
+        );
+      }
+      return false;
     } catch (_) {
       if (!isClosed) {
         _readReport();
