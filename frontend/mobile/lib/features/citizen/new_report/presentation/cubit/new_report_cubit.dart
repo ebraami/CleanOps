@@ -201,24 +201,60 @@ class NewReportCubit extends Cubit<NewReportState> {
     await service.openSettings(kind);
   }
 
-  bool selectLocation(double latitude, double longitude, {String? areaName}) {
+  bool selectLocation(
+    double latitude,
+    double longitude, {
+    String? areaName,
+    String? address,
+  }) {
     if (!_editable || !NewReportState.validCoordinates(latitude, longitude)) {
       return false;
     }
     final unchanged =
         latitude == state.latitude && longitude == state.longitude;
+    final nextAddress =
+        (!unchanged &&
+            !_addressEditedManually &&
+            (address?.trim().isNotEmpty ?? false))
+        ? address!.trim()
+        : state.address;
     emit(
       state.copyWith(
         latitude: latitude,
         longitude: longitude,
         areaName: unchanged ? state.areaName : areaName,
         clearAreaName: !unchanged && areaName == null,
+        address: nextAddress,
         clearLocationAccuracy: !unchanged,
         clearLocationError: true,
         phase: NewReportPhase.editing,
       ),
     );
     return true;
+  }
+
+  Future<({String? areaName, String? address})> reverseGeocode(
+    double latitude,
+    double longitude,
+  ) async {
+    final service = _locationService;
+    if (service == null) return (areaName: null, address: null);
+    return service.reverseGeocode(latitude, longitude);
+  }
+
+  Future<({double latitude, double longitude, String? areaName, String? address})>
+  fetchCurrentPosition() async {
+    final service = _locationService;
+    if (service == null) {
+      throw StateError('Location service is not available.');
+    }
+    final loc = await service.getCurrentLocation();
+    return (
+      latitude: loc.latitude,
+      longitude: loc.longitude,
+      areaName: loc.areaName,
+      address: loc.address,
+    );
   }
 
   void dismissAreaNotServed() {

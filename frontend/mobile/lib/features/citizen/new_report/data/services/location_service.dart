@@ -42,6 +42,11 @@ class DeviceLocation {
 abstract class LocationService {
   Future<DeviceLocation> getCurrentLocation();
 
+  Future<({String? areaName, String? address})> reverseGeocode(
+    double latitude,
+    double longitude,
+  );
+
   Future<void> openSettings(LocationFailureKind kind);
 }
 
@@ -97,11 +102,27 @@ class GeolocatorLocationService implements LocationService {
       );
     }
 
+    final geo = await reverseGeocode(position.latitude, position.longitude);
+
+    return DeviceLocation(
+      latitude: position.latitude,
+      longitude: position.longitude,
+      accuracyMeters: position.accuracy.isFinite ? position.accuracy : null,
+      areaName: geo.areaName,
+      address: geo.address,
+    );
+  }
+
+  @override
+  Future<({String? areaName, String? address})> reverseGeocode(
+    double latitude,
+    double longitude,
+  ) async {
     String? areaName;
     String? address;
     try {
       final placemarks = await Geocoding()
-          .placemarkFromCoordinates(position.latitude, position.longitude)
+          .placemarkFromCoordinates(latitude, longitude)
           .timeout(const Duration(seconds: 6));
       if (placemarks.isNotEmpty) {
         final place = placemarks.first;
@@ -127,14 +148,7 @@ class GeolocatorLocationService implements LocationService {
     } catch (_) {
       // Reverse geocoding is best-effort; raw GPS coordinates are still valid.
     }
-
-    return DeviceLocation(
-      latitude: position.latitude,
-      longitude: position.longitude,
-      accuracyMeters: position.accuracy.isFinite ? position.accuracy : null,
-      areaName: areaName,
-      address: address,
-    );
+    return (areaName: areaName, address: address);
   }
 
   @override

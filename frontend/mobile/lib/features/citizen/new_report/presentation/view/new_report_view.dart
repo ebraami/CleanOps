@@ -1,5 +1,6 @@
 import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/core/theme/app_text_styles.dart';
+import 'package:clean_ops/core/widgets/clean_ops_map_picker.dart';
 import 'package:clean_ops/features/citizen/new_report/data/services/location_service.dart';
 import 'package:clean_ops/features/citizen/new_report/data/services/photo_picker_service.dart';
 import 'package:clean_ops/features/citizen/new_report/presentation/cubit/new_report_cubit.dart';
@@ -90,6 +91,30 @@ class _ReportContent extends StatelessWidget {
     if (context.mounted && location != null) {
       cubit.selectLocation(location.lat, location.lng, areaName: location.area);
     }
+  }
+
+  Future<void> _openMapPicker(
+    BuildContext context,
+    NewReportCubit cubit,
+    NewReportState state,
+  ) async {
+    final selection = await CleanOpsMapPicker.show(
+      context,
+      mode: CleanOpsMapMode.pin,
+      initialLatitude: state.latitude ?? 30.0444,
+      initialLongitude: state.longitude ?? 31.2357,
+      reverseGeocode: cubit.hasLocationService ? cubit.reverseGeocode : null,
+      fetchCurrentPosition:
+          cubit.hasLocationService ? cubit.fetchCurrentPosition : null,
+      title: 'Pick Waste Location',
+    );
+    if (!context.mounted || selection == null) return;
+    cubit.selectLocation(
+      selection.latitude,
+      selection.longitude,
+      areaName: selection.areaName,
+      address: selection.address,
+    );
   }
 
   void _back(BuildContext context) {
@@ -196,8 +221,12 @@ class _ReportContent extends StatelessWidget {
                         errorMessage: state.locationError,
                         failureKind: state.locationFailureKind,
                         enabled: !state.busy,
+                        showMapPreview: cubit.hasLocationService,
                         onDetectGps: cubit.hasLocationService
                             ? () => cubit.detectLocation(overwriteAddress: true)
+                            : null,
+                        onPickOnMap: cubit.hasLocationService
+                            ? () => _openMapPicker(context, cubit, state)
                             : null,
                         onOpenSettings: cubit.hasLocationService
                             ? cubit.openLocationSettings
