@@ -1,5 +1,6 @@
 import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/core/theme/app_text_styles.dart';
+import 'package:clean_ops/core/widgets/clean_ops_map_picker.dart';
 import 'package:clean_ops/features/citizen/new_report/data/services/location_service.dart';
 import 'package:clean_ops/features/citizen/new_report/presentation/cubit/new_report_state.dart';
 import 'package:flutter/material.dart';
@@ -19,7 +20,9 @@ class ReportLocationSection extends StatelessWidget {
     this.errorMessage,
     this.failureKind,
     this.onDetectGps,
+    this.onPickOnMap,
     this.onOpenSettings,
+    this.showMapPreview = false,
     super.key,
   });
 
@@ -33,7 +36,9 @@ class ReportLocationSection extends StatelessWidget {
   final String? errorMessage;
   final LocationFailureKind? failureKind;
   final VoidCallback? onDetectGps;
+  final VoidCallback? onPickOnMap;
   final VoidCallback? onOpenSettings;
+  final bool showMapPreview;
 
   static Future<({double lat, double lng, String? area})?> showSelection(
     BuildContext context, {
@@ -174,6 +179,14 @@ class ReportLocationSection extends StatelessWidget {
                   ),
                 ),
               ],
+              if (showMapPreview && hasFix) ...[
+                const SizedBox(height: 12),
+                CleanOpsMapPreview(
+                  latitude: latitude!,
+                  longitude: longitude!,
+                  onTap: enabled && !locating ? onPickOnMap : null,
+                ),
+              ],
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -194,18 +207,26 @@ class ReportLocationSection extends StatelessWidget {
                           locating
                               ? 'Locating…'
                               : hasFix
-                              ? 'Refresh GPS'
-                              : 'Use My GPS',
+                              ? 'GPS'
+                              : 'Use GPS',
                         ),
                       ),
                     ),
-                  if (onDetectGps != null) const SizedBox(width: 10),
-                  OutlinedButton.icon(
+                  if (onDetectGps != null) const SizedBox(width: 8),
+                  if (onPickOnMap != null)
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: enabled && !locating ? onPickOnMap : null,
+                        icon: const Icon(Icons.map_outlined, size: 18),
+                        label: const Text('Open Map'),
+                      ),
+                    ),
+                  if (onPickOnMap != null) const SizedBox(width: 8),
+                  OutlinedButton(
                     onPressed: enabled && !locating
                         ? () => _openManual(context)
                         : null,
-                    icon: const Icon(Icons.edit_location_alt_outlined, size: 18),
-                    label: const Text('Manual'),
+                    child: const Text('Manual'),
                   ),
                 ],
               ),

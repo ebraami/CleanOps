@@ -34,6 +34,12 @@ class _FakeLocationService implements LocationService {
   }
 
   @override
+  Future<({String? areaName, String? address})> reverseGeocode(
+    double latitude,
+    double longitude,
+  ) async => (areaName: nextLocation.areaName, address: nextLocation.address);
+
+  @override
   Future<void> openSettings(LocationFailureKind kind) async {
     settingsCalls++;
     lastSettingsKind = kind;
