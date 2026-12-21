@@ -1,0 +1,64 @@
+# CleanOps YOLOv8 v2 augmentation and training config (DA-5A) - EXPERIMENT B
+#
+# This file is the SECOND experiment, not the comparison run. v1 was measured at
+# imgsz 640, so the run that answers "did the v2 dataset help?" must use the v1
+# settings (imgsz 640, no override):
+#     yolo detect train model=yolov8n.pt data=ai/cleanops_data_v2.yaml imgsz=640 epochs=50 seed=42
+# Only after that run is recorded, apply this file to measure the extra effect of
+# the larger input size and the stronger augmentation:
+#     yolo detect train model=yolov8n.pt data=ai/cleanops_data_v2.yaml cfg=docs/analytics/da5a_v2_augmentation.yaml
+#
+# Why these values: in the audited export 97.6% of Glass boxes and 89.9% of
+# Organic/Trash boxes cover 1% of their image or less (dataset_model_synthesis.md),
+# the median box is 0.32% of the image, and the two weakest classes are exactly
+# the tiny-object ones. Every choice below either raises the effective resolution
+# of a small object or adds variety without inventing objects.
+#
+# Pass this file as a whole to Ultralytics:
+#   yolo detect train model=yolov8n.pt data=ai/cleanops_data_v2.yaml cfg=docs/analytics/da5a_v2_augmentation.yaml
+# Ultralytics merges these keys over its defaults; anything not listed keeps the
+# library default, so the file stays short enough to review.
+
+# ---- training shape -------------------------------------------------------
+model: yolov8n.pt          # keep the v1 architecture so v1-vs-v2 stays a data comparison
+imgsz: 960                 # 640 was the v1 setting; 960 roughly doubles the pixels per tiny box
+epochs: 100
+patience: 30               # stop when val mAP@50 stops improving for 30 epochs
+batch: 16                  # drop to 8 if the Colab GPU runs out of memory at imgsz 960
+seed: 42                   # same seed as the split build, so a rerun is comparable
+deterministic: true
+workers: 8
+cache: false               # the dataset is ~1.3 GB; caching it in RAM is not worth it on Colab
+
+# ---- geometric augmentation ----------------------------------------------
+mosaic: 1.0                # 4-image mosaic: the main source of new scene compositions
+close_mosaic: 10           # disable mosaic for the last 10 epochs so the model finishes on real scenes
+degrees: 10.0              # street photos are not rotated arbitrarily; keep it small
+translate: 0.1
+scale: 0.5                 # +-50%: lets a small box become a medium box in some epochs
+shear: 2.0
+perspective: 0.0005
+fliplr: 0.5                # horizontal flip is physically plausible for litter
+flipud: 0.0                # vertical flip is not: gravity and ground texture give it away
+
+# ---- colour augmentation --------------------------------------------------
+hsv_h: 0.015
+hsv_s: 0.7                 # wet/dry, sun/shade, different cameras
+hsv_v: 0.4
+
+# ---- mixing and occlusion ------------------------------------------------
+mixup: 0.1
+cutmix: 0.0
+copy_paste: 0.0            # detect task: copy-paste needs instance masks to cut objects out.
+                           # Box-only pasting of tiny glass fragments creates hard seams that the
+                           # model would learn instead of the object, so it is deliberately off.
+erasing: 0.4               # random erasing forces the model off single-cue decisions
+auto_augment: randaugment
+
+# ---- optimisation ---------------------------------------------------------
+optimizer: auto
+lr0: 0.01
+lrf: 0.01
+warmup_epochs: 3.0
+cos_lr: true
+label_smoothing: 0.0       # keep 0: label smoothing hurts AP on already-tiny objects
