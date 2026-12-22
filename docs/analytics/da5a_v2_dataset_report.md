@@ -180,20 +180,25 @@ Recorded identity of the shipped build:
 | build runtime | 45 s on CPU, one core, no GPU |
 | manifest copy in the repo | `docs/analytics/dataset_v2_manifest.json` |
 
-The manifest carries the parameters, the before and after counts, the label audit, the large-box review, the component table (every source photo and its members), the per-file SHA-256 table, and the repeat search that chose the repeat vector. The dataset folder itself (`TACO_clean_v2`, ~1.3 GB) lives on the team Drive next to `TACO_clean`, not in the repository.
+The manifest carries the parameters, the before and after counts, the label audit, the large-box review, the component table (every source photo and its members), the per-file SHA-256 table, and the repeat search that chose the repeat vector. The built dataset folder (`TACO_clean_v2`, ~235 MB across 12,630 files with hardlinks) is not committed to git and is rebuilt deterministically from `TACO_clean` in ~40 s with the command above.
 
 ---
 
 ## 9. Handoff for Katrin
 
-**One line:** point the training notebook at `ai/cleanops_data_v2.yaml`, confirm the dataset with the verify command, then run **two separate experiments in this order** — run A at v1's own settings (imgsz 640, no augmentation override) so the only thing that changed is the data, and run B afterwards at imgsz 960 with `docs/analytics/da5a_v2_augmentation.yaml`. Do not re-split, and do not touch valid or test.
+**One line:** build (or mount) `ai/TACO_clean_v2` from `TACO_clean`, confirm it with the verify command, then run **two separate experiments in this order** — run A at v1's own settings (imgsz 640, no augmentation override) so the only thing that changed is the data, and run B afterwards at imgsz 960 with `docs/analytics/da5a_v2_augmentation.yaml` via `ai/cleanops_data_v2.yaml`. Do not re-split, and do not touch valid or test.
 
 ```bash
-# 0. dataset: put TACO_clean_v2 next to ai/ (same place TACO_clean lives), then confirm it
+# 0. build ai/TACO_clean_v2 from TACO_clean (takes ~40s on CPU), then confirm it
+python scripts/analytics/build_dataset_v2.py \
+    --source-root ai/TACO_clean \
+    --output-dir ai/TACO_clean_v2 \
+    --seed 42 --train-variant-cap 6 --keep-all-classes Glass \
+    --box-review docs/analytics/da5a_v2_large_box_review.json --link-mode hardlink
 python scripts/analytics/verify_dataset_v2.py \
     --dataset-root ai/TACO_clean_v2 \
     --manifest ai/TACO_clean_v2/dataset_v2_manifest.json
-# expect: "passed": true, and dataset_fingerprint 04778364...
+# expect: "passed": true, and "manifest_sha256": "5a02c399..."
 
 # 1. RUN A - the comparison run. v1 architecture and v1 training settings, v2 data.
 #    This is the run that answers "did the dataset change help?", because nothing else changed.
@@ -204,7 +209,7 @@ yolo detect val model=runs/detect/train/weights/best.pt data=ai/cleanops_data_v2
 # 2. RUN B - the resolution and augmentation experiment, only after run A is recorded.
 yolo detect train model=yolov8n.pt data=ai/cleanops_data_v2.yaml \
     cfg=docs/analytics/da5a_v2_augmentation.yaml
-yolo detect val model=runs/detect/train/weights/best.pt data=ai/cleanops_data_v2.yaml split=test imgsz=960 
+yolo detect val model=runs/detect/train/weights/best.pt data=ai/cleanops_data_v2.yaml split=test imgsz=960
 ```
 
 Why two runs: v1's 0.5759 baseline was measured at 640. Training v2 at 960 in one step would confound the data change with a resolution change, and the first question in review would be which one moved the number. Run A isolates the data; run B then adds the resolution and augmentation that the tiny-object diagnosis calls for, and its delta is attributable to that change alone.
