@@ -18,7 +18,7 @@ public final class AdminDtos {
     }
     public record CategoryResponse(UUID id, String name, String description, Boolean active) {}
     public record CompanyResponse(UUID id, UUID applicationId, UUID managerUserId,
-            String name, String regionName, String registrationNo, String contactEmail,
+            String name, String inviteCode, String regionName, String registrationNo, String contactEmail,
             String contactPhone, Integer maxOpsManagers, Integer maxTeamMembers,
             Boolean active, Instant createdAt, long occupiedOpsManagers,
             long occupiedTeamMembers, long activeTeamsCount) {}

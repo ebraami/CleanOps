@@ -40,13 +40,20 @@ public class AdminService {
                         || (c.getRegistrationNo() != null && c.getRegistrationNo().toLowerCase(Locale.ROOT).contains(term))
                         || c.getContactEmail().toLowerCase(Locale.ROOT).contains(term))
                 .map(c -> new CompanyResponse(c.getId(), c.getApplication().getId(), c.getManager().getId(),
-                        c.getName(), c.getRegionName(), c.getRegistrationNo(), c.getContactEmail(),
+                        c.getName(), c.getInviteCode(), c.getRegionName(), c.getRegistrationNo(), c.getContactEmail(),
                         c.getContactPhone(), c.getMaxOpsManagers(), c.getMaxTeamMembers(), c.getActive(),
                         c.getCreatedAt(), users.countByCompany_IdAndRoleAndAccountStatusIn(c.getId(),
                                 Role.OPERATIONS_MANAGER, List.of(AccountStatus.ACTIVE, AccountStatus.PENDING_APPROVAL)),
                         users.countByCompany_IdAndRoleAndAccountStatusIn(c.getId(), Role.TEAM_MEMBER,
                                 List.of(AccountStatus.ACTIVE, AccountStatus.PENDING_APPROVAL)),
                         teams.countByCompany_IdAndActiveTrue(c.getId())))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<CategoryResponse> adminCategories() {
+        return categories.findAllByOrderByNameAsc().stream()
+                .map(AdminService::categoryView)
                 .toList();
     }
 

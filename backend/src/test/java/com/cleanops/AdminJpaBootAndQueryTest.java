@@ -61,5 +61,6 @@ class AdminJpaBootAndQueryTest {
                 com.cleanops.model.ReviewStatus.PENDING)).isFalse();
         assertThat(users.countByRoleAndAccountStatus(Role.PLATFORM_ADMIN, AccountStatus.ACTIVE)).isZero();
         assertThat(categories.findByActiveTrueOrderByNameAsc()).isEmpty();
+        assertThat(categories.findAllByOrderByNameAsc()).isEmpty();
     }
 }
