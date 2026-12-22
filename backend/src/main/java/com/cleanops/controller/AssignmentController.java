@@ -67,14 +67,35 @@ public class AssignmentController {
     @Transactional(readOnly = true)
     public List<AssignmentView> list(Authentication auth, @RequestParam(required = false) AssignmentStatus status) {
         User caller = current(auth);
+        requireActiveAccount(caller);
         List<Assignment> source = switch (caller.getRole()) {
-            case OPERATIONS_MANAGER -> assignments.findAll().stream().filter(a -> a.getOperationsManager().getId().equals(caller.getId())).toList();
+            case OPERATIONS_MANAGER -> pairedTeam(caller).map(team -> assignments.findByTeam_IdOrderByAssignedAtDesc(team.getId()).stream()
+                    .filter(a -> a.getOperationsManager() != null && a.getOperationsManager().getId().equals(caller.getId())).toList()).orElse(List.of());
             case TEAM_MEMBER -> caller.getTeam() == null ? List.of() : assignments.findByTeam_IdOrderByAssignedAtDesc(caller.getTeam().getId());
             case COMPANY_MANAGER -> caller.getCompany() == null ? List.of() : assignments.findByTeam_Company_IdOrderByAssignedAtDesc(caller.getCompany().getId());
             default -> throw forbidden("Role cannot view assignments");
         };
         return source.stream().filter(a -> status == null || status == a.getStatus())
                 .sorted(Comparator.comparing(Assignment::getAssignedAt).reversed()).map(this::view).toList();
+    }
+
+    @GetMapping("/assignments/{assignmentId}")
+    @Transactional(readOnly = true)
+    public AssignmentView get(Authentication auth, @PathVariable UUID assignmentId) {
+        User caller = current(auth);
+        requireActiveAccount(caller);
+        Assignment assignment = assignments.findById(assignmentId).orElseThrow(() -> notFound("Assignment not found"));
+        boolean visible = switch (caller.getRole()) {
+            case OPERATIONS_MANAGER -> pairedTeam(caller).map(team -> assignment.getOperationsManager() != null
+                    && assignment.getOperationsManager().getId().equals(caller.getId())
+                    && assignment.getTeam().getId().equals(team.getId())).orElse(false);
+            case TEAM_MEMBER -> caller.getTeam() != null && assignment.getTeam().getId().equals(caller.getTeam().getId());
+            case COMPANY_MANAGER -> caller.getCompany() != null && assignment.getTeam().getCompany() != null
+                    && assignment.getTeam().getCompany().getId().equals(caller.getCompany().getId());
+            default -> false;
+        };
+        if (!visible) throw forbidden("Assignment is outside your team");
+        return view(assignment);
     }
 
     @PostMapping("/assignments/{assignmentId}/start")
@@ -99,14 +120,29 @@ public class AssignmentController {
         if (a.getStatus() != AssignmentStatus.ASSIGNED && a.getStatus() != AssignmentStatus.IN_PROGRESS)
             throw conflict("Only ASSIGNED or IN_PROGRESS assignments can be cancelled");
         a.setStatus(AssignmentStatus.CANCELLED);
-        report.setStatus(report.getCategory() != null && report.getSeverityLevel() != null && report.getPriority() != null
-                ? ReportStatus.ANALYZED : ReportStatus.PENDING_AI);
+        boolean fullyAnalyzed = report.getCategory() != null
+                && report.getSeverityScore() != null
+                && report.getSeverityLevel() != null
+                && report.getPriority() != null;
+        if (fullyAnalyzed) {
+            report.setStatus(ReportStatus.ANALYZED);
+        } else {
+            // chk_reports_pending_ai_nullable requires all four AI fields to be null in PENDING_AI.
+            report.setCategory(null);
+            report.setSeverityScore(null);
+            report.setSeverityLevel(null);
+            report.setPriority(null);
+            report.setStatus(ReportStatus.PENDING_AI);
+        }
         Assignment saved = assignments.save(a);
         Set<UUID> previouslyCancelled = new HashSet<>();
+        previouslyCancelled.add(a.getTeam().getId());
         assignments.findByReport_IdAndStatus(report.getId(), AssignmentStatus.CANCELLED)
                 .forEach(cancelled -> previouslyCancelled.add(cancelled.getTeam().getId()));
         Optional<Area> backup = areas.findAll().stream()
-                .filter(x -> Boolean.TRUE.equals(x.getActive()) && Boolean.TRUE.equals(x.getTeam().getActive()))
+                .filter(x -> Boolean.TRUE.equals(x.getActive())
+                        && x.getTeam() != null
+                        && Boolean.TRUE.equals(x.getTeam().getActive()))
                 .filter(x -> !previouslyCancelled.contains(x.getTeam().getId()))
                 .filter(x -> x.getCompany() != null && Boolean.TRUE.equals(x.getCompany().getActive()))
                 .filter(x -> within(x, report.getLocation().getLatitude(), report.getLocation().getLongitude()))
@@ -165,23 +201,46 @@ public class AssignmentController {
     private AssignmentView view(Assignment a) {
         Report r = a.getReport(); Location l = r.getLocation(); Area area = l.getArea();
         List<ProofView> proofViews = proofs.findByAssignment_IdOrderBySubmittedAtDesc(a.getId()).stream().map(AssignmentController::proofView).toList();
-        return new AssignmentView(a.getId(), a.getStatus(), a.getInstructions(), a.getAssignedAt(), a.getStartedAt(), a.getCompletedAt(),
-                new ReportView(r.getId(), r.getStatus(), r.getImage().getPhotoUrl(), r.getCategory() == null ? null : r.getCategory().getName(),
+        ProofView latestProof = proofViews.isEmpty() ? null : proofViews.get(0);
+        return new AssignmentView(a.getId(), a.getTeam().getId(), a.getTeam().getName(), a.getStatus(), a.getInstructions(), a.getAssignedAt(), a.getStartedAt(), a.getCompletedAt(),
+                new ReportView(r.getId(), r.getStatus(), r.getImage().getPhotoUrl(), l.getAddressText(), area.getName(), l.getLatitude(), l.getLongitude(),
+                    r.getCategory() == null ? null : r.getCategory().getName(), r.getCategory() == null ? null : r.getCategory().getName(),
                     r.getSeverityLevel(), r.getSeverityScore(), r.getPriority(), new LocationView(area.getId(), area.getName(),
                     l.getLatitude(), l.getLongitude(), l.getAddressText())),
                 new TeamView(a.getTeam().getId(), a.getTeam().getName()),
-                new UserView(a.getOperationsManager().getId(), a.getOperationsManager().getFullName()), proofViews);
+                new UserView(a.getOperationsManager().getId(), a.getOperationsManager().getFullName()), latestProof, proofViews);
     }
     private static ProofView proofView(Proof p) { return new ProofView(p.getId(), p.getPhotoUrl(), p.getCompletionNotes(), p.getReviewStatus(), p.getReviewNotes(), p.getSubmittedAt(), p.getReviewedAt()); }
     private boolean validSupabaseUrl(String value) {
         try {
+            String base = supabaseUrl == null ? "" : supabaseUrl.trim().replaceAll("/+$", "");
+            if (base.isEmpty()) {
+                return false;
+            }
             URI u = URI.create(value.trim());
-            URI configured = URI.create(supabaseUrl == null ? "" : supabaseUrl.trim());
-            if (!"https".equalsIgnoreCase(u.getScheme()) || u.getHost() == null || u.getUserInfo() != null
-                    || !Objects.equals(u.getHost(), configured.getHost()) || u.getPort() != configured.getPort() || u.getRawPath() == null) return false;
-            String prefix = "/storage/v1/object/public/" + storageBucket + "/";
-            return u.getRawPath().startsWith(prefix) && u.getRawPath().length() > prefix.length() && u.getRawQuery() == null && u.getRawFragment() == null;
-        } catch (RuntimeException ex) { return false; }
+            URI configured = URI.create(base + "/storage/v1/object/public/" + storageBucket + "/");
+            String rawPath = u.getRawPath();
+            if (!"https".equalsIgnoreCase(u.getScheme())
+                    || !"https".equalsIgnoreCase(configured.getScheme())
+                    || u.getHost() == null
+                    || u.getUserInfo() != null
+                    || !Objects.equals(u.getHost(), configured.getHost())
+                    || u.getPort() != configured.getPort()
+                    || rawPath == null
+                    || rawPath.indexOf('%') >= 0
+                    || rawPath.indexOf('\\') >= 0
+                    || u.getRawQuery() != null
+                    || u.getRawFragment() != null) {
+                return false;
+            }
+            String normalizedPath = u.normalize().getRawPath();
+            String expectedPrefix = configured.getRawPath();
+            return normalizedPath != null
+                    && normalizedPath.startsWith(expectedPrefix)
+                    && normalizedPath.length() > expectedPrefix.length();
+        } catch (RuntimeException ex) {
+            return false;
+        }
     }
     private static double roundedDistanceKm(double lat1, double lon1, double lat2, double lon2) {
         return Math.round(distanceKm(lat1, lon1, lat2, lon2) * 10_000d) / 10_000d;
@@ -193,6 +252,14 @@ public class AssignmentController {
         return 6371.0088*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
     }
     private static void requireTeam(User u, Assignment a) { if (u.getTeam()==null || !a.getTeam().getId().equals(u.getTeam().getId())) throw forbidden("Assignment is outside your team"); }
+    private Optional<CleaningTeam> pairedTeam(User manager) {
+        return teams.findAll().stream().filter(team -> Boolean.TRUE.equals(team.getActive()))
+                .filter(team -> team.getOperationsManager() != null
+                && manager.getId().equals(team.getOperationsManager().getId())).findFirst();
+    }
+    private static void requireActiveAccount(User user) {
+        if (user.getAccountStatus() != AccountStatus.ACTIVE) throw forbidden("Active account required");
+    }
     private User current(Authentication auth) { UUID id; try { id=UUID.fromString(auth.getName()); } catch(RuntimeException e) { throw new ApiException("UNAUTHORIZED",HttpStatus.UNAUTHORIZED,"Invalid user identity"); } return users.findById(id).orElseThrow(()->notFound("User not found")); }
     private static void requireRole(User u, Role role) { if (u.getRole()!=role || u.getAccountStatus()!=AccountStatus.ACTIVE) throw forbidden("Active " + role + " role required"); }
     private static String trimToNull(String s) { return s == null || s.isBlank() ? null : s.trim(); }
@@ -206,8 +273,8 @@ public class AssignmentController {
     public record ReviewProofRequest(@jakarta.validation.constraints.Pattern(regexp="APPROVED|REJECTED") String decision, Boolean approved, @Size(max=5000) String reviewNotes) {
         public boolean isApproved() { return decision != null ? "APPROVED".equals(decision) : Boolean.TRUE.equals(approved); }
     }
-    public record AssignmentView(UUID id, AssignmentStatus status, String instructions, Instant assignedAt, Instant startedAt, Instant completedAt, ReportView report, TeamView team, UserView operationsManager, List<ProofView> proofs) {}
-    public record ReportView(UUID id, ReportStatus status, String beforePhotoUrl, String category, SeverityLevel severityLevel, BigDecimal severityScore, Priority priority, LocationView location) {}
+    public record AssignmentView(UUID id, UUID teamId, String teamName, AssignmentStatus status, String instructions, Instant assignedAt, Instant startedAt, Instant completedAt, ReportView report, TeamView team, UserView operationsManager, ProofView proof, List<ProofView> proofs) {}
+    public record ReportView(UUID id, ReportStatus status, String beforePhotoUrl, String addressText, String areaName, Double latitude, Double longitude, String category, String categoryName, SeverityLevel severityLevel, BigDecimal severityScore, Priority priority, LocationView location) {}
     public record LocationView(UUID areaId, String areaName, Double latitude, Double longitude, String addressText) {}
     public record TeamView(UUID id, String name) {}
     public record UserView(UUID id, String fullName) {}
