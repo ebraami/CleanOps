@@ -204,7 +204,7 @@ yolo detect val model=runs/detect/train/weights/best.pt data=ai/cleanops_data_v2
 # 2. RUN B - the resolution and augmentation experiment, only after run A is recorded.
 yolo detect train model=yolov8n.pt data=ai/cleanops_data_v2.yaml \
     cfg=docs/analytics/da5a_v2_augmentation.yaml
-yolo detect val model=runs/detect/train/weights/best.pt data=ai/cleanops_data_v2.yaml split=test
+yolo detect val model=runs/detect/train/weights/best.pt data=ai/cleanops_data_v2.yaml split=test imgsz=960 
 ```
 
 Why two runs: v1's 0.5759 baseline was measured at 640. Training v2 at 960 in one step would confound the data change with a resolution change, and the first question in review would be which one moved the number. Run A isolates the data; run B then adds the resolution and augmentation that the tiny-object diagnosis calls for, and its delta is attributable to that change alone.
