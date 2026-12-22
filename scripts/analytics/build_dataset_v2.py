@@ -798,7 +798,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--class-mapping", type=Path, default=base.DEFAULT_CLASS_MAPPING)
     parser.add_argument("--train-variant-cap", type=int, default=6,
                         help="Max variants kept per train component without a keep-all class (0 = no cap)")
-    parser.add_argument("--keep-all-classes", default="Glass,Organic/Trash")
+    parser.add_argument("--keep-all-classes", default="Glass")
     parser.add_argument("--max-repeat", type=int, default=5,
                         help="Max copies of one train image when balancing classes")
     parser.add_argument("--target-class-share", type=parse_class_share, default=DEFAULT_CLASS_SHARE)
