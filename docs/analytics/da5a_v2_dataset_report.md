@@ -163,7 +163,7 @@ python scripts/analytics/build_dataset_v2.py \
     --source-root TACO_clean \
     --output-dir TACO_clean_v2 \
     --seed 42 --train-variant-cap 6 --keep-all-classes Glass \
-    --box-review docs/analytics/da5a_v2_large_box_review.json
+    --box-review docs/analytics/da5a_v2_large_box_review.json --link-mode hardlink
 
 python scripts/analytics/verify_dataset_v2.py \
     --dataset-root TACO_clean_v2 \
