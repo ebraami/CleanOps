@@ -160,7 +160,10 @@ Mapped from the `403` of `POST /auth/login` and from `accountStatus` on `GET /us
 | `DELETED` | Account Deactivated | Account Deactivated | "This account has been deactivated. It can no longer be used." + "To restore access, contact support." |
 | `REJECTED` | Application Rejected | Application Rejected | "Your application was not approved by the review team." + a **REASON** card with the reviewer's text |
 
-- The Admin must enter a reason when rejecting (AC-05), so the REASON card always has text. The name of the field that returns it on `GET /applications/me` is not specified in the contract.
+- On `GET /api/v1/applications/me`, the live backend (`OnboardingController`) already exposes `rejectionReason` for Company Managers.
+- Note two live backend edge cases already handled in `AuthController`:
+  - **Withdrawn Company Application:** `POST /auth/login` returns `403 APPLICATION_WITHDRAWN` (`"Your company application was withdrawn."`) — render withdrawn copy rather than calling it rejected.
+  - **Rejected Staff (`OPERATIONS_MANAGER` / `TEAM_MEMBER`):** `CompanyStaffController` sets `REJECTED` without a `rejectionReason`, so only render the **REASON** card when `rejectionReason` is non-empty.
 - **Contact Support** needs a support contact (email or link) from product; the design only fixes the button.
 - `PENDING_APPROVAL` is already covered by Screen 07 (Awaiting approval) and is not repeated here.
 
@@ -176,7 +179,7 @@ Shown when the email typed on a sign-up form already belongs to an account. The 
 - **Registered with Google** — "This email is already registered with Google." CTA **Continue with Google**, link **Use a different email**.
 - **Registered with Password** — "This email is already registered with a password." CTA **Log In**, links **Forgot Password?** (→ 1.1) and **Use a different email**.
 
-The contract does not document a response for a duplicate email on `POST /auth/register/citizen` (only `201`); the UI assumes a `409`-style error that carries the existing `authProvider` (PROPOSED).
+The live backend already returns `409 DUPLICATE_EMAIL` (`"Email is already registered"`) on duplicate signup without exposing `authProvider` (to avoid account-enumeration leaks); `cleanops-api-openapi.yaml` still needs that `409` documented, and returning `authProvider` on `409` remains **PROPOSED** pending security review.
 
 Frames:
 - `Auth-Alt / Account Conflict - Registered with Google · /register`
@@ -184,7 +187,7 @@ Frames:
 
 ### 3.4 Too Many Attempts (429) — `/login`
 
-Amber banner "Too many attempts / Try again in 04:32." The countdown ticks every second; the primary button is disabled and reads "Try again in 04:32". At 00:00 the banner disappears and the button returns to **Log In**. The contract lists `429` for `/auth/invite-code/validate`; a `429` on login is a task-defined state and is not yet in the contract.
+Amber banner "Too many attempts / Try again in 04:32." The countdown ticks every second; the primary button is disabled and reads "Try again in 04:32". At 00:00 the banner disappears and the button returns to **Log In**. Note: the live backend (`AuthController` + `LoginAttemptService`) already returns `429 RATE_LIMIT_EXCEEDED` after 5 failed password attempts (15-min window); `cleanops-api-openapi.yaml` just needs that `429` response added under `/auth/login`.
 
 Frame: `Auth-Alt / Too Many Attempts - 429 cooldown · /login`
 
@@ -206,16 +209,16 @@ Frame: `Auth-Alt / Maintenance - Full screen · /maintenance`
 
 | Item | Contract | Status |
 |---|---|---|
-| `POST /auth/login` 401 / 403 | `401` invalid credentials; `403` Account DELETED / REJECTED / SUSPENDED or staff PENDING_APPROVAL | ✅ used by 3.2 |
+| `POST /auth/login` 401 / 403 | `401` invalid credentials; `403` Account DELETED / REJECTED / SUSPENDED, `APPLICATION_WITHDRAWN`, or staff PENDING_APPROVAL | ✅ used by 3.2 |
 | Password length 8–128 | `RegisterRequest.password` min 8, max 128 | ✅ used by 1.4 |
 | `UserProfile.authProvider` `LOCAL` / `GOOGLE` | present | ✅ used by 3.3 |
 | `accountStatus` PENDING_APPROVAL / ACTIVE / REJECTED / SUSPENDED / DELETED | present | ✅ used by 3.2 |
-| Admin rejection reason (AC-05) | mandatory on reject; response field not specified | ⚠️ field name to confirm |
+| Admin rejection reason (AC-05) | live in `GET /api/v1/applications/me` (`rejectionReason`); absent on rejected staff | ✅ / ⚠️ guard null |
 | `POST /auth/forgot-password`, `/auth/reset-password/verify-code`, `/auth/reset-password` | not in contract | ❌ PROPOSED |
 | `emailVerified`, `/auth/verify-email`, `/auth/verify-email/resend` | not in contract | ❌ PROPOSED |
 | 401 on expired JWT (protected paths) | `BearerAuth` is declared; per-path 401 not listed | ⚠️ standard behavior assumed |
-| 429 on login | listed only for `/auth/invite-code/validate` | ⚠️ task-defined |
-| Duplicate-email response on register | only `201` documented | ⚠️ PROPOSED |
+| 429 on login | live in `AuthController` (`429 RATE_LIMIT_EXCEEDED`); needs OpenAPI sync | ⚠️ OpenAPI doc sync |
+| Duplicate-email response on register | live `409 DUPLICATE_EMAIL` (no `authProvider` leak); `authProvider` hint PROPOSED | ⚠️ security review + OpenAPI sync |
 | 503 / maintenance | not in contract | ❌ PROPOSED |
 
 ## Notes for implementation
