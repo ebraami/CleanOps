@@ -1,0 +1,341 @@
+From 7fefaa459db83ca06f63990b59343c62bcd7ea72 Mon Sep 17 00:00:00 2001
+From: Menna Ahmed <menna@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 14:52:14 +0000
+Subject: [PATCH] feat(ai): AI-3B post-processing, bad-image guards,
+ confidence-aware severity, MODEL_PATH
+
+---
+ ai/Dockerfile                       |  3 ++
+ ai/inference/app.py                 | 28 ++++++++++++-
+ ai/inference/pipeline.py            | 16 ++++++--
+ ai/inference/postprocess.py         | 41 +++++++++++++++++++
+ ai/inference/severity_calculator.py |  5 ++-
+ ai/tests/test_pipeline_e2e.py       |  2 +-
+ ai/tests/test_postprocessing.py     | 63 +++++++++++++++++++++++++++++
+ 7 files changed, 150 insertions(+), 8 deletions(-)
+ create mode 100644 ai/inference/postprocess.py
+ create mode 100644 ai/tests/test_postprocessing.py
+
+diff --git a/ai/Dockerfile b/ai/Dockerfile
+index de7580c..7ff1eb0 100644
+--- a/ai/Dockerfile
++++ b/ai/Dockerfile
+@@ -15,6 +15,9 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu
+ COPY ai/inference ai/inference
+ COPY ai/models ai/models
+ 
++# Override to swap in new weights without code changes
++ENV MODEL_PATH=/app/ai/models/yolov8n_cleanops_best.pt
++
+ EXPOSE 8000
+ 
+ CMD ["sh", "-c", "uvicorn ai.inference.app:app --host 0.0.0.0 --port ${PORT:-8000}"]
+diff --git a/ai/inference/app.py b/ai/inference/app.py
+index edd2273..5c095cc 100644
+--- a/ai/inference/app.py
++++ b/ai/inference/app.py
+@@ -19,6 +19,8 @@ Configuration (environment variables, all optional)
+     IMGSZ                 inference image size                  (default: 640)
+     MAX_UPLOAD_MB         maximum upload size in MB             (default: 10)
+     MAX_IMAGE_PIXELS      maximum decoded image size in pixels  (default: 50000000)
++    MIN_BOX_AREA_RATIO    smaller boxes are dropped as noise    (default: 0.0002)
++    DEDUP_IOU_THRESHOLD   cross-class duplicate IoU cut-off     (default: 0.60)
+ 
+ The defaults follow CleanOps AI YOLOv8 inference specifications (`docs/LLD/13_AI_Service_Integration_Contract/ai-service-openapi.yaml`, conf 0.25, NMS IoU 0.70, max_det 100, imgsz 640).
+ """
+@@ -49,12 +51,14 @@ from pydantic import BaseModel, ConfigDict, Field
+ try:
+     from ai.inference.pipeline import HAZARD_WEIGHTS, map_label_to_class
+     from ai.inference.severity_calculator import calculate_severity
++    from ai.inference.postprocess import filter_boxes, is_blank
+ except ImportError:
+     _inference_dir = str(Path(__file__).resolve().parent)
+     if _inference_dir not in sys.path:
+         sys.path.insert(0, _inference_dir)
+     from pipeline import HAZARD_WEIGHTS, map_label_to_class
+     from severity_calculator import calculate_severity
++    from postprocess import filter_boxes, is_blank
+ 
+ logger = logging.getLogger("cleanops.inference")
+ 
+@@ -75,13 +79,15 @@ class Settings:
+     imgsz: int = 640
+     max_upload_mb: float = 10.0
+     max_image_pixels: int = 50_000_000
++    min_box_area_ratio: float = 0.0002
++    dedup_iou_threshold: float = 0.60
+ 
+     @classmethod
+     def from_env(cls) -> "Settings":
+         env = os.environ
+         d = cls()
+         return cls(
+-            model_path=Path(env.get("MODEL_PATH", str(d.model_path))),
++            model_path=Path(env.get("MODEL_PATH") or d.model_path),  # empty value -> default
+             conf_threshold=float(env.get("CONF_THRESHOLD", d.conf_threshold)),
+             confident_threshold=float(env.get("CONFIDENT_THRESHOLD", d.confident_threshold)),
+             iou_threshold=float(env.get("IOU_THRESHOLD", d.iou_threshold)),
+@@ -89,6 +95,8 @@ class Settings:
+             imgsz=int(env.get("IMGSZ", d.imgsz)),
+             max_upload_mb=float(env.get("MAX_UPLOAD_MB", d.max_upload_mb)),
+             max_image_pixels=int(env.get("MAX_IMAGE_PIXELS", d.max_image_pixels)),
++            min_box_area_ratio=float(env.get("MIN_BOX_AREA_RATIO", d.min_box_area_ratio)),
++            dedup_iou_threshold=float(env.get("DEDUP_IOU_THRESHOLD", d.dedup_iou_threshold)),
+         )
+ 
+ 
+@@ -245,6 +253,11 @@ def build_response(result: Any, image_size: tuple[int, int], settings: Settings,
+     xyxy[:, [0, 2]] = np.clip(xyxy[:, [0, 2]], 0, width)
+     xyxy[:, [1, 3]] = np.clip(xyxy[:, [1, 3]], 0, height)
+ 
++    raw_count = len(conf)
++    keep = filter_boxes(xyxy.tolist(), conf.tolist(), image_area,
++                        settings.min_box_area_ratio, settings.dedup_iou_threshold)
++    xyxy, conf, cls = xyxy[keep], conf[keep], cls[keep]
++
+     detections: list[Detection] = []
+     class_counts: dict[str, int] = {}
+     for i, ((x1, y1, x2, y2), c, k) in enumerate(zip(xyxy, conf, cls), start=1):
+@@ -269,7 +282,7 @@ def build_response(result: Any, image_size: tuple[int, int], settings: Settings,
+     report_flags: list[str] = []
+     if not detections:
+         report_flags.append("no_waste_detected")
+-    if len(detections) >= settings.max_det:
++    if raw_count >= settings.max_det:
+         report_flags.append("dense_scene")
+ 
+     total_coverage = round(min(union_area(xyxy) / image_area, 1.0), 6)
+@@ -283,6 +296,7 @@ def build_response(result: Any, image_size: tuple[int, int], settings: Settings,
+             bbox_area_ratio=total_coverage,
+             waste_class=worst_hazard_class,
+             item_count=len(detections),
++            confidence=float(conf[0]),  # strongest box; weak-only photos score lower
+         )
+         severity = SeverityInfo(
+             score=sev_raw["severity_score"],
+@@ -409,6 +423,16 @@ def _run_inference(data: bytes, settings: Settings, state: Any) -> DetectRespons
+     except ImageDecodeError as exc:
+         raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+ 
++    if is_blank(image):  # nothing to detect: same JSON contract, no model call
++        width, height = image.size
++        return DetectResponse(
++            image=ImageInfo(width=width, height=height),
++            model=ModelInfo(name=settings.model_path.stem, conf_threshold=settings.conf_threshold,
++                            iou_threshold=settings.iou_threshold, max_det=settings.max_det, imgsz=settings.imgsz),
++            detections=[], summary=Summary(detection_count=0, total_coverage_ratio=0.0, class_counts={}),
++            severity=SeverityInfo(score=0.0, level="LOW"),
++            report_flags=["no_waste_detected"], inference_ms=0.0)
++
+     try:
+         with state.lock:
+             started = time.perf_counter()
+diff --git a/ai/inference/pipeline.py b/ai/inference/pipeline.py
+index a0848e2..586a01b 100644
+--- a/ai/inference/pipeline.py
++++ b/ai/inference/pipeline.py
+@@ -34,8 +34,10 @@ ImageInput = Union[bytes, bytearray, str, os.PathLike]
+ # --------------------------------------------------------------------------
+ try:
+     from ai.inference import severity_calculator as _sc
++    from ai.inference.postprocess import filter_boxes, is_blank
+ except ImportError:  # when run as a script from inside ai/inference
+     import severity_calculator as _sc
++    from postprocess import filter_boxes, is_blank
+ 
+ calculate_severity = _sc.calculate_severity
+ HAZARD_WEIGHTS = getattr(_sc, "HAZARD_WEIGHTS", {})
+@@ -121,10 +123,10 @@ class PipelineError(Exception):
+ # --------------------------------------------------------------------------
+ class SeverityPipeline:
+     def __init__(self, detector: Optional[Detector] = None,
+-                 model_path: Union[str, os.PathLike] = DEFAULT_MODEL_PATH, conf: float = 0.25,
++                 model_path: Optional[Union[str, os.PathLike]] = None, conf: float = 0.25,
+                  severity_fn=None, tau_det: float = TAU_DET):
+         self._detector = detector
+-        self._model_path = str(model_path)
++        self._model_path = str(model_path or os.environ.get("MODEL_PATH") or DEFAULT_MODEL_PATH)
+         self._conf = conf
+         self._severity_fn = severity_fn or calculate_severity
+         self._tau_det = tau_det
+@@ -191,16 +193,22 @@ class SeverityPipeline:
+             img = self._load_image(source)
+             logger.info("[%s] image loaded %dx%d", request_id, img.width, img.height)
+ 
+-            raw = self.detector.detect(img)
++            raw = [] if is_blank(img) else self.detector.detect(img)
+             detections = self._with_area_ratio(raw, img.width, img.height)
++            keep = filter_boxes([d["bbox"] for d in detections], [d["confidence"] for d in detections],
++                                float(img.width * img.height))
++            detections = [detections[i] for i in keep]
+             logger.info("[%s] detection done: %d objects", request_id, len(detections))
+ 
+             items = [d for d in detections if d["confidence"] >= self._tau_det]
+             extras: Dict[str, Any] = {}
+             if items:
+                 inputs = aggregate_detections(items)
++                # custom severity functions keep their 3-argument signature
++                conf_arg = ({"confidence": max(d["confidence"] for d in items)}
++                            if self._severity_fn is calculate_severity else {})
+                 sev = self._severity_fn(inputs["area_ratio"], inputs["waste_class"],
+-                                        inputs["item_count"])
++                                        inputs["item_count"], **conf_arg)
+                 score = round(max(SEVERITY_MIN, min(SEVERITY_MAX, float(sev["severity_score"]))), 2)
+                 level = sev["severity_level"] if sev["severity_level"] in LEVELS else score_to_level(score)
+                 extras["scoring_inputs"] = inputs
+diff --git a/ai/inference/postprocess.py b/ai/inference/postprocess.py
+new file mode 100644
+index 0000000..6050ef4
+--- /dev/null
++++ b/ai/inference/postprocess.py
+@@ -0,0 +1,41 @@
++"""Shared post-processing and bad-image guards (used by app.py and pipeline.py)."""
++from __future__ import annotations
++
++from typing import List, Sequence
++
++from PIL import Image
++
++# Boxes smaller than this share of the image are treated as background noise.
++DEFAULT_MIN_AREA_RATIO = 0.0002
++# Boxes (of any class) overlapping more than this are the same object.
++DEFAULT_DEDUP_IOU = 0.60
++
++
++def iou(a: Sequence[float], b: Sequence[float]) -> float:
++    iw = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
++    ih = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
++    inter = iw * ih
++    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
++    return inter / union if union > 0 else 0.0
++
++
++def filter_boxes(boxes: Sequence[Sequence[float]], scores: Sequence[float], image_area: float,
++                 min_area_ratio: float = DEFAULT_MIN_AREA_RATIO,
++                 dedup_iou: float = DEFAULT_DEDUP_IOU) -> List[int]:
++    """Indices to keep, highest confidence first: drops tiny boxes, then class-agnostic NMS."""
++    kept: List[int] = []
++    for i in sorted(range(len(boxes)), key=lambda i: -scores[i]):
++        x1, y1, x2, y2 = boxes[i]
++        area = max(0.0, x2 - x1) * max(0.0, y2 - y1)
++        if area <= 0 or area / image_area < min_area_ratio:
++            continue
++        if any(iou(boxes[i], boxes[k]) > dedup_iou for k in kept):
++            continue
++        kept.append(i)
++    return kept
++
++
++def is_blank(image: Image.Image) -> bool:
++    """True for an (almost) completely black or completely white photo."""
++    low, high = image.convert("L").getextrema()
++    return high <= 10 or low >= 245
+diff --git a/ai/inference/severity_calculator.py b/ai/inference/severity_calculator.py
+index 55f43cd..d21ee7c 100644
+--- a/ai/inference/severity_calculator.py
++++ b/ai/inference/severity_calculator.py
+@@ -26,15 +26,18 @@ HAZARD_WEIGHTS = {
+ }
+ 
+ 
+-def calculate_severity(bbox_area_ratio: float, waste_class: str, item_count: int = 1) -> dict:
++def calculate_severity(bbox_area_ratio: float, waste_class: str, item_count: int = 1,
++                       confidence: float = 1.0) -> dict:
+     """Return {"severity_score": float, "severity_level": str}.
+ 
+     bbox_area_ratio -- fraction of the image covered by the waste (expected 0.0 - 1.0)
+     waste_class     -- material class name (case-insensitive); unknown classes use hazard 0.3
+     item_count      -- number of detected items; counts above 5 are treated as 5
++    confidence      -- detection confidence (0.0 - 1.0); below 0.5 lowers the score
+     """
+     hazard = HAZARD_WEIGHTS.get(waste_class.lower(), 0.3)
+     score = (bbox_area_ratio * 5.0) + (hazard * 3.0) + (min(item_count, 5) * 0.4)
++    score *= min(1.0, 0.5 + max(0.0, confidence))  # only dampens confidence below 0.5
+     score = min(max(round(score, 2), 0.0), 10.0)
+ 
+     if score >= 7.5:
+diff --git a/ai/tests/test_pipeline_e2e.py b/ai/tests/test_pipeline_e2e.py
+index 0fb4419..7bd3fc3 100644
+--- a/ai/tests/test_pipeline_e2e.py
++++ b/ai/tests/test_pipeline_e2e.py
+@@ -153,7 +153,7 @@ def test_level_boundaries(score, level):
+ 
+ def test_pipeline_matches_calculator_for_aggregated_inputs():
+     """3 plastic boxes of 0.25 image-area each -> area 0.75, class plastic, count 3."""
+-    boxes = [[0, 0, 320, 240]] * 3
++    boxes = [[0, 0, 320, 240], [320, 0, 640, 240], [0, 240, 320, 480]]
+     r = make(boxes).run(street_image_bytes())
+     assert r["scoring_inputs"] == {"area_ratio": 0.75, "waste_class": "plastic", "item_count": 3}
+     expected = calculate_severity(0.75, "plastic", 3)
+diff --git a/ai/tests/test_postprocessing.py b/ai/tests/test_postprocessing.py
+new file mode 100644
+index 0000000..a543213
+--- /dev/null
++++ b/ai/tests/test_postprocessing.py
+@@ -0,0 +1,63 @@
++"""NMS, tiny-noise, bad-image, severity and MODEL_PATH edge cases (AI-3B)."""
++import io
++from pathlib import Path
++
++import pytest
++from PIL import Image
++
++from ai.inference.postprocess import filter_boxes, is_blank
++from ai.inference.severity_calculator import calculate_severity
++from ai.tests.test_inference_api import inference_app, make_client, png_bytes, upload
++
++AREA = 640 * 480
++
++
++def test_overlapping_boxes_keep_the_most_confident():
++    assert filter_boxes([[0, 0, 100, 100], [2, 2, 100, 100]], [0.6, 0.9], AREA) == [1]
++
++
++def test_separate_boxes_are_both_kept():
++    assert filter_boxes([[0, 0, 100, 100], [200, 200, 300, 300]], [0.9, 0.8], AREA) == [0, 1]
++
++
++def test_tiny_and_empty_boxes_are_rejected():
++    assert filter_boxes([[0, 0, 6, 6], [5, 5, 5, 50]], [0.9, 0.9], AREA) == []
++
++
++def test_api_counts_a_duplicate_once_and_drops_noise():
++    # same object predicted as Plastic and Glass, plus a 6x6 speck
++    dets = [(0, 0, 200, 200, 0.9, 0), (0, 0, 200, 200, 0.6, 2), (500, 400, 506, 406, 0.8, 3)]
++    with make_client(dets) as client:
++        body = upload(client, png_bytes()).json()
++    assert body["summary"]["class_counts"] == {"Plastic": 1}
++
++
++@pytest.mark.parametrize("color", [(0, 0, 0), (255, 255, 255)])
++def test_blank_photo_returns_clean_empty_result(color):
++    with make_client([(0, 0, 200, 200, 0.9, 0)]) as client:
++        r = upload(client, png_bytes(color=color))
++    assert r.status_code == 200
++    assert r.json()["report_flags"] == ["no_waste_detected"]
++    assert r.json()["severity"]["score"] == 0.0
++
++
++def test_grey_photo_is_not_blank():
++    assert not is_blank(Image.new("RGB", (8, 8), (90, 90, 90)))
++
++
++@pytest.mark.parametrize("data", [b"", b"not an image", png_bytes()[:40]])
++def test_bad_uploads_are_400_not_500(data):
++    with make_client() as client:
++        assert upload(client, data).status_code == 400
++
++
++def test_low_confidence_lowers_severity():
++    weak = calculate_severity(0.5, "glass", 2, confidence=0.25)["severity_score"]
++    strong = calculate_severity(0.5, "glass", 2, confidence=0.9)["severity_score"]
++    assert weak == pytest.approx(strong * 0.75, abs=0.01)
++
++
++@pytest.mark.parametrize("value, name", [("", "yolov8n_cleanops_best.pt"), ("/w/v2.pt", "v2.pt")])
++def test_model_path_env(monkeypatch, value, name):
++    monkeypatch.setenv("MODEL_PATH", value)
++    assert inference_app.Settings.from_env().model_path.name == name
+-- 
+2.43.0
+
