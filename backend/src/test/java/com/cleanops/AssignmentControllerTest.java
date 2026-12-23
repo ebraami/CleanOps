@@ -63,6 +63,27 @@ class AssignmentControllerTest {
         org.junit.jupiter.api.Assertions.assertEquals(ReportStatus.ASSIGNED,report.getStatus());
     }
 
+    @Test void dispatchSkipsOlderInactivePairedTeam() throws Exception {
+        UUID managerId=UUID.randomUUID(), reportId=UUID.randomUUID(); User manager=stubUser(managerId,Role.OPERATIONS_MANAGER);
+        CleaningTeam inactive=team(manager,UUID.randomUUID(),"Old inactive team"); inactive.setActive(false);
+        CleaningTeam active=team(manager,UUID.randomUUID(),"Current active team");
+        when(teams.findAll()).thenReturn(List.of(inactive,active));
+        Company company=new Company(); company.setActive(true);
+        Area area=new Area(); area.setTeam(active); area.setCompany(company); area.setActive(true);
+        Location location=new Location(); location.setArea(area); location.setLatitude(30d); location.setLongitude(31d);
+        Image image=new Image(); image.setPhotoUrl("https://example.test/before.jpg");
+        Report report=new Report(); ReflectionTestUtils.setField(report,"id",reportId); report.setLocation(location); report.setImage(image); report.setStatus(ReportStatus.ANALYZED);
+        when(reports.findByIdForUpdate(reportId)).thenReturn(Optional.of(report));
+        when(assignments.existsByReport_IdAndStatusIn(eq(reportId),any())).thenReturn(false);
+        when(assignments.save(any(Assignment.class))).thenAnswer(i->{Assignment a=i.getArgument(0);ReflectionTestUtils.setField(a,"id",UUID.randomUUID());return a;});
+        when(proofs.findByAssignment_IdOrderBySubmittedAtDesc(any())).thenReturn(List.of());
+
+        mvc.perform(post("/api/v1/assignments").header("Authorization",token(managerId,Role.OPERATIONS_MANAGER)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"reportId\":\""+reportId+"\"}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.teamId").value(active.getId().toString()))
+                .andExpect(jsonPath("$.teamName").value("Current active team"));
+    }
+
     @Test void operationsManagerCannotDispatchReportOutsidePairedTeamArea() throws Exception {
         UUID managerId=UUID.randomUUID(), reportId=UUID.randomUUID(); User manager=stubUser(managerId,Role.OPERATIONS_MANAGER);
         CleaningTeam paired=team(manager,UUID.randomUUID(),"Paired"); when(teams.findAll()).thenReturn(List.of(paired));

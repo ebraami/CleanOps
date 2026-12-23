@@ -43,10 +43,8 @@ public class AssignmentController {
     public ResponseEntity<AssignmentView> dispatch(Authentication auth, @Valid @RequestBody DispatchRequest body) {
         User manager = current(auth);
         requireRole(manager, Role.OPERATIONS_MANAGER);
-        CleaningTeam team = teams.findAll().stream()
-                .filter(t -> t.getOperationsManager() != null && t.getOperationsManager().getId().equals(manager.getId()))
-                .findFirst().orElseThrow(() -> forbidden("Operations Manager has no paired team"));
-        if (!Boolean.TRUE.equals(team.getActive())) throw forbidden("The paired team is not active");
+        CleaningTeam team = pairedTeam(manager)
+                .orElseThrow(() -> forbidden("Operations Manager has no active paired team"));
         if (body.teamId() != null && !body.teamId().equals(team.getId())) throw forbidden("Dispatch team does not match your paired team");
         Report report = reports.findByIdForUpdate(body.reportId()).orElseThrow(() -> notFound("Report not found"));
         Area area = report.getLocation().getArea();
