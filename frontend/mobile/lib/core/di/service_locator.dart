@@ -52,6 +52,10 @@ import 'package:clean_ops/features/citizen/shared/data/repositories/citizen_repo
 import 'package:clean_ops/features/citizen/tickets/data/datasources/citizen_tickets_mock_data_source.dart';
 import 'package:clean_ops/features/citizen/tickets/data/repositories/citizen_tickets_repository.dart';
 
+// Shared Ops/Crew Foundation
+import 'package:clean_ops/shared/data/datasources/shared_assignment_mock_data_source.dart';
+import 'package:clean_ops/shared/data/repositories/shared_assignment_repository.dart';
+
 // Other Cubits
 import 'package:clean_ops/features/auth/presentation/cubit/login_form_cubit.dart';
 import 'package:clean_ops/features/profile/presentation/cubit/profile_cubit.dart';
@@ -189,9 +193,7 @@ void configureDependencies() {
   // User Repository
   if (!getIt.isRegistered<UserRepository>()) {
     getIt.registerLazySingleton<UserRepository>(
-      () => UserRepositoryImpl(
-        remoteDataSource: getIt<UserRemoteDataSource>(),
-      ),
+      () => UserRepositoryImpl(remoteDataSource: getIt<UserRemoteDataSource>()),
     );
   }
 
@@ -229,6 +231,14 @@ void configureDependencies() {
   if (!getIt.isRegistered<PhotoPickerService>()) {
     getIt.registerLazySingleton<PhotoPickerService>(
       () => ImagePickerPhotoService(),
+    );
+  }
+
+  // Shared Assignment/Proof repository: one in-memory instance for Ops + Crew.
+  if (!getIt.isRegistered<SharedAssignmentRepository>()) {
+    getIt.registerLazySingleton<SharedAssignmentRepository>(
+      () => SharedAssignmentRepository(SharedAssignmentMockDataSource.seeded()),
+      dispose: (repository) => repository.dispose(),
     );
   }
 

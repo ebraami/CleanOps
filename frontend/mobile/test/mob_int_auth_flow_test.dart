@@ -280,6 +280,17 @@ void main() {
         _buildUser(role: 'COMPANY_MANAGER', accountStatus: 'ACTIVE'),
       );
       expect(activeCompany.route, AppRouter.kCitizenProfileView);
+      final activeOps = AuthSessionNavigator.resolve(
+        _buildUser(role: 'OPERATIONS_MANAGER', accountStatus: 'ACTIVE'),
+      );
+      expect(activeOps.route, '/ops/dashboard');
+      expect(activeOps.kind, AuthDestinationKind.operationsDashboard);
+      expect(activeOps.extra, isNull);
+
+      final activeCrew = AuthSessionNavigator.resolve(
+        _buildUser(role: 'TEAM_MEMBER', accountStatus: 'ACTIVE'),
+      );
+      expect(activeCrew.route, AppRouter.kCitizenProfileView);
 
       final admin = AuthSessionNavigator.resolve(
         _buildUser(role: 'PLATFORM_ADMIN', accountStatus: 'ACTIVE'),
