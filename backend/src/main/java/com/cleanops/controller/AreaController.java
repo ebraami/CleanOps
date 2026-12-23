@@ -83,7 +83,7 @@ public class AreaController {
     @PatchMapping("/{areaId}")
     @Transactional
     public AreaResponse update(Authentication authentication, @PathVariable UUID areaId,
-            @RequestBody UpdateAreaRequest body) {
+                               @RequestBody UpdateAreaRequest body) {
         User caller = requireManager(authentication);
         UUID companyId = companyOf(caller).getId();
         Area area = areas.findById(areaId)
@@ -101,12 +101,12 @@ public class AreaController {
     }
 
     private static double checkLatitude(Double value) {
-        if (value < -90 || value > 90) throw validation("centerLatitude must be between -90 and 90");
+        if (value.isNaN() || value < -90 || value > 90) throw validation("centerLatitude must be between -90 and 90");
         return value;
     }
 
     private static double checkLongitude(Double value) {
-        if (value < -180 || value > 180) throw validation("centerLongitude must be between -180 and 180");
+        if (value.isNaN() || value < -180 || value > 180) throw validation("centerLongitude must be between -180 and 180");
         return value;
     }
 
@@ -156,14 +156,14 @@ public class AreaController {
     }
 
     public record CreateAreaRequest(UUID teamId, String name, String zoneCode, Double centerLatitude,
-            Double centerLongitude, BigDecimal coverageRadiusKm, String description) {}
+                                    Double centerLongitude, BigDecimal coverageRadiusKm, String description) {}
 
     public record UpdateAreaRequest(String name, String zoneCode, Double centerLatitude,
-            Double centerLongitude, BigDecimal coverageRadiusKm, String description) {}
+                                    Double centerLongitude, BigDecimal coverageRadiusKm, String description) {}
 
     public record AreaResponse(UUID id, UUID companyId, UUID teamId, String name, String zoneCode,
-            Double centerLatitude, Double centerLongitude, BigDecimal coverageRadiusKm,
-            String description, boolean active) {
+                               Double centerLatitude, Double centerLongitude, BigDecimal coverageRadiusKm,
+                               String description, boolean active) {
         static AreaResponse from(Area a) {
             return new AreaResponse(a.getId(), a.getCompany().getId(), a.getTeam().getId(), a.getName(),
                     a.getZoneCode(), a.getCenterLatitude(), a.getCenterLongitude(), a.getCoverageRadiusKm(),
