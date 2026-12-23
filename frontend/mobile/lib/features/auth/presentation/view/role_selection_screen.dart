@@ -25,7 +25,11 @@ class _AuthRoleSelectionViewState extends State<AuthRoleSelectionView> {
         children: [
           Row(
             children: [
-              AuthBackButton(onPressed: () => context.pop()),
+              AuthBackButton(
+                onPressed: () => context.canPop()
+                    ? context.pop()
+                    : context.go(AppRouter.kLoginView),
+              ),
               Expanded(
                 child: Text(
                   'Choose your role',

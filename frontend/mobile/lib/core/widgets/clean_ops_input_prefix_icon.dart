@@ -27,10 +27,14 @@ class CleanOpsInputPrefixIcon extends StatelessWidget {
       filter = ColorFilter.mode(iconColor!, BlendMode.srcIn);
     }
 
+    final resolvedAsset = iconAsset.startsWith('assets/')
+        ? iconAsset
+        : 'assets/images/figma/$iconAsset';
+
     return Padding(
       padding: const EdgeInsets.only(left: 17, right: 16),
       child: SvgPicture.asset(
-        iconAsset,
+        resolvedAsset,
         width: 20,
         height: 20,
         colorFilter: filter,

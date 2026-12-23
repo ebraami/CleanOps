@@ -1,0 +1,119 @@
+{
+  "tool": "scripts/analytics/verify_dataset_v2.py",
+  "dataset_root": "/tmp/TACO_clean_v2",
+  "manifest": "/tmp/TACO_clean_v2/dataset_v2_manifest.json",
+  "manifest_sha256": "5a02c3991a8f745b9ed06e884309d7a62f6cfa7600b57eb94b126e446e2328c6",
+  "hash_threshold_bits": 4,
+  "images": 6314,
+  "checks": {
+    "no_cross_split_source_stem": true,
+    "no_cross_split_image": true,
+    "no_cross_split_sha256": true,
+    "no_cross_split_phash": true,
+    "no_cross_split_dhash": true,
+    "labels_valid": true,
+    "hard_negatives_empty": true,
+    "counts_match_manifest": true
+  },
+  "passed": true,
+  "strict_dhash": false,
+  "warnings": [],
+  "cross_split_source_stems": 0,
+  "cross_split_images": 0,
+  "cross_split_sha256": 0,
+  "cross_split_phash_pairs": 0,
+  "cross_split_dhash_pairs": 0,
+  "cross_split_examples": {
+    "source_stems": [],
+    "phash_pairs": [],
+    "dhash_pairs": []
+  },
+  "label_problems": [],
+  "label_problem_count": 0,
+  "hard_negatives_with_boxes": [],
+  "non_negative_images_without_boxes": 0,
+  "measured": {
+    "splits": {
+      "train": {
+        "images": 5111,
+        "boxes": 20855,
+        "classes": {
+          "Plastic": {
+            "boxes": 7751,
+            "images_with_class": 3514
+          },
+          "Paper/Cardboard": {
+            "boxes": 2055,
+            "images_with_class": 1430
+          },
+          "Glass": {
+            "boxes": 2249,
+            "images_with_class": 189
+          },
+          "Metal": {
+            "boxes": 2140,
+            "images_with_class": 1071
+          },
+          "Organic/Trash": {
+            "boxes": 6660,
+            "images_with_class": 2700
+          }
+        }
+      },
+      "valid": {
+        "images": 602,
+        "boxes": 1761,
+        "classes": {
+          "Plastic": {
+            "boxes": 774,
+            "images_with_class": 493
+          },
+          "Paper/Cardboard": {
+            "boxes": 139,
+            "images_with_class": 115
+          },
+          "Glass": {
+            "boxes": 82,
+            "images_with_class": 7
+          },
+          "Metal": {
+            "boxes": 66,
+            "images_with_class": 58
+          },
+          "Organic/Trash": {
+            "boxes": 700,
+            "images_with_class": 182
+          }
+        }
+      },
+      "test": {
+        "images": 601,
+        "boxes": 1621,
+        "classes": {
+          "Plastic": {
+            "boxes": 882,
+            "images_with_class": 459
+          },
+          "Paper/Cardboard": {
+            "boxes": 180,
+            "images_with_class": 124
+          },
+          "Glass": {
+            "boxes": 15,
+            "images_with_class": 7
+          },
+          "Metal": {
+            "boxes": 185,
+            "images_with_class": 97
+          },
+          "Organic/Trash": {
+            "boxes": 359,
+            "images_with_class": 197
+          }
+        }
+      }
+    }
+  },
+  "manifest_mismatches": [],
+  "hard_negatives": 150
+}

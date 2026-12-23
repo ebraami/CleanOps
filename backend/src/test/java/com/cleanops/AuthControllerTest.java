@@ -26,6 +26,7 @@ import com.cleanops.model.Company;
 import com.cleanops.model.CompanyApplication;
 import com.cleanops.model.Role;
 import com.cleanops.model.User;
+import com.cleanops.repository.ApplicationRepository;
 import com.cleanops.repository.CompanyRepository;
 import com.cleanops.repository.UserRepository;
 import com.cleanops.security.JwtService;
@@ -64,11 +65,12 @@ class AuthControllerTest {
 
     @MockBean UserRepository userRepository;
     @MockBean CompanyRepository companyRepository;
+    @MockBean ApplicationRepository applicationRepository;
     @MockBean LoginAttemptService loginAttemptService;
 
     @BeforeEach
     void resetMocks() {
-        org.mockito.Mockito.reset(userRepository, companyRepository, loginAttemptService);
+        org.mockito.Mockito.reset(userRepository, companyRepository, applicationRepository, loginAttemptService);
     }
 
     private void stubSaveAssigningId() {
@@ -388,6 +390,42 @@ class AuthControllerTest {
                     .andExpect(status().isForbidden())
                     .andExpect(jsonPath("$.status").value(403))
                     .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+        }
+
+        @Test
+        void withdrawnCompanyApplicationLoginReturns403ApplicationWithdrawn() throws Exception {
+            User manager = storedUser("withdrawn@clean.com", Role.COMPANY_MANAGER, AccountStatus.REJECTED);
+            CompanyApplication app = new CompanyApplication();
+            app.setApplicantUser(manager);
+            app.setStatus(ApplicationStatus.WITHDRAWN);
+            when(userRepository.findByEmail("withdrawn@clean.com")).thenReturn(Optional.of(manager));
+            when(applicationRepository.findFirstByApplicantUser_IdOrderBySubmittedAtDesc(manager.getId()))
+                    .thenReturn(Optional.of(app));
+
+            mockMvc.perform(post("/api/v1/auth/login").contentType(APPLICATION_JSON).content("""
+                            {"email":"withdrawn@clean.com","password":"Password123"}"""))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.status").value(403))
+                    .andExpect(jsonPath("$.code").value("APPLICATION_WITHDRAWN"))
+                    .andExpect(jsonPath("$.detail").value("Your company application was withdrawn."));
+        }
+
+        @Test
+        void adminRejectedCompanyApplicationLoginReturns403Forbidden() throws Exception {
+            User manager = storedUser("rejected@clean.com", Role.COMPANY_MANAGER, AccountStatus.REJECTED);
+            CompanyApplication app = new CompanyApplication();
+            app.setApplicantUser(manager);
+            app.setStatus(ApplicationStatus.REJECTED);
+            when(userRepository.findByEmail("rejected@clean.com")).thenReturn(Optional.of(manager));
+            when(applicationRepository.findFirstByApplicantUser_IdOrderBySubmittedAtDesc(manager.getId()))
+                    .thenReturn(Optional.of(app));
+
+            mockMvc.perform(post("/api/v1/auth/login").contentType(APPLICATION_JSON).content("""
+                            {"email":"rejected@clean.com","password":"Password123"}"""))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.status").value(403))
+                    .andExpect(jsonPath("$.code").value("FORBIDDEN"))
+                    .andExpect(jsonPath("$.detail").value("Your company application was rejected."));
         }
 
         @Test

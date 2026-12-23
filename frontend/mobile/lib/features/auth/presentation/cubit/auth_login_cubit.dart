@@ -79,7 +79,12 @@ class AuthLoginCubit extends Cubit<AuthLoginState> {
   }
 
   Future<void> loginWithGoogle() async {
-    emit(const AuthLoginState(status: AuthLoginStatus.loading));
+    emit(
+      const AuthLoginState(
+        status: AuthLoginStatus.loading,
+        isGoogleLoading: true,
+      ),
+    );
 
     final outcome = await GoogleAuthCoordinator(
       googleIdentityService: googleIdentityService,
@@ -155,6 +160,51 @@ class AuthLoginCubit extends Cubit<AuthLoginState> {
                 detail ??
                 'Too many login attempts. Please wait a moment and try again.',
             type: AuthNoticeType.warning,
+          ),
+        ),
+      );
+      return;
+    }
+
+    final normalizedDetail = detail?.toLowerCase() ?? '';
+    if (code == 'APPLICATION_WITHDRAWN' ||
+        (parsed.statusCode == 403 && normalizedDetail.contains('withdrawn'))) {
+      emit(
+        const AuthLoginState(
+          status: AuthLoginStatus.failure,
+          banner: AuthBannerContent(
+            title: 'Application Withdrawn',
+            message: 'You withdrew your company application.',
+            type: AuthNoticeType.warning,
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (parsed.statusCode == 403 && normalizedDetail.contains('rejected')) {
+      emit(
+        const AuthLoginState(
+          status: AuthLoginStatus.failure,
+          banner: AuthBannerContent(
+            title: 'Application Rejected',
+            message: 'Your application was rejected. Contact support.',
+            type: AuthNoticeType.error,
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (parsed.statusCode == 403 && normalizedDetail.contains('suspended')) {
+      emit(
+        const AuthLoginState(
+          status: AuthLoginStatus.failure,
+          banner: AuthBannerContent(
+            title: 'Account Suspended',
+            message:
+                'This account is suspended. Contact CleanOps support for help.',
+            type: AuthNoticeType.error,
           ),
         ),
       );

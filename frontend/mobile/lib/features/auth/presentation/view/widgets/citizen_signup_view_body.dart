@@ -26,6 +26,7 @@ class CitizenSignupViewBody extends StatefulWidget {
 
 class _CitizenSignupViewBodyState extends State<CitizenSignupViewBody> {
   final _formKey = GlobalKey<FormState>();
+  final _scrollController = ScrollController();
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _phone = TextEditingController();
@@ -35,15 +36,32 @@ class _CitizenSignupViewBodyState extends State<CitizenSignupViewBody> {
   bool _filled = false;
   bool _termsAccepted = false;
   bool _termsError = false;
+  bool _wasGoogleLoading = false;
 
   @override
   void dispose() {
+    _scrollController.dispose();
     _name.dispose();
     _email.dispose();
     _phone.dispose();
     _password.dispose();
     _confirm.dispose();
     super.dispose();
+  }
+
+  void _scrollToTopBanner() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          !_scrollController.hasClients ||
+          _scrollController.offset <= 0) {
+        return;
+      }
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   void _syncFilled() {
@@ -94,6 +112,12 @@ class _CitizenSignupViewBodyState extends State<CitizenSignupViewBody> {
 
     return BlocConsumer<CitizenSignupCubit, CitizenSignupState>(
       listener: (context, state) {
+        final canceledGoogle =
+            _wasGoogleLoading &&
+            !state.isGoogleLoading &&
+            state.status == CitizenSignupStatus.initial;
+        _wasGoogleLoading = state.isGoogleLoading;
+
         if (state.isSuccess && state.registerResponse != null) {
           final destination = AuthSessionNavigator.resolve(
             state.registerResponse!.user,
@@ -101,10 +125,24 @@ class _CitizenSignupViewBodyState extends State<CitizenSignupViewBody> {
           if (destination.isAllowed) {
             context.go(destination.route!, extra: destination.extra);
           }
+        } else if (state.status == CitizenSignupStatus.failure &&
+            state.generalError != null) {
+          _scrollToTopBanner();
+        } else if (canceledGoogle) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Google Sign-In did not complete. Please select a Google account or try again.',
+                ),
+              ),
+            );
         }
       },
       builder: (context, state) {
         return AuthGradientShell(
+          scrollController: _scrollController,
           child: Form(
             key: _formKey,
             onChanged: _syncFilled,
@@ -163,6 +201,7 @@ class _CitizenSignupViewBodyState extends State<CitizenSignupViewBody> {
                     CitizenSignupActions(
                       isEnabled: _filled && _termsAccepted,
                       isLoading: state.isLoading,
+                      isGoogleLoading: state.isGoogleLoading,
                       onSubmit: _submit,
                       onGoogleSignup:
                           widget.onGoogleSignup ??

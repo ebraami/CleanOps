@@ -6,22 +6,30 @@ class GoogleSignInButton extends StatelessWidget {
   const GoogleSignInButton({
     required this.label,
     required this.onPressed,
+    this.isLoading = false,
     super.key,
   });
 
   final String label;
   final VoidCallback? onPressed;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
     return SecondaryButton(
       label: label,
-      onPressed: onPressed,
-      leading: SvgPicture.asset(
-        'assets/images/figma/icon_google.svg',
-        width: 22,
-        height: 22,
-      ),
+      onPressed: isLoading ? null : onPressed,
+      leading: isLoading
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2.2),
+            )
+          : SvgPicture.asset(
+              'assets/images/figma/icon_google.svg',
+              width: 22,
+              height: 22,
+            ),
     );
   }
 }

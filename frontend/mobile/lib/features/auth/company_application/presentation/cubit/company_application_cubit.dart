@@ -1,3 +1,4 @@
+import 'package:clean_ops/core/errors/problem_detail_parser.dart';
 import 'package:clean_ops/core/storage/token_storage.dart';
 import 'package:clean_ops/core/utils/validators.dart';
 import 'package:clean_ops/features/auth/data/models/company_application_request_model.dart';
@@ -206,9 +207,9 @@ class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
   // API Error Handling
 
   void _handleDioError(DioException error) {
-    final responseData = error.response?.data;
+    final parsed = ProblemDetailParser.parse(error);
 
-    if (responseData is! Map) {
+    if (parsed == null) {
       emit(
         state.copyWith(
           status: CompanyApplicationStatus.failure,
@@ -218,11 +219,7 @@ class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
       return;
     }
 
-    final data = Map<String, dynamic>.from(responseData);
-    final code = data['code']?.toString();
-    final detail = data['detail']?.toString();
-
-    if (code == 'DUPLICATE_EMAIL') {
+    if (parsed.code == 'DUPLICATE_EMAIL') {
       emit(
         state.copyWith(
           status: CompanyApplicationStatus.failure,
@@ -232,23 +229,19 @@ class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
       return;
     }
 
-    if (code == 'VALIDATION_ERROR') {
-      final rawErrors = data['fieldErrors'];
-
-      String? validationMessage;
-
-      if (rawErrors is Map && rawErrors.isNotEmpty) {
-        validationMessage = rawErrors.entries
-            .map((entry) => '${entry.key}: ${entry.value}')
-            .join('\n');
-      }
+    if (parsed.code == 'VALIDATION_ERROR') {
+      final validationMessage = parsed.fieldErrors.isNotEmpty
+          ? parsed.fieldErrors.entries
+              .map((entry) => '${entry.key}: ${entry.value}')
+              .join('\n')
+          : null;
 
       emit(
         state.copyWith(
           status: CompanyApplicationStatus.failure,
           errorMessage:
               validationMessage ??
-              detail ??
+              parsed.detail ??
               'Please check the submitted information.',
         ),
       );
@@ -258,7 +251,7 @@ class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
     emit(
       state.copyWith(
         status: CompanyApplicationStatus.failure,
-        errorMessage: detail ?? 'Application submission failed.',
+        errorMessage: parsed.detail ?? 'Application submission failed.',
       ),
     );
   }

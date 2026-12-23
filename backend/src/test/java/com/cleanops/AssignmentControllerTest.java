@@ -312,6 +312,7 @@ class AssignmentControllerTest {
         org.junit.jupiter.api.Assertions.assertNull(a.getReport().getSeverityScore());
     }
 
+ feat/be-4b-ops-crew-alignment
     @Test void teamMemberCannotSubmitProofForAnotherTeamsAssignment() throws Exception {
         UUID ownerId=UUID.randomUUID(), otherId=UUID.randomUUID(), assignmentId=UUID.randomUUID();
         User owner=stubUser(ownerId,Role.TEAM_MEMBER); stubUser(otherId,Role.TEAM_MEMBER);
@@ -333,6 +334,8 @@ class AssignmentControllerTest {
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
     }
 
+
+ main
     @Test void rejectionRequiresNotesAndDecisionContractWorks() throws Exception {
         UUID managerId=UUID.randomUUID(), assignmentId=UUID.randomUUID(), proofId=UUID.randomUUID(); User manager=stubUser(managerId,Role.OPERATIONS_MANAGER);
         Assignment a=assignmentFixture(manager); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.PENDING_REVIEW);
