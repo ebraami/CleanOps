@@ -39,10 +39,11 @@ class OperationsStatsControllerTest {
                  "openReportIssueTickets":0,"severityDistribution":[],"priorityDistribution":[]}
                 """.formatted(id);
         doReturn(payload).when(jdbc).queryForObject(anyString(),eq(String.class),any(),any(),any());
-        when(jdbc.queryForObject(contains("status='PENDING_REVIEW'"),eq(Integer.class),eq(id))).thenReturn(3);
+        when(jdbc.queryForObject(contains("PENDING_REVIEW"),eq(Integer.class),eq(id))).thenReturn(3);
         mvc.perform(get("/api/v1/stats/operations").header("Authorization",token(id,Role.OPERATIONS_MANAGER)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.opsManagerId").value(id.toString()))
                 .andExpect(jsonPath("$.openBacklogCount").value(2)).andExpect(jsonPath("$.pendingProofReviewsCount").value(3));
+        verify(jdbc).queryForObject(contains("join teams"),eq(Integer.class),eq(id));
     }
 
     @Test void nonOperationsRoleCannotReadOperationsKpis() throws Exception {
