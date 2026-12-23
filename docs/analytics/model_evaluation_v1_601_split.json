@@ -1,0 +1,1129 @@
+{
+  "tool": "scripts/analytics/evaluate_model_on_split.py",
+  "version": "1.0.0",
+  "task": "DA-5B",
+  "run_at": "2026-12-23T22:28:26+00:00",
+  "mode": "reproduction",
+  "label": "v1-baseline",
+  "weights": {
+    "path": "ai/models/yolov8n_cleanops_best.pt",
+    "sha256": "29a91d937e24da67b7950a4e81ea1cc264b616408a4e24695b97fb19d5685885",
+    "bytes": 6508458,
+    "provenance": {
+      "sha256": "29a91d937e24da67b7950a4e81ea1cc264b616408a4e24695b97fb19d5685885",
+      "bytes": 6508458,
+      "date": "2026-10-31T12:12:53.890171+00:00",
+      "version": "8.4.194",
+      "epochs": -1,
+      "train_data": "cleanops_data.yaml",
+      "train_imgsz": 640,
+      "train_epochs": 50,
+      "train_seed": 0,
+      "train_model": "yolov8n.pt"
+    }
+  },
+  "dataset": {
+    "root": "<DATASET_ROOT>",
+    "yaml": null,
+    "images_dir": "<DATASET_ROOT>/test/images",
+    "labels_dir": "<DATASET_ROOT>/test/labels",
+    "manifest": {
+      "name": "dataset_v2_manifest.json",
+      "path": "<DATASET_ROOT>/dataset_v2_manifest.json",
+      "kind": "dataset_v2_manifest",
+      "identity": "04778364116b1d496c50e634271cbdd0142184fc08d040cb19c480436682ae87",
+      "expected": "04778364116b1d496c50e634271cbdd0142184fc08d040cb19c480436682ae87",
+      "identity_matches": true,
+      "file_sha256": "439d947c22ba93cdd3f22b96c01b02ae106624f7ff62a8a2ad538c699df1e76b",
+      "file_sha256_expected": "439d947c22ba93cdd3f22b96c01b02ae106624f7ff62a8a2ad538c699df1e76b",
+      "file_sha256_matches": true
+    },
+    "content_check": {
+      "available": true,
+      "matched": 601,
+      "mismatched": 0,
+      "mismatched_sample": [],
+      "manifest_files": 601,
+      "split_files": 601,
+      "unlisted_manifest_files": 0,
+      "passed": true,
+      "labels_verified": true,
+      "labels_source": "pinned label digest",
+      "labels_reason": "label digest matches the pinned value",
+      "label_digest": "59c1e166610af88696d8feb371e2b7c4c3688943aec1346a36121eefbb9b103a",
+      "expected_label_digest": "59c1e166610af88696d8feb371e2b7c4c3688943aec1346a36121eefbb9b103a",
+      "label_evidence": {
+        "available": true,
+        "source": "dataset_v2_verification.json",
+        "sha256": "3f6a12c065621b38d19080e8ebdaf64318aae671670dceb63765a301dc968620",
+        "manifest_bound": true,
+        "manifest_hash_source": "internal manifest_sha256",
+        "verification_passed": true,
+        "label_problem_count": 0,
+        "passed": true,
+        "reason": "verification record binds to this manifest and passed"
+      }
+    }
+  },
+  "training_evidence": {
+    "claimed_fingerprint": null,
+    "dataset_manifest_kind": "dataset_v2_manifest",
+    "dataset_fingerprint": "04778364116b1d496c50e634271cbdd0142184fc08d040cb19c480436682ae87",
+    "checkpoint_train_data": "cleanops_data.yaml",
+    "verdict": "NOT VERIFIED",
+    "note": "no dataset fingerprint was supplied, so the training provenance cannot be checked; pass --train-fingerprint with --training-record"
+  },
+  "split_name": "test",
+  "split": {
+    "images": 601,
+    "instances": 1621,
+    "images_without_boxes": 0,
+    "per_class": {
+      "Plastic": {
+        "instances": 882,
+        "images": 459
+      },
+      "Paper/Cardboard": {
+        "instances": 180,
+        "images": 124
+      },
+      "Glass": {
+        "instances": 15,
+        "images": 7
+      },
+      "Metal": {
+        "instances": 185,
+        "images": 97
+      },
+      "Organic/Trash": {
+        "instances": 359,
+        "images": 197
+      }
+    }
+  },
+  "harness": {
+    "ultralytics": "8.4.254",
+    "torch": "2.14.1+cu130",
+    "imgsz": 640,
+    "batch": 8,
+    "device": "cpu",
+    "conf": 0.001,
+    "iou": 0.7,
+    "match_iou": 0.5
+  },
+  "baseline": {
+    "path": "ai/models/metrics.json",
+    "version": "v1_baseline_audited",
+    "weights_sha256": null,
+    "images": 601,
+    "instances": 1621,
+    "map50": 0.5759,
+    "map50_95": 0.4374,
+    "precision": 0.89,
+    "recall": 0.4961,
+    "ap50_per_class": {
+      "Plastic": 0.8132,
+      "Paper/Cardboard": 0.8712,
+      "Glass": 0.0,
+      "Metal": 0.7203,
+      "Organic/Trash": 0.4746
+    }
+  },
+  "metrics": {
+    "map50": 0.5759,
+    "map50_95": 0.4374,
+    "precision": 0.89,
+    "recall": 0.4961,
+    "ap50_per_class": {
+      "Plastic": 0.8132,
+      "Paper/Cardboard": 0.8712,
+      "Glass": 0.0,
+      "Metal": 0.7203,
+      "Organic/Trash": 0.4746
+    },
+    "per_class": {
+      "Plastic": {
+        "precision": 0.8648,
+        "recall": 0.725,
+        "ap50": 0.8132,
+        "ap50_95": 0.647
+      },
+      "Paper/Cardboard": {
+        "precision": 0.8888,
+        "recall": 0.7889,
+        "ap50": 0.8712,
+        "ap50_95": 0.6969
+      },
+      "Glass": {
+        "precision": 1.0,
+        "recall": 0.0,
+        "ap50": 0.0,
+        "ap50_95": 0.0
+      },
+      "Metal": {
+        "precision": 0.8817,
+        "recall": 0.6378,
+        "ap50": 0.7203,
+        "ap50_95": 0.5475
+      },
+      "Organic/Trash": {
+        "precision": 0.8147,
+        "recall": 0.3287,
+        "ap50": 0.4746,
+        "ap50_95": 0.2956
+      }
+    },
+    "speed_ms_per_image": 109.6866
+  },
+  "command": "python scripts/analytics/evaluate_model_on_split.py --weights <WEIGHTS> --data <DATASET_ROOT> --split test --imgsz 640 --batch 8 --load-predictions <PATH>/v1_preds_601.json --expect-label-digest 59c1e166610af88696d8feb371e2b7c4c3688943aec1346a36121eefbb9b103a --background-root <PATH>/images --background-note the 150 official DA-5A hard negatives, reproduced and byte-verified against the committed manifest SHA-256 --out-json docs/analytics/model_evaluation_v1_601_split.json --out-md docs/analytics/model_evaluation_v1_601_split.md --label v1-baseline",
+  "reproduction_command": "python scripts/analytics/evaluate_model_on_split.py --weights <WEIGHTS> --data <DATASET_ROOT> --split test --imgsz 640 --batch 8 --load-predictions <PATH>/v1_preds_601.json --expect-label-digest 59c1e166610af88696d8feb371e2b7c4c3688943aec1346a36121eefbb9b103a --background-root <PATH>/images --background-note the 150 official DA-5A hard negatives, reproduced and byte-verified against the committed manifest SHA-256 --out-json docs/analytics/model_evaluation_v1_601_split.json --out-md docs/analytics/model_evaluation_v1_601_split.md --label v1-baseline",
+  "duration_seconds": 104.8,
+  "predictions_source": "<PATH>/v1_preds_601.json",
+  "sweep": [
+    {
+      "threshold": 0.2,
+      "precision": 0.5694,
+      "recall": 0.5299,
+      "f1": 0.5469,
+      "micro_precision": 0.7199,
+      "micro_recall": 0.6724,
+      "micro_f1": 0.6954,
+      "tp": 1090,
+      "fp": 424,
+      "fn": 531,
+      "images_with_false_positives": 237,
+      "images": 601,
+      "false_positives_per_image": 0.7055,
+      "per_class": {
+        "Plastic": {
+          "tp": 669,
+          "fp": 228,
+          "fn": 213,
+          "precision": 0.7458,
+          "recall": 0.7585,
+          "f1": 0.7521
+        },
+        "Paper/Cardboard": {
+          "tp": 144,
+          "fp": 42,
+          "fn": 36,
+          "precision": 0.7742,
+          "recall": 0.8,
+          "f1": 0.7869
+        },
+        "Glass": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 15,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "Metal": {
+          "tp": 122,
+          "fp": 41,
+          "fn": 63,
+          "precision": 0.7485,
+          "recall": 0.6595,
+          "f1": 0.7011
+        },
+        "Organic/Trash": {
+          "tp": 155,
+          "fp": 113,
+          "fn": 204,
+          "precision": 0.5784,
+          "recall": 0.4318,
+          "f1": 0.4944
+        }
+      },
+      "confusion_pairs": [
+        {
+          "ground_truth": "Plastic",
+          "predicted": "background",
+          "count": 192
+        },
+        {
+          "ground_truth": "Organic/Trash",
+          "predicted": "background",
+          "count": 192
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Plastic",
+          "count": 191
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Organic/Trash",
+          "count": 98
+        },
+        {
+          "ground_truth": "Metal",
+          "predicted": "background",
+          "count": 57
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Paper/Cardboard",
+          "count": 43
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Metal",
+          "count": 41
+        },
+        {
+          "ground_truth": "Plastic",
+          "predicted": "Organic/Trash",
+          "count": 25
+        }
+      ]
+    },
+    {
+      "threshold": 0.25,
+      "precision": 0.612,
+      "recall": 0.5157,
+      "f1": 0.5564,
+      "micro_precision": 0.7666,
+      "micro_recall": 0.6564,
+      "micro_f1": 0.7072,
+      "tp": 1064,
+      "fp": 324,
+      "fn": 557,
+      "images_with_false_positives": 199,
+      "images": 601,
+      "false_positives_per_image": 0.5391,
+      "per_class": {
+        "Plastic": {
+          "tp": 660,
+          "fp": 185,
+          "fn": 222,
+          "precision": 0.7811,
+          "recall": 0.7483,
+          "f1": 0.7643
+        },
+        "Paper/Cardboard": {
+          "tp": 140,
+          "fp": 29,
+          "fn": 40,
+          "precision": 0.8284,
+          "recall": 0.7778,
+          "f1": 0.8023
+        },
+        "Glass": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 15,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "Metal": {
+          "tp": 121,
+          "fp": 27,
+          "fn": 64,
+          "precision": 0.8176,
+          "recall": 0.6541,
+          "f1": 0.7267
+        },
+        "Organic/Trash": {
+          "tp": 143,
+          "fp": 83,
+          "fn": 216,
+          "precision": 0.6327,
+          "recall": 0.3983,
+          "f1": 0.4889
+        }
+      },
+      "confusion_pairs": [
+        {
+          "ground_truth": "Plastic",
+          "predicted": "background",
+          "count": 206
+        },
+        {
+          "ground_truth": "Organic/Trash",
+          "predicted": "background",
+          "count": 205
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Plastic",
+          "count": 152
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Organic/Trash",
+          "count": 72
+        },
+        {
+          "ground_truth": "Metal",
+          "predicted": "background",
+          "count": 58
+        },
+        {
+          "ground_truth": "Paper/Cardboard",
+          "predicted": "background",
+          "count": 30
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Paper/Cardboard",
+          "count": 30
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Metal",
+          "count": 27
+        }
+      ]
+    },
+    {
+      "threshold": 0.3,
+      "precision": 0.6513,
+      "recall": 0.5048,
+      "f1": 0.564,
+      "micro_precision": 0.8106,
+      "micro_recall": 0.6416,
+      "micro_f1": 0.7163,
+      "tp": 1040,
+      "fp": 243,
+      "fn": 581,
+      "images_with_false_positives": 171,
+      "images": 601,
+      "false_positives_per_image": 0.4043,
+      "per_class": {
+        "Plastic": {
+          "tp": 646,
+          "fp": 147,
+          "fn": 236,
+          "precision": 0.8146,
+          "recall": 0.7324,
+          "f1": 0.7713
+        },
+        "Paper/Cardboard": {
+          "tp": 139,
+          "fp": 20,
+          "fn": 41,
+          "precision": 0.8742,
+          "recall": 0.7722,
+          "f1": 0.8201
+        },
+        "Glass": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 15,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "Metal": {
+          "tp": 118,
+          "fp": 19,
+          "fn": 67,
+          "precision": 0.8613,
+          "recall": 0.6378,
+          "f1": 0.7329
+        },
+        "Organic/Trash": {
+          "tp": 137,
+          "fp": 57,
+          "fn": 222,
+          "precision": 0.7062,
+          "recall": 0.3816,
+          "f1": 0.4955
+        }
+      },
+      "confusion_pairs": [
+        {
+          "ground_truth": "Plastic",
+          "predicted": "background",
+          "count": 219
+        },
+        {
+          "ground_truth": "Organic/Trash",
+          "predicted": "background",
+          "count": 214
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Plastic",
+          "count": 121
+        },
+        {
+          "ground_truth": "Metal",
+          "predicted": "background",
+          "count": 61
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Organic/Trash",
+          "count": 43
+        },
+        {
+          "ground_truth": "Paper/Cardboard",
+          "predicted": "background",
+          "count": 32
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Paper/Cardboard",
+          "count": 20
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Metal",
+          "count": 19
+        }
+      ]
+    },
+    {
+      "threshold": 0.35,
+      "precision": 0.684,
+      "recall": 0.4931,
+      "f1": 0.5657,
+      "micro_precision": 0.8489,
+      "micro_recall": 0.6274,
+      "micro_f1": 0.7215,
+      "tp": 1017,
+      "fp": 181,
+      "fn": 604,
+      "images_with_false_positives": 140,
+      "images": 601,
+      "false_positives_per_image": 0.3012,
+      "per_class": {
+        "Plastic": {
+          "tp": 636,
+          "fp": 116,
+          "fn": 246,
+          "precision": 0.8457,
+          "recall": 0.7211,
+          "f1": 0.7785
+        },
+        "Paper/Cardboard": {
+          "tp": 136,
+          "fp": 17,
+          "fn": 44,
+          "precision": 0.8889,
+          "recall": 0.7556,
+          "f1": 0.8168
+        },
+        "Glass": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 15,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "Metal": {
+          "tp": 117,
+          "fp": 13,
+          "fn": 68,
+          "precision": 0.9,
+          "recall": 0.6324,
+          "f1": 0.7429
+        },
+        "Organic/Trash": {
+          "tp": 128,
+          "fp": 35,
+          "fn": 231,
+          "precision": 0.7853,
+          "recall": 0.3565,
+          "f1": 0.4904
+        }
+      },
+      "confusion_pairs": [
+        {
+          "ground_truth": "Plastic",
+          "predicted": "background",
+          "count": 231
+        },
+        {
+          "ground_truth": "Organic/Trash",
+          "predicted": "background",
+          "count": 227
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Plastic",
+          "count": 95
+        },
+        {
+          "ground_truth": "Metal",
+          "predicted": "background",
+          "count": 62
+        },
+        {
+          "ground_truth": "Paper/Cardboard",
+          "predicted": "background",
+          "count": 36
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Organic/Trash",
+          "count": 24
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Paper/Cardboard",
+          "count": 16
+        },
+        {
+          "ground_truth": "Plastic",
+          "predicted": "Organic/Trash",
+          "count": 16
+        }
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "precision": 0.7039,
+      "recall": 0.4805,
+      "f1": 0.5626,
+      "micro_precision": 0.8788,
+      "micro_recall": 0.6126,
+      "micro_f1": 0.7219,
+      "tp": 993,
+      "fp": 137,
+      "fn": 628,
+      "images_with_false_positives": 115,
+      "images": 601,
+      "false_positives_per_image": 0.228,
+      "per_class": {
+        "Plastic": {
+          "tp": 624,
+          "fp": 86,
+          "fn": 258,
+          "precision": 0.8789,
+          "recall": 0.7075,
+          "f1": 0.7839
+        },
+        "Paper/Cardboard": {
+          "tp": 132,
+          "fp": 15,
+          "fn": 48,
+          "precision": 0.898,
+          "recall": 0.7333,
+          "f1": 0.8073
+        },
+        "Glass": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 15,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "Metal": {
+          "tp": 115,
+          "fp": 11,
+          "fn": 70,
+          "precision": 0.9127,
+          "recall": 0.6216,
+          "f1": 0.7395
+        },
+        "Organic/Trash": {
+          "tp": 122,
+          "fp": 25,
+          "fn": 237,
+          "precision": 0.8299,
+          "recall": 0.3398,
+          "f1": 0.4822
+        }
+      },
+      "confusion_pairs": [
+        {
+          "ground_truth": "Plastic",
+          "predicted": "background",
+          "count": 246
+        },
+        {
+          "ground_truth": "Organic/Trash",
+          "predicted": "background",
+          "count": 235
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Plastic",
+          "count": 70
+        },
+        {
+          "ground_truth": "Metal",
+          "predicted": "background",
+          "count": 66
+        },
+        {
+          "ground_truth": "Paper/Cardboard",
+          "predicted": "background",
+          "count": 41
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Organic/Trash",
+          "count": 18
+        },
+        {
+          "ground_truth": "Glass",
+          "predicted": "background",
+          "count": 15
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Paper/Cardboard",
+          "count": 14
+        }
+      ]
+    },
+    {
+      "threshold": 0.45,
+      "precision": 0.7265,
+      "recall": 0.4642,
+      "f1": 0.5565,
+      "micro_precision": 0.9053,
+      "micro_recall": 0.5953,
+      "micro_f1": 0.7183,
+      "tp": 965,
+      "fp": 101,
+      "fn": 656,
+      "images_with_false_positives": 91,
+      "images": 601,
+      "false_positives_per_image": 0.1681,
+      "per_class": {
+        "Plastic": {
+          "tp": 613,
+          "fp": 66,
+          "fn": 269,
+          "precision": 0.9028,
+          "recall": 0.695,
+          "f1": 0.7854
+        },
+        "Paper/Cardboard": {
+          "tp": 129,
+          "fp": 10,
+          "fn": 51,
+          "precision": 0.9281,
+          "recall": 0.7167,
+          "f1": 0.8088
+        },
+        "Glass": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 15,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "Metal": {
+          "tp": 110,
+          "fp": 8,
+          "fn": 75,
+          "precision": 0.9322,
+          "recall": 0.5946,
+          "f1": 0.7261
+        },
+        "Organic/Trash": {
+          "tp": 113,
+          "fp": 17,
+          "fn": 246,
+          "precision": 0.8692,
+          "recall": 0.3148,
+          "f1": 0.4622
+        }
+      },
+      "confusion_pairs": [
+        {
+          "ground_truth": "Plastic",
+          "predicted": "background",
+          "count": 259
+        },
+        {
+          "ground_truth": "Organic/Trash",
+          "predicted": "background",
+          "count": 245
+        },
+        {
+          "ground_truth": "Metal",
+          "predicted": "background",
+          "count": 72
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Plastic",
+          "count": 52
+        },
+        {
+          "ground_truth": "Paper/Cardboard",
+          "predicted": "background",
+          "count": 44
+        },
+        {
+          "ground_truth": "Glass",
+          "predicted": "background",
+          "count": 15
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Organic/Trash",
+          "count": 12
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Paper/Cardboard",
+          "count": 10
+        }
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "precision": 0.7451,
+      "recall": 0.455,
+      "f1": 0.5547,
+      "micro_precision": 0.9284,
+      "micro_recall": 0.5842,
+      "micro_f1": 0.7172,
+      "tp": 947,
+      "fp": 73,
+      "fn": 674,
+      "images_with_false_positives": 68,
+      "images": 601,
+      "false_positives_per_image": 0.1215,
+      "per_class": {
+        "Plastic": {
+          "tp": 604,
+          "fp": 48,
+          "fn": 278,
+          "precision": 0.9264,
+          "recall": 0.6848,
+          "f1": 0.7875
+        },
+        "Paper/Cardboard": {
+          "tp": 128,
+          "fp": 7,
+          "fn": 52,
+          "precision": 0.9481,
+          "recall": 0.7111,
+          "f1": 0.8127
+        },
+        "Glass": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 15,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "Metal": {
+          "tp": 107,
+          "fp": 3,
+          "fn": 78,
+          "precision": 0.9727,
+          "recall": 0.5784,
+          "f1": 0.7254
+        },
+        "Organic/Trash": {
+          "tp": 108,
+          "fp": 15,
+          "fn": 251,
+          "precision": 0.878,
+          "recall": 0.3008,
+          "f1": 0.4481
+        }
+      },
+      "confusion_pairs": [
+        {
+          "ground_truth": "Plastic",
+          "predicted": "background",
+          "count": 268
+        },
+        {
+          "ground_truth": "Organic/Trash",
+          "predicted": "background",
+          "count": 250
+        },
+        {
+          "ground_truth": "Metal",
+          "predicted": "background",
+          "count": 75
+        },
+        {
+          "ground_truth": "Paper/Cardboard",
+          "predicted": "background",
+          "count": 46
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Plastic",
+          "count": 34
+        },
+        {
+          "ground_truth": "Glass",
+          "predicted": "background",
+          "count": 15
+        },
+        {
+          "ground_truth": "background",
+          "predicted": "Organic/Trash",
+          "count": 10
+        },
+        {
+          "ground_truth": "Plastic",
+          "predicted": "Organic/Trash",
+          "count": 9
+        }
+      ]
+    }
+  ],
+  "recommendations": null,
+  "recommendation_note": "no cutoffs are recommended from a gate run: threshold calibration belongs on the valid split (run with --skip-gates), so a promotion run cannot tune the operating point to the split it is judged on",
+  "confusion_threshold": 0.25,
+  "confusion": {
+    "labels": [
+      "Plastic",
+      "Paper/Cardboard",
+      "Glass",
+      "Metal",
+      "Organic/Trash",
+      "background"
+    ],
+    "matrix": [
+      [
+        653,
+        2,
+        0,
+        2,
+        19,
+        206
+      ],
+      [
+        15,
+        133,
+        0,
+        2,
+        0,
+        30
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        15
+      ],
+      [
+        7,
+        3,
+        0,
+        117,
+        0,
+        58
+      ],
+      [
+        18,
+        1,
+        0,
+        0,
+        135,
+        205
+      ],
+      [
+        152,
+        30,
+        0,
+        27,
+        72,
+        0
+      ]
+    ]
+  },
+  "confusion_pairs": [
+    {
+      "ground_truth": "Plastic",
+      "predicted": "background",
+      "count": 206
+    },
+    {
+      "ground_truth": "Organic/Trash",
+      "predicted": "background",
+      "count": 205
+    },
+    {
+      "ground_truth": "background",
+      "predicted": "Plastic",
+      "count": 152
+    },
+    {
+      "ground_truth": "background",
+      "predicted": "Organic/Trash",
+      "count": 72
+    },
+    {
+      "ground_truth": "Metal",
+      "predicted": "background",
+      "count": 58
+    },
+    {
+      "ground_truth": "Paper/Cardboard",
+      "predicted": "background",
+      "count": 30
+    },
+    {
+      "ground_truth": "background",
+      "predicted": "Paper/Cardboard",
+      "count": 30
+    },
+    {
+      "ground_truth": "background",
+      "predicted": "Metal",
+      "count": 27
+    },
+    {
+      "ground_truth": "Plastic",
+      "predicted": "Organic/Trash",
+      "count": 19
+    },
+    {
+      "ground_truth": "Organic/Trash",
+      "predicted": "Plastic",
+      "count": 18
+    }
+  ],
+  "background": {
+    "images": 150,
+    "source": "<BACKGROUND_ROOT>",
+    "provenance": "the 150 official DA-5A hard negatives, reproduced and byte-verified against the committed manifest SHA-256",
+    "note": "background images hold no ground-truth boxes. On the DA-5A v2 build they are the 150 hard-negative crops cut from bbox-free regions of train images; they are background crops either way, not photographs of empty streets, so this is a false-positive floor and not street behaviour.",
+    "rows": [
+      {
+        "threshold": 0.2,
+        "detections": 23,
+        "detections_per_image": 0.1533,
+        "images_with_a_detection": 22,
+        "images_with_a_detection_share": 0.1467
+      },
+      {
+        "threshold": 0.25,
+        "detections": 16,
+        "detections_per_image": 0.1067,
+        "images_with_a_detection": 16,
+        "images_with_a_detection_share": 0.1067
+      },
+      {
+        "threshold": 0.3,
+        "detections": 12,
+        "detections_per_image": 0.08,
+        "images_with_a_detection": 12,
+        "images_with_a_detection_share": 0.08
+      },
+      {
+        "threshold": 0.35,
+        "detections": 10,
+        "detections_per_image": 0.0667,
+        "images_with_a_detection": 10,
+        "images_with_a_detection_share": 0.0667
+      },
+      {
+        "threshold": 0.4,
+        "detections": 7,
+        "detections_per_image": 0.0467,
+        "images_with_a_detection": 7,
+        "images_with_a_detection_share": 0.0467
+      },
+      {
+        "threshold": 0.45,
+        "detections": 5,
+        "detections_per_image": 0.0333,
+        "images_with_a_detection": 5,
+        "images_with_a_detection_share": 0.0333
+      },
+      {
+        "threshold": 0.5,
+        "detections": 5,
+        "detections_per_image": 0.0333,
+        "images_with_a_detection": 5,
+        "images_with_a_detection_share": 0.0333
+      }
+    ]
+  },
+  "test_leakage_free_601": {
+    "map50": 0.5759,
+    "map50_95": 0.4374,
+    "precision": 0.89,
+    "recall": 0.4961,
+    "ap50_per_class": {
+      "Plastic": 0.8132,
+      "Paper/Cardboard": 0.8712,
+      "Glass": 0.0,
+      "Metal": 0.7203,
+      "Organic/Trash": 0.4746
+    },
+    "per_class": {
+      "Plastic": {
+        "precision": 0.8648,
+        "recall": 0.725,
+        "ap50": 0.8132,
+        "ap50_95": 0.647
+      },
+      "Paper/Cardboard": {
+        "precision": 0.8888,
+        "recall": 0.7889,
+        "ap50": 0.8712,
+        "ap50_95": 0.6969
+      },
+      "Glass": {
+        "precision": 1.0,
+        "recall": 0.0,
+        "ap50": 0.0,
+        "ap50_95": 0.0
+      },
+      "Metal": {
+        "precision": 0.8817,
+        "recall": 0.6378,
+        "ap50": 0.7203,
+        "ap50_95": 0.5475
+      },
+      "Organic/Trash": {
+        "precision": 0.8147,
+        "recall": 0.3287,
+        "ap50": 0.4746,
+        "ap50_95": 0.2956
+      }
+    },
+    "speed_ms_per_image": 109.6866
+  },
+  "gates": {
+    "A_comparability": {
+      "verdict": "PASS",
+      "note": "601 images / 1621 instances; manifest dataset_v2_manifest.json identity 04778364116b... matches the trusted value; per-file image hashes 601 matched, 0 mismatched; labels covered (pinned label digest)"
+    },
+    "B_leakage": {
+      "verdict": "NOT APPLICABLE",
+      "note": "reproduction of the v1 baseline"
+    },
+    "C_glass": {
+      "verdict": "NOT APPLICABLE",
+      "note": "reproduction run"
+    },
+    "D_organic": {
+      "verdict": "NOT APPLICABLE",
+      "note": "reproduction run"
+    },
+    "E_collateral": {
+      "verdict": "NOT APPLICABLE",
+      "note": "reproduction run"
+    },
+    "reproduction": {
+      "verdict": "PASS",
+      "tolerance": 0.005,
+      "deltas": {
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "out_of_tolerance": {}
+    }
+  },
+  "decision": "PASS"
+}
