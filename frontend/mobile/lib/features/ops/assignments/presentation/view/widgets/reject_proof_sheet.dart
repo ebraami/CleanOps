@@ -86,7 +86,10 @@ class _RejectProofSheetState extends State<RejectProofSheet> {
                       ? 'A rejection reason is required'
                       : null,
                 ),
-                if (state is OpsAssignmentsReady && state.error != null) ...[
+                if (state is OpsAssignmentsReady &&
+                    state.error != null &&
+                    (state.errorAction == null ||
+                        state.errorAction == AssignmentAction.reject)) ...[
                   const SizedBox(height: 8),
                   Text(state.error!, style: AppTextStyles.helperError),
                 ],

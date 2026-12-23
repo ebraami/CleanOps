@@ -68,106 +68,109 @@ class OpsReportDetailView extends StatelessWidget {
             )
             .firstOrNull;
         final busy = state.action != null;
-        return ListView(
+        return SingleChildScrollView(
           padding: const EdgeInsets.all(24),
-          children: [
-            if (report.status == ReportStatus.reopened) ...[
-              const Text(
-                'Reopened report',
-                style: TextStyle(
-                  color: AppColors.errorTitle,
-                  fontWeight: FontWeight.w700,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (report.status == ReportStatus.reopened) ...[
+                const Text(
+                  'Reopened report',
+                  style: TextStyle(
+                    color: AppColors.errorTitle,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-            ],
-            ReportOverview(report: report, area: state.area),
-            const SizedBox(height: 16),
-            ReportAiAssessment(report: report),
-            const SizedBox(height: 16),
-            DashboardSurface(
-              child: DashboardTimeline(
-                report: report,
-                assignments: state.assignments,
-              ),
-            ),
-            if (assignment != null) ...[
+                const SizedBox(height: 12),
+              ],
+              ReportOverview(report: report, area: state.area),
+              const SizedBox(height: 16),
+              ReportAiAssessment(report: report),
               const SizedBox(height: 16),
               DashboardSurface(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Assignment', style: AppTextStyles.secondaryButton),
-                    Text(assignment.team.name, style: AppTextStyles.caption),
-                    TextButton(
-                      onPressed: () => context.go(
-                        '/ops/assignments',
-                        extra: <String, String>{
-                          'assignmentId': assignment.id,
-                          'reportId': report.id,
-                        },
+                child: DashboardTimeline(
+                  report: report,
+                  assignments: state.assignments,
+                ),
+              ),
+              if (assignment != null) ...[
+                const SizedBox(height: 16),
+                DashboardSurface(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Assignment', style: AppTextStyles.secondaryButton),
+                      Text(assignment.team.name, style: AppTextStyles.caption),
+                      TextButton(
+                        onPressed: () => context.go(
+                          '/ops/assignments',
+                          extra: <String, String>{
+                            'assignmentId': assignment.id,
+                            'reportId': report.id,
+                          },
+                        ),
+                        child: const Text('View in Assignments'),
                       ),
-                      child: const Text('View in Assignments'),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
-            if (state.actionNotice != null) ...[
-              const SizedBox(height: 12),
-              Semantics(liveRegion: true, child: Text(state.actionNotice!)),
-            ],
-            if (state.actionError != null &&
-                state.errorAction == OpsDashboardAction.retryAi) ...[
-              const SizedBox(height: 12),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  state.actionError!,
-                  style: const TextStyle(color: AppColors.errorTitle),
+              ],
+              if (state.actionNotice != null) ...[
+                const SizedBox(height: 12),
+                Semantics(liveRegion: true, child: Text(state.actionNotice!)),
+              ],
+              if (state.actionError != null &&
+                  state.errorAction == OpsDashboardAction.retryAi) ...[
+                const SizedBox(height: 12),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    state.actionError!,
+                    style: const TextStyle(color: AppColors.errorTitle),
+                  ),
                 ),
-              ),
-            ],
-            if (report.status == ReportStatus.pendingAi) ...[
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(54),
-                  backgroundColor: AppColors.surface,
-                  shape: const StadiumBorder(),
-                ),
-                onPressed: busy ? null : () => cubit.retryAi(report.id),
-                icon:
-                    state.action == OpsDashboardAction.retryAi &&
-                        state.busyReportId == report.id
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.refresh, color: AppColors.orange),
-                label: Text(
-                  state.action == OpsDashboardAction.retryAi &&
+              ],
+              if (report.status == ReportStatus.pendingAi) ...[
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(54),
+                    backgroundColor: AppColors.surface,
+                    shape: const StadiumBorder(),
+                  ),
+                  onPressed: busy ? null : () => cubit.retryAi(report.id),
+                  icon:
+                      state.action == OpsDashboardAction.retryAi &&
                           state.busyReportId == report.id
-                      ? 'Retrying…'
-                      : 'Retry AI Analysis',
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.refresh, color: AppColors.orange),
+                  label: Text(
+                    state.action == OpsDashboardAction.retryAi &&
+                            state.busyReportId == report.id
+                        ? 'Retrying…'
+                        : 'Retry AI Analysis',
+                  ),
                 ),
-              ),
-            ],
-            if (canDispatch) ...[
-              const SizedBox(height: 12),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(54),
-                  side: const BorderSide(color: AppColors.orange),
-                  backgroundColor: AppColors.surface,
-                  shape: const StadiumBorder(),
+              ],
+              if (canDispatch) ...[
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(54),
+                    side: const BorderSide(color: AppColors.orange),
+                    backgroundColor: AppColors.surface,
+                    shape: const StadiumBorder(),
+                  ),
+                  onPressed: busy ? null : () => _dispatch(context, report),
+                  child: const Text('Dispatch to Team'),
                 ),
-                onPressed: busy ? null : () => _dispatch(context, report),
-                child: const Text('Dispatch to Team'),
-              ),
+              ],
             ],
-          ],
+          ),
         );
       },
     ),

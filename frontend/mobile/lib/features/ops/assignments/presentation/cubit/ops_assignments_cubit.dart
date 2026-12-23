@@ -29,6 +29,7 @@ class OpsAssignmentsCubit extends Cubit<OpsAssignmentsState> {
   AssignmentAction? _action;
   String? _busyId;
   String? _error;
+  AssignmentAction? _errorAction;
 
   SharedTeam? get managerTeam {
     for (final candidate in _repository.teams()) {
@@ -68,8 +69,9 @@ class OpsAssignmentsCubit extends Cubit<OpsAssignmentsState> {
   }
 
   void clearError() {
-    if (_error == null) return;
+    if (_error == null && _errorAction == null) return;
     _error = null;
+    _errorAction = null;
     _refresh();
   }
 
@@ -98,6 +100,7 @@ class OpsAssignmentsCubit extends Cubit<OpsAssignmentsState> {
           action: _action,
           busyId: _busyId,
           error: _error,
+          errorAction: _errorAction,
         ),
       );
     } catch (_) {
@@ -161,6 +164,7 @@ class OpsAssignmentsCubit extends Cubit<OpsAssignmentsState> {
     _action = action;
     _busyId = id;
     _error = null;
+    _errorAction = null;
     _refresh();
     try {
       await Future<void>.delayed(mockActionDelay);
@@ -173,11 +177,13 @@ class OpsAssignmentsCubit extends Cubit<OpsAssignmentsState> {
       operation(assignment, current.managerId);
       return true;
     } on SharedAssignmentConflictException catch (error) {
+      _errorAction = action;
       _error = error.reason == SharedConflictReason.noSecondTeamCoverage
           ? noSecondTeamMessage
           : error.message;
       return false;
     } catch (_) {
+      _errorAction = action;
       _error = 'The operation could not be completed. Please try again.';
       return false;
     } finally {

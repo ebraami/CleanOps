@@ -73,10 +73,14 @@ class AssignmentDetailView extends StatelessWidget {
                 notes: rejectedProofs.first.rejectionReason,
               ),
             ],
-            if (state.error == noSecondTeamMessage) ...[
+            if (state.error == noSecondTeamMessage &&
+                (state.errorAction == null ||
+                    state.errorAction == AssignmentAction.cancel)) ...[
               const SizedBox(height: 12),
               AssignmentConflictBanner(message: state.error!),
-            ] else if (state.error != null) ...[
+            ] else if (state.error != null &&
+                (state.errorAction == null ||
+                    state.errorAction == AssignmentAction.cancel)) ...[
               const SizedBox(height: 12),
               Text(state.error!, style: const TextStyle(color: Colors.red)),
             ],
@@ -100,7 +104,11 @@ class AssignmentDetailView extends StatelessWidget {
             ],
             if (assignment.status == AssignmentStatus.pendingReview) ...[
               const SizedBox(height: 20),
-              ProofReviewPanel(assignment: assignment, state: state),
+              ProofReviewPanel(
+                key: ValueKey('proof_review_${assignment.id}'),
+                assignment: assignment,
+                state: state,
+              ),
             ],
           ],
         );

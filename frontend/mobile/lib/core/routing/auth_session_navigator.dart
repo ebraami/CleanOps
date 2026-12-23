@@ -7,7 +7,6 @@ enum AuthDestinationKind {
   pendingCompany,
   pendingStaff,
   activeStaffProfile,
-  operationsDashboard,
   webOnlyRole,
   inactiveAccount,
 }
@@ -34,7 +33,10 @@ class AuthDestination {
 class AuthSessionNavigator {
   const AuthSessionNavigator._();
 
-  static const Set<String> _staffRoles = {'OPERATIONS_MANAGER', 'TEAM_MEMBER'};
+  static const Set<String> _staffRoles = {
+    'OPERATIONS_MANAGER',
+    'TEAM_MEMBER',
+  };
 
   static const Set<String> _mobileActiveRoles = {
     'CITIZEN',
@@ -83,12 +85,6 @@ class AuthSessionNavigator {
     if (user.accountStatus == 'ACTIVE' &&
         _mobileActiveRoles.contains(user.role)) {
       final isCitizen = user.role == 'CITIZEN';
-      if (user.role == 'OPERATIONS_MANAGER') {
-        return const AuthDestination(
-          kind: AuthDestinationKind.operationsDashboard,
-          route: '/ops/dashboard',
-        );
-      }
       return AuthDestination(
         kind: isCitizen
             ? AuthDestinationKind.citizenProfile

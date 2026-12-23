@@ -173,7 +173,8 @@ class _ProofReviewPanelState extends State<ProofReviewPanel> {
             border: OutlineInputBorder(),
           ),
         ),
-        if (widget.state.error != null) ...[
+        if (widget.state.error != null &&
+            widget.state.errorAction == AssignmentAction.approve) ...[
           const SizedBox(height: 8),
           Text(
             widget.state.error!,

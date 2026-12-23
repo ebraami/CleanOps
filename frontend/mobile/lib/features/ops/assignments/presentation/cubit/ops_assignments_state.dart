@@ -23,6 +23,7 @@ final class OpsAssignmentsReady extends OpsAssignmentsState {
     this.action,
     this.busyId,
     this.error,
+    this.errorAction,
   });
   final String managerId;
   final List<SharedAssignment> assignments;
@@ -30,6 +31,7 @@ final class OpsAssignmentsReady extends OpsAssignmentsState {
   final AssignmentAction? action;
   final String? busyId;
   final String? error;
+  final AssignmentAction? errorAction;
 
   List<SharedAssignment> get visible => filter == null
       ? assignments
