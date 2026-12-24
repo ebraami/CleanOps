@@ -1,3 +1,5 @@
+
+
 """Automated integration tests for the CleanOps inference API (ai/inference/app.py).
 
 Run from the repository root:
@@ -365,3 +367,31 @@ def test_real_weights_end_to_end():
     assert r.status_code == 200
     parsed = inference_app.DetectResponse.model_validate(r.json())       # schema holds even with 0 detections
     assert parsed.image.width == 640 and parsed.image.height == 480
+
+
+def _build_single_box(confidence):
+    from types import SimpleNamespace
+
+    from ai.inference.app import Settings, build_response
+
+    boxes = SimpleNamespace(xyxy=[[10, 10, 200, 200]], conf=[confidence], cls=[0])
+    result = SimpleNamespace(boxes=boxes, names={0: "Plastic"})
+    return build_response(result, (640, 480), Settings(), 1.0)
+
+
+def test_weak_only_detection_does_not_raise_severity():
+    response = _build_single_box(0.30)
+
+    assert response.summary.detection_count == 1
+    assert response.severity.score == 0.0
+    assert response.severity.level == "LOW"
+    assert response.severity.dominant_class is None
+    assert response.report_flags == ["no_waste_detected"]
+
+
+def test_confident_detection_still_scores():
+    response = _build_single_box(0.80)
+
+    assert response.severity.score > 0
+    assert response.severity.dominant_class == "Plastic"
+    assert response.report_flags == []
