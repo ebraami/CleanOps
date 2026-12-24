@@ -23,7 +23,8 @@ public record ReportResponse(
             String areaName,
             double latitude,
             double longitude,
-            String addressText) {}
+            String addressText,
+            String zoneCode) {}
 
     public record ProofResponse(
             UUID id,

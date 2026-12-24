@@ -1,5 +1,6 @@
 package com.cleanops.controller;
 
+import com.cleanops.repository.CompanyRepository;
 import com.cleanops.dto.UserProfile;
 import com.cleanops.exception.ApiException;
 import com.cleanops.model.*;
@@ -25,7 +26,11 @@ public class CompanyStaffController {
     private final UserRepository users;
     private final CleaningTeamRepository teams;
 
-    public CompanyStaffController(UserRepository users, CleaningTeamRepository teams) {
+    private final CompanyRepository companies;
+
+    public CompanyStaffController(UserRepository users, CleaningTeamRepository teams,
+            CompanyRepository companies) {
+        this.companies = companies;
         this.users = users;
         this.teams = teams;
     }
@@ -102,6 +107,75 @@ public class CompanyStaffController {
         return UserProfile.from(target);
     }
 
+    @PatchMapping("/{userId}")
+    @Transactional
+    public UserProfile update(Authentication authentication, @PathVariable UUID userId,
+            @RequestBody UpdateStaffRequest body) {
+        User caller = currentUser(authentication);
+        if (caller.getRole() != Role.COMPANY_MANAGER) {
+            throw forbidden("Only the Company Manager can update staff");
+        }
+        UUID companyId = companyOf(caller).getId();
+        Company company = companies.findByIdForUpdate(companyId)
+                .orElseThrow(() -> notFound("No company is linked to this account"));
+
+        User target = users.findById(userId).orElseThrow(() -> notFound("Staff member not found"));
+        if (target.getCompany() == null || !target.getCompany().getId().equals(companyId)
+                || !STAFF_ROLES.contains(target.getRole())) {
+            throw notFound("Staff member not found");
+        }
+        if (body.teamId() == null && body.accountStatus() == null) {
+            throw invalid("teamId or accountStatus is required");
+        }
+        if (body.teamId() != null && target.getRole() == Role.OPERATIONS_MANAGER) {
+            throw invalid("An Operations Manager cannot be assigned to a team");
+        }
+        AccountStatus current = target.getAccountStatus();
+        AccountStatus next = body.accountStatus() == null ? current : body.accountStatus();
+        if (current != AccountStatus.ACTIVE && current != AccountStatus.SUSPENDED) {
+            throw conflict("Only ACTIVE or SUSPENDED accounts can be updated");
+        }
+        if (next != AccountStatus.ACTIVE && next != AccountStatus.SUSPENDED) {
+            throw invalid("accountStatus must be ACTIVE or SUSPENDED");
+        }
+        if (body.teamId() != null && next != AccountStatus.ACTIVE) {
+            throw conflict("Only ACTIVE Team Members can be reassigned");
+        }
+        boolean reactivating = current == AccountStatus.SUSPENDED && next == AccountStatus.ACTIVE;
+
+        if (target.getRole() == Role.OPERATIONS_MANAGER && next == AccountStatus.SUSPENDED
+                && teams.findByOperationsManager_Id(target.getId())
+                        .filter(t -> Boolean.TRUE.equals(t.getActive())).isPresent()) {
+            throw conflict("Reassign the active team before suspending its Operations Manager");
+        }
+        if (reactivating) {
+            int limit = target.getRole() == Role.OPERATIONS_MANAGER
+                    ? company.getMaxOpsManagers() : company.getMaxTeamMembers();
+            if (users.countByCompany_IdAndRoleAndAccountStatusIn(companyId, target.getRole(),
+                    List.of(AccountStatus.ACTIVE, AccountStatus.PENDING_APPROVAL)) >= limit) {
+                throw new ApiException("CAPACITY_EXCEEDED", HttpStatus.CONFLICT,
+                        "No remaining company capacity for this role");
+            }
+        }
+
+        UUID oldTeamId = target.getTeam() == null ? null : target.getTeam().getId();
+        UUID newTeamId = body.teamId() != null ? body.teamId() : oldTeamId;
+        if (target.getRole() == Role.TEAM_MEMBER && next == AccountStatus.ACTIVE && newTeamId != null
+                && (reactivating || !newTeamId.equals(oldTeamId))) {
+            CleaningTeam team = teams.findByIdForUpdate(newTeamId)
+                    .filter(t -> t.getCompany() != null && t.getCompany().getId().equals(companyId))
+                    .orElseThrow(() -> notFound("Team not found"));
+            if (team.getMaxMembers() != null && users.countByTeam_IdAndRoleAndAccountStatus(
+                    team.getId(), Role.TEAM_MEMBER, AccountStatus.ACTIVE) >= team.getMaxMembers()) {
+                throw new ApiException("CAPACITY_EXCEEDED", HttpStatus.CONFLICT, "The team is full");
+            }
+            target.setTeam(team);
+        }
+        target.setAccountStatus(next);
+        users.save(target);
+        return UserProfile.from(target);
+    }
+
     private User currentUser(Authentication authentication) {
         UUID id;
         try {
@@ -124,6 +198,16 @@ public class CompanyStaffController {
     private static ApiException forbidden(String detail) {
         return new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, detail);
     }
+
+    private static ApiException invalid(String detail) {
+        return new ApiException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST, detail);
+    }
+
+    private static ApiException conflict(String detail) {
+        return new ApiException("STATE_CONFLICT", HttpStatus.CONFLICT, detail);
+    }
+
+    public record UpdateStaffRequest(UUID teamId, AccountStatus accountStatus) {}
 
     public enum Decision { APPROVED, REJECTED }
 

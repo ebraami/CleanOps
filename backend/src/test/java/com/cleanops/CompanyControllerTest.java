@@ -110,6 +110,18 @@ class CompanyControllerTest {
         verify(companies, never()).saveAndFlush(any(Company.class));
     }
 
+    @Test void managerChangesCompanyActiveStatus() throws Exception {
+        Company company = company();
+        User manager = user(Role.COMPANY_MANAGER, company);
+        org.mockito.Mockito.when(companies.findByIdForUpdate(company.getId()))
+                .thenReturn(java.util.Optional.of(company));
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .patch("/api/v1/companies/me").header("Authorization", token(manager))
+                        .contentType("application/json").content("{\"active\":false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.active").value(false));
+    }
+
     private Company company() {
         Company company = new Company();
         ReflectionTestUtils.setField(company, "id", UUID.randomUUID());
