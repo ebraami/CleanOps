@@ -33,10 +33,7 @@ class AuthDestination {
 class AuthSessionNavigator {
   const AuthSessionNavigator._();
 
-  static const Set<String> _staffRoles = {
-    'OPERATIONS_MANAGER',
-    'TEAM_MEMBER',
-  };
+  static const Set<String> _staffRoles = {'OPERATIONS_MANAGER', 'TEAM_MEMBER'};
 
   static const Set<String> _mobileActiveRoles = {
     'CITIZEN',
