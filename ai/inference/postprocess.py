@@ -39,3 +39,23 @@ def is_blank(image: Image.Image) -> bool:
     """True for an (almost) completely black or completely white photo."""
     low, high = image.convert("L").getextrema()
     return high <= 10 or low >= 245
+
+
+def union_area(boxes_xyxy: np.ndarray) -> float:
+    """Exact area of the union of axis-aligned boxes (overlaps counted once)."""
+    import numpy as np     
+
+    boxes = np.asarray(boxes_xyxy, dtype=float).reshape(-1, 4)
+    if boxes.shape[0] == 0:
+        return 0.0
+    xs = np.unique(boxes[:, [0, 2]])
+    ys = np.unique(boxes[:, [1, 3]])
+    if len(xs) < 2 or len(ys) < 2:
+        return 0.0
+    covered = np.zeros((len(ys) - 1, len(xs) - 1), dtype=bool)
+    xi = np.searchsorted(xs, boxes[:, [0, 2]])
+    yi = np.searchsorted(ys, boxes[:, [1, 3]])
+    for (x0, x1), (y0, y1) in zip(xi, yi):
+        covered[y0:y1, x0:x1] = True
+    cell_area = np.outer(np.diff(ys), np.diff(xs))
+    return float(cell_area[covered].sum())

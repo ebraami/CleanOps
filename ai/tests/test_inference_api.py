@@ -1,3 +1,5 @@
+
+
 """Automated integration tests for the CleanOps inference API (ai/inference/app.py).
 
 Run from the repository root:
@@ -365,3 +367,83 @@ def test_real_weights_end_to_end():
     assert r.status_code == 200
     parsed = inference_app.DetectResponse.model_validate(r.json())       # schema holds even with 0 detections
     assert parsed.image.width == 640 and parsed.image.height == 480
+
+
+def _build_single_box(confidence):
+    from types import SimpleNamespace
+
+    from ai.inference.app import Settings, build_response
+
+    boxes = SimpleNamespace(xyxy=[[10, 10, 200, 200]], conf=[confidence], cls=[0])
+    result = SimpleNamespace(boxes=boxes, names={0: "Plastic"})
+    return build_response(result, (640, 480), Settings(), 1.0)
+
+
+def test_weak_only_detection_does_not_raise_severity():
+    response = _build_single_box(0.30)
+
+    assert response.summary.detection_count == 1
+    assert response.severity.score == 0.0
+    assert response.severity.level == "LOW"
+    assert response.severity.dominant_class is None
+    assert response.report_flags == ["no_waste_detected"]
+
+
+def test_confident_detection_still_scores():
+    response = _build_single_box(0.80)
+
+    assert response.severity.score > 0
+    assert response.severity.dominant_class == "Plastic"
+    assert response.report_flags == []
+
+def _key_client(key):
+    from fastapi.testclient import TestClient
+
+    from ai.inference.app import Settings, create_app
+
+    def no_model(path):
+        raise RuntimeError("no model needed")  # requests that pass the key check get 503
+
+    return TestClient(create_app(Settings(internal_key=key), model_loader=no_model))
+
+
+def _post_both(client, headers):
+    file = {"file": ("a.jpg", b"x", "image/jpeg")}
+    body = {"image_url": "https://example.com/a.jpg"}
+    return [
+        client.post("/api/v1/detect", files=file, headers=headers).status_code,
+        client.post("/api/v1/detect-url", json=body, headers=headers).status_code,
+    ]
+
+
+def test_internal_key_is_enforced():
+    with _key_client("secret") as client:
+        assert _post_both(client, {}) == [401, 401]
+        assert _post_both(client, {"X-CleanOps-Internal-Key": "wrong"}) == [403, 403]
+        assert _post_both(client, {"X-CleanOps-Internal-Key": "secret"}) == [503, 503]
+        assert client.get("/health").status_code == 503  # open: not 401
+
+
+def test_empty_key_disables_check():
+    with _key_client("") as client:
+        assert _post_both(client, {}) == [503, 503]
+
+
+def test_url_fetcher_sends_user_agent(monkeypatch):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    from ai.inference import app as app_module
+
+    sent = {}
+
+    def fake_stream(method, url, **kwargs):
+        sent.update(kwargs["headers"])
+        response = SimpleNamespace(status_code=200, headers={"content-type": "image/jpeg"},
+                                   iter_bytes=lambda chunk_size: [b"data"])
+        return nullcontext(response)
+
+    monkeypatch.setattr(app_module.httpx, "stream", fake_stream)
+
+    assert app_module.default_url_fetcher("https://example.com/a.jpg", 100) == b"data"
+    assert sent["User-Agent"].startswith("CleanOps-AI/")    

@@ -34,10 +34,10 @@ ImageInput = Union[bytes, bytearray, str, os.PathLike]
 # --------------------------------------------------------------------------
 try:
     from ai.inference import severity_calculator as _sc
-    from ai.inference.postprocess import filter_boxes, is_blank
+    from ai.inference.postprocess import filter_boxes, is_blank , union_area
 except ImportError:  # when run as a script from inside ai/inference
-    import severity_calculator as _sc
-    from postprocess import filter_boxes, is_blank
+    import severity_calculator as _sc 
+    from postprocess import filter_boxes, is_blank , union_area
 
 calculate_severity = _sc.calculate_severity
 HAZARD_WEIGHTS = getattr(_sc, "HAZARD_WEIGHTS", {})
@@ -204,6 +204,9 @@ class SeverityPipeline:
             extras: Dict[str, Any] = {}
             if items:
                 inputs = aggregate_detections(items)
+                boxes_area = union_area([d["bbox"] for d in items])
+                inputs["area_ratio"] = round(min(1.0, boxes_area / (img.width * img.height)), 4)
+
                 # custom severity functions keep their 3-argument signature
                 conf_arg = ({"confidence": max(d["confidence"] for d in items)}
                             if self._severity_fn is calculate_severity else {})

@@ -33,6 +33,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 
 UA = "CleanOpsBenchmark/2.0 (graduation project)"
 WASTE = ["Plastic", "Paper/Cardboard", "Glass", "Metal", "Organic/Trash"]
@@ -189,7 +190,17 @@ def main():
     ap.add_argument("--no-start", action="store_true",
                     help="use an already running container/service (no cold-start number)")
     ap.add_argument("--keep", action="store_true", help="do not remove the container at the end")
+    ap.add_argument("--imgsz", type=int, default=None, help="inference size inside the container")
+    ap.add_argument("--weights", default=None, help="local .pt file mounted into the container")
+    ap.add_argument("--burst", type=int, default=5, help="number of concurrent /detect requests")
+    ap.add_argument("--max-latency-ms", type=float, default=12000, help="backend read timeout")
     a = ap.parse_args()
+    if a.imgsz:
+        a.out_dir = f"{a.out_dir}_{a.imgsz}"
+    if a.weights and not os.path.isfile(a.weights):
+        sys.exit(f"weights file not found: {a.weights}")
+    if a.no_start and (a.imgsz or a.weights):
+        sys.exit("--imgsz / --weights need the script to start the container")
 
     base = (a.base_url or f"http://localhost:{a.port}").rstrip("/")
     os.makedirs(a.out_dir, exist_ok=True)
@@ -204,10 +215,16 @@ def main():
         sh(["docker", "rm", "-f", a.name])
         envs = {"CONF_THRESHOLD": "0.25", "CONFIDENT_THRESHOLD": "0.50"}
         envs.update(dict(e.split("=", 1) for e in a.env))
+        if a.imgsz:
+            envs["IMGSZ"] = str(a.imgsz)
+        if a.weights:
+            envs["MODEL_PATH"] = "/tmp/bench_weights.pt"
         cmd = ["docker", "run", "-d", "--name", a.name, f"--memory={a.memory}",
                f"--memory-swap={a.memory}", "-p", f"{a.port}:8000"]
         for k, v in envs.items():
             cmd += ["-e", f"{k}={v}"]
+        if a.weights:
+            cmd += ["-v", f"{os.path.abspath(a.weights)}:/tmp/bench_weights.pt:ro"]
         cmd.append(a.image)
         print("RUN:", " ".join(cmd))
         t0 = time.perf_counter()
@@ -314,6 +331,23 @@ def main():
         break
     R["octet_stream_upload_status"] = octet
 
+    burst = []
+    images = sorted(os.listdir(cache))
+    if images and a.burst > 0:
+        payload = open(os.path.join(cache, images[0]), "rb").read()
+        ctype = "image/png" if payload[:4] == b"\x89PNG" else (
+            "image/webp" if payload[8:12] == b"WEBP" else "image/jpeg")
+        mp, hdr = multipart("file", "burst.jpg", ctype, payload)
+
+        def one(_):
+            status, _body, ms = http("POST", base + "/api/v1/detect", mp, hdr)
+            return status, ms
+
+        with ThreadPoolExecutor(max_workers=a.burst) as pool:
+            burst = list(pool.map(one, range(a.burst)))
+    R["burst"] = {"n": len(burst), "ok": sum(1 for s, _ in burst if s == 200),
+                  "p95_wall_ms": pct([ms for _, ms in burst], 95)}
+
     sampler.stop_.set()
     sampler.join(timeout=15)
     R["peak_ram_mib"] = max(sampler.mem) if sampler.mem else None
@@ -361,6 +395,21 @@ def main():
     R["per_category"] = cats
     R["rows"] = rows
 
+    clean = [r for r in rows if r["category"] == "Clean" and r.get("up_status") == 200]
+    R["clean_zero_box_pct"] = (round(100 * sum(r["up_n_det"] == 0 for r in clean) / len(clean), 1)
+                               if clean else None)
+    walls = [r[k] for r in rows for k, s in (("url_wall_ms", "url_status"), ("up_wall_ms", "up_status"))
+             if r.get(s) == 200]
+    walls += [ms for s, ms in burst if s == 200]
+    p95 = pct(walls, 95)
+    checks = {
+        "all requests 200": bool(rows) and all(r["url_status"] == 200 and r.get("up_status") == 200
+                                               for r in rows) and all(s == 200 for s, _ in burst),
+        "OOMKilled=false": R["oom_killed"] == "false",
+        "p95 wall within limit": p95 is not None and p95 <= a.max_latency_ms,
+    }
+    R["gate"] = {"imgsz": a.imgsz, "p95_wall_ms": p95, "checks": checks,
+                 "result": "PASS" if all(checks.values()) else "FAIL"}
     json.dump(R, open(os.path.join(a.out_dir, "benchmark_results.json"), "w"), indent=2, default=str)
 
     # ---- 8. markdown summary
@@ -389,6 +438,13 @@ def main():
     for c, v in cats.items():
         md.append(f"| {c} | {v['n']} | {v['up_ok']} | {v['up_class_hit']} | {v['up_any']} | {v['url_ok']} | {v['url_class_hit']} |")
     md.append("\n(For the Clean category, 'class hit' means no detection.)")
+    g = R["gate"]
+    md.append(f"\n**Gate (imgsz={a.imgsz or 'default'}, {a.memory}): {g['result']}**")
+    md.append(f"- p95 wall_ms: {fmt(g['p95_wall_ms'])} (limit {fmt(a.max_latency_ms)})")
+    md.append(f"- burst: {R['burst']['ok']}/{R['burst']['n']} ok")
+    md.append(f"- clean images with 0 boxes: {fmt(R['clean_zero_box_pct'], 1)} % (n={len(clean)})")
+    for name, ok in g["checks"].items():
+        md.append(f"- {name}: {'ok' if ok else 'FAILED'}")
     text = "\n".join(md)
     open(os.path.join(a.out_dir, "benchmark_summary.md"), "w", encoding="utf-8").write(text + "\n")
     print("\n" + text)
