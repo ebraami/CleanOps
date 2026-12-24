@@ -101,10 +101,17 @@ class _LoginViewBodyState extends State<LoginViewBody> {
     final response = state.loginResponse;
     if (response == null) return;
 
-    final destination = AuthSessionNavigator.resolve(response.user);
+    final user = response.user;
+    final destination = AuthSessionNavigator.resolve(user);
+
     if (!destination.isAllowed) return;
 
-    context.go(destination.route!, extra: destination.extra);
+    final route =
+        user.role == 'COMPANY_MANAGER' && user.accountStatus == 'ACTIVE'
+        ? '/company/dashboard'
+        : destination.route!;
+
+    context.go(route, extra: destination.extra);
   }
 
   @override
@@ -183,7 +190,8 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                       isGoogleLoading: isGoogleLoading,
                       onGoogleSignIn:
                           widget.onGoogleSignIn ??
-                          () => context.read<AuthLoginCubit>().loginWithGoogle(),
+                          () =>
+                              context.read<AuthLoginCubit>().loginWithGoogle(),
                     ),
                   ],
                 ),
