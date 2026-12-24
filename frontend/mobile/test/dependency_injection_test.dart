@@ -3,6 +3,7 @@ import 'package:clean_ops/features/auth/presentation/cubit/citizen_signup_cubit.
 import 'package:clean_ops/features/auth/presentation/cubit/login_form_cubit.dart';
 import 'package:clean_ops/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:clean_ops/features/profile/presentation/models/profile_display_data.dart';
+import 'package:clean_ops/shared/data/repositories/shared_assignment_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -51,13 +52,18 @@ void main() {
   });
 
   test('fails if ProfileCubit has no model', () {
-    expect(
-      () => getIt<ProfileCubit>(),
-      throwsA(anything),
-    );
+    expect(() => getIt<ProfileCubit>(), throwsA(anything));
   });
 
   test('configureDependencies is safe to call more than once', () {
     expect(() => configureDependencies(), returnsNormally);
   });
+  test(
+    'SharedAssignmentRepository is the same registered singleton instance',
+    () {
+      final first = getIt<SharedAssignmentRepository>();
+      final second = getIt<SharedAssignmentRepository>();
+      expect(identical(first, second), isTrue);
+    },
+  );
 }
