@@ -1,5 +1,6 @@
 package com.cleanops.service;
 
+import com.cleanops.ai.AiDetectUrlClient;
 import com.cleanops.dto.CreateReportRequest;
 import com.cleanops.dto.ReportResponse;
 import com.cleanops.exception.ApiException;
@@ -23,24 +24,20 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.net.URI;
-import java.time.Duration;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.client.ClientHttpRequestFactory;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.web.client.RestClient;
 
 /** Zero-loss Citizen report lifecycle: geo-routing, synchronous AI classification, and PENDING_AI backfill. */
 @Service
@@ -52,7 +49,7 @@ public class ReportService {
     private final CategoryRepository categories;
     private final GeoRoutingService routing;
     private final TransactionTemplate tx;
-    private final RestClient ai;
+    private final AiDetectUrlClient ai;
 
     @Value("${supabase.url:}")
     String storageUrl;
@@ -60,10 +57,6 @@ public class ReportService {
     @Value("${supabase.storage-bucket:cleanops-media}")
     String bucket;
 
-    @Value("${AI_SERVICE_URL:http://ai:8000}")
-    String aiUrl;
-
-    @Autowired
     public ReportService(
             ReportRepository reports,
             UserRepository users,
@@ -71,20 +64,8 @@ public class ReportService {
             LocationRepository locations,
             CategoryRepository categories,
             GeoRoutingService routing,
-            PlatformTransactionManager txManager) {
-        this(reports, users, images, locations, categories, routing, txManager,
-                RestClient.builder().requestFactory(timeoutFactory()).build());
-    }
-
-    ReportService(
-            ReportRepository reports,
-            UserRepository users,
-            ImageRepository images,
-            LocationRepository locations,
-            CategoryRepository categories,
-            GeoRoutingService routing,
             PlatformTransactionManager txManager,
-            RestClient aiClient) {
+            AiDetectUrlClient ai) {
         this.reports = reports;
         this.users = users;
         this.images = images;
@@ -92,7 +73,7 @@ public class ReportService {
         this.categories = categories;
         this.routing = routing;
         this.tx = new TransactionTemplate(txManager);
-        this.ai = aiClient;
+        this.ai = ai;
     }
 
     public ReportResponse create(UUID uid, CreateReportRequest req) {
@@ -226,27 +207,14 @@ public class ReportService {
 
     private AiResult callAi(String url) {
         try {
-            Map<?, ?> body = ai.post()
-                    .uri(aiUrl.replaceAll("/+$", "") + "/api/v1/detect-url")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(Map.of("image_url", url))
-                    .retrieve()
-                    .body(Map.class);
-            if (body == null
-                    || !(body.get("severity") instanceof Map<?, ?> severity)
-                    || !(severity.get("dominant_class") instanceof String dominantClass)
-                    || dominantClass.isBlank()) {
-                return null;
-            }
-            Category category = categories.findByActiveTrueOrderByNameAsc().stream()
-                    .filter(c -> c.getName().equalsIgnoreCase(dominantClass))
-                    .findFirst()
-                    .orElse(null);
-            if (category == null) {
-                return null;
-            }
-            SeverityLevel level = SeverityLevel.valueOf(String.valueOf(severity.get("level")));
-            BigDecimal score = new BigDecimal(String.valueOf(severity.get("score")));
+            Optional<AiDetectUrlClient.Severity> response = ai.detect(url);
+            if (response.isEmpty()) return null;
+            AiDetectUrlClient.Severity severity = response.get();
+            Category category = severity.dominantClass() == null ? null : categories.findByActiveTrueOrderByNameAsc().stream()
+                    .filter(c -> c.getName().equalsIgnoreCase(severity.dominantClass()))
+                    .findFirst().orElse(null);
+            SeverityLevel level = severity.level();
+            BigDecimal score = severity.score().setScale(2, RoundingMode.HALF_UP);
             Priority priority = switch (level) {
                 case CRITICAL -> Priority.URGENT;
                 case HIGH -> Priority.HIGH;
@@ -331,15 +299,9 @@ public class ReportService {
                 r.getImage().getPhotoUrl(),
                 r.getDescription(),
                 new ReportResponse.LocationView(a.getId(), a.getName(), l.getLatitude(), l.getLongitude(), l.getAddressText()),
+                List.of(),
                 r.getCreatedAt(),
                 r.getResolvedAt());
-    }
-
-    private static ClientHttpRequestFactory timeoutFactory() {
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(2));
-        factory.setReadTimeout(Duration.ofSeconds(9));
-        return factory;
     }
 
     public record UpdateReportRequest(

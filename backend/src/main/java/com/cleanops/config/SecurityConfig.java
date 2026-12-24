@@ -97,6 +97,10 @@ public class SecurityConfig {
                         .hasAnyAuthority("STATUS_ACTIVE", "STATUS_PENDING_APPROVAL")
                         .requestMatchers(HttpMethod.POST, "/api/v1/applications/me/withdraw")
                         .hasAnyAuthority("STATUS_ACTIVE", "STATUS_PENDING_APPROVAL")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/users/me")
+                        .hasAnyAuthority("STATUS_ACTIVE", "STATUS_PENDING_APPROVAL")
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/users/me")
+                        .hasAnyAuthority("STATUS_ACTIVE", "STATUS_PENDING_APPROVAL")
                         .requestMatchers(HttpMethod.GET, "/health").permitAll()
                         .anyRequest().hasAuthority("STATUS_ACTIVE"))
                 .addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class);
