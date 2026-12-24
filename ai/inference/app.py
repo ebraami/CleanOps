@@ -64,7 +64,7 @@ logger = logging.getLogger("cleanops.inference")
 
 API_VERSION = "1.0.0"
 DEFAULT_MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "yolov8n_cleanops_best.pt"
-
+TAU_DET = 0.40  # boxes below this are ignored by severity (same value as pipeline.py)
 
 # --------------------------------------------------------------------------- #
 # Settings
@@ -279,24 +279,32 @@ def build_response(result: Any, image_size: tuple[int, int], settings: Settings,
             flags=["low_det_conf"] if c < settings.confident_threshold else [],
         ))
 
+
+
+    total_coverage = round(min(union_area(xyxy) / image_area, 1.0), 6)
+
+    # Weak boxes are still returned, but they do not drive severity
+    mask = conf >= TAU_DET
+    confident = [d for d, ok in zip(detections, mask) if ok]
+
     report_flags: list[str] = []
-    if not detections:
+    if not confident:
         report_flags.append("no_waste_detected")
     if raw_count >= settings.max_det:
         report_flags.append("dense_scene")
 
-    total_coverage = round(min(union_area(xyxy) / image_area, 1.0), 6)
-
-    if detections:
-        # Detections are already sorted highest-confidence first, so max() keeps highest-confidence tie-break
-        dominant_class = max(class_counts, key=lambda cls_name: class_counts[cls_name])
-        mapped_classes = [map_label_to_class(d.class_name) for d in detections]
+    if confident:
+        counts: dict[str, int] = {}
+        for d in confident:
+            counts[d.class_name] = counts.get(d.class_name, 0) + 1
+        dominant_class = max(counts, key=lambda name: counts[name])
+        mapped_classes = [map_label_to_class(d.class_name) for d in confident]
         worst_hazard_class = max(mapped_classes, key=lambda c: HAZARD_WEIGHTS.get(c, 0.3))
         sev_raw = calculate_severity(
-            bbox_area_ratio=total_coverage,
+            bbox_area_ratio=min(union_area(xyxy[mask]) / image_area, 1.0),
             waste_class=worst_hazard_class,
-            item_count=len(detections),
-            confidence=float(conf[0]),  # strongest box; weak-only photos score lower
+            item_count=len(confident),
+            confidence=float(conf[0]),
         )
         severity = SeverityInfo(
             score=sev_raw["severity_score"],
