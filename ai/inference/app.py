@@ -402,7 +402,8 @@ ALLOWED_OCTET_TYPES = ("application/octet-stream", "binary/octet-stream")
 def default_url_fetcher(url: str, max_bytes: int, timeout_s: float = 10.0) -> bytes:
     """Download remote image bytes safely, enforcing content-type, redirect block, and byte limits."""
     try:
-        with httpx.stream("GET", url, follow_redirects=False, timeout=timeout_s) as resp:
+        headers = {"User-Agent": "CleanOps-AI/1.0 (+https://github.com/ebraami/CleanOps)"}
+        with httpx.stream("GET", url, headers=headers, follow_redirects=False, timeout=timeout_s) as resp:
             if 300 <= resp.status_code < 400:
                 raise ImageDecodeError(400, "Redirects are not followed for image URLs")
             if resp.status_code >= 400:
