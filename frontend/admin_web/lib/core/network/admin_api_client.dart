@@ -149,7 +149,7 @@ class AdminApiClient {
   Future<List<WasteCategory>> listCategories() async {
     return _guard(() async {
       final response = await _dio.get<dynamic>(
-        '/api/v1/categories',
+        '/api/v1/admin/categories',
         options: _authOptions(),
       );
       final list = response.data is List ? response.data as List : const [];
