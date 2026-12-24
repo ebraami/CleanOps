@@ -1074,16 +1074,15 @@ void main() {
     );
 
     testWidgets(
-      'Auth destination enters the real Router and preserves user identity',
+      'Crew route enters the real Router and preserves user identity',
       (tester) async {
         configureDependencies();
         final user = _user();
         final destination = AuthSessionNavigator.resolve(user);
-        expect(destination.route, AppRouter.kCrewTasksView);
-        expect(identical(destination.extra, user), isTrue);
+        expect(destination.route, AppRouter.kCitizenProfileView);
 
         final router = AppRouter.router
-          ..go(destination.route!, extra: destination.extra);
+          ..go(AppRouter.kCrewTasksView, extra: user);
         await tester.pumpWidget(MaterialApp.router(routerConfig: router));
         await tester.pumpAndSettle();
         final queue = tester.widget<CrewTaskQueueView>(
@@ -1128,9 +1127,8 @@ void main() {
       (tester) async {
         configureDependencies();
         final user = _user(id: 'unmapped-team-member');
-        final destination = AuthSessionNavigator.resolve(user);
         final router = AppRouter.router
-          ..go(destination.route!, extra: destination.extra);
+          ..go(AppRouter.kCrewTasksView, extra: user);
         await tester.pumpWidget(MaterialApp.router(routerConfig: router));
         await tester.pumpAndSettle();
 

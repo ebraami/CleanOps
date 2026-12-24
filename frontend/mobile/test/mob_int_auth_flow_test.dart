@@ -253,84 +253,94 @@ void main() {
   });
 
   group('AuthSessionNavigator', () {
-    test('resolves routes across citizen, pending staff/company, and active roles', () {
-      final citizen = AuthSessionNavigator.resolve(_buildUser());
-      expect(citizen.route, AppRouter.kCitizenHomeView);
-      expect(citizen.extra, isA<ProfileDisplayData>());
+    test(
+      'resolves routes across citizen, pending staff/company, and active roles',
+      () {
+        final citizen = AuthSessionNavigator.resolve(_buildUser());
+        expect(citizen.route, AppRouter.kCitizenHomeView);
+        expect(citizen.extra, isA<ProfileDisplayData>());
 
-      final pendingCompany = AuthSessionNavigator.resolve(
-        _buildUser(role: 'COMPANY_MANAGER', accountStatus: 'PENDING_APPROVAL'),
-      );
-      expect(pendingCompany.route, AppRouter.kPendingCompanyView);
+        final pendingCompany = AuthSessionNavigator.resolve(
+          _buildUser(
+            role: 'COMPANY_MANAGER',
+            accountStatus: 'PENDING_APPROVAL',
+          ),
+        );
+        expect(pendingCompany.route, AppRouter.kPendingCompanyView);
 
-      final pendingOps = AuthSessionNavigator.resolve(
-        _buildUser(
-          role: 'OPERATIONS_MANAGER',
-          accountStatus: 'PENDING_APPROVAL',
-        ),
-      );
-      expect(pendingOps.route, AppRouter.kPendingStaffView);
+        final pendingOps = AuthSessionNavigator.resolve(
+          _buildUser(
+            role: 'OPERATIONS_MANAGER',
+            accountStatus: 'PENDING_APPROVAL',
+          ),
+        );
+        expect(pendingOps.route, AppRouter.kPendingStaffView);
 
-      final pendingMember = AuthSessionNavigator.resolve(
-        _buildUser(role: 'TEAM_MEMBER', accountStatus: 'PENDING_APPROVAL'),
-      );
-      expect(pendingMember.route, AppRouter.kPendingStaffView);
+        final pendingMember = AuthSessionNavigator.resolve(
+          _buildUser(role: 'TEAM_MEMBER', accountStatus: 'PENDING_APPROVAL'),
+        );
+        expect(pendingMember.route, AppRouter.kPendingStaffView);
 
-      final activeCompany = AuthSessionNavigator.resolve(
-        _buildUser(role: 'COMPANY_MANAGER', accountStatus: 'ACTIVE'),
-      );
-      expect(activeCompany.route, AppRouter.kCitizenProfileView);
-      final activeOperationsManager = AuthSessionNavigator.resolve(
-        _buildUser(role: 'OPERATIONS_MANAGER', accountStatus: 'ACTIVE'),
-      );
-      expect(activeOperationsManager.route, AppRouter.kCitizenProfileView);
-      final activeTeamMemberUser = _buildUser(
-        id: 'unmapped-team-member',
-        role: 'TEAM_MEMBER',
-        accountStatus: 'ACTIVE',
-      );
-      final activeTeamMember = AuthSessionNavigator.resolve(activeTeamMemberUser);
-      expect(activeTeamMember.route, AppRouter.kCrewTasksView);
-      expect(activeTeamMember.extra, same(activeTeamMemberUser));
-      expect(activeTeamMember.kind, AuthDestinationKind.crewTasks);
+        final activeCompany = AuthSessionNavigator.resolve(
+          _buildUser(role: 'COMPANY_MANAGER', accountStatus: 'ACTIVE'),
+        );
+        expect(activeCompany.route, AppRouter.kCitizenProfileView);
+        final activeOperationsManager = AuthSessionNavigator.resolve(
+          _buildUser(role: 'OPERATIONS_MANAGER', accountStatus: 'ACTIVE'),
+        );
+        expect(activeOperationsManager.route, AppRouter.kCitizenProfileView);
+        final activeTeamMemberUser = _buildUser(
+          id: 'unmapped-team-member',
+          role: 'TEAM_MEMBER',
+          accountStatus: 'ACTIVE',
+        );
+        final activeTeamMember = AuthSessionNavigator.resolve(
+          activeTeamMemberUser,
+        );
+        expect(activeTeamMember.route, AppRouter.kCitizenProfileView);
+        expect(activeTeamMember.kind, AuthDestinationKind.activeStaffProfile);
 
-      final admin = AuthSessionNavigator.resolve(
-        _buildUser(role: 'PLATFORM_ADMIN', accountStatus: 'ACTIVE'),
-      );
-      expect(admin.isAllowed, isFalse);
-      expect(admin.kind, AuthDestinationKind.webOnlyRole);
-    });
+        final admin = AuthSessionNavigator.resolve(
+          _buildUser(role: 'PLATFORM_ADMIN', accountStatus: 'ACTIVE'),
+        );
+        expect(admin.isAllowed, isFalse);
+        expect(admin.kind, AuthDestinationKind.webOnlyRole);
+      },
+    );
   });
 
   group('AuthLoginCubit & CitizenSignupCubit Google + token flows', () {
-    test('loginWithGoogle saves token on success and handles cancellation', () async {
-      final storage = _FakeTokenStorage();
-      final googleService = _FakeGoogleIdentityService()
-        ..nextIdToken = 'google-id-token-01234567890123456789';
-      final loginRepo = _FakeLoginRepository()
-        ..onLoginWithGoogle = (idToken) async => _buildAuthResponse(
-          accessToken: 'google-jwt',
-          user: _buildUser(authProvider: 'GOOGLE'),
+    test(
+      'loginWithGoogle saves token on success and handles cancellation',
+      () async {
+        final storage = _FakeTokenStorage();
+        final googleService = _FakeGoogleIdentityService()
+          ..nextIdToken = 'google-id-token-01234567890123456789';
+        final loginRepo = _FakeLoginRepository()
+          ..onLoginWithGoogle = (idToken) async => _buildAuthResponse(
+            accessToken: 'google-jwt',
+            user: _buildUser(authProvider: 'GOOGLE'),
+          );
+
+        final cubit = AuthLoginCubit(
+          repository: loginRepo,
+          tokenStorage: storage,
+          googleIdentityService: googleService,
         );
 
-      final cubit = AuthLoginCubit(
-        repository: loginRepo,
-        tokenStorage: storage,
-        googleIdentityService: googleService,
-      );
+        await cubit.loginWithGoogle();
+        expect(cubit.state.status, AuthLoginStatus.success);
+        expect(storage.token, 'google-jwt');
+        expect(cubit.state.loginResponse?.user.authProvider, 'GOOGLE');
 
-      await cubit.loginWithGoogle();
-      expect(cubit.state.status, AuthLoginStatus.success);
-      expect(storage.token, 'google-jwt');
-      expect(cubit.state.loginResponse?.user.authProvider, 'GOOGLE');
+        googleService.nextIdToken = null;
+        await cubit.loginWithGoogle();
+        expect(cubit.state.status, AuthLoginStatus.initial);
+        expect(cubit.state.banner, isNull);
 
-      googleService.nextIdToken = null;
-      await cubit.loginWithGoogle();
-      expect(cubit.state.status, AuthLoginStatus.initial);
-      expect(cubit.state.banner, isNull);
-
-      await cubit.close();
-    });
+        await cubit.close();
+      },
+    );
 
     test('login rejects PLATFORM_ADMIN without retaining JWT', () async {
       final storage = _FakeTokenStorage();
@@ -354,37 +364,40 @@ void main() {
       await cubit.close();
     });
 
-    test('CitizenSignupCubit persists JWT on email signup and Google signup', () async {
-      final storage = _FakeTokenStorage();
-      final googleService = _FakeGoogleIdentityService()
-        ..nextIdToken = 'google-id-token-01234567890123456789';
-      final loginRepo = _FakeLoginRepository()
-        ..onLoginWithGoogle = (idToken) async => _buildAuthResponse(
-          accessToken: 'google-signup-jwt',
-          user: _buildUser(authProvider: 'GOOGLE'),
+    test(
+      'CitizenSignupCubit persists JWT on email signup and Google signup',
+      () async {
+        final storage = _FakeTokenStorage();
+        final googleService = _FakeGoogleIdentityService()
+          ..nextIdToken = 'google-id-token-01234567890123456789';
+        final loginRepo = _FakeLoginRepository()
+          ..onLoginWithGoogle = (idToken) async => _buildAuthResponse(
+            accessToken: 'google-signup-jwt',
+            user: _buildUser(authProvider: 'GOOGLE'),
+          );
+
+        final cubit = CitizenSignupCubit(
+          repository: _FakeCitizenAuthRepository(),
+          tokenStorage: storage,
+          loginRepository: loginRepo,
+          googleIdentityService: googleService,
         );
 
-      final cubit = CitizenSignupCubit(
-        repository: _FakeCitizenAuthRepository(),
-        tokenStorage: storage,
-        loginRepository: loginRepo,
-        googleIdentityService: googleService,
-      );
+        await cubit.registerCitizen(
+          fullName: 'Ebraam Ehab',
+          email: 'ebraam@example.com',
+          password: 'Password123!',
+        );
+        expect(cubit.state.status, CitizenSignupStatus.success);
+        expect(storage.token, 'citizen-signup-jwt');
 
-      await cubit.registerCitizen(
-        fullName: 'Ebraam Ehab',
-        email: 'ebraam@example.com',
-        password: 'Password123!',
-      );
-      expect(cubit.state.status, CitizenSignupStatus.success);
-      expect(storage.token, 'citizen-signup-jwt');
+        await cubit.signUpWithGoogle();
+        expect(cubit.state.status, CitizenSignupStatus.success);
+        expect(storage.token, 'google-signup-jwt');
 
-      await cubit.signUpWithGoogle();
-      expect(cubit.state.status, CitizenSignupStatus.success);
-      expect(storage.token, 'google-signup-jwt');
-
-      await cubit.close();
-    });
+        await cubit.close();
+      },
+    );
   });
 
   group('StaffAuthCubit capacity error code', () {
@@ -418,7 +431,10 @@ void main() {
 
       expect(cubit.state.registerStatus, StaffAuthStatus.failure);
       expect(cubit.state.registerErrorCode, 'CAPACITY_EXCEEDED');
-      expect(cubit.state.registerErrorMessage, 'Operations manager limit reached');
+      expect(
+        cubit.state.registerErrorMessage,
+        'Operations manager limit reached',
+      );
 
       await cubit.close();
     });
@@ -463,34 +479,37 @@ void main() {
       expect(updated.fullName, 'Updated Name');
     });
 
-    test('CompanyApplicationRepository fetches GET /api/v1/applications/me', () async {
-      final api = _FakeApiConsumer()
-        ..responder = (method, path, data) => Response(
-          requestOptions: RequestOptions(path: path),
-          statusCode: 200,
-          data: {
-            'id': 'app-1',
-            'status': 'REJECTED',
-            'companyName': 'GreenCo',
-            'regionName': 'Cairo',
-            'submittedAt': '2026-12-18T10:00:00Z',
-            'reviewedAt': '2026-12-18T11:00:00Z',
-            'rejectionReason': 'Missing license',
-          },
+    test(
+      'CompanyApplicationRepository fetches GET /api/v1/applications/me',
+      () async {
+        final api = _FakeApiConsumer()
+          ..responder = (method, path, data) => Response(
+            requestOptions: RequestOptions(path: path),
+            statusCode: 200,
+            data: {
+              'id': 'app-1',
+              'status': 'REJECTED',
+              'companyName': 'GreenCo',
+              'regionName': 'Cairo',
+              'submittedAt': '2026-12-18T10:00:00Z',
+              'reviewedAt': '2026-12-18T11:00:00Z',
+              'rejectionReason': 'Missing license',
+            },
+          );
+
+        final repo = CompanyApplicationRepositoryImpl(
+          remoteDataSource: CompanyApplicationRemoteDataSourceImpl(
+            apiConsumer: api,
+          ),
         );
 
-      final repo = CompanyApplicationRepositoryImpl(
-        remoteDataSource: CompanyApplicationRemoteDataSourceImpl(
-          apiConsumer: api,
-        ),
-      );
-
-      final app = await repo.getMyApplication();
-      expect(api.lastMethod, 'GET');
-      expect(api.lastPath, '/api/v1/applications/me');
-      expect(app.status, 'REJECTED');
-      expect(app.companyName, 'GreenCo');
-      expect(app.rejectionReason, 'Missing license');
-    });
+        final app = await repo.getMyApplication();
+        expect(api.lastMethod, 'GET');
+        expect(api.lastPath, '/api/v1/applications/me');
+        expect(app.status, 'REJECTED');
+        expect(app.companyName, 'GreenCo');
+        expect(app.rejectionReason, 'Missing license');
+      },
+    );
   });
 }

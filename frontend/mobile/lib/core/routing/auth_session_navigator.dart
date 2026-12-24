@@ -9,7 +9,6 @@ enum AuthDestinationKind {
   activeStaffProfile,
   webOnlyRole,
   inactiveAccount,
-  crewTasks,
 }
 
 class AuthDestination {
@@ -83,13 +82,6 @@ class AuthSessionNavigator {
     if (user.accountStatus == 'ACTIVE' &&
         _mobileActiveRoles.contains(user.role)) {
       final isCitizen = user.role == 'CITIZEN';
-      if (user.role == 'TEAM_MEMBER') {
-        return AuthDestination(
-          kind: AuthDestinationKind.crewTasks,
-          route: AppRouter.kCrewTasksView,
-          extra: user,
-        );
-      }
       return AuthDestination(
         kind: isCitizen
             ? AuthDestinationKind.citizenProfile
