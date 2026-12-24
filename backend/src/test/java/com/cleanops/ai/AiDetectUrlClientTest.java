@@ -31,6 +31,17 @@ class AiDetectUrlClientTest {
         assertEquals(1, calls.get());
     }
 
+    @Test void treatsNoWasteResponseAsSuccessfulSeverity() throws IOException {
+        var result = client(200, """
+                {"severity":{"score":0.0,"level":"LOW","dominant_class":null}}
+                """).detect("https://example.com/a.jpg").orElseThrow();
+
+        assertEquals(SeverityLevel.LOW, result.level());
+        assertEquals(0, result.score().compareTo(java.math.BigDecimal.ZERO));
+        assertNull(result.dominantClass());
+        assertEquals(1, calls.get());
+    }
+
     @Test void retriesOnceOnTransientError() throws IOException {
         assertTrue(client(503).detect("https://example.com/a.jpg").isEmpty());
         assertEquals(2, calls.get());
@@ -42,11 +53,15 @@ class AiDetectUrlClientTest {
     }
 
     private AiDetectUrlClient client(int status) throws IOException {
+        return client(status, status == 200 ? OK : "{\"detail\":\"error\"}");
+    }
+
+    private AiDetectUrlClient client(int status, String responseBody) throws IOException {
         server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         server.createContext("/api/v1/detect-url", exchange -> {
             calls.incrementAndGet();
             exchange.getRequestBody().readAllBytes();
-            byte[] body = (status == 200 ? OK : "{\"detail\":\"error\"}").getBytes(StandardCharsets.UTF_8);
+            byte[] body = responseBody.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
             exchange.sendResponseHeaders(status, body.length);
             exchange.getResponseBody().write(body);
