@@ -1,6 +1,7 @@
 package com.cleanops.controller;
 
 import com.cleanops.ai.AiDetectUrlClient;
+import com.cleanops.dto.ReportResponse;
 import com.cleanops.exception.ApiException;
 import com.cleanops.model.*;
 import com.cleanops.repository.CategoryRepository;
@@ -37,7 +38,7 @@ public class ReportAiController {
     }
 
     @PostMapping("/{reportId}/retry-ai")
-    public ReportQueryController.ReportResponse retry(Authentication authentication,
+    public ReportResponse retry(Authentication authentication,
             @PathVariable UUID reportId) {
         User caller = users.findById(UUID.fromString(authentication.getName())).orElseThrow(() ->
                 new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "User not found"));

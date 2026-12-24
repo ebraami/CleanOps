@@ -2,6 +2,7 @@ package com.cleanops.dto;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 public record ReportResponse(
@@ -14,6 +15,7 @@ public record ReportResponse(
         String beforePhotoUrl,
         String description,
         LocationView location,
+        List<ProofResponse> proofs,
         Instant createdAt,
         Instant resolvedAt) {
     public record LocationView(
@@ -22,4 +24,11 @@ public record ReportResponse(
             double latitude,
             double longitude,
             String addressText) {}
+
+    public record ProofResponse(
+            UUID id,
+            String photoUrl,
+            String completionNotes,
+            String reviewStatus,
+            Instant reviewedAt) {}
 }

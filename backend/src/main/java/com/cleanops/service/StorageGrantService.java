@@ -89,6 +89,7 @@ public class StorageGrantService {
             Map<?, ?> response = http.post()
                     .uri(URI.create(base + "/storage/v1/object/upload/sign/" + bucket + "/" + path))
                     .header("apikey", serviceKey)
+                    .header("Authorization", "Bearer " + serviceKey)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(Map.of("expiresIn", ttl))
                     .retrieve()

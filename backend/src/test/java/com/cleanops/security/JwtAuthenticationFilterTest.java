@@ -80,7 +80,7 @@ public class JwtAuthenticationFilterTest {
         User user = createUser(AccountStatus.PENDING_APPROVAL);
         String token = jwtService.generateToken(user);
 
-        mockMvc.perform(get("/api/v1/users/me")
+        mockMvc.perform(get("/api/v1/reports")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403))
