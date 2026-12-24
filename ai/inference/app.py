@@ -25,7 +25,7 @@ Configuration (environment variables, all optional)
 The defaults follow CleanOps AI YOLOv8 inference specifications (`docs/LLD/13_AI_Service_Integration_Contract/ai-service-openapi.yaml`, conf 0.25, NMS IoU 0.70, max_det 100, imgsz 640).
 """
 from __future__ import annotations
-
+import hmac
 import io
 import ipaddress
 import logging
@@ -42,7 +42,7 @@ from urllib.parse import urlparse
 
 import httpx
 import numpy as np
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from PIL import Image, ImageOps
@@ -81,6 +81,7 @@ class Settings:
     max_image_pixels: int = 50_000_000
     min_box_area_ratio: float = 0.0002
     dedup_iou_threshold: float = 0.60
+    internal_key: str = ""
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -97,6 +98,7 @@ class Settings:
             max_image_pixels=int(env.get("MAX_IMAGE_PIXELS", d.max_image_pixels)),
             min_box_area_ratio=float(env.get("MIN_BOX_AREA_RATIO", d.min_box_area_ratio)),
             dedup_iou_threshold=float(env.get("DEDUP_IOU_THRESHOLD", d.dedup_iou_threshold)),
+                        internal_key=env.get("CLEANOPS_AI_INTERNAL_KEY", "").strip(),
         )
 
 
@@ -462,6 +464,13 @@ def create_app(
     url_fetcher: UrlFetcher = default_url_fetcher,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
+    def require_key(x_cleanops_internal_key: Optional[str] = Header(default=None)):
+        if not settings.internal_key:
+            return  # disabled for local and CI runs
+        if x_cleanops_internal_key is None:
+            raise HTTPException(status_code=401, detail="Missing internal key")
+        if not hmac.compare_digest(x_cleanops_internal_key.encode(), settings.internal_key.encode()):
+            raise HTTPException(status_code=403, detail="Invalid internal key")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -508,6 +517,7 @@ def create_app(
 
     @app.post(
         "/api/v1/detect",
+                dependencies=[Depends(require_key)],
         response_model=DetectResponse,
         tags=["detection"],
         summary="Detect waste in an uploaded image",
@@ -540,6 +550,7 @@ def create_app(
 
     @app.post(
         "/api/v1/detect-url",
+                dependencies=[Depends(require_key)],
         response_model=DetectResponse,
         tags=["detection"],
         summary="Detect waste and compute severity from a remote image URL",
