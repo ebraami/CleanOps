@@ -1,6 +1,7 @@
 
 package com.cleanops.controller;
 
+import org.springframework.transaction.annotation.Transactional;
 import com.cleanops.dto.UserProfile;
 import com.cleanops.exception.ApiException;
 import com.cleanops.model.AccountStatus;
@@ -25,11 +26,13 @@ public class UserController {
     }
 
     @GetMapping("/api/v1/users/me")
+    @Transactional(readOnly = true)
     public UserProfile me(Authentication authentication) {
         return UserProfile.from(current(authentication));
     }
 
     @PatchMapping("/api/v1/users/me")
+    @Transactional
     public UserProfile update(
             Authentication authentication,
             @Valid @RequestBody UpdateRequest body) {

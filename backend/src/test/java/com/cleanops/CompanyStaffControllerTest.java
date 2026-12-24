@@ -38,6 +38,7 @@ class CompanyStaffControllerTest {
     @Autowired JwtService jwt;
     @MockBean UserRepository users;
     @MockBean CleaningTeamRepository teams;
+    @MockBean com.cleanops.repository.CompanyRepository companies;
 
     @Test void managerListsStaffAndFilters() throws Exception {
         Company company = company();

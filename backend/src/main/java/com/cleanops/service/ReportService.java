@@ -298,7 +298,7 @@ public class ReportService {
                 r.getPriority() == null ? null : r.getPriority().name(),
                 r.getImage().getPhotoUrl(),
                 r.getDescription(),
-                new ReportResponse.LocationView(a.getId(), a.getName(), l.getLatitude(), l.getLongitude(), l.getAddressText()),
+                new ReportResponse.LocationView(a.getId(), a.getName(), l.getLatitude(), l.getLongitude(), l.getAddressText(), a.getZoneCode()),
                 List.of(),
                 r.getCreatedAt(),
                 r.getResolvedAt());

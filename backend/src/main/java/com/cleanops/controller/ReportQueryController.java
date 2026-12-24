@@ -107,7 +107,7 @@ public class ReportQueryController {
                 r.getPriority() == null ? null : r.getPriority().name(),
                 r.getImage().getPhotoUrl(), r.getDescription(),
                 new ReportResponse.LocationView(area.getId(), area.getName(), location.getLatitude(),
-                        location.getLongitude(), location.getAddressText()),
+                        location.getLongitude(), location.getAddressText(), area.getZoneCode()),
                 proofViews, r.getCreatedAt(), r.getResolvedAt());
     }
 

@@ -168,6 +168,22 @@ class AdminEndpointsControllerTest {
         verify(service).adminCategories();
     }
 
+    @Test
+    void adminChangesCompanyStatus() throws Exception {
+        UUID adminId = UUID.randomUUID();
+        UUID companyId = UUID.randomUUID();
+        activeUser(adminId, Role.PLATFORM_ADMIN);
+        mvc.perform(patch("/api/v1/admin/companies/" + companyId)
+                        .header("Authorization", bearer(adminId, Role.PLATFORM_ADMIN))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"active\":false}"))
+                .andExpect(status().isOk());
+        verify(service).setCompanyActive(companyId, false);
+        mvc.perform(patch("/api/v1/admin/companies/" + companyId)
+                        .header("Authorization", bearer(adminId, Role.PLATFORM_ADMIN))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
     private void activeUser(UUID id, Role role) {
         User user = new User();
         ReflectionTestUtils.setField(user, "id", id);

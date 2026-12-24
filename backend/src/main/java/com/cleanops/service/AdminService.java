@@ -39,17 +39,28 @@ public class AdminService {
                         || c.getRegionName().toLowerCase(Locale.ROOT).contains(term)
                         || (c.getRegistrationNo() != null && c.getRegistrationNo().toLowerCase(Locale.ROOT).contains(term))
                         || c.getContactEmail().toLowerCase(Locale.ROOT).contains(term))
-                .map(c -> new CompanyResponse(c.getId(), c.getApplication().getId(), c.getManager().getId(),
+                .map(this::companyView)
+                .toList();
+    }
+
+    @Transactional
+    public CompanyResponse setCompanyActive(UUID companyId, boolean active) {
+        var company = companies.findByIdForUpdate(companyId).orElseThrow(() ->
+                new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "Company not found"));
+        company.setActive(active);
+        companies.saveAndFlush(company);
+        return companyView(company);
+    }
+    private CompanyResponse companyView(Company c) {
+        return new CompanyResponse(c.getId(), c.getApplication().getId(), c.getManager().getId(),
                         c.getName(), c.getInviteCode(), c.getRegionName(), c.getRegistrationNo(), c.getContactEmail(),
                         c.getContactPhone(), c.getMaxOpsManagers(), c.getMaxTeamMembers(), c.getActive(),
                         c.getCreatedAt(), users.countByCompany_IdAndRoleAndAccountStatusIn(c.getId(),
                                 Role.OPERATIONS_MANAGER, List.of(AccountStatus.ACTIVE, AccountStatus.PENDING_APPROVAL)),
                         users.countByCompany_IdAndRoleAndAccountStatusIn(c.getId(), Role.TEAM_MEMBER,
                                 List.of(AccountStatus.ACTIVE, AccountStatus.PENDING_APPROVAL)),
-                        teams.countByCompany_IdAndActiveTrue(c.getId())))
-                .toList();
+                        teams.countByCompany_IdAndActiveTrue(c.getId()));
     }
-
     @Transactional(readOnly = true)
     public List<CategoryResponse> adminCategories() {
         return categories.findAllByOrderByNameAsc().stream()
