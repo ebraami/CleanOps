@@ -38,6 +38,12 @@ import 'package:clean_ops/features/citizen/tickets/presentation/view/citizen_tic
 import 'package:clean_ops/features/citizen/tickets/data/repositories/citizen_tickets_repository.dart';
 
 import 'package:clean_ops/features/onboarding/presentation/view/onboarding_view.dart';
+import 'package:clean_ops/features/ops/dashboard/presentation/view/ops_dashboard_view.dart';
+import 'package:clean_ops/features/ops/assignments/presentation/view/ops_assignments_view.dart';
+import 'package:clean_ops/features/ops/team/presentation/view/ops_team_view.dart';
+import 'package:clean_ops/features/ops/shared/presentation/view/ops_navigation_shell.dart';
+import 'package:clean_ops/shared/data/repositories/shared_assignment_repository.dart';
+import 'package:clean_ops/shared/domain/models/field_enums.dart';
 import 'package:clean_ops/features/profile/domain/repositories/user_repository.dart';
 import 'package:clean_ops/features/profile/presentation/models/profile_display_data.dart';
 import 'package:clean_ops/features/profile/presentation/view/citizen_profile_route_view.dart';
@@ -65,6 +71,48 @@ abstract class AppRouter {
       initialLocation: kSplashView,
       routes: [
         GoRoute(path: '/', redirect: (context, state) => kSplashView),
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, shell) => OpsNavigationShell(shell: shell),
+          branches: [
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/ops/dashboard',
+                  builder: (context, state) => OpsDashboardView(
+                    repository: getIt<SharedAssignmentRepository>(),
+                  ),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/ops/assignments',
+                  builder: (context, state) => OpsAssignmentsView(
+                    repository: getIt<SharedAssignmentRepository>(),
+                    initialFilter:
+                        state.uri.queryParameters['filter'] == 'PENDING_REVIEW'
+                        ? AssignmentStatus.pendingReview
+                        : null,
+                    navigationRequest: state.extra is Map<String, String>
+                        ? state.extra as Map<String, String>
+                        : null,
+                  ),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/ops/team',
+                  builder: (context, state) => OpsTeamView(
+                    repository: getIt<SharedAssignmentRepository>(),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
         GoRoute(
           path: kSplashView,
           builder: (context, state) => SplashView(
@@ -282,7 +330,8 @@ abstract class AppRouter {
                     useRemote && getIt.isRegistered<CitizenRemoteDataSource>()
                     ? getIt<CitizenRemoteDataSource>()
                     : null,
-                userRepository: useRemote && getIt.isRegistered<UserRepository>()
+                userRepository:
+                    useRemote && getIt.isRegistered<UserRepository>()
                     ? getIt<UserRepository>()
                     : null,
               ),
@@ -296,7 +345,8 @@ abstract class AppRouter {
             final useNative = reportsRepository.hasRemote;
             return NewReportView(
               repository: reportsRepository,
-              locationService: useNative && getIt.isRegistered<LocationService>()
+              locationService:
+                  useNative && getIt.isRegistered<LocationService>()
                   ? getIt<LocationService>()
                   : null,
               photoPickerService:
@@ -320,7 +370,8 @@ abstract class AppRouter {
             return NewReportView(
               repository: reportsRepository,
               reportId: state.pathParameters['id']!,
-              locationService: useNative && getIt.isRegistered<LocationService>()
+              locationService:
+                  useNative && getIt.isRegistered<LocationService>()
                   ? getIt<LocationService>()
                   : null,
               photoPickerService:

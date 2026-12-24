@@ -109,6 +109,9 @@ flutter:
     - assets/images/figma/citizen_report_makram.png
     - assets/images/figma/citizen_report_nasr.png
     - assets/images/figma/citizen_report_tahrir.png
+    - assets/images/mock/mock_proof_pending_after.png
+    - assets/images/mock/mock_proof_approved_after.png
+    - assets/images/mock/mock_proof_rejected_after.png
     - assets/images/figma/citizen_status_analyzed.svg
     - assets/images/figma/citizen_status_in_progress.svg
     - assets/images/figma/citizen_status_resolved.svg
