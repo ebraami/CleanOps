@@ -51,14 +51,14 @@ from pydantic import BaseModel, ConfigDict, Field
 try:
     from ai.inference.pipeline import HAZARD_WEIGHTS, map_label_to_class
     from ai.inference.severity_calculator import calculate_severity
-    from ai.inference.postprocess import filter_boxes, is_blank
+    from ai.inference.postprocess import filter_boxes, is_blank, union_area
 except ImportError:
     _inference_dir = str(Path(__file__).resolve().parent)
     if _inference_dir not in sys.path:
         sys.path.insert(0, _inference_dir)
     from pipeline import HAZARD_WEIGHTS, map_label_to_class
     from severity_calculator import calculate_severity
-    from postprocess import filter_boxes, is_blank
+    from postprocess import filter_boxes, is_blank, union_area
 
 logger = logging.getLogger("cleanops.inference")
 
@@ -219,22 +219,6 @@ def _to_numpy(x: Any) -> np.ndarray:
     return x.cpu().numpy() if hasattr(x, "cpu") else np.asarray(x)
 
 
-def union_area(boxes_xyxy: np.ndarray) -> float:
-    """Exact area of the union of axis-aligned boxes (overlaps counted once)."""
-    boxes = np.asarray(boxes_xyxy, dtype=float).reshape(-1, 4)
-    if boxes.shape[0] == 0:
-        return 0.0
-    xs = np.unique(boxes[:, [0, 2]])
-    ys = np.unique(boxes[:, [1, 3]])
-    if len(xs) < 2 or len(ys) < 2:
-        return 0.0
-    covered = np.zeros((len(ys) - 1, len(xs) - 1), dtype=bool)
-    xi = np.searchsorted(xs, boxes[:, [0, 2]])
-    yi = np.searchsorted(ys, boxes[:, [1, 3]])
-    for (x0, x1), (y0, y1) in zip(xi, yi):
-        covered[y0:y1, x0:x1] = True
-    cell_area = np.outer(np.diff(ys), np.diff(xs))
-    return float(cell_area[covered].sum())
 
 
 def build_response(result: Any, image_size: tuple[int, int], settings: Settings, inference_ms: float) -> DetectResponse:
