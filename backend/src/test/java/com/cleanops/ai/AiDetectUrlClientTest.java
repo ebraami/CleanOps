@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,6 +18,7 @@ class AiDetectUrlClientTest {
             """;
 
     private final AtomicInteger calls = new AtomicInteger();
+    private final AtomicReference<String> receivedInternalKey = new AtomicReference<>();
     private HttpServer server;
 
     @AfterEach void stop() {
@@ -52,14 +54,33 @@ class AiDetectUrlClientTest {
         assertEquals(1, calls.get());
     }
 
+    @Test void sendsInternalKeyHeaderWhenConfigured() throws IOException {
+        var result = client(200, OK, "test-internal-secret").detect("https://example.com/a.jpg").orElseThrow();
+
+        assertEquals(SeverityLevel.LOW, result.level());
+        assertEquals("test-internal-secret", receivedInternalKey.get());
+    }
+
+    @Test void omitsInternalKeyHeaderWhenBlank() throws IOException {
+        var result = client(200, OK, "   ").detect("https://example.com/a.jpg").orElseThrow();
+
+        assertEquals(SeverityLevel.LOW, result.level());
+        assertNull(receivedInternalKey.get());
+    }
+
     private AiDetectUrlClient client(int status) throws IOException {
-        return client(status, status == 200 ? OK : "{\"detail\":\"error\"}");
+        return client(status, status == 200 ? OK : "{\"detail\":\"error\"}", null);
     }
 
     private AiDetectUrlClient client(int status, String responseBody) throws IOException {
+        return client(status, responseBody, null);
+    }
+
+    private AiDetectUrlClient client(int status, String responseBody, String internalKey) throws IOException {
         server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         server.createContext("/api/v1/detect-url", exchange -> {
             calls.incrementAndGet();
+            receivedInternalKey.set(exchange.getRequestHeaders().getFirst("X-CleanOps-Internal-Key"));
             exchange.getRequestBody().readAllBytes();
             byte[] body = responseBody.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
@@ -68,6 +89,7 @@ class AiDetectUrlClientTest {
             exchange.close();
         });
         server.start();
-        return new AiDetectUrlClient("http://localhost:" + server.getAddress().getPort());
+        String url = "http://localhost:" + server.getAddress().getPort();
+        return internalKey == null ? new AiDetectUrlClient(url) : new AiDetectUrlClient(url, internalKey);
     }
 }

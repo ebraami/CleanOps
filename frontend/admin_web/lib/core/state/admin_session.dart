@@ -11,7 +11,6 @@ class AdminSession extends ChangeNotifier {
   String? _accessToken;
   int _pendingApplicationsCount = 0;
   final Map<String, String> _issuedInviteCodes = {};
-  final Map<String, WasteCategory> _inactiveSessionCategories = {};
 
   AdminUser? get user => _user;
   bool get isAuthenticated => _user != null && _accessToken != null;
@@ -19,27 +18,6 @@ class AdminSession extends ChangeNotifier {
 
   String? inviteCodeForCompany(String companyId) =>
       _issuedInviteCodes[companyId];
-
-  List<WasteCategory> mergeSessionCategories(List<WasteCategory> activeFromApi) {
-    final byId = <String, WasteCategory>{
-      for (final item in activeFromApi) item.id: item,
-    };
-    for (final entry in _inactiveSessionCategories.entries) {
-      byId.putIfAbsent(entry.key, () => entry.value);
-    }
-    final result = byId.values.toList()
-      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-    return result;
-  }
-
-  void rememberCategory(WasteCategory category) {
-    if (category.active) {
-      _inactiveSessionCategories.remove(category.id);
-    } else {
-      _inactiveSessionCategories[category.id] = category;
-    }
-    notifyListeners();
-  }
 
   void rememberInviteCode(String companyId, String inviteCode) {
     if (companyId.isEmpty || inviteCode.isEmpty) return;
@@ -90,7 +68,6 @@ class AdminSession extends ChangeNotifier {
     _user = null;
     _pendingApplicationsCount = 0;
     _issuedInviteCodes.clear();
-    _inactiveSessionCategories.clear();
     api.setAccessToken(null);
     notifyListeners();
   }

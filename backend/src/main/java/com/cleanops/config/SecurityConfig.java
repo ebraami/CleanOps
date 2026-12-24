@@ -3,6 +3,8 @@ package com.cleanops.config;
 
 import com.cleanops.repository.UserRepository;
 import com.cleanops.exception.ProblemDetailWriter;
+import com.cleanops.security.AuthRateLimitFilter;
+import com.cleanops.security.AuthRateLimitService;
 import com.cleanops.security.JwtAuthenticationFilter;
 import com.cleanops.security.JwtService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -60,13 +62,21 @@ public class SecurityConfig {
     }
 
     @Bean
+    AuthRateLimitService authRateLimitService(
+            @Value("${cleanops.security.rate-limiting.enabled:true}") boolean enabled) {
+        return new AuthRateLimitService(enabled);
+    }
+
+    @Bean
     @Order(1)
     SecurityFilterChain apiSecurityFilterChain(
             HttpSecurity http,
             JwtService jwtService,
             UserRepository users,
+            AuthRateLimitService rateLimiter,
             ObjectMapper mapper) throws Exception {
 
+        var rateLimitFilter = new AuthRateLimitFilter(rateLimiter, mapper);
         var filter = new JwtAuthenticationFilter(jwtService, users, mapper);
 
         http.securityMatcher("/api/v1/**", "/health")
@@ -103,7 +113,8 @@ public class SecurityConfig {
                         .hasAnyAuthority("STATUS_ACTIVE", "STATUS_PENDING_APPROVAL")
                         .requestMatchers(HttpMethod.GET, "/health").permitAll()
                         .anyRequest().hasAuthority("STATUS_ACTIVE"))
-                .addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(rateLimitFilter, JwtAuthenticationFilter.class);
 
         return http.build();
     }
