@@ -59,6 +59,8 @@ def union_area(boxes_xyxy: np.ndarray) -> float:
         covered[y0:y1, x0:x1] = True
     cell_area = np.outer(np.diff(ys), np.diff(xs))
     return float(cell_area[covered].sum())
+
+
 DEFAULT_BLUR_VARIANCE_THRESHOLD = 50.0
 DUPLICATE_MAX_HAMMING = 8  # out of 64 bits (similarity >= 0.875)
 
@@ -93,4 +95,4 @@ def check_blur_and_exposure(image: Image.Image,
         return True, 0.0
     lap = g[:-2, 1:-1] + g[2:, 1:-1] + g[1:-1, :-2] + g[1:-1, 2:] - 4.0 * g[1:-1, 1:-1]
     variance = float(lap.var())
-    return is_blank(image) or variance < threshold, variance
+    return bool(is_blank(image) or variance < threshold), variance

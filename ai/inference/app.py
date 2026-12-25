@@ -103,7 +103,7 @@ class Settings:
             max_image_pixels=int(env.get("MAX_IMAGE_PIXELS", d.max_image_pixels)),
             min_box_area_ratio=float(env.get("MIN_BOX_AREA_RATIO", d.min_box_area_ratio)),
             dedup_iou_threshold=float(env.get("DEDUP_IOU_THRESHOLD", d.dedup_iou_threshold)),
-                        internal_key=env.get("CLEANOPS_AI_INTERNAL_KEY", "").strip(),
+            internal_key=env.get("CLEANOPS_AI_INTERNAL_KEY", "").strip(),
             blur_variance_threshold=float(env.get("BLUR_VARIANCE_THRESHOLD", d.blur_variance_threshold)),
         )
 
@@ -172,8 +172,8 @@ class VerifyCleanupRequest(BaseModel):
 
 class VerifyCleanupResponse(BaseModel):
     cleared: bool
-    before_count: int
-    after_count: int
+    before_count: int = Field(ge=0)
+    after_count: int = Field(ge=0)
     after_severity_score: float = Field(ge=0, le=10)
     after_severity_level: Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"]
     duplicate_suspect: bool
@@ -443,6 +443,34 @@ def _run_inference(data: bytes, settings: Settings, state: Any) -> DetectRespons
     return _run_image(image, settings, state)
 
 
+def _confident_count(response: DetectResponse) -> int:
+    """Count detections at or above TAU_DET matching severity logic."""
+    if "no_waste_detected" in response.report_flags:
+        return 0
+    return sum(1 for d in response.detections if d.confidence >= TAU_DET)
+
+
+def _format_cleanup_summary(
+    before_count: int,
+    after_count: int,
+    duplicate: bool,
+    similarity: float,
+    blur_warning: bool,
+) -> str:
+    """Build a concise human-readable audit summary without changing contract flags."""
+    if duplicate:
+        return f"Warning: similar before/after image detected ({similarity:.0%} match)."
+    if after_count:
+        noun = "item" if after_count == 1 else "items"
+        base = f"Residual waste detected: {after_count} {noun} still present."
+    else:
+        noun = "item" if before_count == 1 else "items"
+        base = f"Cleared: {before_count} waste {noun} reduced to 0."
+    if blur_warning:
+        return f"{base} Blurry or blank after photo — manual review recommended."
+    return base
+
+
 def _run_image(image: Image.Image, settings: Settings, state: Any) -> DetectResponse:
     """Run detection on an already decoded image."""
     if is_blank(image):  # nothing to detect: same JSON contract, no model call
@@ -644,19 +672,13 @@ def create_app(
             raise HTTPException(status_code=exc.status_code, detail=exc.detail)
 
         results = [_run_image(img, settings, state) for img in (before, after)]
-        before_count, after_count = [sum(d.confidence >= TAU_DET for d in r.detections) for r in results]
+        before_count, after_count = [_confident_count(r) for r in results]
 
         similarity, distance = dhash_similarity(before, after)
         duplicate = distance <= DUPLICATE_MAX_HAMMING
         blur_warning, _ = check_blur_and_exposure(after, settings.blur_variance_threshold)
         cleared = after_count == 0 and not duplicate
-
-        if duplicate:
-            summary = f"Warning: similar before/after image detected ({similarity:.0%} match)."
-        elif after_count:
-            summary = f"Residual waste detected: {after_count} items still present."
-        else:
-            summary = f"Cleared: {before_count} waste items reduced to 0."
+        summary = _format_cleanup_summary(before_count, after_count, duplicate, similarity, blur_warning)
 
         return VerifyCleanupResponse(
             cleared=cleared, before_count=before_count, after_count=after_count,
