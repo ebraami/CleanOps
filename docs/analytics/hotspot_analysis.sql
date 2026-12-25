@@ -203,9 +203,9 @@ dominant_category AS (
            category_name,
            category_count
     FROM cell_category
-    ORDER BY cell_lat, cell_lon, category_count DESC, category_name ASC
+    ORDER BY cell_lat, cell_lon, category_count DESC NULLS LAST, category_name ASC NULLS LAST
 )
-SELECT row_number() OVER (ORDER BY s.report_count DESC, s.cell_lat, s.cell_lon) AS hotspot_rank,
+SELECT row_number() OVER (ORDER BY s.report_count DESC NULLS LAST, s.cell_lat, s.cell_lon) AS hotspot_rank,
        s.cell_lat,
        s.cell_lon,
        s.report_count,
@@ -259,7 +259,7 @@ SELECT cell_lat,
        reopened_count,
        round(100.0 * reopened_count / NULLIF(report_count, 0), 2) AS reopened_rate_pct
 FROM cell_stats
-ORDER BY report_count DESC, cell_lat, cell_lon;
+ORDER BY report_count DESC NULLS LAST, cell_lat, cell_lon;
 
 
 -- =============================================================================
@@ -325,11 +325,11 @@ dominant_category AS (
     SELECT DISTINCT ON (cell_lat, cell_lon)
            cell_lat, cell_lon, category_name
     FROM cell_category
-    ORDER BY cell_lat, cell_lon, category_count DESC, category_name ASC
+    ORDER BY cell_lat, cell_lon, category_count DESC NULLS LAST, category_name ASC NULLS LAST
 )
-SELECT row_number() OVER (ORDER BY round(100.0 * s.reopened_count / NULLIF(s.report_count, 0), 2) DESC,
-                                   s.multi_cycle_report_count DESC,
-                                   s.report_count DESC,
+SELECT row_number() OVER (ORDER BY round(100.0 * s.reopened_count / NULLIF(s.report_count, 0), 2) DESC NULLS LAST,
+                                   s.multi_cycle_report_count DESC NULLS LAST,
+                                   s.report_count DESC NULLS LAST,
                                    s.cell_lat, s.cell_lon)      AS chronic_rank,
        s.cell_lat,
        s.cell_lon,
@@ -407,10 +407,10 @@ dominant_category AS (
     SELECT DISTINCT ON (cell_lat, cell_lon)
            cell_lat, cell_lon, category_name
     FROM cell_category
-    ORDER BY cell_lat, cell_lon, category_count DESC, category_name ASC
+    ORDER BY cell_lat, cell_lon, category_count DESC NULLS LAST, category_name ASC NULLS LAST
 )
-SELECT row_number() OVER (ORDER BY round(100.0 * s.reopened_count / NULLIF(s.report_count, 0), 2) DESC,
-                                   s.report_count DESC,
+SELECT row_number() OVER (ORDER BY round(100.0 * s.reopened_count / NULLIF(s.report_count, 0), 2) DESC NULLS LAST,
+                                   s.report_count DESC NULLS LAST,
                                    s.cell_lat, s.cell_lon)      AS chronic_rank,
        s.cell_lat,
        s.cell_lon,
@@ -469,9 +469,9 @@ SELECT a.id                                                                  AS 
        round(avg(ar.assignment_cycles), 2)                                    AS avg_assignment_cycles,
        max(ar.assignment_cycles)                                              AS max_assignment_cycles,
        row_number() OVER (ORDER BY round(100.0 * count(*) FILTER (WHERE ar.status = 'REOPENED')
-                                              / NULLIF(count(ar.report_id), 0), 2) DESC,
-                                    count(*) FILTER (WHERE ar.assignment_cycles > 1) DESC,
-                                    a.name ASC)                               AS chronic_rank
+                                              / NULLIF(count(ar.report_id), 0), 2) DESC NULLS LAST,
+                                    count(*) FILTER (WHERE ar.assignment_cycles > 1) DESC NULLS LAST,
+                                    a.name ASC NULLS LAST)                               AS chronic_rank
 FROM areas a
 LEFT JOIN area_reports ar ON ar.area_id = a.id
 WHERE a.company_id = :company_id
@@ -521,7 +521,7 @@ FROM scoped s
 LEFT JOIN report_cycles rc ON rc.report_id = s.report_id
 WHERE s.report_status = 'REOPENED'
    OR COALESCE(rc.assignment_cycles, 0) > 1
-ORDER BY COALESCE(rc.assignment_cycles, 0) DESC,
+ORDER BY COALESCE(rc.assignment_cycles, 0) DESC NULLS LAST,
          s.report_status ASC,
          s.created_at ASC,
          s.report_id ASC;
@@ -620,7 +620,7 @@ day_totals AS (
     FROM window_stats
     GROUP BY dow
 )
-SELECT row_number() OVER (ORDER BY ws.report_count DESC, ws.dow, ws.hour_of_day) AS peak_rank,
+SELECT row_number() OVER (ORDER BY ws.report_count DESC NULLS LAST, ws.dow, ws.hour_of_day) AS peak_rank,
        ws.dow                                                                    AS day_of_week,
        CASE ws.dow
            WHEN 0 THEN 'Sunday'

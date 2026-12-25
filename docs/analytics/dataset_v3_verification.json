@@ -2,9 +2,9 @@
  "tool": "scripts/analytics/verify_dataset_v3.py",
  "dataset_root": "build_v3_real",
  "manifest": "dataset_v3_manifest.json",
- "manifest_sha256": "3d9211467913fa07032556cfbad4e4c59c7c5bf83e6d4be86943319741ec2612",
+ "manifest_sha256": "8c0e35485f0a15906c4217e0a4fdd6c11f6ae55117fbdf2b16c4767657931c30",
  "manifest_build_status": "real",
- "dataset_fingerprint": "92327aca2c5e6d3c9e34539ff07547d931d6f9a5e85db8216a2b6a1478259026",
+ "dataset_fingerprint": "9947605a332e166d6237bd2607606924c4c5f38bd8efbb804350a12c699806bf",
  "hash_threshold_bits": 4,
  "strict_dhash": false,
  "images": 1126,
@@ -27,7 +27,8 @@
   "no_cross_split_source_key": true,
   "pinned_test_isolated": true,
   "counts_match_manifest": true,
-  "assignment_matches_splits": true
+  "assignment_matches_splits": true,
+  "class_balance_within_2x": true
  },
  "passed": true,
  "warnings": [
@@ -64,61 +65,92 @@
  },
  "manifest_mismatches": [],
  "assignment_mismatches": [],
+ "class_balance": {
+  "global_valid_share": 0.1665,
+  "classes": {
+   "Glass": {
+    "train": 55,
+    "valid": 15,
+    "valid_share": 0.2143
+   },
+   "Metal": {
+    "train": 172,
+    "valid": 36,
+    "valid_share": 0.1731
+   },
+   "Organic/Trash": {
+    "train": 161,
+    "valid": 34,
+    "valid_share": 0.1744
+   },
+   "Paper/Cardboard": {
+    "train": 97,
+    "valid": 23,
+    "valid_share": 0.1917
+   },
+   "Plastic": {
+    "train": 699,
+    "valid": 139,
+    "valid_share": 0.1659
+   }
+  }
+ },
+ "class_balance_problems": [],
  "measured": {
   "splits": {
    "train": {
-    "images": 921,
-    "positive_images": 862,
+    "images": 940,
+    "positive_images": 881,
     "hard_negatives": 59,
-    "boxes": 2027,
+    "boxes": 2494,
     "classes": {
      "Plastic": {
-      "boxes": 1377,
-      "images_with_class": 715
+      "boxes": 1397,
+      "images_with_class": 699
      },
      "Paper/Cardboard": {
-      "boxes": 54,
-      "images_with_class": 45
+      "boxes": 122,
+      "images_with_class": 97
      },
      "Glass": {
-      "boxes": 75,
-      "images_with_class": 25
+      "boxes": 202,
+      "images_with_class": 55
      },
      "Metal": {
-      "boxes": 307,
-      "images_with_class": 173
+      "boxes": 314,
+      "images_with_class": 172
      },
      "Organic/Trash": {
-      "boxes": 214,
-      "images_with_class": 64
+      "boxes": 459,
+      "images_with_class": 161
      }
     }
    },
    "valid": {
-    "images": 205,
-    "positive_images": 195,
+    "images": 186,
+    "positive_images": 176,
     "hard_negatives": 10,
-    "boxes": 1015,
+    "boxes": 548,
     "classes": {
      "Plastic": {
-      "boxes": 325,
-      "images_with_class": 123
+      "boxes": 305,
+      "images_with_class": 139
      },
      "Paper/Cardboard": {
-      "boxes": 101,
-      "images_with_class": 75
+      "boxes": 33,
+      "images_with_class": 23
      },
      "Glass": {
-      "boxes": 149,
-      "images_with_class": 45
+      "boxes": 22,
+      "images_with_class": 15
      },
      "Metal": {
-      "boxes": 79,
-      "images_with_class": 35
+      "boxes": 72,
+      "images_with_class": 36
      },
      "Organic/Trash": {
-      "boxes": 361,
-      "images_with_class": 131
+      "boxes": 116,
+      "images_with_class": 34
      }
     }
    }

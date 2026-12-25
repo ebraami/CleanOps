@@ -6,9 +6,9 @@ Build status: **real**. Every number below is read from
 `scripts/analytics/verify_dataset_v3.py`. Nothing here is estimated; where a
 figure is not measured, the report says so.
 
-Manifest fingerprint `92327aca2c5e6d3c`,
-manifest SHA-256 `8b7dbc3bd16b2b43`,
-generated `2026-12-25T04:28:03+0200`, seed 42, perceptual threshold
+Manifest fingerprint `9947605a332e166d`,
+manifest SHA-256 `2ad532cfd5cd8a91`,
+generated `2026-12-25T15:55:16+0200`, seed 42, perceptual threshold
 4 bits.
 
 ## 1. What the dataset is
@@ -35,10 +35,10 @@ the download and rebuild steps.
 | scene components (positives) | 1313 |
 | dropped: no mappable boxes | 106 |
 | dropped: missing or unreadable | 0 |
-| train images | 921 (862 positive, 59 negative) |
-| valid images | 205 (195 positive, 10 negative) |
-| train boxes | 2027 |
-| valid boxes | 1015 |
+| train images | 940 (881 positive, 59 negative) |
+| valid images | 186 (176 positive, 10 negative) |
+| train boxes | 2494 |
+| valid boxes | 548 |
 
 Test is **not** built here. The evaluation set is the pinned DA-5B
 `test_leakage_free_601` partition, which lives outside this tree and which this
@@ -48,21 +48,42 @@ build excludes by construction (section 6).
 
 | class | train boxes | train images | valid boxes | valid images | total boxes | total images |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Plastic | 1377 | 715 | 325 | 123 | 1702 | 838 |
-| Paper/Cardboard | 54 | 45 | 101 | 75 | 155 | 120 |
-| Glass | 75 | 25 | 149 | 45 | 224 | 70 |
-| Metal | 307 | 173 | 79 | 35 | 386 | 208 |
-| Organic/Trash | 214 | 64 | 361 | 131 | 575 | 195 |
+| Plastic | 1397 | 699 | 305 | 139 | 1702 | 838 |
+| Paper/Cardboard | 122 | 97 | 33 | 23 | 155 | 120 |
+| Glass | 202 | 55 | 22 | 15 | 224 | 70 |
+| Metal | 314 | 172 | 72 | 36 | 386 | 208 |
+| Organic/Trash | 459 | 161 | 116 | 34 | 575 | 195 |
 
 Valid share target 15%; measured
-195 of 1057 positive images
-(18.4%) across
-195 of 1054
-positive components. The measured share sits above target because rare-class
-seeding runs first, as the next paragraph explains. Splitting is component-atomic, so a photograph and every
-duplicate, crop or re-encode of it land in exactly one split. Rare classes
-(Glass, Paper/Cardboard, Organic/Trash) are seeded into **both** splits before
-the valid share is filled, so no class is absent from training.
+176 of 1057 positive images
+(16.7%) across
+175 of 1054
+positive components. The measured share sits slightly above the 15% target
+because the fill loop stops once the valid pool reaches about 1.15x the target
+rather than at the target itself. Splitting is component-atomic, so a
+photograph and every duplicate, crop or re-encode of it land in exactly one
+split, and every class is seeded into both splits before the fill runs.
+
+### 3.1 Class balance across the splits
+
+| class | train images | valid images | valid share |
+| --- | ---: | ---: | ---: |
+| Plastic | 699 | 139 | 16.6% |
+| Paper/Cardboard | 97 | 23 | 19.2% |
+| Glass | 55 | 15 | 21.4% |
+| Metal | 172 | 36 | 17.3% |
+| Organic/Trash | 161 | 34 | 17.4% |
+
+Global valid share 16.7%. The widest deviation is
+Glass at 21.4%, 1.29x the global share, and every
+class sits between 16.6% and 21.4%. This matters because a
+class concentrated in valid leaves training with too few examples to learn it,
+which is what an earlier version of this assignment did: it walked a rare-class
+first ordering when filling valid and pushed Glass to 64% and Organic/Trash to
+67% valid against an 18% global share. The fill now runs over a separately
+shuffled order that ignores rare-class priority, and the verifier's
+`class_balance_within_2x` check fails the run if any class exceeds twice the
+global valid share or disappears from a split.
 
 ## 4. How the positive pool was verified
 
@@ -150,8 +171,8 @@ true. Reproduce it with:
 
 ```bash
 python scripts/analytics/verify_dataset_v3.py \
-    --dataset-root TACO_street_v3 \
-    --manifest TACO_street_v3/dataset_v3_manifest.json \
+    --dataset-root ai/TACO_street_v3 \
+    --manifest ai/TACO_street_v3/dataset_v3_manifest.json \
     --pinned-test-manifest docs/analytics/dataset_v2_manifest.json \
     --pinned-source-root data/TACO_street_raw
 ```
@@ -233,15 +254,15 @@ cp docs/analytics/da6a_v3/street_allowlist.json data/TACO_street_raw/allowlist.j
 
 python scripts/analytics/build_dataset_v3.py \
     --sources docs/analytics/da6a_v3/sources.json \
-    --output-dir TACO_street_v3 \
+    --output-dir ai/TACO_street_v3 \
     --pinned-test-manifest docs/analytics/dataset_v2_manifest.json \
     --pinned-source-root data/TACO_street_raw \
     --hash-cache /tmp/v3_hashcache.json \
     --status real
 
 python scripts/analytics/verify_dataset_v3.py \
-    --dataset-root TACO_street_v3 \
-    --manifest TACO_street_v3/dataset_v3_manifest.json \
+    --dataset-root ai/TACO_street_v3 \
+    --manifest ai/TACO_street_v3/dataset_v3_manifest.json \
     --pinned-test-manifest docs/analytics/dataset_v2_manifest.json \
     --pinned-source-root data/TACO_street_raw
 ```
@@ -267,9 +288,9 @@ keys are batch-qualified photo ids, not paths, so any copy of the same photo at
 the same id satisfies the build.
 
 A correct run against the committed manifests reports 1057 positives, 69
-negatives, 921 train and 205 valid images, 2027
-train and 1015 valid boxes, a 6.13% negative ratio, and a manifest
-fingerprint starting `92327aca`. Any other count means a different input.
+negatives, 940 train and 186 valid images, 2494
+train and 548 valid boxes, a 6.13% negative ratio, and a manifest
+fingerprint starting `9947605a`. Any other count means a different input.
 
 Then point `ai/cleanops_data_v3.yaml` at the built tree: `path: ./TACO_street_v3`
 resolves from the YAML's own directory.

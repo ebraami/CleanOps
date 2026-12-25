@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-25T00:14:03+00:00",
+  "generated_at": "2026-12-25T14:03:44+00:00",
   "sql_file": "docs/analytics/hotspot_analysis.sql",
-  "sql_sha256": "2e83c505c15a4d78de319aa03bccf700a01dbdbae8460c315880ba1873e90b4c",
+  "sql_sha256": "47a4f4cbcb24bd5400106ddd6d54f088eacccd1344ea9e23a902894661ff24c1",
   "query_count": 12,
   "layers": {
     "static": [
@@ -532,6 +532,18 @@
         "name": "q_hs_4_3_area_volume_reconciliation: qualified columns exist in 01_schema.sql",
         "status": "PASS",
         "detail": "all qualified references resolve"
+      },
+      {
+        "layer": null,
+        "name": "every DESC ordering spells NULLS LAST",
+        "status": "PASS",
+        "detail": "all DESC clauses carry NULLS LAST"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_3 chronic rank is NULLS LAST",
+        "status": "PASS",
+        "detail": "zero-report Areas rank last"
       }
     ],
     "execution": [
@@ -793,7 +805,7 @@
         "layer": null,
         "name": "selftest schema loaded from 01_schema.sql",
         "status": "PASS",
-        "detail": "cleanops_hs_selftest_3fee924f"
+        "detail": "cleanops_hs_selftest_e4226361"
       },
       {
         "layer": null,
@@ -835,7 +847,7 @@
         "layer": null,
         "name": "executes read-only: q_hs_2_3_company_chronic_areas",
         "status": "PASS",
-        "detail": "rows=2"
+        "detail": "rows=3"
       },
       {
         "layer": null,
@@ -1459,7 +1471,7 @@
         "layer": null,
         "name": "fixture q_hs_2_3_company_chronic_areas: row count",
         "status": "PASS",
-        "detail": "actual=2 expected=2"
+        "detail": "actual=3 expected=3"
       },
       {
         "layer": null,
@@ -1568,6 +1580,36 @@
         "name": "fixture q_hs_2_3_company_chronic_areas: row 1 chronic_rank",
         "status": "PASS",
         "detail": "actual='2' expected='2'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 2 area_name",
+        "status": "PASS",
+        "detail": "actual='Zero Report Test Area' expected='Zero Report Test Area'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 2 report_count",
+        "status": "PASS",
+        "detail": "actual='0' expected='0'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 2 reopened_count",
+        "status": "PASS",
+        "detail": "actual='0' expected='0'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 2 reopened_rate_pct",
+        "status": "PASS",
+        "detail": "actual=None expected=None"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 2 chronic_rank",
+        "status": "PASS",
+        "detail": "actual='3' expected='3'"
       },
       {
         "layer": null,
@@ -1885,7 +1927,7 @@
         "layer": null,
         "name": "table row counts unchanged by verification",
         "status": "PASS",
-        "detail": "before={'reports': 13, 'locations': 13, 'assignments': 18, 'areas': 2, 'categories': 5} after={'reports': 13, 'locations': 13, 'assignments': 18, 'areas': 2, 'categories': 5}"
+        "detail": "before={'reports': 13, 'locations': 13, 'assignments': 18, 'areas': 3, 'categories': 5} after={'reports': 13, 'locations': 13, 'assignments': 18, 'areas': 3, 'categories': 5}"
       },
       {
         "layer": null,
@@ -1927,8 +1969,8 @@
     }
   },
   "summary": {
-    "checks": 316,
-    "passed": 316,
+    "checks": 323,
+    "passed": 323,
     "failed": 0,
     "status": "PASS"
   }
