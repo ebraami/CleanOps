@@ -43,7 +43,9 @@ class NearbyReportControllerTest {
                 .andExpect(jsonPath("$[0].citizen").doesNotExist());
 
         verify(reports).findByStatusInWithLocation(argThat(s ->
-                !s.contains(ReportStatus.RESOLVED) && !s.contains(ReportStatus.CANCELLED)));
+                s.contains(ReportStatus.PENDING_REVIEW)
+                        && !s.contains(ReportStatus.RESOLVED)
+                        && !s.contains(ReportStatus.CANCELLED)));
     }
 
     @Test void rejectsRadiusOutOfRange() throws Exception {

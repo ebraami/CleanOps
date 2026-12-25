@@ -36,7 +36,8 @@ public class ReportQueryController {
     }
     private static final List<ReportStatus> OPEN_STATUSES = List.of(
             ReportStatus.SUBMITTED, ReportStatus.ANALYZED, ReportStatus.PENDING_AI,
-            ReportStatus.ASSIGNED, ReportStatus.IN_PROGRESS, ReportStatus.REOPENED);
+            ReportStatus.ASSIGNED, ReportStatus.IN_PROGRESS, ReportStatus.PENDING_REVIEW,
+            ReportStatus.REOPENED);
 
     @GetMapping("/nearby")
     @Transactional(readOnly = true)
@@ -55,6 +56,7 @@ public class ReportQueryController {
                     "lat, lng or radiusMeters is out of range");
         }
         return reports.findByStatusInWithLocation(OPEN_STATUSES).stream()
+                .filter(r -> r.getLocation() != null)
                 .map(r -> nearbyView(r, lat, lng))
                 .filter(v -> v.distanceMeters() <= radiusMeters)
                 .sorted(Comparator.comparingDouble(NearbyReportView::distanceMeters))

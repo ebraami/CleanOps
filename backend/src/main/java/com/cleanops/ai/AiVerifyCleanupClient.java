@@ -37,7 +37,7 @@ public class AiVerifyCleanupClient {
             @Value("${CLEANOPS_AI_INTERNAL_KEY:}") String internalKey) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(2_000);
-        factory.setReadTimeout(12_000);
+        factory.setReadTimeout(6_000);
         this.client = RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
         this.internalKey = (internalKey == null || internalKey.isBlank()) ? "" : internalKey.trim();
     }

@@ -171,14 +171,19 @@ public class AssignmentController {
         proof.setReviewStatus(ReviewStatus.PENDING); a.setStatus(AssignmentStatus.PENDING_REVIEW);
         a.getReport().setStatus(ReportStatus.PENDING_REVIEW);
         Proof saved = proofs.save(proof); assignments.save(a);
-        verifyCleanupClient.verify(a.getReport().getImage().getPhotoUrl(), saved.getPhotoUrl())
+        String beforeUrl = a.getReport().getImage() == null ? null : a.getReport().getImage().getPhotoUrl();
+        final Proof persisted = saved;
+        verifyCleanupClient.verify(beforeUrl, persisted.getPhotoUrl())
                 .ifPresent(v -> {
-                    saved.setAiCleared(v.cleared());
-                    saved.setAiDuplicateSuspect(v.duplicateSuspect());
-                    saved.setAiAfterScore(v.afterScore());
-                    saved.setAiAuditSummary(v.auditSummary());
-                    saved.setAiBlurWarning(v.blurWarning());
+                    persisted.setAiCleared(v.cleared());
+                    persisted.setAiDuplicateSuspect(v.duplicateSuspect());
+                    persisted.setAiAfterScore(v.afterScore());
+                    persisted.setAiAuditSummary(v.auditSummary());
+                    persisted.setAiBlurWarning(v.blurWarning());
                 });
+        if (persisted.getAiCleared() != null) {
+            saved = proofs.save(persisted);
+        }
         return ResponseEntity.status(HttpStatus.CREATED).body(proofView(saved));
     }
 

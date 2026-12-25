@@ -383,6 +383,21 @@ class AssignmentControllerTest {
                 .andExpect(jsonPath("$.aiAuditSummary").value("Cleared"));
     }
 
+    @Test void proofSubmissionFailsOpenWhenAiAuditUnavailable() throws Exception {
+        UUID memberId=UUID.randomUUID(), assignmentId=UUID.randomUUID(); User member=stubUser(memberId,Role.TEAM_MEMBER);
+        Assignment a=assignmentFixture(member); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.IN_PROGRESS);
+        String after="https://abc.supabase.co/storage/v1/object/public/proofs/after.jpg";
+        when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
+        when(proofs.save(any(Proof.class))).thenAnswer(i->i.getArgument(0));
+        when(verifyCleanupClient.verify("https://example.test/before.jpg",after)).thenReturn(Optional.empty());
+
+        mvc.perform(post("/api/v1/assignments/"+assignmentId+"/proofs").header("Authorization",token(memberId,Role.TEAM_MEMBER))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"photoUrl\":\""+after+"\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.aiCleared").doesNotExist())
+                .andExpect(jsonPath("$.reviewStatus").value("PENDING"));
+    }
+
     private Area backupArea(String name,double lat,double lon,UUID teamId) {
         Company company=new Company();company.setActive(true);CleaningTeam team=new CleaningTeam();ReflectionTestUtils.setField(team,"id",teamId);team.setActive(true);team.setCompany(company);
         Area area=new Area();ReflectionTestUtils.setField(area,"id",UUID.randomUUID());area.setName(name);area.setZoneCode("Z");area.setTeam(team);area.setCompany(company);area.setActive(true);
