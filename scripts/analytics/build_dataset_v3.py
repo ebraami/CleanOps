@@ -685,7 +685,13 @@ def assign_groups(groups: Sequence[Group], candidates: Sequence[Candidate], seed
             valid_images += group.size
             seen_valid.update(rare_here)
             seeded.add(group.index)
-    for group in order:
+    # Fill the remaining valid slots from a separately shuffled order that
+    # ignores rare-class priority. Walking the rare-first order here pulled every
+    # remaining rare component into valid, which gave Glass 64% and
+    # Paper/Cardboard 62% valid shares against a global 18% - the rare classes
+    # were seeded correctly and then flooded into the evaluation split.
+    fill_order = sorted(live, key=lambda group: (group.tiebreak + rng.random() * 1e-9))
+    for group in fill_order:
         if group.index in seeded:
             continue
         if valid_images < target * 1.15 and valid_images + group.size <= target * 1.4:

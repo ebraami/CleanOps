@@ -247,6 +247,21 @@ def static_checks(queries: list[dict], tables: dict[str, set[str]]) -> list[dict
                 bad.append(f"{alias}.{col} -> {table}")
         add(checks, f"{q['id']}: qualified columns exist in 01_schema.sql",
             not bad, "; ".join(bad) if bad else "all qualified references resolve")
+
+    # Null ordering. PostgreSQL sorts NULLS FIRST on a plain DESC, so a ranking
+    # on a nullable aggregate puts the rows with no data at the top: an Area with
+    # zero reports ranked above a genuinely chronic one before this was fixed.
+    # Every DESC in the file must therefore spell NULLS LAST.
+    missing = []
+    for q in queries:
+        if re.search(r"\bDESC\b(?!\s+NULLS)", strip_comments(q["sql"])):
+            missing.append(q["id"])
+    add(checks, "every DESC ordering spells NULLS LAST", not missing,
+        ", ".join(missing) if missing else "all DESC clauses carry NULLS LAST")
+    chronic = next((q for q in queries if q["id"] == "q_hs_2_3_company_chronic_areas"), None)
+    ranked = bool(chronic) and "NULLS LAST" in strip_comments(chronic["sql"])
+    add(checks, "q_hs_2_3 chronic rank is NULLS LAST", ranked,
+        "zero-report Areas rank last" if ranked else "chronic ranking does not spell NULLS LAST")
     return checks
 
 
@@ -419,7 +434,10 @@ VALUES
  ('20000000-0000-0000-0000-000000000003', 'Ops Alpha',    'ops1@hotspot.test',   '$2a$10$fixturefixturefixturefixturefixturefixturefixturefixture', 'LOCAL', '+201000000003', 'OPERATIONS_MANAGER','ACTIVE', '2026-12-01T00:00:00Z'),
  ('20000000-0000-0000-0000-000000000004', 'Ops Bravo',    'ops2@hotspot.test',   '$2a$10$fixturefixturefixturefixturefixturefixturefixturefixture', 'LOCAL', '+201000000004', 'OPERATIONS_MANAGER','ACTIVE', '2026-12-01T00:00:00Z'),
  ('20000000-0000-0000-0000-000000000005', 'Citizen One',  'c1@hotspot.test',     '$2a$10$fixturefixturefixturefixturefixturefixturefixturefixture', 'LOCAL', '+201000000005', 'CITIZEN',          'ACTIVE', NULL),
- ('20000000-0000-0000-0000-000000000006', 'Citizen Two',  'c2@hotspot.test',     '$2a$10$fixturefixturefixturefixturefixturefixturefixturefixture', 'LOCAL', '+201000000006', 'CITIZEN',          'ACTIVE', NULL);
+ ('20000000-0000-0000-0000-000000000006', 'Citizen Two',  'c2@hotspot.test',     '$2a$10$fixturefixturefixturefixturefixturefixturefixturefixture', 'LOCAL', '+201000000006', 'CITIZEN',          'ACTIVE', NULL),
+ -- Third Ops Manager and Team exist only to own the zero-report Area: areas.team_id
+ -- and teams.ops_manager_id are both UNIQUE, so a third Area needs its own pair.
+ ('20000000-0000-0000-0000-000000000007', 'Ops Zero',     'ops3@hotspot.test',   '$2a$10$fixturefixturefixturefixturefixturefixturefixturefixture', 'LOCAL', '+201000000007', 'OPERATIONS_MANAGER','ACTIVE', '2026-12-01T00:00:00Z');
 
 INSERT INTO public.applications (id, applicant_user_id, reviewed_by, company_name, region_name,
     headquarters_address, description, registration_no, contact_email, contact_phone,
@@ -441,13 +459,16 @@ VALUES ('40000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-0000000
 UPDATE public.users SET company_id = '40000000-0000-0000-0000-000000000001'
  WHERE id IN ('20000000-0000-0000-0000-000000000002',
               '20000000-0000-0000-0000-000000000003',
-              '20000000-0000-0000-0000-000000000004');
+              '20000000-0000-0000-0000-000000000004',
+              '20000000-0000-0000-0000-000000000007');
 
 INSERT INTO public.teams (id, company_id, ops_manager_id, name, max_members, active, created_at)
 VALUES ('50000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000001',
         '20000000-0000-0000-0000-000000000003', 'Alpha Test Team', 10, TRUE, '2026-12-01T02:00:00Z'),
        ('50000000-0000-0000-0000-000000000002', '40000000-0000-0000-0000-000000000001',
-        '20000000-0000-0000-0000-000000000004', 'Bravo Test Team', 10, TRUE, '2026-12-01T02:00:00Z');
+        '20000000-0000-0000-0000-000000000004', 'Bravo Test Team', 10, TRUE, '2026-12-01T02:00:00Z'),
+       ('50000000-0000-0000-0000-000000000003', '40000000-0000-0000-0000-000000000001',
+        '20000000-0000-0000-0000-000000000007', 'Zero Report Team', 10, TRUE, '2026-12-01T02:00:00Z');
 
 INSERT INTO public.areas (id, company_id, team_id, name, zone_code, center_latitude,
     center_longitude, coverage_radius_km, description, active)
@@ -456,7 +477,14 @@ VALUES ('60000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-0000000
         30.0910, 31.3220, 6.500, 'fixture area one', TRUE),
        ('60000000-0000-0000-0000-000000000002', '40000000-0000-0000-0000-000000000001',
         '50000000-0000-0000-0000-000000000002', 'Nasr City Test Area', 'CAI-NSR',
-        30.0561, 31.3301, 7.000, 'fixture area two', TRUE);
+        30.0561, 31.3301, 7.000, 'fixture area two', TRUE),
+       -- Area three deliberately has no locations and no reports. It exists to
+       -- prove that a zero-report Area ranks last in the chronic-area ranking
+       -- instead of first: its reopen rate is NULL, and PostgreSQL sorts NULLS
+       -- FIRST on a plain DESC.
+       ('60000000-0000-0000-0000-000000000003', '40000000-0000-0000-0000-000000000001',
+        '50000000-0000-0000-0000-000000000003', 'Zero Report Test Area', 'CAI-ZRO',
+        30.1000, 31.4000, 5.000, 'fixture area three, no reports', TRUE);
 
 INSERT INTO public.categories (id, name, description, active) VALUES
  ('10000000-0000-0000-0000-000000000001', 'Plastic',         'fixture', TRUE),
@@ -575,7 +603,7 @@ EXPECTED = {
              "multi_cycle_report_count": "2", "max_assignment_cycles": "3",
              "dominant_category": "Plastic"}),
     ]},
-    "q_hs_2_3_company_chronic_areas": {"rows": 2, "at": [
+    "q_hs_2_3_company_chronic_areas": {"rows": 3, "at": [
         (0, {"area_name": "Nasr City Test Area", "report_count": "3",
              "reopened_count": "1", "reopened_rate_pct": "33.33",
              "multi_cycle_report_count": "1", "multi_cycle_rate_pct": "33.33",
@@ -586,6 +614,9 @@ EXPECTED = {
              "multi_cycle_report_count": "3", "multi_cycle_rate_pct": "33.33",
              "avg_assignment_cycles": "1.44", "max_assignment_cycles": "4",
              "chronic_rank": "2"}),
+        (2, {"area_name": "Zero Report Test Area", "report_count": "0",
+             "reopened_count": "0", "reopened_rate_pct": None,
+             "chronic_rank": "3"}),
     ]},
     "q_hs_2_4_area_reopen_detail": {"rows": 3, "at": [
         (0, {"report_id": "90000000-0000-0000-0000-000000000008",

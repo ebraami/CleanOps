@@ -24,7 +24,8 @@ Usage:
   python scripts/analytics/fetch_v3_sources.py \\
       --taco --taco-root data/TACO_street_raw \\
       --annotations TACO/data/annotations.json \\
-      --negatives docs/analytics/da6a_v3/negatives_verified_manifest.csv \\
+      --negatives \\
+      --negatives-manifest docs/analytics/da6a_v3/negatives_verified_manifest.csv \\
       --negatives-root data/clean_street_negatives
 
 Exit codes: 0 success, 1 a file failed verification or a download failed.
@@ -160,7 +161,13 @@ def fetch_negatives(manifest: pathlib.Path, root: pathlib.Path) -> int:
         actual = sha256_of(target)
         expected = str(row.get("sha256", "")).strip().lower()
         if expected and actual != expected:
-            print(f"hash mismatch {name}: manifest {expected[:12]} != file {actual[:12]}", file=sys.stderr)
+            # A partial or corrupt download must not stay in the cache: the next
+            # run would skip it as "already present" and keep the bad bytes.
+            try:
+                target.unlink()
+            except OSError:
+                pass
+            print(f"hash mismatch {name}: manifest {expected[:12]} != file {actual[:12]}; removed", file=sys.stderr)
             failed += 1
             continue
         provenance[pathlib.Path(name).stem] = {

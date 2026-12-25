@@ -336,6 +336,42 @@ def measure(records: Sequence[dict[str, Any]], flags: dict[str, bool], splits: S
     return measured
 
 
+def class_balance_problems(measured: dict[str, Any], limit: float = 2.0) -> tuple[list[str], dict[str, Any]]:
+    """Every class's valid share must sit near the global one.
+
+    A rare class that lands mostly in valid cannot be learned: the split looks
+    balanced by image count while the training split has almost none of that
+    class. Any class above ``limit`` times the global valid share, or missing
+    from either split, is a failure.
+    """
+    if "train" not in measured or "valid" not in measured:
+        return [], {}
+    total_positive = sum(row["positive_images"] for row in measured.values())
+    if not total_positive:
+        return [], {}
+    global_share = measured["valid"]["positive_images"] / total_positive
+    problems: list[str] = []
+    shares: dict[str, Any] = {"global_valid_share": round(global_share, 4), "classes": {}}
+    classes = set()
+    for row in measured.values():
+        classes.update(row["classes"])
+    for cls in sorted(classes):
+        train_images = measured["train"]["classes"][cls]["images_with_class"]
+        valid_images = measured["valid"]["classes"][cls]["images_with_class"]
+        total = train_images + valid_images
+        if not total:
+            continue
+        share = valid_images / total
+        shares["classes"][cls] = {"train": train_images, "valid": valid_images, "valid_share": round(share, 4)}
+        if not train_images or not valid_images:
+            problems.append(f"{cls}: missing from {'train' if not train_images else 'valid'}")
+        elif share > limit * global_share:
+            problems.append(
+                f"{cls}: valid share {share:.1%} is more than {limit:.0f}x the global valid share "
+                f"{global_share:.1%}")
+    return problems, shares
+
+
 def compare_assignment(manifest: dict[str, Any], measured: dict[str, Any]) -> list[str]:
     """The assignment block must agree with the splits block it summarises.
 
@@ -453,6 +489,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                           args.hash_threshold, args.pinned_source_root)
     mismatches = compare_counts(manifest, measured)
     assignment_problems = compare_assignment(manifest, measured)
+    balance_problems, balance_shares = class_balance_problems(measured)
 
     checks = {
         "labels_parse": not problems,
@@ -467,6 +504,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "pinned_test_isolated": bool(pinned.get("passed")) and "phash" in pinned.get("checks", []),
         "counts_match_manifest": not mismatches,
         "assignment_matches_splits": not assignment_problems,
+        "class_balance_within_2x": not balance_problems,
     }
     if args.strict_dhash:
         checks["no_cross_split_dhash"] = not dhash_pairs
@@ -507,6 +545,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "pinned_test": pinned,
         "manifest_mismatches": mismatches,
         "assignment_mismatches": assignment_problems,
+        "class_balance": balance_shares,
+        "class_balance_problems": balance_problems,
         "measured": {"splits": measured},
     }
     if args.out:
