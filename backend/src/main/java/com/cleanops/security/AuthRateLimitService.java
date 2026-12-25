@@ -22,7 +22,11 @@ public class AuthRateLimitService {
         AUTH_WRITE(
                 10, Duration.ofMinutes(1),
                 0, Duration.ZERO,
-                "Too many authentication requests from this IP. Please try again later.");
+                "Too many authentication requests from this IP. Please try again later."),
+FORGOT_PASSWORD(
+                5, Duration.ofMinutes(1),
+                0, Duration.ZERO,
+                "Too many password reset requests from this IP. Please try again later.");
 
         private final int maxPerMinute;
         private final Duration shortWindow;
@@ -90,6 +94,9 @@ public class AuthRateLimitService {
                         || normalizedPath.startsWith("/api/v1/auth/register/"))) {
             return Policy.AUTH_WRITE;
         }
+        if ("POST".equalsIgnoreCase(method) && "/api/v1/auth/forgot-password".equals(normalizedPath)) {
+            return Policy.FORGOT_PASSWORD;
+        }
         return null;
     }
 
@@ -116,11 +123,22 @@ public class AuthRateLimitService {
 
     private void evictExpired(Instant now) {
         buckets.entrySet().removeIf(entry -> {
-            Policy policy = entry.getKey().startsWith(Policy.INVITE_VALIDATE.name())
-                    ? Policy.INVITE_VALIDATE
-                    : Policy.AUTH_WRITE;
+            Policy policy = resolveBucketPolicy(entry.getKey());
             return entry.getValue().isIdleSince(now.minus(policy.retentionWindow()));
         });
+    }
+
+    private Policy resolveBucketPolicy(String bucketKey) {
+        int colonIdx = bucketKey.indexOf(':');
+        if (colonIdx > 0) {
+            String prefix = bucketKey.substring(0, colonIdx);
+            for (Policy p : Policy.values()) {
+                if (p.name().equals(prefix)) {
+                    return p;
+                }
+            }
+        }
+        return Policy.AUTH_WRITE;
     }
 
     private static final class Bucket {

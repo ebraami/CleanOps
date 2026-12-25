@@ -33,7 +33,7 @@ class AdminJpaBootAndQueryTest {
 
     @Test
     void bootsAllEntitiesAndExecutesCustomQueries() {
-        assertThat(entityManagerFactory.getMetamodel().getEntities()).hasSize(12);
+        assertThat(entityManagerFactory.getMetamodel().getEntities()).hasSize(13);
         UUID missing = UUID.randomUUID();
 
         assertThat(reports.findByIdForUpdate(missing)).isEmpty();
