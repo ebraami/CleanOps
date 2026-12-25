@@ -1077,9 +1077,19 @@ void main() {
       'Crew route enters the real Router and preserves user identity',
       (tester) async {
         configureDependencies();
+        final mockRepo = SharedAssignmentRepository(
+          SharedAssignmentMockDataSource.seeded(),
+        );
+        await getIt.unregister<SharedAssignmentRepository>();
+        getIt.registerSingleton<SharedAssignmentRepository>(mockRepo);
+        addTearDown(() async {
+          await getIt.reset();
+          mockRepo.dispose();
+        });
+
         final user = _user();
         final destination = AuthSessionNavigator.resolve(user);
-        expect(destination.route, AppRouter.kCitizenProfileView);
+        expect(destination.route, AppRouter.kCrewTasksView);
 
         final router = AppRouter.router
           ..go(AppRouter.kCrewTasksView, extra: user);
@@ -1126,6 +1136,16 @@ void main() {
       'unmapped TEAM_MEMBER route shows configured-account state only',
       (tester) async {
         configureDependencies();
+        final mockRepo = SharedAssignmentRepository(
+          SharedAssignmentMockDataSource.seeded(),
+        );
+        await getIt.unregister<SharedAssignmentRepository>();
+        getIt.registerSingleton<SharedAssignmentRepository>(mockRepo);
+        addTearDown(() async {
+          await getIt.reset();
+          mockRepo.dispose();
+        });
+
         final user = _user(id: 'unmapped-team-member');
         final router = AppRouter.router
           ..go(AppRouter.kCrewTasksView, extra: user);

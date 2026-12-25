@@ -109,7 +109,7 @@ class _DashboardContent extends StatelessWidget {
               children: [
                 CompanyDashboardHeader(
                   onProfileTap: () {
-                    // Account screen is outside MOB-3A scope.
+                    context.push('/citizen/profile');
                   },
                   subtitle:
                       state.profile?.name ??

@@ -2,6 +2,7 @@ import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/core/theme/app_text_styles.dart';
 import 'package:clean_ops/features/ops/dashboard/presentation/cubit/ops_dashboard_state.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({this.state, super.key});
@@ -10,10 +11,26 @@ class DashboardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ready = state;
+    final router = GoRouter.maybeOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Dashboard', style: AppTextStyles.screenTitle),
+        Row(
+          children: [
+            Expanded(
+              child: Text('Dashboard', style: AppTextStyles.screenTitle),
+            ),
+            if (router != null)
+              IconButton(
+                tooltip: 'Profile',
+                onPressed: () => router.push('/citizen/profile'),
+                icon: const Icon(
+                  Icons.person_outline_rounded,
+                  color: AppColors.navy,
+                ),
+              ),
+          ],
+        ),
         if (ready != null) ...[
           const SizedBox(height: 4),
           Wrap(

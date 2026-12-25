@@ -1,10 +1,14 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:clean_ops/features/auth/data/models/citizen_register_response_model.dart';
 import 'package:clean_ops/shared/data/datasources/shared_assignment_mock_data_source.dart';
+import 'package:clean_ops/shared/data/datasources/shared_assignment_remote_data_source.dart';
 import 'package:clean_ops/shared/data/repositories/shared_assignment_conflict_exception.dart';
 import 'package:clean_ops/shared/data/repositories/shared_assignment_state.dart';
 import 'package:clean_ops/shared/domain/models/shared_models.dart';
+import 'package:flutter/services.dart';
 
 const _dispatchableReportStatuses = <ReportStatus>{
   ReportStatus.analyzed,
@@ -18,16 +22,24 @@ const _activeAssignmentStatuses = <AssignmentStatus>{
   AssignmentStatus.pendingReview,
 };
 
-/// Single in-memory source of truth for Assignment and Proof data shared by
-/// MOB-3B and MOB-3C. No Dio, HTTP or backend calls live here.
+/// Single source of truth for Assignment and Proof data shared by MOB-3B and MOB-3C.
 class SharedAssignmentRepository {
-  SharedAssignmentRepository(this._source, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now {
+  SharedAssignmentRepository(
+    this._source, {
+    DateTime Function()? clock,
+    SharedAssignmentRemoteDataSource? remoteDataSource,
+    Future<Uint8List> Function(String assetPath)? assetLoader,
+  }) : _clock = clock ?? DateTime.now,
+       _remoteDataSource = remoteDataSource,
+       _assetLoader = assetLoader ?? _loadBundledAsset {
     _state = _buildState();
   }
 
   final SharedAssignmentMockDataSource _source;
   final DateTime Function() _clock;
+  final SharedAssignmentRemoteDataSource? _remoteDataSource;
+  final Future<Uint8List> Function(String assetPath) _assetLoader;
+  CitizenUserModel? _currentUser;
 
   final _changes = StreamController<void>.broadcast();
   final _stateChanges = StreamController<SharedAssignmentState>.broadcast();
@@ -36,8 +48,46 @@ class SharedAssignmentRepository {
   int _nextAssignmentId = 1;
   int _nextProofId = 1;
 
+  bool get hasRemote => _remoteDataSource != null;
+  CitizenUserModel? get currentUser => _currentUser;
   SharedAssignmentState get state => _state;
   SharedAssignmentState get snapshot => _state;
+
+  Future<SharedAssignmentState> refreshFromRemote({
+    CitizenUserModel? currentUser,
+  }) async {
+    final remote = _remoteDataSource;
+    if (remote == null) return _state;
+
+    final snapshot = await remote.fetchSnapshot(
+      currentUser: currentUser ?? _currentUser,
+    );
+    _currentUser = snapshot.user;
+    _source.replaceSnapshot(
+      areas: snapshot.areas,
+      teams: snapshot.teams,
+      cleaners: snapshot.cleaners,
+      managers: snapshot.managers,
+      reports: snapshot.reports,
+      assignments: snapshot.assignments,
+      proofs: snapshot.proofs,
+      activeCompanyIds: snapshot.activeCompanyIds,
+    );
+    _publish();
+    return _state;
+  }
+
+  void clearRemoteCache({bool notify = false}) {
+    _currentUser = null;
+    if (_remoteDataSource != null) {
+      _source.clear();
+      _state = _buildState();
+      if (notify) {
+        if (!_changes.isClosed) _changes.add(null);
+        if (!_stateChanges.isClosed) _stateChanges.add(_state);
+      }
+    }
+  }
 
   /// Mirrors the existing citizen repositories' notification pattern.
   Stream<void> get changes => _changes.stream;
@@ -132,6 +182,153 @@ class SharedAssignmentRepository {
       if (proof.id == id) return proof;
     }
     return null;
+  }
+
+  Future<SharedReport> retryAiAnalysisAsync({
+    required String reportId,
+    required String operationsManagerId,
+  }) async {
+    final remote = _remoteDataSource;
+    if (remote == null) {
+      return retryAiAnalysis(
+        reportId: reportId,
+        operationsManagerId: operationsManagerId,
+      );
+    }
+    final updated = await remote.retryAiAnalysis(reportId);
+    await refreshFromRemote(currentUser: _currentUser);
+    return reportById(reportId) ?? updated;
+  }
+
+  Future<SharedAssignment> dispatchReportAsync({
+    required String reportId,
+    required String teamId,
+    required String operationsManagerId,
+    String? instructions,
+  }) async {
+    final remote = _remoteDataSource;
+    if (remote == null) {
+      return dispatchReport(
+        reportId: reportId,
+        teamId: teamId,
+        operationsManagerId: operationsManagerId,
+        instructions: instructions,
+      );
+    }
+    final created = await remote.dispatchReport(
+      reportId: reportId,
+      teamId: teamId,
+      instructions: instructions,
+    );
+    await refreshFromRemote(currentUser: _currentUser);
+    return assignmentById(created.id) ?? created;
+  }
+
+  Future<SharedAssignment> startAssignmentAsync(String assignmentId) async {
+    final remote = _remoteDataSource;
+    if (remote == null) return startAssignment(assignmentId);
+    final started = await remote.startAssignment(assignmentId);
+    await refreshFromRemote(currentUser: _currentUser);
+    return assignmentById(assignmentId) ?? started;
+  }
+
+  Future<SharedAssignment> cancelAssignmentAsync(String assignmentId) async {
+    final remote = _remoteDataSource;
+    if (remote == null) return cancelAssignment(assignmentId);
+    final cancelled = await remote.cancelAssignment(assignmentId);
+    await refreshFromRemote(currentUser: _currentUser);
+    return assignmentById(assignmentId) ?? cancelled;
+  }
+
+  Future<SharedProof> submitProofAsync({
+    required String assignmentId,
+    required String photoPathOrUrl,
+    required String submittedById,
+    String? completionNotes,
+  }) async {
+    final remote = _remoteDataSource;
+    if (remote == null) {
+      return submitProof(
+        assignmentId: assignmentId,
+        photoUrl: photoPathOrUrl,
+        submittedById: submittedById,
+        completionNotes: completionNotes,
+      );
+    }
+    final resolvedPhotoUrl = await _resolveAfterPhotoUrl(
+      remote,
+      assignmentId: assignmentId,
+      photoPathOrUrl: photoPathOrUrl,
+    );
+    final proof = await remote.submitProof(
+      assignmentId: assignmentId,
+      photoUrl: resolvedPhotoUrl,
+      completionNotes: completionNotes,
+    );
+    await refreshFromRemote(currentUser: _currentUser);
+    return proofById(proof.id) ?? proof;
+  }
+
+  Future<SharedProof> reviewProofAsync({
+    required String proofId,
+    required ProofReviewStatus decision,
+    required String reviewedById,
+    String? reviewNotes,
+    String? rejectionReason,
+  }) async {
+    final remote = _remoteDataSource;
+    if (remote == null) {
+      return reviewProof(
+        proofId: proofId,
+        decision: decision,
+        reviewedById: reviewedById,
+        reviewNotes: reviewNotes,
+        rejectionReason: rejectionReason,
+      );
+    }
+    final approved = decision == ProofReviewStatus.approved;
+    final reviewed = await remote.reviewProof(
+      proofId: proofId,
+      approve: approved,
+      reviewNotes: reviewNotes,
+      rejectionReason: rejectionReason,
+    );
+    await refreshFromRemote(currentUser: _currentUser);
+    return proofById(proofId) ?? reviewed;
+  }
+
+  Future<String> _resolveAfterPhotoUrl(
+    SharedAssignmentRemoteDataSource remote, {
+    required String assignmentId,
+    required String photoPathOrUrl,
+  }) async {
+    final trimmed = photoPathOrUrl.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError.value(photoPathOrUrl, 'photoPathOrUrl');
+    }
+    if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
+      return trimmed;
+    }
+    final Uint8List bytes;
+    if (trimmed.startsWith('assets/') || trimmed.startsWith('packages/')) {
+      bytes = await _assetLoader(trimmed);
+    } else {
+      bytes = await File(trimmed).readAsBytes();
+    }
+    final lower = trimmed.toLowerCase();
+    final contentType = (lower.endsWith('.jpg') || lower.endsWith('.jpeg'))
+        ? 'image/jpeg'
+        : (lower.endsWith('.webp') ? 'image/webp' : 'image/png');
+    return remote.uploadAssignmentAfterPhotoBytes(
+      bytes,
+      assignmentId: assignmentId,
+      contentType: contentType,
+    );
+  }
+
+  static Future<Uint8List> _loadBundledAsset(String assetPath) async {
+    final data = await rootBundle.load(assetPath);
+    return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
   }
 
   /// Retry a pending analysis using the fixture's optional mock result.

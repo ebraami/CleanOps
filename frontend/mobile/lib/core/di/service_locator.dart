@@ -57,10 +57,16 @@ import 'package:clean_ops/features/citizen/shared/data/repositories/citizen_repo
 import 'package:clean_ops/features/citizen/tickets/data/datasources/citizen_tickets_mock_data_source.dart';
 import 'package:clean_ops/features/citizen/tickets/data/repositories/citizen_tickets_repository.dart';
 
-// Company Manager - Mock Data Only
-import 'package:clean_ops/features/company/data/datasources/company_manager_mock_data_source.dart';
+// Auth - Password Reset
+import 'package:clean_ops/features/auth/data/datasources/password_reset_remote_data_source.dart';
+import 'package:clean_ops/features/auth/data/repositories/password_reset_repository_impl.dart';
+import 'package:clean_ops/features/auth/domain/repositories/password_reset_repository.dart';
+import 'package:clean_ops/features/auth/presentation/cubit/password_reset_cubit.dart';
+
+// Company Manager
+import 'package:clean_ops/features/company/data/datasources/company_manager_remote_data_source.dart';
 import 'package:clean_ops/features/company/data/repositories/company_manager_repository.dart';
-import 'package:clean_ops/features/company/data/repositories/mock_company_manager_repository.dart';
+import 'package:clean_ops/features/company/data/repositories/remote_company_manager_repository.dart';
 import 'package:clean_ops/features/company/presentation/cubit/company_dashboard_cubit.dart';
 import 'package:clean_ops/features/company/presentation/cubit/company_profile_cubit.dart';
 import 'package:clean_ops/features/company/presentation/cubit/company_staff_cubit.dart';
@@ -68,6 +74,7 @@ import 'package:clean_ops/features/company/presentation/cubit/company_teams_cubi
 
 // Shared Ops/Crew Foundation
 import 'package:clean_ops/shared/data/datasources/shared_assignment_mock_data_source.dart';
+import 'package:clean_ops/shared/data/datasources/shared_assignment_remote_data_source.dart';
 import 'package:clean_ops/shared/data/repositories/shared_assignment_repository.dart';
 
 final getIt = GetIt.instance;
@@ -266,29 +273,67 @@ void configureDependencies() {
   }
 
   // ---------------------------------------------------------------------------
-  // Shared Ops/Crew Foundation - Mock Data Only
+  // Auth - Password Reset
   // ---------------------------------------------------------------------------
+
+  if (!getIt.isRegistered<PasswordResetRemoteDataSource>()) {
+    getIt.registerLazySingleton<PasswordResetRemoteDataSource>(
+      () => PasswordResetRemoteDataSourceImpl(apiConsumer: getIt<ApiConsumer>()),
+    );
+  }
+
+  if (!getIt.isRegistered<PasswordResetRepository>()) {
+    getIt.registerLazySingleton<PasswordResetRepository>(
+      () => PasswordResetRepositoryImpl(
+        remoteDataSource: getIt<PasswordResetRemoteDataSource>(),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Shared Ops/Crew Foundation
+  // ---------------------------------------------------------------------------
+
+  if (!getIt.isRegistered<SharedAssignmentRemoteDataSource>()) {
+    getIt.registerLazySingleton<SharedAssignmentRemoteDataSource>(
+      () => SharedAssignmentRemoteDataSourceImpl(
+        apiConsumer: getIt<ApiConsumer>(),
+      ),
+    );
+  }
 
   if (!getIt.isRegistered<SharedAssignmentRepository>()) {
     getIt.registerLazySingleton<SharedAssignmentRepository>(
-      () => SharedAssignmentRepository(SharedAssignmentMockDataSource.seeded()),
+      () => SharedAssignmentRepository(
+        SharedAssignmentMockDataSource.empty(),
+        remoteDataSource: getIt<SharedAssignmentRemoteDataSource>(),
+      ),
       dispose: (repository) => repository.dispose(),
     );
   }
 
   // ---------------------------------------------------------------------------
-  // Company Manager - Mock Data Only
+  // Company Manager
   // ---------------------------------------------------------------------------
 
-  if (!getIt.isRegistered<CompanyManagerMockDataSource>()) {
-    getIt.registerLazySingleton<CompanyManagerMockDataSource>(
-      () => CompanyManagerMockDataSource.seeded(),
+  if (!getIt.isRegistered<CompanyManagerRemoteDataSource>()) {
+    getIt.registerLazySingleton<CompanyManagerRemoteDataSource>(
+      () => CompanyManagerRemoteDataSourceImpl(
+        apiConsumer: getIt<ApiConsumer>(),
+      ),
     );
   }
 
   if (!getIt.isRegistered<CompanyManagerRepository>()) {
     getIt.registerLazySingleton<CompanyManagerRepository>(
-      () => MockCompanyManagerRepository(getIt<CompanyManagerMockDataSource>()),
+      () => RemoteCompanyManagerRepository(
+        remoteDataSource: getIt<CompanyManagerRemoteDataSource>(),
+      ),
+      dispose: (repository) {
+        if (repository is RemoteCompanyManagerRepository) {
+          repository.dispose();
+        }
+      },
     );
   }
 
@@ -327,6 +372,12 @@ void configureDependencies() {
         repository: getIt<StaffAuthRepository>(),
         tokenStorage: getIt<TokenStorage>(),
       ),
+    );
+  }
+
+  if (!getIt.isRegistered<PasswordResetCubit>()) {
+    getIt.registerFactory<PasswordResetCubit>(
+      () => PasswordResetCubit(repository: getIt<PasswordResetRepository>()),
     );
   }
 

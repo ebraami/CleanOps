@@ -32,10 +32,12 @@ class OpsAssignmentsCubit extends Cubit<OpsAssignmentsState> {
   AssignmentAction? _errorAction;
 
   SharedTeam? get managerTeam {
+    final effectiveManagerId =
+        operationsManagerId ?? _repository.currentUser?.id;
     for (final candidate in _repository.teams()) {
       if (candidate.active &&
-          (operationsManagerId == null ||
-              candidate.opsManagerId == operationsManagerId)) {
+          (effectiveManagerId == null ||
+              candidate.opsManagerId == effectiveManagerId)) {
         return candidate;
       }
     }
@@ -57,10 +59,28 @@ class OpsAssignmentsCubit extends Cubit<OpsAssignmentsState> {
   SharedCleaner? cleanerById(String id) =>
       _repository.cleaners().where((cleaner) => cleaner.id == id).firstOrNull;
 
-  void load() {
+  Future<void> load() async {
     if (isClosed) return;
-    emit(const OpsAssignmentsLoading());
-    _refresh();
+    if (!_repository.hasRemote) {
+      emit(const OpsAssignmentsLoading());
+      _refresh();
+      return;
+    }
+    if (state is! OpsAssignmentsReady) {
+      emit(const OpsAssignmentsLoading());
+    }
+    try {
+      await _repository.refreshFromRemote();
+      if (!isClosed) _refresh();
+    } catch (_) {
+      if (!isClosed) {
+        emit(
+          const OpsAssignmentsFailure(
+            'Assignments could not be loaded. Please try again.',
+          ),
+        );
+      }
+    }
   }
 
   void selectFilter(AssignmentStatus? filter) {
@@ -113,8 +133,12 @@ class OpsAssignmentsCubit extends Cubit<OpsAssignmentsState> {
   }
 
   Future<bool> cancel(String id) =>
-      _run(id, AssignmentAction.cancel, (assignment, _) {
-        _repository.cancelAssignment(assignment.id);
+      _run(id, AssignmentAction.cancel, (assignment, _) async {
+        if (_repository.hasRemote) {
+          await _repository.cancelAssignmentAsync(assignment.id);
+        } else {
+          _repository.cancelAssignment(assignment.id);
+        }
       });
 
   Future<bool> review(
@@ -126,7 +150,7 @@ class OpsAssignmentsCubit extends Cubit<OpsAssignmentsState> {
   }) => _run(id, approve ? AssignmentAction.approve : AssignmentAction.reject, (
     assignment,
     managerId,
-  ) {
+  ) async {
     final proof = assignment.proofs
         .where(
           (item) => item.id == proofId && item.assignmentId == assignment.id,
@@ -141,21 +165,33 @@ class OpsAssignmentsCubit extends Cubit<OpsAssignmentsState> {
         (rejectionReason == null || rejectionReason.trim().isEmpty)) {
       throw ArgumentError('A rejection reason is required');
     }
-    _repository.reviewProof(
-      proofId: proof.id,
-      decision: approve
-          ? ProofReviewStatus.approved
-          : ProofReviewStatus.rejected,
-      reviewedById: managerId,
-      reviewNotes: approve ? reviewNotes : null,
-      rejectionReason: approve ? null : rejectionReason,
-    );
+    if (_repository.hasRemote) {
+      await _repository.reviewProofAsync(
+        proofId: proof.id,
+        decision: approve
+            ? ProofReviewStatus.approved
+            : ProofReviewStatus.rejected,
+        reviewedById: managerId,
+        reviewNotes: approve ? reviewNotes : null,
+        rejectionReason: approve ? null : rejectionReason,
+      );
+    } else {
+      _repository.reviewProof(
+        proofId: proof.id,
+        decision: approve
+            ? ProofReviewStatus.approved
+            : ProofReviewStatus.rejected,
+        reviewedById: managerId,
+        reviewNotes: approve ? reviewNotes : null,
+        rejectionReason: approve ? null : rejectionReason,
+      );
+    }
   });
 
   Future<bool> _run(
     String id,
     AssignmentAction action,
-    void Function(SharedAssignment, String) operation,
+    FutureOr<void> Function(SharedAssignment, String) operation,
   ) async {
     final current = state;
     if (isClosed || _action != null || current is! OpsAssignmentsReady) {
@@ -167,14 +203,16 @@ class OpsAssignmentsCubit extends Cubit<OpsAssignmentsState> {
     _errorAction = null;
     _refresh();
     try {
-      await Future<void>.delayed(mockActionDelay);
+      if (!_repository.hasRemote) {
+        await Future<void>.delayed(mockActionDelay);
+      }
       if (isClosed) return false;
       final assignment = _repository.assignmentById(id);
       if (assignment == null ||
           assignment.operationsManager.id != current.managerId) {
         throw StateError('Assignment unavailable');
       }
-      operation(assignment, current.managerId);
+      await operation(assignment, current.managerId);
       return true;
     } on SharedAssignmentConflictException catch (error) {
       _errorAction = action;

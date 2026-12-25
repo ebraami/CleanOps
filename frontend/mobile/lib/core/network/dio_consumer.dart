@@ -65,6 +65,9 @@ class DioConsumer implements ApiConsumer {
   static bool _isPublicEndpoint(String path) {
     return path == ApiEndpoint.login ||
         path == ApiEndpoint.googleAuth ||
+        path == ApiEndpoint.forgotPassword ||
+        path == ApiEndpoint.verifyResetCode ||
+        path == ApiEndpoint.resetPassword ||
         path == ApiEndpoint.registerCitizen ||
         path == ApiEndpoint.registerCompanyApplication ||
         path == ApiEndpoint.validateInviteCode ||

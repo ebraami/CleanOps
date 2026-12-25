@@ -41,8 +41,19 @@ class SharedAssignmentMockDataSource {
        _reports = {for (final item in reports) item.id: item},
        _assignments = {for (final item in assignments) item.id: item},
        _proofs = {for (final item in proofs) item.id: item},
-       _activeCompanyIds = Set.unmodifiable(activeCompanyIds),
-       _retryAssessments = Map.unmodifiable(retryAssessments);
+        _activeCompanyIds = Set<String>.from(activeCompanyIds),
+        _retryAssessments = Map.unmodifiable(retryAssessments);
+
+  factory SharedAssignmentMockDataSource.empty() => SharedAssignmentMockDataSource(
+    areas: const [],
+    teams: const [],
+    cleaners: const [],
+    managers: const [],
+    reports: const [],
+    assignments: const [],
+    proofs: const [],
+    activeCompanyIds: const [],
+  );
 
   factory SharedAssignmentMockDataSource.seeded({
     DateTime? now,
@@ -459,6 +470,47 @@ class SharedAssignmentMockDataSource {
   void saveAssignment(SharedAssignment assignment) =>
       _assignments[assignment.id] = assignment;
   void saveProof(SharedProof proof) => _proofs[proof.id] = proof;
+
+  void replaceSnapshot({
+    required Iterable<SharedArea> areas,
+    required Iterable<SharedTeam> teams,
+    required Iterable<SharedCleaner> cleaners,
+    required Iterable<SharedUserReference> managers,
+    required Iterable<SharedReport> reports,
+    required Iterable<SharedAssignment> assignments,
+    required Iterable<SharedProof> proofs,
+    required Iterable<String> activeCompanyIds,
+  }) {
+    _areas
+      ..clear()
+      ..addEntries(areas.map((item) => MapEntry(item.id, item)));
+    _teams
+      ..clear()
+      ..addEntries(teams.map((item) => MapEntry(item.id, item)));
+    _cleaners
+      ..clear()
+      ..addEntries(cleaners.map((item) => MapEntry(item.id, item)));
+    _managers
+      ..clear()
+      ..addEntries(managers.map((item) => MapEntry(item.id, item)));
+    _reports = {for (final item in reports) item.id: item};
+    _assignments = {for (final item in assignments) item.id: item};
+    _proofs = {for (final item in proofs) item.id: item};
+    _activeCompanyIds
+      ..clear()
+      ..addAll(activeCompanyIds);
+  }
+
+  void clear() {
+    _areas.clear();
+    _teams.clear();
+    _cleaners.clear();
+    _managers.clear();
+    _reports = <String, SharedReport>{};
+    _assignments = <String, SharedAssignment>{};
+    _proofs = <String, SharedProof>{};
+    _activeCompanyIds.clear();
+  }
 
   /// Stages proof, assignment and report changes before publishing any of them.
   void commitProofReview({

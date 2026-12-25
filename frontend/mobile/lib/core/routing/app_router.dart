@@ -15,14 +15,22 @@ import 'package:clean_ops/features/company/presentation/views/company_tickets_vi
 import 'package:clean_ops/features/auth/data/services/google_identity_service.dart';
 import 'package:clean_ops/features/auth/domain/repositories/company_application_repository.dart';
 import 'package:clean_ops/features/auth/domain/repositories/withdraw_company_application_repository.dart';
+import 'package:clean_ops/features/auth/domain/repositories/password_reset_repository.dart';
+import 'package:clean_ops/features/auth/presentation/cubit/password_reset_cubit.dart';
 import 'package:clean_ops/features/auth/presentation/cubit/staff_auth_cubit.dart';
 import 'package:clean_ops/features/auth/presentation/models/login/login_notice.dart';
+import 'package:clean_ops/features/auth/presentation/models/password_reset_args.dart';
+import 'package:clean_ops/features/auth/presentation/view/check_email_view.dart';
 import 'package:clean_ops/features/auth/presentation/view/citizen_signup_view.dart';
+import 'package:clean_ops/features/auth/presentation/view/forgot_password_view.dart';
 import 'package:clean_ops/features/auth/presentation/view/login_view.dart';
 import 'package:clean_ops/features/auth/presentation/view/pending_company_view.dart';
 import 'package:clean_ops/features/auth/presentation/view/pending_staff_view.dart';
+import 'package:clean_ops/features/auth/presentation/view/reset_password_success_view.dart';
+import 'package:clean_ops/features/auth/presentation/view/reset_password_view.dart';
 import 'package:clean_ops/features/auth/presentation/view/role_selection_screen.dart';
 import 'package:clean_ops/features/auth/presentation/view/staff_signup_view.dart';
+import 'package:clean_ops/features/auth/presentation/view/verify_reset_code_view.dart';
 import 'package:clean_ops/features/auth/data/models/citizen_register_response_model.dart';
 import 'package:clean_ops/features/auth/company_application/presentation/view/company_application_view.dart';
 import 'package:clean_ops/features/citizen/home/presentation/view/citizen_home_view.dart';
@@ -67,6 +75,11 @@ abstract class AppRouter {
   static const kSplashView = '/splash';
   static const kOnboardingView = '/onboarding';
   static const kLoginView = '/login';
+  static const kForgotPasswordView = '/auth/forgot-password';
+  static const kCheckEmailView = '/auth/forgot-password/check-email';
+  static const kVerifyResetCodeView = '/auth/reset-password/verify-code';
+  static const kResetPasswordView = '/auth/reset-password';
+  static const kResetPasswordSuccessView = '/auth/reset-password/success';
   static const kRegisterRoleView = '/register-role';
   static const kCitizenSignupView = '/register/citizen';
   static const kStaffSignupView = '/register/staff';
@@ -83,6 +96,7 @@ abstract class AppRouter {
   static const kCompanyReportsView = '/company/reports';
   static const kCompanyTicketsView = '/company/tickets';
 
+  static const kOpsDashboardView = '/ops/dashboard';
   static const kCrewTasksView = '/crew/tasks';
   static const kPendingCompanyView = '/onboarding/pending-company';
   static const kPendingStaffView = '/onboarding/pending-staff';
@@ -93,8 +107,13 @@ abstract class AppRouter {
     required String accountStatus,
     required String? fallbackRoute,
   }) {
-    if (role == 'COMPANY_MANAGER' && accountStatus == 'ACTIVE') {
-      return kCompanyDashboardView;
+    if (accountStatus == 'ACTIVE') {
+      return switch (role) {
+        'COMPANY_MANAGER' => kCompanyDashboardView,
+        'OPERATIONS_MANAGER' => kOpsDashboardView,
+        'TEAM_MEMBER' => kCrewTasksView,
+        _ => fallbackRoute,
+      };
     }
 
     return fallbackRoute;
@@ -116,6 +135,9 @@ abstract class AppRouter {
                   path: '/ops/dashboard',
                   builder: (context, state) => OpsDashboardView(
                     repository: getIt<SharedAssignmentRepository>(),
+                    operationsManagerId: state.extra is CitizenUserModel
+                        ? (state.extra as CitizenUserModel).id
+                        : null,
                   ),
                 ),
               ],
@@ -126,6 +148,9 @@ abstract class AppRouter {
                   path: '/ops/assignments',
                   builder: (context, state) => OpsAssignmentsView(
                     repository: getIt<SharedAssignmentRepository>(),
+                    operationsManagerId: state.extra is CitizenUserModel
+                        ? (state.extra as CitizenUserModel).id
+                        : null,
                     initialFilter:
                         state.uri.queryParameters['filter'] == 'PENDING_REVIEW'
                         ? AssignmentStatus.pendingReview
@@ -143,6 +168,9 @@ abstract class AppRouter {
                   path: '/ops/team',
                   builder: (context, state) => OpsTeamView(
                     repository: getIt<SharedAssignmentRepository>(),
+                    operationsManagerId: state.extra is CitizenUserModel
+                        ? (state.extra as CitizenUserModel).id
+                        : null,
                   ),
                 ),
               ],
@@ -237,6 +265,75 @@ abstract class AppRouter {
                 ? state.extra as LoginNotice
                 : null,
           ),
+        ),
+        GoRoute(
+          path: kForgotPasswordView,
+          builder: (context, state) {
+            final initialEmail = state.extra is String
+                ? state.extra as String
+                : (state.extra is PasswordResetArgs
+                      ? (state.extra as PasswordResetArgs).email
+                      : '');
+            return BlocProvider(
+              create: (_) => PasswordResetCubit(
+                repository: getIt<PasswordResetRepository>(),
+                initialEmail: initialEmail,
+              ),
+              child: ForgotPasswordView(initialEmail: initialEmail),
+            );
+          },
+        ),
+        GoRoute(
+          path: kCheckEmailView,
+          builder: (context, state) {
+            final args = state.extra is PasswordResetArgs
+                ? state.extra as PasswordResetArgs
+                : const PasswordResetArgs();
+            return BlocProvider(
+              create: (_) => PasswordResetCubit(
+                repository: getIt<PasswordResetRepository>(),
+                initialEmail: args.email,
+                initialInfoMessage: args.serverMessage,
+              ),
+              child: CheckEmailView(args: args),
+            );
+          },
+        ),
+        GoRoute(
+          path: kVerifyResetCodeView,
+          builder: (context, state) {
+            final args = state.extra is PasswordResetArgs
+                ? state.extra as PasswordResetArgs
+                : const PasswordResetArgs();
+            return BlocProvider(
+              create: (_) => PasswordResetCubit(
+                repository: getIt<PasswordResetRepository>(),
+                initialEmail: args.email,
+                initialInfoMessage: args.serverMessage,
+              ),
+              child: VerifyResetCodeView(args: args),
+            );
+          },
+        ),
+        GoRoute(
+          path: kResetPasswordView,
+          builder: (context, state) {
+            final args = state.extra is PasswordResetArgs
+                ? state.extra as PasswordResetArgs
+                : const PasswordResetArgs();
+            return BlocProvider(
+              create: (_) => PasswordResetCubit(
+                repository: getIt<PasswordResetRepository>(),
+                initialEmail: args.email,
+                initialResetToken: args.resetToken,
+              ),
+              child: ResetPasswordView(args: args),
+            );
+          },
+        ),
+        GoRoute(
+          path: kResetPasswordSuccessView,
+          builder: (context, state) => const ResetPasswordSuccessView(),
         ),
         GoRoute(
           path: kRegisterRoleView,
@@ -604,6 +701,10 @@ abstract class AppRouter {
 
     if (getIt.isRegistered<CitizenTicketsRepository>()) {
       getIt<CitizenTicketsRepository>().clear();
+    }
+
+    if (getIt.isRegistered<SharedAssignmentRepository>()) {
+      getIt<SharedAssignmentRepository>().clearRemoteCache();
     }
   }
 

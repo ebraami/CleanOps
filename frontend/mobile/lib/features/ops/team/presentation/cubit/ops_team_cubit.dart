@@ -9,21 +9,46 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class OpsTeamCubit extends Cubit<OpsTeamState> {
   OpsTeamCubit(this._repository, {this.operationsManagerId})
     : super(const OpsTeamLoading()) {
-    _subscription = _repository.stateChanges.listen((_) => load());
+    _subscription = _repository.stateChanges.listen((_) => _refreshFromStore());
   }
 
   final SharedAssignmentRepository _repository;
   final String? operationsManagerId;
   late final StreamSubscription<SharedAssignmentState> _subscription;
 
-  void load() {
+  Future<void> load() async {
+    if (isClosed) return;
+    if (!_repository.hasRemote) {
+      _refreshFromStore();
+      return;
+    }
+    if (state is! OpsTeamReady) {
+      emit(const OpsTeamLoading());
+    }
+    try {
+      await _repository.refreshFromRemote();
+      if (!isClosed) _refreshFromStore();
+    } catch (_) {
+      if (!isClosed) {
+        emit(
+          const OpsTeamFailure(
+            'Unable to load your team and area. Please try again.',
+          ),
+        );
+      }
+    }
+  }
+
+  void _refreshFromStore() {
     if (isClosed) return;
     try {
+      final effectiveManagerId =
+          operationsManagerId ?? _repository.currentUser?.id;
       SharedTeam? team;
       for (final candidate in _repository.teams()) {
         if (candidate.active &&
-            (operationsManagerId == null ||
-                candidate.opsManagerId == operationsManagerId)) {
+            (effectiveManagerId == null ||
+                candidate.opsManagerId == effectiveManagerId)) {
           team = candidate;
           break;
         }

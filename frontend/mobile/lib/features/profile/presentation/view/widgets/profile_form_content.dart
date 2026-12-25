@@ -32,7 +32,25 @@ class ProfileFormContent extends StatelessWidget {
         onChanged: onFormChanged,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SizedBox(height: context.gap(12)),
-          Text(l10n.profileTitle, style: AppTextStyles.screenTitle.copyWith(height: 1.2)),
+          Row(
+            children: [
+              if (user.role != 'CITIZEN' && Navigator.of(context).canPop())
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: IconButton(
+                    tooltip: 'Back',
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                  ),
+                ),
+              Expanded(
+                child: Text(
+                  l10n.profileTitle,
+                  style: AppTextStyles.screenTitle.copyWith(height: 1.2),
+                ),
+              ),
+            ],
+          ),
           SizedBox(height: context.gap(25)),
           ProfileIdentityHeader(fullName: user.fullName, role: user.role, accountStatus: user.accountStatus),
           SizedBox(height: context.gap(28)),

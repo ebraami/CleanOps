@@ -890,14 +890,21 @@ void main() {
   });
 
   test(
-    'DI registers one repository instance shared by Ops and Crew consumers',
+    'DI registers one remote-backed repository instance shared by Ops and Crew consumers',
     () async {
       await getIt.reset();
       configureDependencies();
       configureDependencies();
 
-      final ops = _OpsConsumer(getIt<SharedAssignmentRepository>());
-      final crew = _CrewConsumer(getIt<SharedAssignmentRepository>());
+      final diRepo = getIt<SharedAssignmentRepository>();
+      expect(diRepo.hasRemote, isTrue);
+      expect(identical(diRepo, getIt<SharedAssignmentRepository>()), isTrue);
+
+      final sharedMockRepo = buildRepository();
+      addTearDown(sharedMockRepo.dispose);
+
+      final ops = _OpsConsumer(sharedMockRepo);
+      final crew = _CrewConsumer(sharedMockRepo);
 
       expect(identical(ops.repository, crew.repository), isTrue);
 

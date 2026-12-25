@@ -1,3 +1,4 @@
+import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/core/utils/responsive_spacing.dart';
 import 'package:clean_ops/core/utils/validators.dart';
 import 'package:clean_ops/core/widgets/primary_button.dart';
@@ -12,6 +13,7 @@ class LoginFormSection extends StatelessWidget {
     required this.isLoading,
     required this.isRateLimited,
     required this.onSubmit,
+    this.onForgotPassword,
     this.isInteractionDisabled = false,
     this.onFieldChanged,
     this.fieldErrors = const {},
@@ -23,6 +25,7 @@ class LoginFormSection extends StatelessWidget {
   final bool isRateLimited;
   final bool isInteractionDisabled;
   final VoidCallback onSubmit;
+  final VoidCallback? onForgotPassword;
   final ValueChanged<String>? onFieldChanged;
   final Map<String, String> fieldErrors;
 
@@ -55,7 +58,30 @@ class LoginFormSection extends StatelessWidget {
           errorText: fieldErrors['password'],
           onChanged: (_) => onFieldChanged?.call('password'),
         ),
-        SizedBox(height: context.gap(22)),
+        if (onForgotPassword != null) ...[
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: disabled ? null : onForgotPassword,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text(
+                'Forgot Password?',
+                style: TextStyle(
+                  color: AppColors.orange,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: context.gap(14)),
+        ] else
+          SizedBox(height: context.gap(22)),
         PrimaryButton(
           label: l10n.loginButton,
           loadingLabel: l10n.loggingIn,

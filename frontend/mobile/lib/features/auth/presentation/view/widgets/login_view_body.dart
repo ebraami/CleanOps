@@ -175,6 +175,10 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                       onFieldChanged: (field) {
                         context.read<LoginFormCubit>().fieldChanged(field);
                       },
+                      onForgotPassword: () => context.push(
+                        '/auth/forgot-password',
+                        extra: _email.text.trim(),
+                      ),
                       onSubmit: _submit,
                     ),
                     SizedBox(height: context.gap(26)),

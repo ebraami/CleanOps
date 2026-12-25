@@ -29,7 +29,28 @@ class OpsDashboardCubit extends Cubit<OpsDashboardState> {
   OpsDashboardAction? _errorAction;
   String? _actionNotice;
 
-  void load() => _refresh();
+  Future<void> load() async {
+    if (!_repository.hasRemote) {
+      _refresh();
+      return;
+    }
+    if (isClosed) return;
+    if (state is! OpsDashboardReady) {
+      emit(const OpsDashboardLoading());
+    }
+    try {
+      await _repository.refreshFromRemote();
+      if (!isClosed) _refresh();
+    } catch (_) {
+      if (!isClosed) {
+        emit(
+          const OpsDashboardFailure(
+            'Could not load dashboard. Please check your connection and try again.',
+          ),
+        );
+      }
+    }
+  }
 
   void selectFilter(ReportStatus? filter) {
     _filter = filter;
@@ -46,11 +67,13 @@ class OpsDashboardCubit extends Cubit<OpsDashboardState> {
 
   void _refresh() {
     if (isClosed) return;
+    final effectiveManagerId =
+        operationsManagerId ?? _repository.currentUser?.id;
     SharedTeam? team;
     for (final candidate in _repository.teams()) {
       if (candidate.active &&
-          (operationsManagerId == null ||
-              candidate.opsManagerId == operationsManagerId)) {
+          (effectiveManagerId == null ||
+              candidate.opsManagerId == effectiveManagerId)) {
         team = candidate;
         break;
       }
@@ -112,10 +135,19 @@ class OpsDashboardCubit extends Cubit<OpsDashboardState> {
     final success = await _run(
       reportId,
       OpsDashboardAction.retryAi,
-      (team) => _repository.retryAiAnalysis(
-        reportId: reportId,
-        operationsManagerId: team.opsManagerId,
-      ),
+      (team) async {
+        if (_repository.hasRemote) {
+          await _repository.retryAiAnalysisAsync(
+            reportId: reportId,
+            operationsManagerId: team.opsManagerId,
+          );
+        } else {
+          _repository.retryAiAnalysis(
+            reportId: reportId,
+            operationsManagerId: team.opsManagerId,
+          );
+        }
+      },
     );
     if (success && !isClosed) {
       _actionNotice =
@@ -130,18 +162,29 @@ class OpsDashboardCubit extends Cubit<OpsDashboardState> {
   Future<bool> dispatch(String reportId, String? instructions) => _run(
     reportId,
     OpsDashboardAction.dispatch,
-    (team) => _repository.dispatchReport(
-      reportId: reportId,
-      teamId: team.id,
-      operationsManagerId: team.opsManagerId,
-      instructions: instructions,
-    ),
+    (team) async {
+      if (_repository.hasRemote) {
+        await _repository.dispatchReportAsync(
+          reportId: reportId,
+          teamId: team.id,
+          operationsManagerId: team.opsManagerId,
+          instructions: instructions,
+        );
+      } else {
+        _repository.dispatchReport(
+          reportId: reportId,
+          teamId: team.id,
+          operationsManagerId: team.opsManagerId,
+          instructions: instructions,
+        );
+      }
+    },
   );
 
   Future<bool> _run(
     String reportId,
     OpsDashboardAction action,
-    void Function(SharedTeam) operation,
+    FutureOr<void> Function(SharedTeam) operation,
   ) async {
     final current = state;
     if (isClosed || _action != null || current is! OpsDashboardReady) {
@@ -154,9 +197,11 @@ class OpsDashboardCubit extends Cubit<OpsDashboardState> {
     _actionNotice = null;
     _refresh();
     try {
-      await Future<void>.delayed(mockActionDelay);
+      if (!_repository.hasRemote) {
+        await Future<void>.delayed(mockActionDelay);
+      }
       if (isClosed) return false;
-      operation(current.team);
+      await operation(current.team);
       return true;
     } on SharedAssignmentConflictException catch (error) {
       _errorAction = action;

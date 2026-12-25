@@ -15,10 +15,13 @@ class CrewTaskDetailCubit extends Cubit<CrewTaskDetailState> {
     required CitizenUserModel? user,
     required String assignmentId,
   }) {
-    final context = CrewContext.resolve(user, repository);
+    final context = repository.hasRemote
+        ? null
+        : CrewContext.resolve(user, repository);
     return CrewTaskDetailCubit._(
       repository: repository,
       photoPickerService: photoPickerService,
+      initialUser: user,
       context: context,
       assignmentId: assignmentId,
     );
@@ -27,22 +30,26 @@ class CrewTaskDetailCubit extends Cubit<CrewTaskDetailState> {
   CrewTaskDetailCubit._({
     required SharedAssignmentRepository repository,
     required PhotoPickerService photoPickerService,
+    required CitizenUserModel? initialUser,
     required CrewContext? context,
     required String assignmentId,
   }) : _repository = repository,
        _photoPickerService = photoPickerService,
+       _initialUser = initialUser,
        _assignmentId = assignmentId,
        _context = context,
        super(
          CrewTaskDetailState(
-           status: context == null
+           status: (!repository.hasRemote && context == null)
                ? CrewDetailStatus.invalidCrewContext
                : CrewDetailStatus.loading,
            context: context,
-           message: context == null ? _unconfiguredMessage : null,
+           message: (!repository.hasRemote && context == null)
+               ? _unconfiguredMessage
+               : null,
          ),
        ) {
-    if (_context != null) {
+    if (repository.hasRemote || _context != null) {
       _subscription = _repository.stateChanges.listen((_) => _refresh());
       unawaited(load());
     }
@@ -52,23 +59,62 @@ class CrewTaskDetailCubit extends Cubit<CrewTaskDetailState> {
       'Crew account is not configured. This account is not linked to an active cleaner and valid team.';
   final SharedAssignmentRepository _repository;
   final PhotoPickerService _photoPickerService;
+  final CitizenUserModel? _initialUser;
   final String _assignmentId;
-  final CrewContext? _context;
+  CrewContext? _context;
   StreamSubscription<Object?>? _subscription;
 
   Future<void> load() async {
-    if (isClosed || _context == null) return;
+    if (isClosed) return;
+    if (!_repository.hasRemote && _context == null) return;
+
     emit(state.copyWith(status: CrewDetailStatus.loading, message: null));
+    if (_repository.hasRemote) {
+      try {
+        await _repository.refreshFromRemote(
+          currentUser: _repository.currentUser ?? _initialUser,
+        );
+      } catch (_) {
+        if (!isClosed) {
+          emit(
+            state.copyWith(
+              status: CrewDetailStatus.error,
+              message: 'Task details could not be loaded. Please try again.',
+            ),
+          );
+        }
+        return;
+      }
+      if (isClosed) return;
+      _context = CrewContext.resolve(
+        _repository.currentUser ?? _initialUser,
+        _repository,
+      );
+      if (_context == null) {
+        emit(
+          state.copyWith(
+            status: CrewDetailStatus.invalidCrewContext,
+            context: null,
+            message: _unconfiguredMessage,
+          ),
+        );
+        return;
+      }
+      _refresh();
+      return;
+    }
+
     await Future<void>.delayed(Duration.zero);
     if (!isClosed) _refresh();
   }
 
   Future<bool> startCleanup() async {
     final assignment = state.assignment;
+    final ctx = _context;
     if (isClosed ||
-        _context == null ||
+        ctx == null ||
         assignment == null ||
-        assignment.teamId != _context.team.id ||
+        assignment.teamId != ctx.team.id ||
         assignment.status != AssignmentStatus.assigned ||
         state.action != null) {
       return false;
@@ -79,11 +125,15 @@ class CrewTaskDetailCubit extends Cubit<CrewTaskDetailState> {
       if (isClosed) return false;
       final current = _repository.assignmentById(_assignmentId);
       if (current == null ||
-          current.teamId != _context.team.id ||
+          current.teamId != ctx.team.id ||
           current.status != AssignmentStatus.assigned) {
         throw StateError('Task is no longer available to start.');
       }
-      _repository.startAssignment(_assignmentId);
+      if (_repository.hasRemote) {
+        await _repository.startAssignmentAsync(_assignmentId);
+      } else {
+        _repository.startAssignment(_assignmentId);
+      }
       _refresh();
       return true;
     } catch (_) {
@@ -101,10 +151,11 @@ class CrewTaskDetailCubit extends Cubit<CrewTaskDetailState> {
 
   Future<bool> pickPhoto(PhotoSource source) async {
     final assignment = state.assignment;
+    final ctx = _context;
     if (isClosed ||
-        _context == null ||
+        ctx == null ||
         assignment == null ||
-        assignment.teamId != _context.team.id ||
+        assignment.teamId != ctx.team.id ||
         assignment.status != AssignmentStatus.inProgress ||
         state.action != null) {
       return false;
@@ -151,16 +202,20 @@ class CrewTaskDetailCubit extends Cubit<CrewTaskDetailState> {
     emit(state.copyWith(selectedPhotoPath: null, pickerError: null));
   }
 
-  bool get _canEditProof =>
-      _context != null &&
-      state.assignment?.teamId == _context.team.id &&
-      state.assignment?.status == AssignmentStatus.inProgress;
+  bool get _canEditProof {
+    final ctx = _context;
+    return ctx != null &&
+        state.assignment?.teamId == ctx.team.id &&
+        state.assignment?.status == AssignmentStatus.inProgress;
+  }
 
   Future<bool> submitProof() async {
     final assignment = state.assignment;
+    final ctx = _context;
     final path = state.selectedPhotoPath;
     if (isClosed ||
         !_canEditProof ||
+        ctx == null ||
         assignment == null ||
         path == null ||
         path.trim().isEmpty ||
@@ -173,16 +228,25 @@ class CrewTaskDetailCubit extends Cubit<CrewTaskDetailState> {
       if (isClosed) return false;
       final current = _repository.assignmentById(_assignmentId);
       if (current == null ||
-          current.teamId != _context!.team.id ||
+          current.teamId != ctx.team.id ||
           current.status != AssignmentStatus.inProgress) {
         throw StateError('Task is no longer available for proof submission.');
       }
-      _repository.submitProof(
-        assignmentId: _assignmentId,
-        photoUrl: path,
-        submittedById: _context.cleaner.id,
-        completionNotes: state.completionNotes,
-      );
+      if (_repository.hasRemote) {
+        await _repository.submitProofAsync(
+          assignmentId: _assignmentId,
+          photoPathOrUrl: path,
+          submittedById: ctx.cleaner.id,
+          completionNotes: state.completionNotes,
+        );
+      } else {
+        _repository.submitProof(
+          assignmentId: _assignmentId,
+          photoUrl: path,
+          submittedById: ctx.cleaner.id,
+          completionNotes: state.completionNotes,
+        );
+      }
       _refresh();
       return true;
     } catch (_) {
@@ -200,7 +264,8 @@ class CrewTaskDetailCubit extends Cubit<CrewTaskDetailState> {
   }
 
   void _refresh() {
-    if (isClosed || _context == null) return;
+    final ctx = _context;
+    if (isClosed || ctx == null) return;
     try {
       final assignment = _repository.assignmentById(_assignmentId);
       if (assignment == null) {
@@ -219,7 +284,7 @@ class CrewTaskDetailCubit extends Cubit<CrewTaskDetailState> {
         );
         return;
       }
-      if (assignment.teamId != _context.team.id) {
+      if (assignment.teamId != ctx.team.id) {
         emit(
           state.copyWith(
             status: CrewDetailStatus.invalidTeamAccess,

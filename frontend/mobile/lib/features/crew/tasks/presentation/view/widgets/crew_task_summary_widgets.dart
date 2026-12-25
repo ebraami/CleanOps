@@ -1,5 +1,6 @@
 import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class CrewTaskQueueHeader extends StatelessWidget {
@@ -12,17 +13,34 @@ class CrewTaskQueueHeader extends StatelessWidget {
   final String teamName;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        'Hello, $firstName',
-        style: GoogleFonts.plusJakartaSans(
-          color: AppColors.navy,
-          fontSize: 25,
-          fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) {
+    final router = GoRouter.maybeOf(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Hello, $firstName',
+                style: GoogleFonts.plusJakartaSans(
+                  color: AppColors.navy,
+                  fontSize: 25,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (router != null)
+              IconButton(
+                tooltip: 'Profile',
+                onPressed: () => router.push('/citizen/profile'),
+                icon: const Icon(
+                  Icons.person_outline_rounded,
+                  color: AppColors.navy,
+                ),
+              ),
+          ],
         ),
-      ),
       const SizedBox(height: 8),
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -41,6 +59,7 @@ class CrewTaskQueueHeader extends StatelessWidget {
       ),
     ],
   );
+  }
 }
 
 class CrewTaskCounters extends StatelessWidget {
