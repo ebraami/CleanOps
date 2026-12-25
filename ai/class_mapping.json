@@ -127,5 +127,189 @@
     "17": 4
   },
   "dropped_classes": [],
-  "images_removed_by_mapping": 0
+  "images_removed_by_mapping": 0,
+  "taco60_to_cleanops_v3": {
+    "description": "DA-6A v3 additions: TACO's current 60 raw category names mapped into the frozen five CleanOps classes. The v1/v2 section above is untouched, so the audited yolov8n_cleanops_best.pt provenance still reads the same. A category is added here only when its own name states the material, or when the object is a single material in ordinary use and that material can be stated in one sentence; each row carries that sentence. Mixed, composite or material-unknown categories stay unmapped and build_dataset_v3.py drops their boxes and counts them.",
+    "applied_in": "scripts/analytics/build_dataset_v3.py --sources (source class_map for the taco source)",
+    "rules": [
+      {
+        "taco_category": "Glass bottle",
+        "cleanops_class": "Glass",
+        "rule": "The category name states the container is a glass bottle, so the material is glass; nothing about the object is ambiguous."
+      },
+      {
+        "taco_category": "Glass cup",
+        "cleanops_class": "Glass",
+        "rule": "The category name states the cup is glass; the material is named in the category itself."
+      },
+      {
+        "taco_category": "Glass jar",
+        "cleanops_class": "Glass",
+        "rule": "The category name states the jar is glass; the material is named in the category itself."
+      },
+      {
+        "taco_category": "Food waste",
+        "cleanops_class": "Organic/Trash",
+        "rule": "The category name states organic food waste, which is exactly what Organic/Trash means for CleanOps; it is not a residual bucket for undecidable objects."
+      },
+      {
+        "taco_category": "Plastic film",
+        "cleanops_class": "Plastic",
+        "rule": "The category name states plastic film; film is a single plastic material."
+      },
+      {
+        "taco_category": "Clear plastic bottle",
+        "cleanops_class": "Plastic",
+        "rule": "The category name states a clear plastic bottle; the material is named in the category itself."
+      },
+      {
+        "taco_category": "Other plastic wrapper",
+        "cleanops_class": "Plastic",
+        "rule": "The category name states a plastic wrapper; the material is named in the category itself."
+      },
+      {
+        "taco_category": "Plastic bottle cap",
+        "cleanops_class": "Plastic",
+        "rule": "The category name states a plastic bottle cap; the material is named in the category itself."
+      },
+      {
+        "taco_category": "Plastic straw",
+        "cleanops_class": "Plastic",
+        "rule": "The category name states a plastic straw; the material is named in the category itself."
+      },
+      {
+        "taco_category": "Disposable plastic cup",
+        "cleanops_class": "Plastic",
+        "rule": "The category name states a disposable plastic cup; the material is named in the category itself."
+      },
+      {
+        "taco_category": "Other plastic bottle",
+        "cleanops_class": "Plastic",
+        "rule": "The category name states a plastic bottle; the material is named in the category itself."
+      },
+      {
+        "taco_category": "Other plastic cup",
+        "cleanops_class": "Plastic",
+        "rule": "The category name states a plastic cup; the material is named in the category itself."
+      },
+      {
+        "taco_category": "Other plastic container",
+        "cleanops_class": "Plastic",
+        "rule": "The category name states a plastic container; the material is named in the category itself."
+      },
+      {
+        "taco_category": "Plastic lid",
+        "cleanops_class": "Plastic",
+        "rule": "The category name states a plastic lid; the material is named in the category itself."
+      },
+      {
+        "taco_category": "Plastic utensils",
+        "cleanops_class": "Plastic",
+        "rule": "The category name states plastic utensils; the material is named in the category itself."
+      },
+      {
+        "taco_category": "Plastic glooves",
+        "cleanops_class": "Plastic",
+        "rule": "The category name states plastic gloves (TACO spells it 'glooves'); the material is named in the category itself."
+      },
+      {
+        "taco_category": "Polypropylene bag",
+        "cleanops_class": "Plastic",
+        "rule": "Polypropylene is a plastic, and the category names it as the bag's material."
+      },
+      {
+        "taco_category": "Single-use carrier bag",
+        "cleanops_class": "Plastic",
+        "rule": "A single-use carrier bag is a polyethylene film bag; the object is one plastic material in ordinary use."
+      },
+      {
+        "taco_category": "Garbage bag",
+        "cleanops_class": "Plastic",
+        "rule": "A garbage bag is a polyethylene film bag; the object is one plastic material in ordinary use."
+      },
+      {
+        "taco_category": "Foam cup",
+        "cleanops_class": "Plastic",
+        "rule": "A foam cup is moulded polystyrene foam, a plastic; the audited mapping already sends 'Styrofoam piece' to Plastic on the same basis."
+      },
+      {
+        "taco_category": "Foam food container",
+        "cleanops_class": "Plastic",
+        "rule": "A foam food container is moulded polystyrene foam, a plastic; same basis as 'Foam cup' and the audited 'Styrofoam piece' row."
+      },
+      {
+        "taco_category": "Normal paper",
+        "cleanops_class": "Paper/Cardboard",
+        "rule": "The category name states paper; paper is a single paper-fibre material."
+      },
+      {
+        "taco_category": "Magazine paper",
+        "cleanops_class": "Paper/Cardboard",
+        "rule": "The category name states paper; magazine stock is paper."
+      },
+      {
+        "taco_category": "Wrapping paper",
+        "cleanops_class": "Paper/Cardboard",
+        "rule": "The category name states paper; wrapping paper is paper."
+      },
+      {
+        "taco_category": "Paper bag",
+        "cleanops_class": "Paper/Cardboard",
+        "rule": "The category name states a paper bag; the material is named in the category itself."
+      },
+      {
+        "taco_category": "Paper straw",
+        "cleanops_class": "Paper/Cardboard",
+        "rule": "The category name states a paper straw; the material is named in the category itself."
+      },
+      {
+        "taco_category": "Corrugated carton",
+        "cleanops_class": "Paper/Cardboard",
+        "rule": "Corrugated carton board is cardboard, a paper-fibre material; the category states the board type."
+      },
+      {
+        "taco_category": "Tissues",
+        "cleanops_class": "Paper/Cardboard",
+        "rule": "A tissue is a paper-fibre sheet product; the object is one paper material."
+      },
+      {
+        "taco_category": "Metal bottle cap",
+        "cleanops_class": "Metal",
+        "rule": "The category name states a metal bottle cap; the material is named in the category itself."
+      },
+      {
+        "taco_category": "Metal lid",
+        "cleanops_class": "Metal",
+        "rule": "The category name states a metal lid; the material is named in the category itself."
+      },
+      {
+        "taco_category": "Scrap metal",
+        "cleanops_class": "Metal",
+        "rule": "The category name states metal; the material is named in the category itself."
+      },
+      {
+        "taco_category": "Drink can",
+        "cleanops_class": "Metal",
+        "rule": "A drinks can is a metal beverage container (aluminium or steel); the object is one metal material in ordinary use."
+      },
+      {
+        "taco_category": "Food Can",
+        "cleanops_class": "Metal",
+        "rule": "A food can is a metal container (steel or aluminium); the object is one metal material in ordinary use."
+      }
+    ],
+    "explicitly_not_mapped": [
+      "composite or multi-material packaging (paper plus plastic plus foil, or plastic plus foil): Other carton, Drink carton, Meal carton, Egg carton, Crisp packet, Squeezable tube, Aluminium blister pack, Carded blister pack, Aerosol, Six pack rings",
+      "paper or board object whose coating makes the material composite: Paper cup, Pizza box, Toilet tube",
+      "object whose material the name does not state and which is routinely made of several materials: Shoe, Battery, Rope & strings, Spread tub, Tupperware, Disposable food container"
+    ],
+    "v3_stricter_than_v1": {
+      "reason": "Two categories that the audited v1/v2 section maps to Organic/Trash name no material at all, so for v3 they are dropped rather than counted as Organic/Trash: 'Unlabeled litter' (an annotation of unknown type) and 'Other litter' (zero boxes in the current annotations). The v1/v2 section is left byte-identical, because the audited yolov8n_cleanops_best.pt provenance reads it; the stricter v3 rule lives in the source class_map and in this file.",
+      "dropped_rows": [
+        "Unlabeled litter",
+        "Other litter"
+      ],
+      "consequence": "Organic/Trash in v3 is carried by Cigarette (the audited convention) and Food waste, so it is effectively a cigarette-butt class; per-class precision on other organic waste will be weak until more material-labelled organic data exists."
+    }
+  }
 }
