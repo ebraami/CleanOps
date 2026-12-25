@@ -53,7 +53,7 @@ class Be2aControllerTest {
   mvc.perform(post("/api/v1/reports").contentType(MediaType.APPLICATION_JSON).content("{\"latitude\":30,\"longitude\":31,\"photoUrl\":\"https://cleanops.supabase.co/storage/v1/object/public/cleanops-media/x.jpg\"}"))
     .andExpect(status().isUnprocessableEntity());
  }
- private ReportResponse response(UUID id,String state){return new ReportResponse(id,state,null,null,null,null,"https://cleanops.supabase.co/storage/v1/object/public/cleanops-media/x.jpg",null,new ReportResponse.LocationView(UUID.randomUUID(),"Downtown",30,31,"Cairo"),java.time.Instant.now(),null);}
+ private ReportResponse response(UUID id,String state){return new ReportResponse(id,state,null,null,null,null,"https://cleanops.supabase.co/storage/v1/object/public/cleanops-media/x.jpg",null,new ReportResponse.LocationView(UUID.randomUUID(),"Downtown",30,31,"Cairo","Z1"),java.util.List.of(),java.time.Instant.now(),null);}
  private void authenticate(){SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(UUID.randomUUID(),null,java.util.List.of()));}
  @AfterEach void clearAuthentication(){SecurityContextHolder.clearContext();}
 }

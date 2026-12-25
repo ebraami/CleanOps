@@ -2,12 +2,12 @@
 package com.cleanops.controller;
 
 import com.cleanops.exception.ApiException;
+import com.cleanops.dto.ReportResponse;
 import com.cleanops.model.*;
 import com.cleanops.repository.AssignmentRepository;
 import com.cleanops.repository.ProofRepository;
 import com.cleanops.repository.ReportRepository;
 import com.cleanops.repository.UserRepository;
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
@@ -97,16 +97,17 @@ public class ReportQueryController {
     private ReportResponse view(Report r) {
         Location location = r.getLocation();
         Area area = location.getArea();
-        List<CitizenSafeProofView> proofViews = proofs.findByReport_IdOrderBySubmittedAtAsc(r.getId()).stream()
-                .map(p -> new CitizenSafeProofView(p.getId(), p.getPhotoUrl(), p.getCompletionNotes(),
-                        p.getReviewStatus(), p.getReviewedAt()))
+        List<ReportResponse.ProofResponse> proofViews = proofs.findByReport_IdOrderBySubmittedAtAsc(r.getId()).stream()
+                .map(p -> new ReportResponse.ProofResponse(p.getId(), p.getPhotoUrl(), p.getCompletionNotes(),
+                        p.getReviewStatus().name(), p.getReviewedAt()))
                 .toList();
-        return new ReportResponse(r.getId(), r.getStatus(),
+        return new ReportResponse(r.getId(), r.getStatus().name(),
                 r.getCategory() == null ? null : r.getCategory().getName(),
-                r.getSeverityScore(), r.getSeverityLevel(), r.getPriority(),
+                r.getSeverityScore(), r.getSeverityLevel() == null ? null : r.getSeverityLevel().name(),
+                r.getPriority() == null ? null : r.getPriority().name(),
                 r.getImage().getPhotoUrl(), r.getDescription(),
-                new LocationView(area.getId(), area.getName(), location.getLatitude(),
-                        location.getLongitude(), location.getAddressText()),
+                new ReportResponse.LocationView(area.getId(), area.getName(), location.getLatitude(),
+                        location.getLongitude(), location.getAddressText(), area.getZoneCode()),
                 proofViews, r.getCreatedAt(), r.getResolvedAt());
     }
 
@@ -129,13 +130,4 @@ public class ReportQueryController {
         return new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, detail);
     }
 
-    public record ReportResponse(UUID id, ReportStatus status, String categoryName, BigDecimal severityScore,
-                                 SeverityLevel severityLevel, Priority priority, String beforePhotoUrl, String description,
-                                 LocationView location, List<CitizenSafeProofView> proofs, Instant createdAt, Instant resolvedAt) {}
-
-    public record LocationView(UUID areaId, String areaName, Double latitude, Double longitude,
-                               String addressText) {}
-
-    public record CitizenSafeProofView(UUID id, String photoUrl, String completionNotes,
-                                       ReviewStatus reviewStatus, Instant reviewedAt) {}
 }

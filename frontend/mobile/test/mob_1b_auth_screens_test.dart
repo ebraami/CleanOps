@@ -1,3 +1,4 @@
+import 'package:clean_ops/core/di/service_locator.dart';
 import 'package:clean_ops/features/auth/company_application/presentation/view/company_application_view.dart';
 import 'package:clean_ops/features/auth/presentation/view/pending_company_view.dart';
 import 'package:clean_ops/features/auth/presentation/view/pending_staff_view.dart';
@@ -14,6 +15,14 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
+  setUp(() {
+    configureDependencies();
+  });
+
+  tearDown(() async {
+    await getIt.reset();
+  });
+
   testWidgets('Role selection renders all 3 role cards', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: AuthRoleSelectionView()));
     await tester.pump();
@@ -23,7 +32,9 @@ void main() {
     expect(find.text('Cleaning Company'), findsOneWidget);
   });
 
-  testWidgets('StaffRoleSelector responds to taps between roles', (tester) async {
+  testWidgets('StaffRoleSelector responds to taps between roles', (
+    tester,
+  ) async {
     String selected = 'OPERATIONS_MANAGER';
 
     await tester.pumpWidget(
@@ -105,54 +116,58 @@ void main() {
     expect(find.text('1'), findsNWidgets(2));
   });
 
-  testWidgets('PendingCompanyView shows withdraw confirm modal and rejected reason', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: PendingCompanyView(
-          initialData: PendingCompanyDisplayData(
-            companyName: 'GreenCairo',
-            regionName: 'Cairo Governorate',
-            submittedAt: '16 Dec 2026',
-            status: 'PENDING',
+  testWidgets(
+    'PendingCompanyView shows withdraw confirm modal and rejected reason',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: PendingCompanyView(
+            initialData: PendingCompanyDisplayData(
+              companyName: 'GreenCairo',
+              regionName: 'Cairo Governorate',
+              submittedAt: '16 Dec 2026',
+              status: 'PENDING',
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text('GreenCairo'), findsOneWidget);
-    expect(find.text('PENDING'), findsOneWidget);
+      expect(find.text('GreenCairo'), findsOneWidget);
+      expect(find.text('PENDING'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Withdraw Application'));
-    await tester.tap(find.text('Withdraw Application'));
-    await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Withdraw Application'));
+      await tester.tap(find.text('Withdraw Application'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Withdraw Application?'), findsOneWidget);
-    expect(find.text('Keep Application'), findsOneWidget);
-    expect(find.text('Withdraw'), findsOneWidget);
+      expect(find.text('Withdraw Application?'), findsOneWidget);
+      expect(find.text('Keep Application'), findsOneWidget);
+      expect(find.text('Withdraw'), findsOneWidget);
 
-    await tester.tap(find.text('Keep Application'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Keep Application'));
+      await tester.pumpAndSettle();
 
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: PendingCompanyView(
-          initialData: PendingCompanyDisplayData(
-            companyName: 'Rejected Co',
-            regionName: 'Giza',
-            submittedAt: '16 Dec 2026',
-            status: 'REJECTED',
-            rejectionReason: 'Incomplete license registration',
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: PendingCompanyView(
+            initialData: PendingCompanyDisplayData(
+              companyName: 'Rejected Co',
+              regionName: 'Giza',
+              submittedAt: '16 Dec 2026',
+              status: 'REJECTED',
+              rejectionReason: 'Incomplete license registration',
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text('REJECTED'), findsOneWidget);
-    expect(find.textContaining('Incomplete license registration'), findsOneWidget);
-    expect(find.text('Withdraw Application'), findsNothing);
-  });
+      expect(find.text('REJECTED'), findsOneWidget);
+      expect(
+        find.textContaining('Incomplete license registration'),
+        findsOneWidget,
+      );
+      expect(find.text('Withdraw Application'), findsNothing);
+    },
+  );
 
   testWidgets('PendingStaffView shows pending toast on Check Status', (
     tester,

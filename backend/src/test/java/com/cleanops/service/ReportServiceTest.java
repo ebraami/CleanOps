@@ -3,11 +3,8 @@ package com.cleanops.service;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+import com.cleanops.ai.AiDetectUrlClient;
 import com.cleanops.dto.CreateReportRequest;
 import com.cleanops.exception.ApiException;
 import com.cleanops.model.*;
@@ -16,13 +13,10 @@ import java.math.BigDecimal;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.SimpleTransactionStatus;
-import org.springframework.web.client.RestClient;
 
 class ReportServiceTest {
     private static final UUID CITIZEN_ID = UUID.randomUUID();
@@ -32,20 +26,18 @@ class ReportServiceTest {
     @Test
     void persistsBeforeAiAndReturnsAnalyzedReportOnSuccess() {
         Fixture f = fixture();
-        f.server.expect(requestTo("http://ai.test/api/v1/detect-url"))
-                .andExpect(content().json("{\"image_url\":\"" + PHOTO + "\"}"))
-                .andRespond(withSuccess("""
-                        {"severity":{"score":7.4,"level":"HIGH","dominant_class":"plastic"}}
-                        """, MediaType.APPLICATION_JSON));
+        when(f.ai.detect(PHOTO)).thenReturn(Optional.of(new AiDetectUrlClient.Severity(
+                new BigDecimal("7.4"), SeverityLevel.HIGH, "plastic")));
 
         var response = f.service.create(CITIZEN_ID, request());
 
         assertEquals("ANALYZED", response.status());
         assertEquals("Plastic", response.categoryName());
-        assertEquals(new BigDecimal("7.4"), response.severityScore());
+        assertEquals(new BigDecimal("7.40"), response.severityScore());
         assertEquals("HIGH", response.severityLevel());
         assertEquals("HIGH", response.priority());
-        f.server.verify();
+        assertTrue(response.proofs().isEmpty());
+        verify(f.ai).detect(PHOTO);
         verify(f.reports).save(argThat(r -> r.getStatus() == ReportStatus.SUBMITTED));
         verify(f.reports).findByIdForUpdate(REPORT_ID);
     }
@@ -53,8 +45,7 @@ class ReportServiceTest {
     @Test
     void keepsReportAndReturnsPendingAiWhenAiFails() {
         Fixture f = fixture();
-        f.server.expect(requestTo("http://ai.test/api/v1/detect-url"))
-                .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        when(f.ai.detect(PHOTO)).thenReturn(Optional.empty());
 
         var response = f.service.create(CITIZEN_ID, request());
 
@@ -63,19 +54,23 @@ class ReportServiceTest {
         assertNull(response.severityScore());
         assertNull(response.severityLevel());
         assertNull(response.priority());
-        f.server.verify();
+        verify(f.ai).detect(PHOTO);
     }
 
     @Test
-    void mapsNoWasteOrUnmappedAiClassToPendingAi() {
+    void mapsNoWasteSuccessfulAiResponseToAnalyzedWithoutCategory() {
         Fixture f = fixture();
-        f.server.expect(requestTo("http://ai.test/api/v1/detect-url"))
-                .andRespond(withSuccess("""
-                        {"severity":{"score":0.0,"level":"LOW","dominant_class":null}}
-                        """, MediaType.APPLICATION_JSON));
+        when(f.ai.detect(PHOTO)).thenReturn(Optional.of(new AiDetectUrlClient.Severity(
+                BigDecimal.ZERO, SeverityLevel.LOW, null)));
 
-        assertEquals("PENDING_AI", f.service.create(CITIZEN_ID, request()).status());
-        f.server.verify();
+        var response = f.service.create(CITIZEN_ID, request());
+
+        assertEquals("ANALYZED", response.status());
+        assertNull(response.categoryName());
+        assertEquals(BigDecimal.ZERO.setScale(2), response.severityScore());
+        assertEquals("LOW", response.severityLevel());
+        assertEquals("LOW", response.priority());
+        verify(f.ai).detect(PHOTO);
     }
 
     @Test
@@ -152,7 +147,7 @@ class ReportServiceTest {
         assertEquals("ANALYZED", response.status());
         assertEquals("New zone", response.location().areaName());
         assertEquals(30.2, response.location().latitude());
-        f.server.verify();
+        verifyNoInteractions(f.ai);
     }
 
     @Test
@@ -175,16 +170,14 @@ class ReportServiceTest {
         Fixture f = fixture();
         f.report.setStatus(ReportStatus.PENDING_AI);
         when(f.reports.findPendingAiWithImage(any(Pageable.class))).thenReturn(List.of(f.report));
-        f.server.expect(requestTo("http://ai.test/api/v1/detect-url"))
-                .andRespond(withSuccess("""
-                        {"severity":{"score":2.0,"level":"LOW","dominant_class":"Plastic"}}
-                        """, MediaType.APPLICATION_JSON));
+        when(f.ai.detect(PHOTO)).thenReturn(Optional.of(new AiDetectUrlClient.Severity(
+                new BigDecimal("2.0"), SeverityLevel.LOW, "Plastic")));
 
         f.service.backfill();
 
         assertEquals(ReportStatus.ANALYZED, f.report.getStatus());
         assertEquals("Plastic", f.report.getCategory().getName());
-        f.server.verify();
+        verify(f.ai).detect(PHOTO);
     }
 
     @Test
@@ -196,16 +189,14 @@ class ReportServiceTest {
         pendingSnapshot.setImage(f.report.getImage());
         f.report.setStatus(ReportStatus.CANCELLED);
         when(f.reports.findPendingAiWithImage(any(Pageable.class))).thenReturn(List.of(pendingSnapshot));
-        f.server.expect(requestTo("http://ai.test/api/v1/detect-url"))
-                .andRespond(withSuccess("""
-                        {"severity":{"score":2.0,"level":"LOW","dominant_class":"Plastic"}}
-                        """, MediaType.APPLICATION_JSON));
+        when(f.ai.detect(PHOTO)).thenReturn(Optional.of(new AiDetectUrlClient.Severity(
+                new BigDecimal("2.0"), SeverityLevel.LOW, "Plastic")));
 
         f.service.backfill();
 
         assertEquals(ReportStatus.CANCELLED, f.report.getStatus());
         assertNull(f.report.getCategory());
-        f.server.verify();
+        verify(f.ai).detect(PHOTO);
     }
 
     private Fixture fixture() {
@@ -215,6 +206,7 @@ class ReportServiceTest {
         LocationRepository locations = mock(LocationRepository.class);
         CategoryRepository categories = mock(CategoryRepository.class);
         GeoRoutingService routing = mock(GeoRoutingService.class);
+        AiDetectUrlClient ai = mock(AiDetectUrlClient.class);
         PlatformTransactionManager transactionManager = mock(PlatformTransactionManager.class);
         when(transactionManager.getTransaction(any())).thenAnswer(ignored -> new SimpleTransactionStatus());
 
@@ -254,13 +246,10 @@ class ReportServiceTest {
         when(reports.findByIdForUpdate(REPORT_ID)).thenReturn(Optional.of(report));
         when(reports.findDetailed(REPORT_ID)).thenReturn(Optional.of(report));
 
-        RestClient.Builder builder = RestClient.builder();
-        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        ReportService service = new ReportService(reports, users, images, locations, categories, routing, transactionManager, builder.build());
+        ReportService service = new ReportService(reports, users, images, locations, categories, routing, transactionManager, ai);
         ReflectionTestUtils.setField(service, "storageUrl", "https://cleanops.supabase.co");
         ReflectionTestUtils.setField(service, "bucket", "cleanops-media");
-        ReflectionTestUtils.setField(service, "aiUrl", "http://ai.test");
-        return new Fixture(service, server, reports, users, images, locations, routing, report);
+        return new Fixture(service, ai, reports, users, images, locations, routing, report);
     }
 
     private User activeCitizen() { User citizen = new User(); citizen.setId(CITIZEN_ID); citizen.setRole(Role.CITIZEN); citizen.setAccountStatus(AccountStatus.ACTIVE); return citizen; }
@@ -269,6 +258,6 @@ class ReportServiceTest {
         return new CreateReportRequest(30.0, 31.0, "Cairo", PHOTO, "Waste near the road");
     }
 
-    private record Fixture(ReportService service, MockRestServiceServer server, ReportRepository reports, UserRepository users,
+    private record Fixture(ReportService service, AiDetectUrlClient ai, ReportRepository reports, UserRepository users,
             ImageRepository images, LocationRepository locations, GeoRoutingService routing, Report report) {}
 }

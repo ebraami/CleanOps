@@ -1,9 +1,10 @@
-
 import 'dart:async';
-
 import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/core/routing/app_router.dart';
 import 'package:clean_ops/core/utils/validators.dart';
+import 'package:clean_ops/features/auth/data/models/staff_register_request_model.dart';
+import 'package:clean_ops/features/auth/presentation/cubit/staff_auth_cubit.dart';
+import 'package:clean_ops/features/auth/presentation/cubit/staff_auth_state.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/auth_back_button.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/auth_screen_shell.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/staff_signup/invite_code_field.dart';
@@ -15,6 +16,7 @@ import 'package:clean_ops/features/auth/presentation/view/widgets/staff_signup/s
 import 'package:clean_ops/features/auth/presentation/view/widgets/staff_signup/staff_signup_error_banner.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/staff_signup/staff_signup_header.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class StaffSignupRequest {
@@ -35,17 +37,10 @@ class StaffSignupRequest {
   final String? phone;
 }
 
-enum StaffSignupResultStatus {
-  created,
-  capacityExceeded,
-  failed,
-}
+enum StaffSignupResultStatus { created, capacityExceeded, failed }
 
 class StaffSignupResult {
-  const StaffSignupResult({
-    required this.status,
-    this.message,
-  });
+  const StaffSignupResult({required this.status, this.message});
 
   final StaffSignupResultStatus status;
   final String? message;
@@ -85,14 +80,13 @@ class _StaffSignupViewState extends State<StaffSignupView> {
   String _selectedRole = 'OPERATIONS_MANAGER';
 
   InviteCodeStatus _inviteStatus = InviteCodeStatus.idle;
+  String? _inviteStatusMessage;
 
   String? _errorMessage;
   bool _isWarning = false;
   bool _isLoading = false;
 
-  // Step 2 becomes enabled only after successful invite code validation.
-  bool get _isInviteCodeValid =>
-      _inviteStatus == InviteCodeStatus.valid;
+  bool get _isInviteCodeValid => _inviteStatus == InviteCodeStatus.valid;
 
   @override
   void initState() {
@@ -126,24 +120,20 @@ class _StaffSignupViewState extends State<StaffSignupView> {
   }
 
   void _onInviteCodeChanged(String value) {
-    final normalized = value
-        .replaceAll(RegExp(r'\s+'), '')
-        .toUpperCase();
+    final normalized = value.replaceAll(RegExp(r'\s+'), '').toUpperCase();
 
     if (_inviteCodeController.text != normalized) {
       _inviteCodeController.value = TextEditingValue(
         text: normalized,
-        selection: TextSelection.collapsed(
-          offset: normalized.length,
-        ),
+        selection: TextSelection.collapsed(offset: normalized.length),
       );
     }
 
     _debounce?.cancel();
 
     setState(() {
-      // Immediately disable Step 2 whenever the code changes.
       _inviteStatus = InviteCodeStatus.idle;
+      _inviteStatusMessage = null;
       _errorMessage = null;
       _isWarning = false;
     });
@@ -159,35 +149,31 @@ class _StaffSignupViewState extends State<StaffSignupView> {
   }
 
   Future<void> _validateInviteCode(String code) async {
-    if (widget.onValidateInviteCode == null) {
-      if (!mounted) return;
-
-      // Local UI preview mode until integration injects GET /auth/invite-code/validate.
-      final previewStatus = switch (code) {
-        'INVALID' || 'BADCODE' => InviteCodeStatus.invalid,
-        'FULL' || 'FULLCODE' => InviteCodeStatus.capacityFull,
-        'RATE429' => InviteCodeStatus.rateLimited,
-        _ => InviteCodeStatus.valid,
-      };
-      setState(() {
-        _inviteStatus = previewStatus;
-      });
-      return;
-    }
+    if (!mounted) return;
 
     setState(() {
       _inviteStatus = InviteCodeStatus.checking;
+      _inviteStatusMessage = null;
     });
 
     try {
-      final result = await widget.onValidateInviteCode!(code);
+      final result = widget.onValidateInviteCode != null
+          ? await widget.onValidateInviteCode!(code)
+          : await _validateUsingCubit(code);
 
       if (!mounted || _inviteCodeController.text != code) {
         return;
       }
 
+      final cubitState = widget.onValidateInviteCode == null
+          ? context.read<StaffAuthCubit>().state
+          : null;
+
       setState(() {
         _inviteStatus = result;
+        _inviteStatusMessage = result == InviteCodeStatus.valid
+            ? null
+            : cubitState?.errorMessage;
       });
     } catch (_) {
       if (!mounted || _inviteCodeController.text != code) {
@@ -196,8 +182,135 @@ class _StaffSignupViewState extends State<StaffSignupView> {
 
       setState(() {
         _inviteStatus = InviteCodeStatus.unavailable;
+        _inviteStatusMessage = null;
       });
     }
+  }
+
+  Future<InviteCodeStatus> _validateUsingCubit(String code) async {
+    final cubit = context.read<StaffAuthCubit>();
+
+    await cubit.validateInviteCode(code);
+
+    final state = cubit.state;
+
+    if (state.status == StaffAuthStatus.success) {
+      final response = state.inviteCodeResponse;
+      final opsLeft = response?.remainingOpsManagers;
+      final teamLeft = response?.remainingTeamMembers;
+      final hasCapacity =
+          opsLeft == null ||
+          teamLeft == null ||
+          opsLeft > 0 ||
+          teamLeft > 0;
+
+      if (response?.valid == true) {
+        return hasCapacity
+            ? InviteCodeStatus.valid
+            : InviteCodeStatus.capacityFull;
+      }
+
+      return hasCapacity
+          ? InviteCodeStatus.invalid
+          : InviteCodeStatus.capacityFull;
+    }
+
+    final errorCode = state.inviteErrorCode;
+    final statusCode = state.inviteStatusCode;
+
+    if (errorCode == 'RATE_LIMIT_EXCEEDED' || statusCode == 429) {
+      return InviteCodeStatus.rateLimited;
+    }
+
+    if (errorCode == 'CAPACITY_EXCEEDED' || statusCode == 409) {
+      return InviteCodeStatus.capacityFull;
+    }
+
+    if (errorCode == 'INVALID_INVITE_CODE' ||
+        statusCode == 404 ||
+        statusCode == 400) {
+      return InviteCodeStatus.invalid;
+    }
+
+    return InviteCodeStatus.unavailable;
+  }
+
+  Future<StaffSignupResult> _registerUsingCubit(
+    StaffSignupRequest request,
+  ) async {
+    final cubit = context.read<StaffAuthCubit>();
+
+    // Check the available capacity returned by the backend.
+    final validation = cubit.state.inviteCodeResponse;
+
+    if (validation != null) {
+      final remainingCapacity = request.targetRole == 'OPERATIONS_MANAGER'
+          ? validation.remainingOpsManagers
+          : validation.remainingTeamMembers;
+
+      if (remainingCapacity != null && remainingCapacity <= 0) {
+        return const StaffSignupResult(
+          status: StaffSignupResultStatus.capacityExceeded,
+          message: 'The selected role has reached its capacity.',
+        );
+      }
+    }
+
+    final registerRequest = StaffRegisterRequestModel(
+      inviteCode: request.inviteCode,
+      targetRole: request.targetRole,
+      fullName: request.fullName,
+      email: request.email,
+      password: request.password,
+      phone: request.phone,
+    );
+
+    await cubit.registerStaff(registerRequest);
+
+    final state = cubit.state;
+
+    if (state.registerStatus == StaffAuthStatus.success) {
+      final response = state.registerResponse;
+
+      if (response == null) {
+        return const StaffSignupResult(
+          status: StaffSignupResultStatus.failed,
+          message: 'Invalid registration response. Please try again.',
+        );
+      }
+
+      if (response.user.role != request.targetRole) {
+        return const StaffSignupResult(
+          status: StaffSignupResultStatus.failed,
+          message: 'The registered account role does not match your selection.',
+        );
+      }
+
+      if (response.user.accountStatus != 'PENDING_APPROVAL') {
+        return const StaffSignupResult(
+          status: StaffSignupResultStatus.failed,
+          message: 'Unexpected account status. Please contact support.',
+        );
+      }
+
+      return const StaffSignupResult(status: StaffSignupResultStatus.created);
+    }
+
+    if (state.registerErrorCode == 'CAPACITY_EXCEEDED') {
+      return StaffSignupResult(
+        status: StaffSignupResultStatus.capacityExceeded,
+        message:
+            state.registerErrorMessage ??
+            'The selected role has reached its capacity.',
+      );
+    }
+
+    return StaffSignupResult(
+      status: StaffSignupResultStatus.failed,
+      message:
+          state.registerErrorMessage ??
+          'Registration failed. Please try again.',
+    );
   }
 
   bool get _canSubmit {
@@ -238,11 +351,7 @@ class _StaffSignupViewState extends State<StaffSignupView> {
 
       final result = widget.onRegister != null
           ? await widget.onRegister!(request)
-          : StaffSignupResult(
-              status: request.inviteCode.endsWith('409')
-                  ? StaffSignupResultStatus.capacityExceeded
-                  : StaffSignupResultStatus.created,
-            );
+          : await _registerUsingCubit(request);
 
       if (!mounted) return;
 
@@ -253,7 +362,8 @@ class _StaffSignupViewState extends State<StaffSignupView> {
 
         case StaffSignupResultStatus.capacityExceeded:
           setState(() {
-            _errorMessage = result.message ??
+            _errorMessage =
+                result.message ??
                 'The selected role has reached its capacity. '
                     'Try another invite code or role.';
             _isWarning = true;
@@ -285,6 +395,12 @@ class _StaffSignupViewState extends State<StaffSignupView> {
   void _tryAnotherCode() {
     _debounce?.cancel();
 
+    try {
+      context.read<StaffAuthCubit>().reset();
+    } on ProviderNotFoundException {
+      // The screen can also be used without a StaffAuthCubit provider.
+    }
+
     setState(() {
       _inviteCodeController.clear();
       _inviteStatus = InviteCodeStatus.idle;
@@ -305,7 +421,9 @@ class _StaffSignupViewState extends State<StaffSignupView> {
             Row(
               children: [
                 AuthBackButton(
-                  onPressed: () => context.pop(),
+                  onPressed: () => context.canPop()
+                      ? context.pop()
+                      : context.go(AppRouter.kRegisterRoleView),
                 ),
                 const Spacer(),
                 const Text(
@@ -327,7 +445,6 @@ class _StaffSignupViewState extends State<StaffSignupView> {
 
             const SizedBox(height: 28),
 
-            // Step 1: Invite code is available from the beginning.
             InviteCodeField(
               controller: _inviteCodeController,
               onChanged: _onInviteCodeChanged,
@@ -336,12 +453,11 @@ class _StaffSignupViewState extends State<StaffSignupView> {
 
             InviteCodeStatusView(
               status: _inviteStatus,
+              message: _inviteStatusMessage,
             ),
 
             const SizedBox(height: 25),
 
-            // Step 2: Role selection stays visible but disabled
-            // until the invite code is valid.
             StaffRoleSelector(
               selectedRole: _selectedRole,
               enabled: _isInviteCodeValid,
@@ -355,7 +471,6 @@ class _StaffSignupViewState extends State<StaffSignupView> {
 
             const SizedBox(height: 25),
 
-            // Personal information fields.
             StaffPersonalInfoForm(
               nameController: _nameController,
               emailController: _emailController,
@@ -365,7 +480,6 @@ class _StaffSignupViewState extends State<StaffSignupView> {
 
             const SizedBox(height: 25),
 
-            // Password fields.
             StaffPasswordFields(
               passwordController: _passwordController,
               confirmPasswordController: _confirmPasswordController,
@@ -389,12 +503,8 @@ class _StaffSignupViewState extends State<StaffSignupView> {
 
             const SizedBox(height: 22),
 
-            // Submit is enabled only when the invite code is valid
-            // and all required fields pass validation.
             StaffSignupButton(
-              onPressed: _isInviteCodeValid && _canSubmit
-                  ? _submit
-                  : null,
+              onPressed: _isInviteCodeValid && _canSubmit ? _submit : null,
               isLoading: _isLoading,
             ),
 

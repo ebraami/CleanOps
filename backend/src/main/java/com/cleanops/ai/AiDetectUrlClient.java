@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -21,25 +22,39 @@ import org.springframework.web.client.RestClientResponseException;
 @Component
 public class AiDetectUrlClient {
     private static final Logger log = LoggerFactory.getLogger(AiDetectUrlClient.class);
+    private static final String INTERNAL_KEY_HEADER = "X-CleanOps-Internal-Key";
     private static final int MAX_ATTEMPTS = 2;
     private static final long BACKOFF_MILLIS = 500;
 
     private final RestClient client;
+    private final String internalKey;
 
-    public AiDetectUrlClient(@Value("${AI_SERVICE_URL:http://ai:8000}") String baseUrl) {
+    public AiDetectUrlClient(String baseUrl) {
+        this(baseUrl, "");
+    }
+
+    @Autowired
+    public AiDetectUrlClient(
+            @Value("${AI_SERVICE_URL:http://ai:8000}") String baseUrl,
+            @Value("${CLEANOPS_AI_INTERNAL_KEY:}") String internalKey) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(2_000);
         factory.setReadTimeout(12_000);
         this.client = RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
+        this.internalKey = (internalKey == null || internalKey.isBlank()) ? "" : internalKey.trim();
     }
 
     /** Empty means the analysis failed; the caller keeps the report waiting for AI. */
     public Optional<Severity> detect(String imageUrl) {
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             try {
-                DetectResponse response = client.post()
+                RestClient.RequestBodySpec request = client.post()
                         .uri("/api/v1/detect-url")
-                        .contentType(MediaType.APPLICATION_JSON)
+                        .contentType(MediaType.APPLICATION_JSON);
+                if (!internalKey.isEmpty()) {
+                    request = request.header(INTERNAL_KEY_HEADER, internalKey);
+                }
+                DetectResponse response = request
                         .body(Map.of("image_url", imageUrl))
                         .retrieve()
                         .body(DetectResponse.class);

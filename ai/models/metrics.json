@@ -1,6 +1,192 @@
 {
+  "version": "v1_baseline_audited",
+  "note": "Restored proven v1 production checkpoint (6,508,458 bytes) evaluated on Meray's audited leakage-free 601-image test split from docs/analytics/split_verification.json. PR #44's 3-epoch CPU weights (0.0988 mAP@50) and 4-class unverified metrics were rejected to prevent production regression.",
+  "model": "yolov8n",
+  "epochs": 50,
+  "imgsz": 640,
+  "fraction": 1.0,
+  "seed": 42,
+  "split_counts": {
+    "train": 4801,
+    "valid": 602,
+    "test": 601
+  },
+  "original_val_reported": {
     "mAP50": 0.3915721526741949,
     "mAP50-95": 0.2747849864758301,
     "precision": 0.5048935291197612,
     "recall": 0.39354009046253274
+  },
+  "test_original_607": {
+    "images": 607,
+    "instances": 1821,
+    "mAP50": 0.4224,
+    "mAP50-95": 0.3191,
+    "precision": 0.5369,
+    "recall": 0.4257,
+    "ap50_per_class": {
+      "Plastic": 0.6498,
+      "Paper/Cardboard": 0.5422,
+      "Glass": 0.1109,
+      "Metal": 0.6326,
+      "Organic/Trash": 0.1764
+    }
+  },
+  "test_leakage_free_601": {
+    "images": 601,
+    "instances": 1621,
+    "mAP50": 0.5759,
+    "mAP50-95": 0.4374,
+    "precision": 0.89,
+    "recall": 0.4961,
+    "ap50_per_class": {
+      "Plastic": 0.8132,
+      "Paper/Cardboard": 0.8712,
+      "Glass": 0.0,
+      "Metal": 0.7203,
+      "Organic/Trash": 0.4746
+    }
+  },
+  "v2_da5a_experiments": {
+    "status": "production_safety_hold_v1_retained",
+    "decision_note": "Production v1 weights (sha256 29a91d93...) retained unchanged to avoid regression (consistent with PR #44 criteria). All leakage-free v2 yolov8n runs plateaued at 0.13-0.17 mAP@50 on test_leakage_free_601 because the TACO export derives from ~265 unique source photos (55 Glass variants total; 68% boxes <=1% image area), while v1 was trained on the original leaky split (90.7% source-stem overlap).",
+    "dataset_manifest_sha256": "5a02c3991a8f745b9ed06e884309d7a62f6cfa7600b57eb94b126e446e2328c6",
+    "dataset_split_counts": {
+      "train": 5111,
+      "train_backgrounds": 150,
+      "valid": 602,
+      "test": 601
+    },
+    "runs_on_test_leakage_free_601": {
+      "run_a_640": {
+        "sha256": "1044e95b5476016f591fe7c12bdeb7de93de7f18a95180c1d0e70016b212b620",
+        "bytes": 6508650,
+        "eval_imgsz": 640,
+        "val": {
+          "mAP50": 0.1718,
+          "mAP50-95": 0.1264,
+          "P": 0.5107,
+          "R": 0.1754,
+          "ap50": {
+            "Plastic": 0.3664,
+            "Paper/Cardboard": 0.1873,
+            "Glass": 0.0,
+            "Metal": 0.2558,
+            "Organic/Trash": 0.0496
+          }
+        },
+        "test": {
+          "mAP50": 0.1309,
+          "mAP50-95": 0.0877,
+          "P": 0.2052,
+          "R": 0.1952,
+          "ap50": {
+            "Plastic": 0.3524,
+            "Paper/Cardboard": 0.0908,
+            "Glass": 0.0005,
+            "Metal": 0.1831,
+            "Organic/Trash": 0.028
+          }
+        }
+      },
+      "run_b_960_eval960": {
+        "sha256": "254bb2ee34a05a037be530650f100dd32224612d7033102e456bf4d706d9532f",
+        "bytes": 6569450,
+        "eval_imgsz": 960,
+        "val": {
+          "mAP50": 0.134,
+          "mAP50-95": 0.0742,
+          "P": 0.2139,
+          "R": 0.2026,
+          "ap50": {
+            "Plastic": 0.3076,
+            "Paper/Cardboard": 0.1403,
+            "Glass": 0.0,
+            "Metal": 0.1818,
+            "Organic/Trash": 0.0404
+          }
+        },
+        "test": {
+          "mAP50": 0.1407,
+          "mAP50-95": 0.0762,
+          "P": 0.2012,
+          "R": 0.2197,
+          "ap50": {
+            "Plastic": 0.3657,
+            "Paper/Cardboard": 0.1011,
+            "Glass": 0.0013,
+            "Metal": 0.2092,
+            "Organic/Trash": 0.0263
+          }
+        }
+      },
+      "run_b_960_eval640": {
+        "sha256": "254bb2ee34a05a037be530650f100dd32224612d7033102e456bf4d706d9532f",
+        "bytes": 6569450,
+        "eval_imgsz": 640,
+        "val": {
+          "mAP50": 0.1308,
+          "mAP50-95": 0.0738,
+          "P": 0.2052,
+          "R": 0.2081,
+          "ap50": {
+            "Plastic": 0.3094,
+            "Paper/Cardboard": 0.1133,
+            "Glass": 0.0,
+            "Metal": 0.1931,
+            "Organic/Trash": 0.0381
+          }
+        },
+        "test": {
+          "mAP50": 0.165,
+          "mAP50-95": 0.0956,
+          "P": 0.2176,
+          "R": 0.2322,
+          "ap50": {
+            "Plastic": 0.4111,
+            "Paper/Cardboard": 0.1434,
+            "Glass": 0.0005,
+            "Metal": 0.2271,
+            "Organic/Trash": 0.0428
+          }
+        }
+      },
+      "run_c_dedup_640": {
+        "sha256": "465b70089a64273e0e7fd6fdd033e5ce1345f12bbbc3dff5ab21bb987ada778b",
+        "bytes": 6510378,
+        "eval_imgsz": 640,
+        "val": {
+          "mAP50": 0.1673,
+          "mAP50-95": 0.099,
+          "P": 0.2442,
+          "R": 0.1802,
+          "ap50": {
+            "Plastic": 0.3991,
+            "Paper/Cardboard": 0.1443,
+            "Glass": 0.0,
+            "Metal": 0.2545,
+            "Organic/Trash": 0.0385
+          }
+        },
+        "test": {
+          "mAP50": 0.1624,
+          "mAP50-95": 0.0928,
+          "P": 0.2368,
+          "R": 0.2201,
+          "ap50": {
+            "Plastic": 0.378,
+            "Paper/Cardboard": 0.2063,
+            "Glass": 0.0002,
+            "Metal": 0.1741,
+            "Organic/Trash": 0.0534
+          }
+        }
+      }
+    },
+    "legacy_drive_v2_50ep_rejected": {
+      "sha256": "89a19a71cc3d723ed68af8bf01b98e917ea729fb2b2d6ac8f56872a793965c88",
+      "test_mAP50_canonical_5class": 0.0318
+    },
+    "pytest_result": "160 passed in 5.54s"
+  }
 }

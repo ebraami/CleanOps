@@ -1,4 +1,6 @@
+import 'package:clean_ops/core/di/service_locator.dart';
 import 'package:clean_ops/core/routing/app_router.dart';
+import 'package:clean_ops/core/widgets/error_banner.dart';
 import 'package:clean_ops/features/auth/company_application/presentation/view/widgets/company_application/application_header.dart';
 import 'package:clean_ops/features/auth/company_application/presentation/view/widgets/company_application/application_submit_button.dart';
 import 'package:clean_ops/features/auth/company_application/presentation/view/widgets/company_application/capacity_section.dart';
@@ -18,7 +20,7 @@ class CompanyApplicationView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => CompanyApplicationCubit(),
+      create: (_) => getIt<CompanyApplicationCubit>(),
       child: const _CompanyApplicationContent(),
     );
   }
@@ -70,26 +72,42 @@ class _CompanyApplicationContent extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          ApplicationHeader(onBackPressed: () => context.pop()),
-
+                          ApplicationHeader(
+                            onBackPressed: () => context.canPop()
+                                ? context.pop()
+                                : context.go(AppRouter.kRegisterRoleView),
+                          ),
+                          BlocBuilder<
+                            CompanyApplicationCubit,
+                            CompanyApplicationState
+                          >(
+                            buildWhen: (prev, curr) =>
+                                prev.errorMessage != curr.errorMessage ||
+                                prev.status != curr.status,
+                            builder: (context, state) {
+                              if (state.status !=
+                                      CompanyApplicationStatus.failure ||
+                                  state.errorMessage == null) {
+                                return const SizedBox.shrink();
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 16),
+                                child: ErrorBanner(
+                                  title: 'Unable to submit application',
+                                  message: state.errorMessage!,
+                                ),
+                              );
+                            },
+                          ),
                           const SizedBox(height: 28),
-
                           const ManagerAccountSection(),
-
                           const SizedBox(height: 28),
-
                           const CompanyDetailsSection(),
-
                           const SizedBox(height: 28),
-
                           const CapacitySection(),
-
                           const SizedBox(height: 30),
-
                           const ApplicationSubmitButton(),
-
                           const SizedBox(height: 20),
-
                           Center(
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -119,7 +137,6 @@ class _CompanyApplicationContent extends StatelessWidget {
                               ],
                             ),
                           ),
-
                           const SizedBox(height: 24),
                         ],
                       ),

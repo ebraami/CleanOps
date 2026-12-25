@@ -139,6 +139,8 @@ class ReportAiControllerTest {
         area.setTeam(team);
         Location location = new Location();
         location.setArea(area);
+        location.setLatitude(30.1);
+        location.setLongitude(31.3);
         Image image = new Image();
         image.setPhotoUrl("https://example.com/before.jpg");
         Report report = new Report();
@@ -149,6 +151,7 @@ class ReportAiControllerTest {
         report.setStatus(status);
         when(reports.findById(report.getId())).thenReturn(Optional.of(report));
         when(reports.findByIdForUpdate(report.getId())).thenReturn(Optional.of(report));
+        when(proofs.findByReport_IdOrderBySubmittedAtAsc(report.getId())).thenReturn(List.of());
         return report;
     }
 

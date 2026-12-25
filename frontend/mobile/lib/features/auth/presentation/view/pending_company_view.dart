@@ -1,6 +1,7 @@
 import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/core/routing/app_router.dart';
 import 'package:clean_ops/core/widgets/confirm_modal.dart';
+import 'package:clean_ops/features/auth/presentation/models/login/login_notice.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/approval_progress_card.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/auth_primary_button.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/auth_screen_shell.dart';
@@ -45,6 +46,7 @@ class PendingCompanyView extends StatefulWidget {
       regionName: 'Assigned Coverage Region',
       submittedAt: 'Submitted just now',
     ),
+    this.fetchOnInit = false,
     this.onRefreshStatus,
     this.onWithdraw,
     this.onLogout,
@@ -52,9 +54,10 @@ class PendingCompanyView extends StatefulWidget {
   });
 
   final PendingCompanyDisplayData initialData;
+  final bool fetchOnInit;
   final Future<PendingCompanyDisplayData?> Function()? onRefreshStatus;
   final Future<String?> Function()? onWithdraw;
-  final VoidCallback? onLogout;
+  final Future<void> Function()? onLogout;
 
   @override
   State<PendingCompanyView> createState() => _PendingCompanyViewState();
@@ -68,6 +71,31 @@ class _PendingCompanyViewState extends State<PendingCompanyView> {
   void initState() {
     super.initState();
     _data = widget.initialData;
+    if (widget.fetchOnInit && widget.onRefreshStatus != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _loadInitialStatus();
+        }
+      });
+    }
+  }
+
+  Future<void> _loadInitialStatus() async {
+    if (widget.onRefreshStatus == null || _isRefreshing) return;
+
+    setState(() => _isRefreshing = true);
+
+    try {
+      final next = await widget.onRefreshStatus!();
+      if (!mounted || next == null) return;
+      setState(() => _data = next);
+    } catch (_) {
+      // Preserve fallback data when silent startup sync fails.
+    } finally {
+      if (mounted) {
+        setState(() => _isRefreshing = false);
+      }
+    }
   }
 
   @override
@@ -79,32 +107,51 @@ class _PendingCompanyViewState extends State<PendingCompanyView> {
   }
 
   bool get _isRejected => _data.status.toUpperCase() == 'REJECTED';
+  bool get _isWithdrawn => _data.status.toUpperCase() == 'WITHDRAWN';
   bool get _isPending => _data.status.toUpperCase() == 'PENDING';
 
   Future<void> _handleRefresh() async {
     if (_isRefreshing) return;
+
     setState(() => _isRefreshing = true);
+
     try {
       if (widget.onRefreshStatus != null) {
         final next = await widget.onRefreshStatus!();
+
         if (!mounted) return;
+
         if (next != null) {
           setState(() => _data = next);
           return;
         }
       }
+
       if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             _isRejected
                 ? 'Application status is REJECTED.'
+                : _isWithdrawn
+                ? 'Application status is WITHDRAWN.'
                 : 'Application is still pending admin review.',
           ),
         ),
       );
+    } catch (_) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not refresh status. Please try again.'),
+        ),
+      );
     } finally {
-      if (mounted) setState(() => _isRefreshing = false);
+      if (mounted) {
+        setState(() => _isRefreshing = false);
+      }
     }
   }
 
@@ -114,18 +161,21 @@ class _PendingCompanyViewState extends State<PendingCompanyView> {
       barrierColor: AppColors.modalOverlay,
       builder: (_) => _WithdrawApplicationModal(onWithdraw: widget.onWithdraw),
     );
+
     if (confirmed == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Company application withdrawn.')),
       );
-      context.go(AppRouter.kLoginView);
+
+      context.go(AppRouter.kLoginView, extra: LoginNotice.withdrawn);
     }
   }
 
-  void _handleLogout() {
+  Future<void> _handleLogout() async {
     if (widget.onLogout != null) {
-      widget.onLogout!();
+      await widget.onLogout!();
     } else {
+      if (!mounted) return;
       context.go(AppRouter.kLoginView);
     }
   }
@@ -133,6 +183,7 @@ class _PendingCompanyViewState extends State<PendingCompanyView> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
+
     return AuthScreenShell(
       child: Center(
         child: ConstrainedBox(
@@ -146,6 +197,8 @@ class _PendingCompanyViewState extends State<PendingCompanyView> {
               Text(
                 _isRejected
                     ? 'Application Rejected'
+                    : _isWithdrawn
+                    ? 'Application Withdrawn'
                     : 'Application Pending\nApproval',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
@@ -176,7 +229,10 @@ class _PendingCompanyViewState extends State<PendingCompanyView> {
                     style: OutlinedButton.styleFrom(
                       backgroundColor: AppColors.white,
                       foregroundColor: AppColors.error,
-                      side: const BorderSide(color: AppColors.error, width: 1.5),
+                      side: const BorderSide(
+                        color: AppColors.error,
+                        width: 1.5,
+                      ),
                       shape: const StadiumBorder(),
                       textStyle: const TextStyle(
                         fontSize: 15,
@@ -285,10 +341,7 @@ class _ApplicationSummaryCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'Submitted: ${data.submittedAt}',
-            style: const TextStyle(
-              color: AppColors.helperMuted,
-              fontSize: 12,
-            ),
+            style: const TextStyle(color: AppColors.helperMuted, fontSize: 12),
           ),
           if (isRejected &&
               data.rejectionReason != null &&
@@ -337,9 +390,14 @@ class _WithdrawApplicationModalState extends State<_WithdrawApplicationModal> {
       _isLoading = true;
       _error = null;
     });
+
     try {
-      final err = widget.onWithdraw != null ? await widget.onWithdraw!() : null;
+      final err = widget.onWithdraw == null
+          ? 'Withdraw service is unavailable. Please try again.'
+          : await widget.onWithdraw!();
+
       if (!mounted) return;
+
       if (err != null) {
         setState(() {
           _isLoading = false;
@@ -347,9 +405,11 @@ class _WithdrawApplicationModalState extends State<_WithdrawApplicationModal> {
         });
         return;
       }
+
       Navigator.of(context).pop(true);
     } catch (_) {
       if (!mounted) return;
+
       setState(() {
         _isLoading = false;
         _error = 'Could not withdraw application. Please try again.';

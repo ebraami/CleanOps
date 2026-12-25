@@ -40,6 +40,14 @@ dependencies:
   flutter_bloc: ^9.1.2
   equatable: ^3.0.0
   dio: ^5.11.1
+  get_it: ^9.3.0
+  flutter_secure_storage: ^11.2.0
+  google_sign_in: ^7.2.0
+  geolocator: ^14.2.0
+  geocoding: ^5.1.0
+  image_picker: ^1.2.4
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
 
 dev_dependencies:
   flutter_test:
@@ -88,6 +96,38 @@ flutter:
     - assets/images/figma/profile_nav_profile.svg
     - assets/images/figma/profile_nav_reports.svg
     - assets/images/figma/profile_nav_tickets.svg
+    - assets/images/figma/citizen_bell.svg
+    - assets/images/figma/citizen_kpi_active.svg
+    - assets/images/figma/citizen_kpi_layers.svg
+    - assets/images/figma/citizen_kpi_resolved.svg
+    - assets/images/figma/citizen_nav_home.svg
+    - assets/images/figma/citizen_nav_profile.svg
+    - assets/images/figma/citizen_nav_reports.svg
+    - assets/images/figma/citizen_nav_tickets.svg
+    - assets/images/figma/citizen_pin.svg
+    - assets/images/figma/citizen_plus.svg
+    - assets/images/figma/citizen_report_makram.png
+    - assets/images/figma/citizen_report_nasr.png
+    - assets/images/figma/citizen_report_tahrir.png
+    - assets/images/mock/mock_proof_pending_after.png
+    - assets/images/mock/mock_proof_approved_after.png
+    - assets/images/mock/mock_proof_rejected_after.png
+    - assets/images/figma/citizen_status_analyzed.svg
+    - assets/images/figma/citizen_status_in_progress.svg
+    - assets/images/figma/citizen_status_resolved.svg
+    - assets/images/figma/company_icon_building.svg
+    - assets/images/figma/company_icon_clock.svg
+    - assets/images/figma/company_icon_users.svg
+    - assets/images/figma/company_nav_building.svg
+    - assets/images/figma/company_nav_building_inactive.svg
+    - assets/images/figma/company_nav_dashboard.svg
+    - assets/images/figma/company_nav_dashboard_active.svg
+    - assets/images/figma/company_nav_staff.svg
+    - assets/images/figma/company_nav_staff_active.svg
+    - assets/images/figma/company_nav_teams.svg
+    - assets/images/figma/company_nav_teams_active.svg
+    - assets/images/figma/company_nav_tickets.svg
+    - assets/images/figma/company_nav_tickets_active.svg
     - assets/images/figma/role_citizen.svg
     - assets/images/figma/role_company.svg
     - assets/images/figma/role_field_team.svg

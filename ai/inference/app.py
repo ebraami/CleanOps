@@ -19,11 +19,13 @@ Configuration (environment variables, all optional)
     IMGSZ                 inference image size                  (default: 640)
     MAX_UPLOAD_MB         maximum upload size in MB             (default: 10)
     MAX_IMAGE_PIXELS      maximum decoded image size in pixels  (default: 50000000)
+    MIN_BOX_AREA_RATIO    smaller boxes are dropped as noise    (default: 0.0002)
+    DEDUP_IOU_THRESHOLD   cross-class duplicate IoU cut-off     (default: 0.60)
 
 The defaults follow CleanOps AI YOLOv8 inference specifications (`docs/LLD/13_AI_Service_Integration_Contract/ai-service-openapi.yaml`, conf 0.25, NMS IoU 0.70, max_det 100, imgsz 640).
 """
 from __future__ import annotations
-
+import hmac
 import io
 import ipaddress
 import logging
@@ -40,7 +42,7 @@ from urllib.parse import urlparse
 
 import httpx
 import numpy as np
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from PIL import Image, ImageOps
@@ -49,18 +51,20 @@ from pydantic import BaseModel, ConfigDict, Field
 try:
     from ai.inference.pipeline import HAZARD_WEIGHTS, map_label_to_class
     from ai.inference.severity_calculator import calculate_severity
+    from ai.inference.postprocess import filter_boxes, is_blank, union_area
 except ImportError:
     _inference_dir = str(Path(__file__).resolve().parent)
     if _inference_dir not in sys.path:
         sys.path.insert(0, _inference_dir)
     from pipeline import HAZARD_WEIGHTS, map_label_to_class
     from severity_calculator import calculate_severity
+    from postprocess import filter_boxes, is_blank, union_area
 
 logger = logging.getLogger("cleanops.inference")
 
 API_VERSION = "1.0.0"
 DEFAULT_MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "yolov8n_cleanops_best.pt"
-
+TAU_DET = 0.40  # boxes below this are ignored by severity (same value as pipeline.py)
 
 # --------------------------------------------------------------------------- #
 # Settings
@@ -75,13 +79,16 @@ class Settings:
     imgsz: int = 640
     max_upload_mb: float = 10.0
     max_image_pixels: int = 50_000_000
+    min_box_area_ratio: float = 0.0002
+    dedup_iou_threshold: float = 0.60
+    internal_key: str = ""
 
     @classmethod
     def from_env(cls) -> "Settings":
         env = os.environ
         d = cls()
         return cls(
-            model_path=Path(env.get("MODEL_PATH", str(d.model_path))),
+            model_path=Path(env.get("MODEL_PATH") or d.model_path),  # empty value -> default
             conf_threshold=float(env.get("CONF_THRESHOLD", d.conf_threshold)),
             confident_threshold=float(env.get("CONFIDENT_THRESHOLD", d.confident_threshold)),
             iou_threshold=float(env.get("IOU_THRESHOLD", d.iou_threshold)),
@@ -89,6 +96,9 @@ class Settings:
             imgsz=int(env.get("IMGSZ", d.imgsz)),
             max_upload_mb=float(env.get("MAX_UPLOAD_MB", d.max_upload_mb)),
             max_image_pixels=int(env.get("MAX_IMAGE_PIXELS", d.max_image_pixels)),
+            min_box_area_ratio=float(env.get("MIN_BOX_AREA_RATIO", d.min_box_area_ratio)),
+            dedup_iou_threshold=float(env.get("DEDUP_IOU_THRESHOLD", d.dedup_iou_threshold)),
+                        internal_key=env.get("CLEANOPS_AI_INTERNAL_KEY", "").strip(),
         )
 
 
@@ -211,22 +221,6 @@ def _to_numpy(x: Any) -> np.ndarray:
     return x.cpu().numpy() if hasattr(x, "cpu") else np.asarray(x)
 
 
-def union_area(boxes_xyxy: np.ndarray) -> float:
-    """Exact area of the union of axis-aligned boxes (overlaps counted once)."""
-    boxes = np.asarray(boxes_xyxy, dtype=float).reshape(-1, 4)
-    if boxes.shape[0] == 0:
-        return 0.0
-    xs = np.unique(boxes[:, [0, 2]])
-    ys = np.unique(boxes[:, [1, 3]])
-    if len(xs) < 2 or len(ys) < 2:
-        return 0.0
-    covered = np.zeros((len(ys) - 1, len(xs) - 1), dtype=bool)
-    xi = np.searchsorted(xs, boxes[:, [0, 2]])
-    yi = np.searchsorted(ys, boxes[:, [1, 3]])
-    for (x0, x1), (y0, y1) in zip(xi, yi):
-        covered[y0:y1, x0:x1] = True
-    cell_area = np.outer(np.diff(ys), np.diff(xs))
-    return float(cell_area[covered].sum())
 
 
 def build_response(result: Any, image_size: tuple[int, int], settings: Settings, inference_ms: float) -> DetectResponse:
@@ -244,6 +238,11 @@ def build_response(result: Any, image_size: tuple[int, int], settings: Settings,
     xyxy, conf, cls = xyxy[order], conf[order], cls[order]
     xyxy[:, [0, 2]] = np.clip(xyxy[:, [0, 2]], 0, width)
     xyxy[:, [1, 3]] = np.clip(xyxy[:, [1, 3]], 0, height)
+
+    raw_count = len(conf)
+    keep = filter_boxes(xyxy.tolist(), conf.tolist(), image_area,
+                        settings.min_box_area_ratio, settings.dedup_iou_threshold)
+    xyxy, conf, cls = xyxy[keep], conf[keep], cls[keep]
 
     detections: list[Detection] = []
     class_counts: dict[str, int] = {}
@@ -266,23 +265,32 @@ def build_response(result: Any, image_size: tuple[int, int], settings: Settings,
             flags=["low_det_conf"] if c < settings.confident_threshold else [],
         ))
 
-    report_flags: list[str] = []
-    if not detections:
-        report_flags.append("no_waste_detected")
-    if len(detections) >= settings.max_det:
-        report_flags.append("dense_scene")
+
 
     total_coverage = round(min(union_area(xyxy) / image_area, 1.0), 6)
 
-    if detections:
-        # Detections are already sorted highest-confidence first, so max() keeps highest-confidence tie-break
-        dominant_class = max(class_counts, key=lambda cls_name: class_counts[cls_name])
-        mapped_classes = [map_label_to_class(d.class_name) for d in detections]
+    # Weak boxes are still returned, but they do not drive severity
+    mask = conf >= TAU_DET
+    confident = [d for d, ok in zip(detections, mask) if ok]
+
+    report_flags: list[str] = []
+    if not confident:
+        report_flags.append("no_waste_detected")
+    if raw_count >= settings.max_det:
+        report_flags.append("dense_scene")
+
+    if confident:
+        counts: dict[str, int] = {}
+        for d in confident:
+            counts[d.class_name] = counts.get(d.class_name, 0) + 1
+        dominant_class = max(counts, key=lambda name: counts[name])
+        mapped_classes = [map_label_to_class(d.class_name) for d in confident]
         worst_hazard_class = max(mapped_classes, key=lambda c: HAZARD_WEIGHTS.get(c, 0.3))
         sev_raw = calculate_severity(
-            bbox_area_ratio=total_coverage,
+            bbox_area_ratio=min(union_area(xyxy[mask]) / image_area, 1.0),
             waste_class=worst_hazard_class,
-            item_count=len(detections),
+            item_count=len(confident),
+            confidence=float(conf[0]),
         )
         severity = SeverityInfo(
             score=sev_raw["severity_score"],
@@ -380,7 +388,8 @@ ALLOWED_OCTET_TYPES = ("application/octet-stream", "binary/octet-stream")
 def default_url_fetcher(url: str, max_bytes: int, timeout_s: float = 10.0) -> bytes:
     """Download remote image bytes safely, enforcing content-type, redirect block, and byte limits."""
     try:
-        with httpx.stream("GET", url, follow_redirects=False, timeout=timeout_s) as resp:
+        headers = {"User-Agent": "CleanOps-AI/1.0 (+https://github.com/ebraami/CleanOps)"}
+        with httpx.stream("GET", url, headers=headers, follow_redirects=False, timeout=timeout_s) as resp:
             if 300 <= resp.status_code < 400:
                 raise ImageDecodeError(400, "Redirects are not followed for image URLs")
             if resp.status_code >= 400:
@@ -408,6 +417,16 @@ def _run_inference(data: bytes, settings: Settings, state: Any) -> DetectRespons
         image = decode_image(data, settings.max_image_pixels)
     except ImageDecodeError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    if is_blank(image):  # nothing to detect: same JSON contract, no model call
+        width, height = image.size
+        return DetectResponse(
+            image=ImageInfo(width=width, height=height),
+            model=ModelInfo(name=settings.model_path.stem, conf_threshold=settings.conf_threshold,
+                            iou_threshold=settings.iou_threshold, max_det=settings.max_det, imgsz=settings.imgsz),
+            detections=[], summary=Summary(detection_count=0, total_coverage_ratio=0.0, class_counts={}),
+            severity=SeverityInfo(score=0.0, level="LOW"),
+            report_flags=["no_waste_detected"], inference_ms=0.0)
 
     try:
         with state.lock:
@@ -445,6 +464,13 @@ def create_app(
     url_fetcher: UrlFetcher = default_url_fetcher,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
+    def require_key(x_cleanops_internal_key: Optional[str] = Header(default=None)):
+        if not settings.internal_key:
+            return  # disabled for local and CI runs
+        if x_cleanops_internal_key is None:
+            raise HTTPException(status_code=401, detail="Missing internal key")
+        if not hmac.compare_digest(x_cleanops_internal_key.encode(), settings.internal_key.encode()):
+            raise HTTPException(status_code=403, detail="Invalid internal key")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -491,6 +517,7 @@ def create_app(
 
     @app.post(
         "/api/v1/detect",
+                dependencies=[Depends(require_key)],
         response_model=DetectResponse,
         tags=["detection"],
         summary="Detect waste in an uploaded image",
@@ -523,6 +550,7 @@ def create_app(
 
     @app.post(
         "/api/v1/detect-url",
+                dependencies=[Depends(require_key)],
         response_model=DetectResponse,
         tags=["detection"],
         summary="Detect waste and compute severity from a remote image URL",

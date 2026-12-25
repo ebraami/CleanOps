@@ -5,26 +5,92 @@ import 'package:clean_ops/features/auth/presentation/view/widgets/password_stren
 import 'package:flutter/material.dart';
 
 class CitizenSignupFields extends StatelessWidget {
-  const CitizenSignupFields({required this.nameController, required this.emailController, required this.phoneController, required this.passwordController, required this.confirmController, required this.onPasswordChanged, this.fieldErrors = const {}, super.key});
-  final TextEditingController nameController, emailController, phoneController, passwordController, confirmController;
+  const CitizenSignupFields({
+    required this.nameController,
+    required this.emailController,
+    required this.phoneController,
+    required this.passwordController,
+    required this.confirmController,
+    required this.onPasswordChanged,
+    this.onFieldChanged,
+    this.fieldErrors = const {},
+    super.key,
+  });
+  final TextEditingController nameController,
+      emailController,
+      phoneController,
+      passwordController,
+      confirmController;
   final VoidCallback onPasswordChanged;
+  final ValueChanged<String>? onFieldChanged;
   final Map<String, String> fieldErrors;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      CitizenSignupField(hint: 'Full Name', iconAsset: 'icon_person.svg', controller: nameController, validator: Validators.fullName, errorText: fieldErrors['fullName'], maxLength: 150),
+      CitizenSignupField(
+        hint: 'Full Name',
+        iconAsset: 'assets/images/figma/icon_person.svg',
+        controller: nameController,
+        validator: Validators.fullName,
+        errorText: fieldErrors['fullName'],
+        maxLength: 150,
+        onChanged: (_) => onFieldChanged?.call('fullName'),
+      ),
       SizedBox(height: context.gap(10)),
-      CitizenSignupField(hint: 'Email', iconAsset: 'icon_mail.svg', controller: emailController, keyboardType: TextInputType.emailAddress, validator: Validators.email, errorText: fieldErrors['email']),
+      CitizenSignupField(
+        hint: 'Email',
+        iconAsset: 'assets/images/figma/icon_mail.svg',
+        controller: emailController,
+        keyboardType: TextInputType.emailAddress,
+        validator: Validators.email,
+        errorText: fieldErrors['email'],
+        onChanged: (_) => onFieldChanged?.call('email'),
+      ),
       SizedBox(height: context.gap(10)),
-      CitizenSignupField(hint: 'Phone (optional)', iconAsset: 'icon_phone.svg', controller: phoneController, keyboardType: TextInputType.phone, validator: Validators.optionalPhone, errorText: fieldErrors['phone'], maxLength: 30),
+      CitizenSignupField(
+        hint: 'Phone (optional)',
+        iconAsset: 'assets/images/figma/icon_phone.svg',
+        controller: phoneController,
+        keyboardType: TextInputType.phone,
+        validator: Validators.optionalPhone,
+        errorText: fieldErrors['phone'],
+        maxLength: 30,
+        onChanged: (_) => onFieldChanged?.call('phone'),
+      ),
       SizedBox(height: context.gap(10)),
-      CitizenSignupField(hint: 'Password', iconAsset: 'icon_lock.svg', controller: passwordController, keyboardType: TextInputType.visiblePassword, validator: Validators.password, errorText: fieldErrors['password'], maxLength: 128, isPassword: true, onChanged: (_) => onPasswordChanged()),
+      CitizenSignupField(
+        hint: 'Password',
+        iconAsset: 'assets/images/figma/icon_lock.svg',
+        controller: passwordController,
+        keyboardType: TextInputType.visiblePassword,
+        validator: Validators.password,
+        errorText: fieldErrors['password'],
+        maxLength: 128,
+        isPassword: true,
+        onChanged: (_) => onPasswordChanged(),
+      ),
       SizedBox(height: context.gap(8)),
-      ValueListenableBuilder<TextEditingValue>(valueListenable: passwordController, builder: (context, value, _) => PasswordStrengthMeter(password: value.text)),
+      ValueListenableBuilder<TextEditingValue>(
+        valueListenable: passwordController,
+        builder: (context, value, _) =>
+            PasswordStrengthMeter(password: value.text),
+      ),
       SizedBox(height: context.gap(8)),
-      CitizenSignupField(hint: 'Confirm Password', iconAsset: 'icon_lock.svg', controller: confirmController, keyboardType: TextInputType.visiblePassword, textInputAction: TextInputAction.done, validator: (value) => Validators.matchesPassword(value, passwordController.text), errorText: fieldErrors['confirmPassword'], maxLength: 128, isPassword: true),
+      CitizenSignupField(
+        hint: 'Confirm Password',
+        iconAsset: 'assets/images/figma/icon_lock.svg',
+        controller: confirmController,
+        keyboardType: TextInputType.visiblePassword,
+        textInputAction: TextInputAction.done,
+        validator: (value) =>
+            Validators.matchesPassword(value, passwordController.text),
+        errorText: fieldErrors['confirmPassword'],
+        maxLength: 128,
+        isPassword: true,
+        onChanged: (_) => onFieldChanged?.call('confirmPassword'),
+      ),
     ],
   );
 }

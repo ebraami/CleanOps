@@ -1,1 +1,1 @@
-enum LoginNotice { pending, rejected, suspended, restricted }
+enum LoginNotice { pending, withdrawn, rejected, suspended, restricted }

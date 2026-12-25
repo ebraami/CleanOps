@@ -8,6 +8,14 @@
 --               GET /api/v1/stats/area        -> Section 1  (:area_id)
 --               GET /api/v1/stats/operations  -> Section 2  (:ops_manager_id)
 --               GET /api/v1/stats/company     -> Section 3  (:company_id)
+--               GET /api/v1/admin/stats/platform -> Section 4 (no parameter)
+--
+-- Sections 4 and 5
+--   Section 4 holds the Platform Admin KPIs (AdminService.stats()) under the
+--   q4a_* id namespace. The supporting verification queries that used to sit in
+--   Section 4 are now Section 5 and keep their q4_1 .. q4_8 ids on purpose:
+--   generated records, build_kpi_spec.py and build_kpi_charts.py reference those
+--   ids, so the heading moved and the ids did not.
 --
 -- Parameter style
 --   Queries are written with named bind parameters (:area_id, :company_id,
@@ -29,7 +37,7 @@
 --                    over an empty set yield 0 / NULL, never "no rows")
 --   * Ordering     : always deterministic (explicit tie-break column)
 --
--- The double-counting rule (see Section 4 and section 11 of the specification)
+-- The double-counting rule (see Section 5 and section 11 of the specification)
 --   1. REPORT-LEVEL metrics count rows of `reports` only. Assignment facts are
 --      attached with EXISTS / a pre-aggregated CTE, never with a plain JOIN that
 --      can multiply a report row.
@@ -511,6 +519,13 @@ tickets_open AS (
     WHERE tk.ticket_type = 'REPORT_ISSUE'
       AND tk.status IN ('OPEN', 'IN_REVIEW', 'ESCALATED')
       AND l.area_id IN (SELECT area_id FROM scope_areas)
+),
+pending_proof_reviews AS (
+    SELECT count(*) AS pending_proof_reviews_count
+    FROM assignments a
+    JOIN teams t ON t.id = a.team_id
+    WHERE t.ops_manager_id = :ops_manager_id
+      AND a.status = 'PENDING_REVIEW'
 )
 SELECT jsonb_build_object(
            'opsManagerId',        :ops_manager_id::uuid,
@@ -524,6 +539,11 @@ SELECT jsonb_build_object(
            'avgFieldWorkHours',   COALESCE(fw.avg_field_work_hours, 0),
            'proofRejectionRatePct', COALESCE(pr.proof_rejection_rate_pct, 0),
            'openReportIssueTickets', op.open_report_issue_tickets,
+           -- OperationsStatsController runs PENDING_PROOF_REVIEW_COUNT_SQL as a
+           -- second statement and puts the value into this same response map, so
+           -- the payload here carries the key too. q2_10 is the controller's SQL
+           -- verbatim; the two must agree.
+           'pendingProofReviewsCount', ppr.pending_proof_reviews_count,
            'severityDistribution', COALESCE((
                SELECT jsonb_agg(jsonb_build_object('severityLevel', s.severity_level,
                                                    'reportCount',   s.report_count,
@@ -555,7 +575,23 @@ SELECT jsonb_build_object(
                    GROUP BY COALESCE(r.priority, 'UNSPECIFIED')
                ) p), '[]'::jsonb)
        ) AS payload
-FROM report_counts rc, dispatch d, field_work fw, proof_rates pr, tickets_open op;
+FROM report_counts rc, dispatch d, field_work fw, proof_rates pr, tickets_open op,
+     pending_proof_reviews ppr;
+
+-- @query: q2_10_ops_pending_proof_reviews
+-- @params: ops_manager_id
+-- pendingProofReviewsCount. Text is OperationsStatsController
+-- PENDING_PROOF_REVIEW_COUNT_SQL verbatim: the controller executes it as its own
+-- statement and merges the single integer into the /stats/operations response,
+-- so it is documented as its own query rather than folded into q2_9 alone.
+-- Scope: assignments on this Ops Manager's teams sitting in PENDING_REVIEW. The
+-- team join is the scope; a report re-routed away from the team is not counted.
+SELECT count(*)
+FROM assignments a
+JOIN teams t ON t.id = a.team_id
+WHERE t.ops_manager_id = :ops_manager_id
+  AND a.status = 'PENDING_REVIEW';
+
 
 
 -- =============================================================================
@@ -788,10 +824,186 @@ FROM company c, report_totals rt;
 
 
 -- =============================================================================
--- SECTION 4 - SUPPORTING VERIFICATION QUERIES
+-- SECTION 4 - PLATFORM ADMIN STATISTICS (GET /api/v1/admin/stats/platform)
+-- -----------------------------------------------------------------------------
+-- Source of truth: AdminService.stats() (backend/src/main/java/com/cleanops/
+-- service/AdminService.java) and the PlatformStats record it returns
+-- (backend/src/main/java/com/cleanops/dto/AdminDtos.java). Each field below is
+-- the SQL equivalent of one repository count in that method, in the order the
+-- record declares them.
+--
+-- Scope: platform-wide. The endpoint takes no parameter, so no query here does
+-- either, and nothing is scoped to a caller.
+--
+-- The counts mirror the repository calls exactly, including the ones that read
+-- surprisingly on a dashboard:
+--   * totalReports excludes CANCELLED (countByStatusIn over every other status)
+--     and resolvedReports is a subset of it, so resolutionRatePct cannot exceed
+--     100. openBacklogCount is the seven open statuses and is not disjoint from
+--     the other two: PENDING_AI sits inside it, and a RESOLVED report is in
+--     totalReports but in no backlog, so the three numbers cannot be summed.
+--   * citizens / opsManagers / teamMembers / companyManagers count ACTIVE
+--     accounts only. PENDING_APPROVAL, SUSPENDED, REJECTED and DELETED are not
+--     "users" on this dashboard, and PLATFORM_ADMIN is not a PlatformStats field.
+--   * the three feedback counts read GENERAL_APP_FEEDBACK tickets only.
+--     REPORT_ISSUE tickets belong to the company dashboards and are excluded.
+--   * resolutionRatePct is 0, never NULL, when there are no reports:
+--     Math.round(resolved * 10000.0 / total) / 100.0 in Java is the same number
+--     as round(100.0 * resolved / NULLIF(total, 0), 2) here, both at two
+--     decimals. q4a_7 proves the empty case by execution.
+-- =============================================================================
+
+-- @query: q4a_1_platform_company_counts
+-- totalCompanies, activeCompanies and pendingApplicationsCount.
+-- companies.count(), companies.countByActiveTrue(),
+-- applications.countByStatus(ApplicationStatus.PENDING).
+SELECT count(*)                                        AS total_companies,
+       count(*) FILTER (WHERE c.active)                AS active_companies,
+       (SELECT count(*) FROM applications ap
+         WHERE ap.status = 'PENDING')                  AS pending_applications_count
+FROM companies c;
+
+-- @query: q4a_2_platform_user_counts
+-- citizens / opsManagers / teamMembers / companyManagers.
+-- users.countByRoleAndAccountStatus(role, AccountStatus.ACTIVE) for each role.
+-- One row per role, so a suspended or deleted account never inflates a count.
+SELECT count(*) FILTER (WHERE role = 'CITIZEN'
+                          AND account_status = 'ACTIVE')            AS citizens,
+       count(*) FILTER (WHERE role = 'OPERATIONS_MANAGER'
+                          AND account_status = 'ACTIVE')            AS ops_managers,
+       count(*) FILTER (WHERE role = 'TEAM_MEMBER'
+                          AND account_status = 'ACTIVE')            AS team_members,
+       count(*) FILTER (WHERE role = 'COMPANY_MANAGER'
+                          AND account_status = 'ACTIVE')            AS company_managers
+FROM users;
+
+-- @query: q4a_3_platform_report_counts
+-- totalReports / resolvedReports / pendingAiReports / openBacklogCount /
+-- resolutionRatePct, all read from `reports` alone (rule 1: no assignment join).
+--   totalReports        = countByStatusIn(every status except CANCELLED)
+--   openBacklogCount    = countByStatusIn(SUBMITTED, ANALYZED, PENDING_AI,
+--                                         ASSIGNED, IN_PROGRESS, PENDING_REVIEW,
+--                                         REOPENED)
+SELECT count(*) FILTER (WHERE status <> 'CANCELLED')                    AS total_reports,
+       count(*) FILTER (WHERE status = 'RESOLVED')                      AS resolved_reports,
+       count(*) FILTER (WHERE status = 'PENDING_AI')                    AS pending_ai_reports,
+       count(*) FILTER (WHERE status IN ('SUBMITTED', 'ANALYZED', 'PENDING_AI',
+                                         'ASSIGNED', 'IN_PROGRESS',
+                                         'PENDING_REVIEW', 'REOPENED'))  AS open_backlog_count,
+       COALESCE(round(100.0 * count(*) FILTER (WHERE status = 'RESOLVED')
+                      / NULLIF(count(*) FILTER (WHERE status <> 'CANCELLED'), 0), 2), 0)
+                                                                        AS resolution_rate_pct
+FROM reports;
+
+-- @query: q4a_4_platform_category_count
+-- activeCategoriesCount = categories.countByActiveTrue().
+SELECT count(*)                                     AS total_categories,
+       count(*) FILTER (WHERE c.active)             AS active_categories_count
+FROM categories c;
+
+-- @query: q4a_5_platform_feedback_counts
+-- openFeedbackCount / inReviewFeedbackCount / resolvedFeedbackCount.
+-- tickets.countByTicketTypeAndStatusIn(GENERAL_APP_FEEDBACK, ...) with OPEN,
+-- IN_REVIEW, and RESOLVED + CLOSED respectively. ESCALATED and CANCELLED appear
+-- in no bucket on purpose: an escalated feedback ticket is neither open in the
+-- triage queue nor resolved.
+SELECT count(*) FILTER (WHERE status = 'OPEN')                          AS open_feedback_count,
+       count(*) FILTER (WHERE status = 'IN_REVIEW')                     AS in_review_feedback_count,
+       count(*) FILTER (WHERE status IN ('RESOLVED', 'CLOSED'))         AS resolved_feedback_count
+FROM tickets
+WHERE ticket_type = 'GENERAL_APP_FEEDBACK';
+
+-- @query: q4a_6_platform_stats_payload
+-- Single-row JSON payload for GET /api/v1/admin/stats/platform. Keys and order
+-- are the PlatformStats record: the response object and this payload are the
+-- same 16 fields, so a client can be diffed against either.
+SELECT jsonb_build_object(
+           'totalCompanies',           (SELECT count(*) FROM companies),
+           'activeCompanies',          (SELECT count(*) FROM companies WHERE active),
+           'pendingApplicationsCount', (SELECT count(*) FROM applications WHERE status = 'PENDING'),
+           'citizens',                 (SELECT count(*) FROM users
+                                          WHERE role = 'CITIZEN' AND account_status = 'ACTIVE'),
+           'opsManagers',              (SELECT count(*) FROM users
+                                          WHERE role = 'OPERATIONS_MANAGER' AND account_status = 'ACTIVE'),
+           'teamMembers',              (SELECT count(*) FROM users
+                                          WHERE role = 'TEAM_MEMBER' AND account_status = 'ACTIVE'),
+           'companyManagers',          (SELECT count(*) FROM users
+                                          WHERE role = 'COMPANY_MANAGER' AND account_status = 'ACTIVE'),
+           'totalReports',             (SELECT count(*) FROM reports WHERE status <> 'CANCELLED'),
+           'resolvedReports',          (SELECT count(*) FROM reports WHERE status = 'RESOLVED'),
+           'pendingAiReports',         (SELECT count(*) FROM reports WHERE status = 'PENDING_AI'),
+           'openBacklogCount',         (SELECT count(*) FROM reports
+                                          WHERE status IN ('SUBMITTED', 'ANALYZED', 'PENDING_AI',
+                                                           'ASSIGNED', 'IN_PROGRESS',
+                                                           'PENDING_REVIEW', 'REOPENED')),
+           'resolutionRatePct',        (SELECT COALESCE(round(100.0 * count(*) FILTER (WHERE status = 'RESOLVED')
+                                                              / NULLIF(count(*) FILTER (WHERE status <> 'CANCELLED'), 0), 2), 0)
+                                          FROM reports),
+           'activeCategoriesCount',    (SELECT count(*) FROM categories WHERE active),
+           'openFeedbackCount',        (SELECT count(*) FROM tickets
+                                          WHERE ticket_type = 'GENERAL_APP_FEEDBACK' AND status = 'OPEN'),
+           'inReviewFeedbackCount',    (SELECT count(*) FROM tickets
+                                          WHERE ticket_type = 'GENERAL_APP_FEEDBACK' AND status = 'IN_REVIEW'),
+           'resolvedFeedbackCount',    (SELECT count(*) FROM tickets
+                                          WHERE ticket_type = 'GENERAL_APP_FEEDBACK'
+                                            AND status IN ('RESOLVED', 'CLOSED'))
+       ) AS payload;
+
+-- @query: q4a_7_platform_stats_empty_state
+-- SYNTHETIC FIXTURE - NOT SEED DATA. Zero-row CTEs shadow every table the
+-- payload reads, so the JSON expression below is the same one as q4a_6 running
+-- against an empty platform. Nothing is written: the whole fixture lives inside
+-- this single SELECT.
+-- Expected: every count 0 and resolutionRatePct 0 - not NULL, and no division
+-- by zero - which is the empty-state contract AdminService.stats() promises with
+-- its totalReports == 0 branch.
+WITH companies (active) AS (SELECT NULL::boolean WHERE false),
+     applications (status) AS (SELECT NULL::text WHERE false),
+     users (role, account_status) AS (SELECT NULL::text, NULL::text WHERE false),
+     categories (active) AS (SELECT NULL::boolean WHERE false),
+     reports (status) AS (SELECT NULL::text WHERE false),
+     tickets (ticket_type, status) AS (SELECT NULL::text, NULL::text WHERE false)
+SELECT jsonb_build_object(
+           'totalCompanies',           (SELECT count(*) FROM companies),
+           'activeCompanies',          (SELECT count(*) FROM companies WHERE active),
+           'pendingApplicationsCount', (SELECT count(*) FROM applications WHERE status = 'PENDING'),
+           'citizens',                 (SELECT count(*) FROM users
+                                          WHERE role = 'CITIZEN' AND account_status = 'ACTIVE'),
+           'opsManagers',              (SELECT count(*) FROM users
+                                          WHERE role = 'OPERATIONS_MANAGER' AND account_status = 'ACTIVE'),
+           'teamMembers',              (SELECT count(*) FROM users
+                                          WHERE role = 'TEAM_MEMBER' AND account_status = 'ACTIVE'),
+           'companyManagers',          (SELECT count(*) FROM users
+                                          WHERE role = 'COMPANY_MANAGER' AND account_status = 'ACTIVE'),
+           'totalReports',             (SELECT count(*) FROM reports WHERE status <> 'CANCELLED'),
+           'resolvedReports',          (SELECT count(*) FROM reports WHERE status = 'RESOLVED'),
+           'pendingAiReports',         (SELECT count(*) FROM reports WHERE status = 'PENDING_AI'),
+           'openBacklogCount',         (SELECT count(*) FROM reports
+                                          WHERE status IN ('SUBMITTED', 'ANALYZED', 'PENDING_AI',
+                                                           'ASSIGNED', 'IN_PROGRESS',
+                                                           'PENDING_REVIEW', 'REOPENED')),
+           'resolutionRatePct',        (SELECT COALESCE(round(100.0 * count(*) FILTER (WHERE status = 'RESOLVED')
+                                                              / NULLIF(count(*) FILTER (WHERE status <> 'CANCELLED'), 0), 2), 0)
+                                          FROM reports),
+           'activeCategoriesCount',    (SELECT count(*) FROM categories WHERE active),
+           'openFeedbackCount',        (SELECT count(*) FROM tickets
+                                          WHERE ticket_type = 'GENERAL_APP_FEEDBACK' AND status = 'OPEN'),
+           'inReviewFeedbackCount',    (SELECT count(*) FROM tickets
+                                          WHERE ticket_type = 'GENERAL_APP_FEEDBACK' AND status = 'IN_REVIEW'),
+           'resolvedFeedbackCount',    (SELECT count(*) FROM tickets
+                                          WHERE ticket_type = 'GENERAL_APP_FEEDBACK'
+                                            AND status IN ('RESOLVED', 'CLOSED'))
+       ) AS payload;
+
+
+-- =============================================================================
+-- SECTION 5 - SUPPORTING VERIFICATION QUERIES
 -- These do not feed a dashboard. They prove the invariants the KPI definitions
 -- depend on: table inventory, assignment-cycle multiplicity, the double-counting
 -- guard, proof fan-out, referential integrity and enum coverage.
+-- (Numbered Section 4 before DA-5B. Only the heading moved: the q4_1 .. q4_8 ids
+-- are unchanged because generated records and the chart/spec builders reference
+-- them. The new Section 4 statements use the q4a_* namespace, so no id collides.)
 -- =============================================================================
 
 -- @query: q4_1_table_inventory
@@ -999,6 +1211,7 @@ GROUP BY r.status
 ORDER BY report_count DESC, r.status ASC;
 
 -- =============================================================================
--- End of file. 32 statements: 3 scope, 5 area, 9 operations, 7 company,
--- 8 verification (including 1 clearly-labelled synthetic fixture).
+-- End of file. 40 statements: 3 scope, 5 area, 10 operations, 7 company,
+-- 7 platform admin, 8 verification (including 1 clearly-labelled synthetic
+-- fixture).
 -- =============================================================================

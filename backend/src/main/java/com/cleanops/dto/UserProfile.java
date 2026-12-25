@@ -14,6 +14,7 @@ public record UserProfile(
         String accountStatus,
         UUID companyId,
         UUID teamId,
+        String teamName,
         Instant approvedAt) {
 
     public static UserProfile from(User user) {
@@ -27,6 +28,7 @@ public record UserProfile(
                 user.getAccountStatus().name(),
                 user.getCompany() == null ? null : user.getCompany().getId(),
                 user.getTeam() == null ? null : user.getTeam().getId(),
+                user.getTeam() == null ? null : user.getTeam().getName(),
                 user.getApprovedAt());
     }
 }

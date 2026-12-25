@@ -24,10 +24,22 @@ android {
         applicationId = "com.cleanops.clean_ops"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = maxOf(flutter.minSdkVersion, 24)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            val customStore = System.getenv("CLEANOPS_KEYSTORE_PATH")?.let(::file)
+            if (customStore != null && customStore.exists()) {
+                storeFile = customStore
+                storePassword = System.getenv("CLEANOPS_KEYSTORE_PASSWORD") ?: "android"
+                keyAlias = System.getenv("CLEANOPS_KEY_ALIAS") ?: "androiddebugkey"
+                keyPassword = System.getenv("CLEANOPS_KEY_PASSWORD") ?: "android"
+            }
+        }
     }
 
     buildTypes {
