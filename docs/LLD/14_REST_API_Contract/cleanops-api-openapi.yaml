@@ -238,9 +238,27 @@ components:
         reportId: { type: ["string", "null"], format: uuid, description: "Required for REPORT_ISSUE; must be null for GENERAL_APP_FEEDBACK" }
         subject: { type: string, minLength: 3, maxLength: 200 }
         description: { type: string, minLength: 5 }
+    NearbyReportView:
+      type: object
+      description: Open report near a coordinate, with no citizen PII (ADR-003)
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [SUBMITTED, ANALYZED, PENDING_AI, ASSIGNED, IN_PROGRESS, REOPENED] }
+        category: { type: ["string", "null"] }
+        severityLevel: { type: ["string", "null"] }
+        distanceMeters: { type: number, format: double }
+        latitude: { type: number, format: double }
+        longitude: { type: number, format: double }
+        addressText: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
     ProofView:
       type: object
       properties:
+        aiCleared: { type: ["boolean", "null"], description: "AI cleanup audit; null when unavailable" }
+        aiDuplicateSuspect: { type: ["boolean", "null"] }
+        aiAfterScore: { type: ["number", "null"] }
+        aiAuditSummary: { type: ["string", "null"] }
+        aiBlurWarning: { type: ["boolean", "null"] }
         id: { type: string, format: uuid }
         photoUrl: { type: string, format: uri }
         completionNotes: { type: ["string", "null"] }
@@ -510,6 +528,23 @@ paths:
         "201": { description: Saved & routed (ANALYZED or PENDING_AI)", content: { application/json: { schema: { $ref: "#/components/schemas/ReportResponse" } } } }
         "422": { description: Out of active service coverage ('area / region not served yet') }
     get: { security: [{ BearerAuth: [] }], summary: "AC-11 Scoped Report listing per role", responses: { "200": { description: Reports page } } }
+  /reports/nearby:
+    get:
+      security: [{ BearerAuth: [] }]
+      summary: "Nearby open reports, nearest first, max 20 (CITIZEN, OPERATIONS_MANAGER, COMPANY_MANAGER)"
+      parameters:
+        - { name: lat, in: query, required: true, schema: { type: number, minimum: -90, maximum: 90 } }
+        - { name: lng, in: query, required: true, schema: { type: number, minimum: -180, maximum: 180 } }
+        - { name: radiusMeters, in: query, required: false, schema: { type: number, minimum: 10, maximum: 500, default: 50 } }
+      responses:
+        "200":
+          description: Nearby open reports
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/NearbyReportView" } }
+        "400": { description: VALIDATION_ERROR }
+        "401": { description: Authentication required }
+        "403": { description: Role not allowed or account not ACTIVE }
   /reports/{reportId}:
     get: { security: [{ BearerAuth: [] }], summary: "AC-11 View Report + Proofs (BOLA guarded; Cleaner PII masked for Citizens)", responses: { "200": { description: Report detail } } }
     patch: { security: [{ BearerAuth: [] }], summary: "AC-12 Citizen updates owned Pre-Assign Report (re-routes/re-runs AI when photo changes)", responses: { "200": { description: Updated }, "403": { description: Report belongs to another user }, "404": { description: Missing report }, "409": { description: Report is no longer editable } } }
