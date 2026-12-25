@@ -3,6 +3,7 @@ package com.cleanops.model;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.UUID;
+import java.math.BigDecimal;
 
 @Entity
 @Table(name = "proofs")
@@ -34,6 +35,23 @@ public class Proof {
     private Instant submittedAt = Instant.now();
     @Column(name = "reviewed_at")
     private Instant reviewedAt;
+    @Column(name = "ai_cleared")
+    private Boolean aiCleared;
+    @Column(name = "ai_duplicate_suspect")
+    private Boolean aiDuplicateSuspect;
+    @Column(name = "ai_after_score")
+    private BigDecimal aiAfterScore;
+    @Column(name = "ai_audit_summary", columnDefinition = "text")
+    private String aiAuditSummary;
+    @Column(name = "ai_blur_warning")
+    private Boolean aiBlurWarning;
+
+    public Boolean getAiCleared(){return aiCleared;} public void setAiCleared(Boolean v){aiCleared=v;}
+    public Boolean getAiDuplicateSuspect(){return aiDuplicateSuspect;} public void setAiDuplicateSuspect(Boolean v){aiDuplicateSuspect=v;}
+    public BigDecimal getAiAfterScore(){return aiAfterScore;} public void setAiAfterScore(BigDecimal v){aiAfterScore=v;}
+    public String getAiAuditSummary(){return aiAuditSummary;} public void setAiAuditSummary(String v){aiAuditSummary=v;}
+    public Boolean getAiBlurWarning(){return aiBlurWarning;} public void setAiBlurWarning(Boolean v){aiBlurWarning=v;}
+
     public Proof() {}
     public UUID getId(){return id;} public void setId(UUID v){id=v;}
     public Assignment getAssignment(){return assignment;} public void setAssignment(Assignment v){assignment=v;}

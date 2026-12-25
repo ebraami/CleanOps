@@ -1,5 +1,6 @@
 package com.cleanops.controller;
 
+import com.cleanops.ai.AiVerifyCleanupClient;
 import com.cleanops.exception.ApiException;
 import com.cleanops.model.*;
 import com.cleanops.repository.*;
@@ -29,13 +30,16 @@ public class AssignmentController {
     private final UserRepository users;
     private final CleaningTeamRepository teams;
     private final AreaRepository areas;
+    private final AiVerifyCleanupClient verifyCleanupClient;
     @Value("${supabase.url:}") private String supabaseUrl;
     @Value("${supabase.storage-bucket:cleanops-media}") private String storageBucket;
 
     public AssignmentController(AssignmentRepository assignments, ProofRepository proofs,
-            ReportRepository reports, UserRepository users, CleaningTeamRepository teams, AreaRepository areas) {
+                                ReportRepository reports, UserRepository users, CleaningTeamRepository teams, AreaRepository areas,
+                                AiVerifyCleanupClient verifyCleanupClient) {
         this.assignments = assignments; this.proofs = proofs; this.reports = reports;
         this.users = users; this.teams = teams; this.areas = areas;
+        this.verifyCleanupClient = verifyCleanupClient;
     }
 
     @PostMapping("/assignments")
@@ -155,7 +159,7 @@ public class AssignmentController {
     @PostMapping("/assignments/{assignmentId}/proofs")
     @Transactional
     public ResponseEntity<ProofView> submitProof(Authentication auth, @PathVariable UUID assignmentId,
-            @Valid @RequestBody SubmitProofRequest body) {
+                                                 @Valid @RequestBody SubmitProofRequest body) {
         User member = current(auth); requireRole(member, Role.TEAM_MEMBER);
         Assignment a = assignments.findByIdForUpdate(assignmentId).orElseThrow(() -> notFound("Assignment not found"));
         requireTeam(member, a);
@@ -167,6 +171,14 @@ public class AssignmentController {
         proof.setReviewStatus(ReviewStatus.PENDING); a.setStatus(AssignmentStatus.PENDING_REVIEW);
         a.getReport().setStatus(ReportStatus.PENDING_REVIEW);
         Proof saved = proofs.save(proof); assignments.save(a);
+        verifyCleanupClient.verify(a.getReport().getImage().getPhotoUrl(), saved.getPhotoUrl())
+                .ifPresent(v -> {
+                    saved.setAiCleared(v.cleared());
+                    saved.setAiDuplicateSuspect(v.duplicateSuspect());
+                    saved.setAiAfterScore(v.afterScore());
+                    saved.setAiAuditSummary(v.auditSummary());
+                    saved.setAiBlurWarning(v.blurWarning());
+                });
         return ResponseEntity.status(HttpStatus.CREATED).body(proofView(saved));
     }
 
@@ -202,13 +214,13 @@ public class AssignmentController {
         ProofView latestProof = proofViews.isEmpty() ? null : proofViews.get(0);
         return new AssignmentView(a.getId(), a.getTeam().getId(), a.getTeam().getName(), a.getStatus(), a.getInstructions(), a.getAssignedAt(), a.getStartedAt(), a.getCompletedAt(),
                 new ReportView(r.getId(), r.getStatus(), r.getImage().getPhotoUrl(), l.getAddressText(), area.getName(), l.getLatitude(), l.getLongitude(),
-                    r.getCategory() == null ? null : r.getCategory().getName(), r.getCategory() == null ? null : r.getCategory().getName(),
-                    r.getSeverityLevel(), r.getSeverityScore(), r.getPriority(), new LocationView(area.getId(), area.getName(),
-                    l.getLatitude(), l.getLongitude(), l.getAddressText())),
+                        r.getCategory() == null ? null : r.getCategory().getName(), r.getCategory() == null ? null : r.getCategory().getName(),
+                        r.getSeverityLevel(), r.getSeverityScore(), r.getPriority(), new LocationView(area.getId(), area.getName(),
+                        l.getLatitude(), l.getLongitude(), l.getAddressText())),
                 new TeamView(a.getTeam().getId(), a.getTeam().getName()),
                 new UserView(a.getOperationsManager().getId(), a.getOperationsManager().getFullName()), latestProof, proofViews);
     }
-    private static ProofView proofView(Proof p) { return new ProofView(p.getId(), p.getPhotoUrl(), p.getCompletionNotes(), p.getReviewStatus(), p.getReviewNotes(), p.getSubmittedAt(), p.getReviewedAt()); }
+    private static ProofView proofView(Proof p) { return new ProofView(p.getId(), p.getPhotoUrl(), p.getCompletionNotes(), p.getReviewStatus(), p.getReviewNotes(), p.getSubmittedAt(), p.getReviewedAt(), p.getAiCleared(), p.getAiDuplicateSuspect(), p.getAiAfterScore(), p.getAiAuditSummary(), p.getAiBlurWarning()); }
     private boolean validSupabaseUrl(String value) {
         try {
             String base = supabaseUrl == null ? "" : supabaseUrl.trim().replaceAll("/+$", "");
@@ -253,7 +265,7 @@ public class AssignmentController {
     private Optional<CleaningTeam> pairedTeam(User manager) {
         return teams.findAll().stream().filter(team -> Boolean.TRUE.equals(team.getActive()))
                 .filter(team -> team.getOperationsManager() != null
-                && manager.getId().equals(team.getOperationsManager().getId())).findFirst();
+                        && manager.getId().equals(team.getOperationsManager().getId())).findFirst();
     }
     private static void requireActiveAccount(User user) {
         if (user.getAccountStatus() != AccountStatus.ACTIVE) throw forbidden("Active account required");
@@ -276,5 +288,5 @@ public class AssignmentController {
     public record LocationView(UUID areaId, String areaName, Double latitude, Double longitude, String addressText) {}
     public record TeamView(UUID id, String name) {}
     public record UserView(UUID id, String fullName) {}
-    public record ProofView(UUID id, String photoUrl, String completionNotes, ReviewStatus reviewStatus, String reviewNotes, Instant submittedAt, Instant reviewedAt) {}
+    public record ProofView(UUID id, String photoUrl, String completionNotes, ReviewStatus reviewStatus, String reviewNotes, Instant submittedAt, Instant reviewedAt, Boolean aiCleared, Boolean aiDuplicateSuspect, BigDecimal aiAfterScore, String aiAuditSummary, Boolean aiBlurWarning) {}
 }
