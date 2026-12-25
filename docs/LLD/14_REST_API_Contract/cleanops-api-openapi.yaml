@@ -290,6 +290,73 @@ paths:
         "200": { description: Authenticated, content: { application/json: { schema: { $ref: "#/components/schemas/AuthResponse" } } } }
         "401": { description: Invalid credentials, content: { application/problem+json: { schema: { $ref: "#/components/schemas/ProblemDetail" } } } }
         "403": { description: Account DELETED/REJECTED/SUSPENDED or staff PENDING_APPROVAL }
+  /auth/forgot-password:
+    post:
+      summary: Request a password recovery code without revealing account eligibility
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email, maxLength: 255 }
+      responses:
+        "200":
+          description: Identical response for unknown, Google-only, and eligible emails
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sent, message]
+                properties:
+                  sent: { type: boolean, example: true }
+                  message: { type: string, example: "If an eligible account exists for this email, a verification code has been sent." }
+        "400": { description: Invalid request body, content: { application/problem+json: { schema: { $ref: "#/components/schemas/ProblemDetail" } } } }
+        "429": { description: Five requests per minute per IP, content: { application/problem+json: { schema: { $ref: "#/components/schemas/ProblemDetail" } } } }
+  /auth/reset-password/verify-code:
+    post:
+      summary: Verify a six-digit password recovery code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, code]
+              properties:
+                email: { type: string, format: email, maxLength: 255 }
+                code: { type: string, pattern: "^[0-9]{6}$" }
+      responses:
+        "200":
+          description: Single-use opaque reset token
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [resetToken]
+                properties:
+                  resetToken: { type: string }
+        "400": { description: Invalid or expired code, content: { application/problem+json: { schema: { $ref: "#/components/schemas/ProblemDetail" } } } }
+        "429": { description: Five requests per minute per IP, content: { application/problem+json: { schema: { $ref: "#/components/schemas/ProblemDetail" } } } }
+  /auth/reset-password:
+    post:
+      summary: Set a new password with a verified single-use reset token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [resetToken, newPassword]
+              properties:
+                resetToken: { type: string }
+                newPassword: { type: string, minLength: 8, maxLength: 128 }
+      responses:
+        "204": { description: Password updated; the reset token is consumed }
+        "400": { description: Invalid or expired reset token or request, content: { application/problem+json: { schema: { $ref: "#/components/schemas/ProblemDetail" } } } }
+        "429": { description: Authentication write rate limit exceeded, content: { application/problem+json: { schema: { $ref: "#/components/schemas/ProblemDetail" } } } }
   /auth/google:
     post:
       summary: Google OAuth ID-Token Sign-In / Sign-Up (Citizens only)
