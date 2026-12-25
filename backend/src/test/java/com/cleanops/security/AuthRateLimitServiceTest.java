@@ -75,11 +75,19 @@ class AuthRateLimitServiceTest {
         assertEquals(Policy.INVITE_VALIDATE, service.resolvePolicy("GET", "/api/v1/auth/invite-code/validate"));
         assertEquals(Policy.AUTH_WRITE, service.resolvePolicy("POST", "/api/v1/auth/login"));
         assertEquals(Policy.AUTH_WRITE, service.resolvePolicy("POST", "/api/v1/auth/google"));
+        assertEquals(Policy.AUTH_WRITE, service.resolvePolicy("POST", "/api/v1/auth/reset-password"));
         assertEquals(Policy.AUTH_WRITE, service.resolvePolicy("POST", "/api/v1/auth/register/citizen"));
         assertEquals(Policy.AUTH_WRITE, service.resolvePolicy("POST", "/api/v1/auth/register/staff"));
         assertEquals(Policy.AUTH_WRITE, service.resolvePolicy("POST", "/api/v1/auth/register/company-application"));
+        assertEquals(Policy.FORGOT_PASSWORD, service.resolvePolicy("POST", "/api/v1/auth/forgot-password"));
+        assertEquals(Policy.OTP_VERIFY, service.resolvePolicy("POST", "/api/v1/auth/reset-password/verify-code"));
         assertNull(service.resolvePolicy("OPTIONS", "/api/v1/auth/login"));
         assertNull(service.resolvePolicy("GET", "/health"));
+
+        for (int i = 0; i < 5; i++) {
+            assertTrue(service.checkAndConsume(Policy.OTP_VERIFY, "203.0.113.6").allowed());
+        }
+        assertFalse(service.checkAndConsume(Policy.OTP_VERIFY, "203.0.113.6").allowed());
 
         for (int i = 0; i < 10; i++) {
             assertTrue(service.checkAndConsume(Policy.AUTH_WRITE, "203.0.113.5").allowed());

@@ -43,6 +43,18 @@ class PasswordResetServiceTest {
         verifyNoInteractions(f.sender);
     }
 
+    @Test void forgotPasswordSwallowsMailDeliveryErrorsWithoutBreakingAntiEnumeration() {
+        Fixture f = fixture();
+        User local = user(AuthProvider.LOCAL, AccountStatus.ACTIVE);
+        when(f.users.findByEmail(EMAIL)).thenReturn(Optional.of(local));
+        when(f.tokens.findByUser_IdAndUsedAtIsNull(USER_ID)).thenReturn(List.of());
+        doThrow(new IllegalStateException("SMTP unavailable"))
+                .when(f.sender).sendResetCode(eq(EMAIL), anyString());
+
+        assertDoesNotThrow(() -> f.service.requestReset(EMAIL));
+        verify(f.tokens).save(any(PasswordResetToken.class));
+    }
+
     @Test void forgotPasswordStoresOnlyOtpHashAndInvalidatesPreviousTokens() throws Exception {
         Fixture f = fixture();
         User local = user(AuthProvider.LOCAL, AccountStatus.ACTIVE);

@@ -23,10 +23,14 @@ public class AuthRateLimitService {
                 10, Duration.ofMinutes(1),
                 0, Duration.ZERO,
                 "Too many authentication requests from this IP. Please try again later."),
-FORGOT_PASSWORD(
+        FORGOT_PASSWORD(
                 5, Duration.ofMinutes(1),
                 0, Duration.ZERO,
-                "Too many password reset requests from this IP. Please try again later.");
+                "Too many password reset requests from this IP. Please try again later."),
+        OTP_VERIFY(
+                5, Duration.ofMinutes(1),
+                0, Duration.ZERO,
+                "Too many verification code attempts from this IP. Please try again later.");
 
         private final int maxPerMinute;
         private final Duration shortWindow;
@@ -91,11 +95,16 @@ FORGOT_PASSWORD(
         if ("POST".equalsIgnoreCase(method) && (
                 "/api/v1/auth/login".equals(normalizedPath)
                         || "/api/v1/auth/google".equals(normalizedPath)
+                        || "/api/v1/auth/reset-password".equals(normalizedPath)
                         || normalizedPath.startsWith("/api/v1/auth/register/"))) {
             return Policy.AUTH_WRITE;
         }
         if ("POST".equalsIgnoreCase(method) && "/api/v1/auth/forgot-password".equals(normalizedPath)) {
             return Policy.FORGOT_PASSWORD;
+        }
+        if ("POST".equalsIgnoreCase(method)
+                && "/api/v1/auth/reset-password/verify-code".equals(normalizedPath)) {
+            return Policy.OTP_VERIFY;
         }
         return null;
     }

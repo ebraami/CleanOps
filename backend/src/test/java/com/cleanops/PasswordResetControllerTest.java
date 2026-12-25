@@ -80,4 +80,33 @@ class PasswordResetControllerTest {
                 .andExpect(jsonPath("$.code").value("RATE_LIMIT_EXCEEDED"));
         verify(service, times(5)).requestReset(anyString());
     }
+
+    @Test void verifyCodeIsRateLimitedAtFiveRequestsPerMinutePerIp() throws Exception {
+        when(service.verifyCode("person@example.com", "123456")).thenReturn("opaque-reset-token");
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(post("/api/v1/auth/reset-password/verify-code").contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"email\":\"person@example.com\",\"code\":\"123456\"}"))
+                    .andExpect(status().isOk());
+        }
+        mvc.perform(post("/api/v1/auth/reset-password/verify-code").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"person@example.com\",\"code\":\"123456\"}"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().exists("Retry-After"))
+                .andExpect(jsonPath("$.code").value("RATE_LIMIT_EXCEEDED"));
+        verify(service, times(5)).verifyCode(anyString(), anyString());
+    }
+
+    @Test void resetPasswordSharesAuthWriteRateLimitPerIp() throws Exception {
+        for (int i = 0; i < 10; i++) {
+            mvc.perform(post("/api/v1/auth/reset-password").contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"resetToken\":\"opaque-reset-token\",\"newPassword\":\"NewPassword123\"}"))
+                    .andExpect(status().isNoContent());
+        }
+        mvc.perform(post("/api/v1/auth/reset-password").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"resetToken\":\"opaque-reset-token\",\"newPassword\":\"NewPassword123\"}"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().exists("Retry-After"))
+                .andExpect(jsonPath("$.code").value("RATE_LIMIT_EXCEEDED"));
+        verify(service, times(10)).resetPassword(anyString(), anyString());
+    }
 }

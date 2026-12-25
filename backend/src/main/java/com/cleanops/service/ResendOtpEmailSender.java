@@ -1,5 +1,6 @@
 package com.cleanops.service;
 
+import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -32,7 +33,7 @@ public class ResendOtpEmailSender implements OtpEmailSender {
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of(
                         "from", from,
-                        "to", toEmail,
+                        "to", List.of(toEmail),
                         "subject", "Your CleanOps password reset code",
                         "text", "Your CleanOps password reset code is " + sixDigitCode
                                 + ". It expires in 10 minutes."))
