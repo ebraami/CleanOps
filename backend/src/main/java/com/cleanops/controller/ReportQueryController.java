@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import com.cleanops.dto.NearbyReportView;
 
 /** AC-11 scoped report list/detail and AC-13 reopen. */
 @RestController
@@ -32,6 +33,54 @@ public class ReportQueryController {
         this.users = users;
         this.assignments = assignments;
         this.proofs = proofs;
+    }
+    private static final List<ReportStatus> OPEN_STATUSES = List.of(
+            ReportStatus.SUBMITTED, ReportStatus.ANALYZED, ReportStatus.PENDING_AI,
+            ReportStatus.ASSIGNED, ReportStatus.IN_PROGRESS, ReportStatus.REOPENED);
+
+    @GetMapping("/nearby")
+    @Transactional(readOnly = true)
+    public List<NearbyReportView> nearby(Authentication authentication,
+                                         @RequestParam double lat,
+                                         @RequestParam double lng,
+                                         @RequestParam(defaultValue = "50") double radiusMeters) {
+        Role role = currentUser(authentication).getRole();
+        if (role != Role.CITIZEN && role != Role.OPERATIONS_MANAGER && role != Role.COMPANY_MANAGER) {
+            throw forbidden("Your role cannot search nearby reports");
+        }
+        // Written as negated ranges so that NaN is rejected too.
+        if (!(lat >= -90 && lat <= 90) || !(lng >= -180 && lng <= 180)
+                || !(radiusMeters >= 10 && radiusMeters <= 500)) {
+            throw new ApiException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
+                    "lat, lng or radiusMeters is out of range");
+        }
+        return reports.findByStatusInWithLocation(OPEN_STATUSES).stream()
+                .map(r -> nearbyView(r, lat, lng))
+                .filter(v -> v.distanceMeters() <= radiusMeters)
+                .sorted(Comparator.comparingDouble(NearbyReportView::distanceMeters))
+                .limit(20)
+                .toList();
+    }
+
+    private static NearbyReportView nearbyView(Report r, double lat, double lng) {
+        Location location = r.getLocation();
+        double latitude = location.getLatitude();
+        double longitude = location.getLongitude();
+        return new NearbyReportView(r.getId(), r.getStatus().name(),
+                r.getCategory() == null ? null : r.getCategory().getName(),
+                r.getSeverityLevel() == null ? null : r.getSeverityLevel().name(),
+                distanceMeters(lat, lng, latitude, longitude), latitude, longitude,
+                location.getAddressText(), r.getCreatedAt());
+    }
+
+    private static double distanceMeters(double lat1, double lng1, double lat2, double lng2) {
+        double p1 = Math.toRadians(lat1);
+        double p2 = Math.toRadians(lat2);
+        double dp = p2 - p1;
+        double dl = Math.toRadians(lng2 - lng1);
+        double h = Math.sin(dp / 2) * Math.sin(dp / 2)
+                + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+        return 2 * 6371.0088 * 1000 * Math.asin(Math.sqrt(Math.min(1, h)));
     }
 
     @GetMapping
