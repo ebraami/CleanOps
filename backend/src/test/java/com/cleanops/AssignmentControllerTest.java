@@ -24,6 +24,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.TestPropertySource;
+import com.cleanops.ai.AiVerifyCleanupClient;
 
 @WebMvcTest(AssignmentController.class)
 @Import({SecurityConfig.class, JwtService.class, GlobalExceptionHandler.class})
@@ -37,6 +38,7 @@ class AssignmentControllerTest {
     @MockBean UserRepository users;
     @MockBean CleaningTeamRepository teams;
     @MockBean AreaRepository areas;
+    @MockBean AiVerifyCleanupClient verifyCleanupClient;
 
     @Test void operationsManagerDispatchesReportToOwnActiveTeam() throws Exception {
         UUID managerId=UUID.randomUUID(), reportId=UUID.randomUUID(), teamId=UUID.randomUUID(), areaId=UUID.randomUUID();
@@ -362,6 +364,38 @@ class AssignmentControllerTest {
         mvc.perform(post("/api/v1/proofs/"+proofId+"/review").header("Authorization",token(managerId,Role.OPERATIONS_MANAGER)).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"decision\":\"REJECTED\",\"reviewNotes\":\" \"}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
+    @Test void proofSubmissionIncludesAiAuditWhenAvailable() throws Exception {
+        UUID memberId=UUID.randomUUID(), assignmentId=UUID.randomUUID(); User member=stubUser(memberId,Role.TEAM_MEMBER);
+        Assignment a=assignmentFixture(member); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.IN_PROGRESS);
+        String after="https://abc.supabase.co/storage/v1/object/public/proofs/after.jpg";
+        when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
+        when(proofs.save(any(Proof.class))).thenAnswer(i->i.getArgument(0));
+        when(verifyCleanupClient.verify("https://example.test/before.jpg",after)).thenReturn(Optional.of(
+                new AiVerifyCleanupClient.Verdict(true,false,java.math.BigDecimal.ZERO,"Cleared",false)));
+
+        mvc.perform(post("/api/v1/assignments/"+assignmentId+"/proofs").header("Authorization",token(memberId,Role.TEAM_MEMBER))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"photoUrl\":\""+after+"\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.aiCleared").value(true))
+                .andExpect(jsonPath("$.aiDuplicateSuspect").value(false))
+                .andExpect(jsonPath("$.aiAuditSummary").value("Cleared"));
+    }
+
+    @Test void proofSubmissionFailsOpenWhenAiAuditUnavailable() throws Exception {
+        UUID memberId=UUID.randomUUID(), assignmentId=UUID.randomUUID(); User member=stubUser(memberId,Role.TEAM_MEMBER);
+        Assignment a=assignmentFixture(member); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.IN_PROGRESS);
+        String after="https://abc.supabase.co/storage/v1/object/public/proofs/after.jpg";
+        when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
+        when(proofs.save(any(Proof.class))).thenAnswer(i->i.getArgument(0));
+        when(verifyCleanupClient.verify("https://example.test/before.jpg",after)).thenReturn(Optional.empty());
+
+        mvc.perform(post("/api/v1/assignments/"+assignmentId+"/proofs").header("Authorization",token(memberId,Role.TEAM_MEMBER))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"photoUrl\":\""+after+"\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.aiCleared").doesNotExist())
+                .andExpect(jsonPath("$.reviewStatus").value("PENDING"));
     }
 
     private Area backupArea(String name,double lat,double lon,UUID teamId) {

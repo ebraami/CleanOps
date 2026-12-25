@@ -18,6 +18,9 @@ public interface ReportRepository extends JpaRepository<Report, UUID> {
     long countByStatus(ReportStatus status);
     long countByStatusIn(Collection<ReportStatus> statuses);
 
+    @Query("select r from Report r join fetch r.location left join fetch r.category where r.status in :statuses")
+    List<Report> findByStatusInWithLocation(@Param("statuses") Collection<ReportStatus> statuses);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from Report r where r.id = :id")
     java.util.Optional<Report> findByIdForUpdate(@Param("id") UUID id);
