@@ -59,3 +59,40 @@ def union_area(boxes_xyxy: np.ndarray) -> float:
         covered[y0:y1, x0:x1] = True
     cell_area = np.outer(np.diff(ys), np.diff(xs))
     return float(cell_area[covered].sum())
+
+
+DEFAULT_BLUR_VARIANCE_THRESHOLD = 50.0
+DUPLICATE_MAX_HAMMING = 8  # out of 64 bits (similarity >= 0.875)
+
+
+def compute_dhash(image: Image.Image) -> int:
+    """64-bit difference hash: compares horizontally adjacent pixels of a 9x8 grayscale copy."""
+    small = image.convert("L").resize((9, 8), Image.Resampling.LANCZOS)
+    px = small.tobytes()
+    value = 0
+    for row in range(8):
+        for col in range(8):
+            i = row * 9 + col
+            value = (value << 1) | int(px[i] > px[i + 1])
+    return value
+
+
+def dhash_similarity(img_a: Image.Image, img_b: Image.Image) -> tuple[float, int]:
+    """(similarity 0-1, hamming distance 0-64) between the dHashes of two images."""
+    distance = bin(compute_dhash(img_a) ^ compute_dhash(img_b)).count("1")
+    return 1.0 - distance / 64.0, distance
+
+
+def check_blur_and_exposure(image: Image.Image,
+                            threshold: float = DEFAULT_BLUR_VARIANCE_THRESHOLD) -> tuple[bool, float]:
+    """(warning, Laplacian variance). Warns on blank or very blurry / dark photos."""
+    import numpy as np
+
+    gray = image.convert("L")
+    gray.thumbnail((512, 512))
+    g = np.asarray(gray, dtype=np.float32)
+    if min(g.shape) < 3:
+        return True, 0.0
+    lap = g[:-2, 1:-1] + g[2:, 1:-1] + g[1:-1, :-2] + g[1:-1, 2:] - 4.0 * g[1:-1, 1:-1]
+    variance = float(lap.var())
+    return bool(is_blank(image) or variance < threshold), variance

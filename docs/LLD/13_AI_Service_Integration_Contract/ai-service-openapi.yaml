@@ -90,6 +90,61 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /api/v1/verify-cleanup:
+    post:
+      summary: Verify before/after cleanup photos using YOLOv8, dHash anti-cheat, and blur guard
+      operationId: verifyCleanup
+      tags: [verification]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyCleanupRequest"
+      responses:
+        "200":
+          description: Before/after cleanup audit succeeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerifyCleanupResponse"
+        "400":
+          description: Invalid URL syntax or unreadable image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "413":
+          description: Remote image exceeds upload or pixel limits
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "415":
+          description: Remote Content-Type is not an image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal YOLOv8 inference error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "502":
+          description: Failed or timed out downloading remote image URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Model weights not loaded / service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     DetectUrlRequest:
@@ -240,3 +295,41 @@ components:
       required: [detail]
       properties:
         detail: { type: string }
+
+    VerifyCleanupRequest:
+      type: object
+      required: [before_url, after_url]
+      properties:
+        before_url:
+          type: string
+          minLength: 1
+          format: uri
+        after_url:
+          type: string
+          minLength: 1
+          format: uri
+
+    VerifyCleanupResponse:
+      type: object
+      required:
+        - cleared
+        - before_count
+        - after_count
+        - after_severity_score
+        - after_severity_level
+        - duplicate_suspect
+        - similarity_score
+        - blur_warning
+        - audit_summary
+      properties:
+        cleared: { type: boolean }
+        before_count: { type: integer, minimum: 0 }
+        after_count: { type: integer, minimum: 0 }
+        after_severity_score: { type: number, minimum: 0, maximum: 10 }
+        after_severity_level:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, CRITICAL]
+        duplicate_suspect: { type: boolean }
+        similarity_score: { type: number, minimum: 0, maximum: 1 }
+        blur_warning: { type: boolean }
+        audit_summary: { type: string }

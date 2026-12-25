@@ -9,6 +9,7 @@ Endpoints
     GET  /health              liveness + model status (200 when the model is loaded, 503 otherwise)
     POST /api/v1/detect       multipart/form-data, field "file" = JPEG / PNG / WebP image
     POST /api/v1/detect-url   application/json, {"image_url": "https://..."} -> same DetectResponse
+    POST /api/v1/verify-cleanup  application/json, {"before_url": ..., "after_url": ...} -> cleanup audit
 
 Configuration (environment variables, all optional)
     MODEL_PATH            trained weights                       (default: ai/models/yolov8n_cleanops_best.pt)
@@ -21,6 +22,7 @@ Configuration (environment variables, all optional)
     MAX_IMAGE_PIXELS      maximum decoded image size in pixels  (default: 50000000)
     MIN_BOX_AREA_RATIO    smaller boxes are dropped as noise    (default: 0.0002)
     DEDUP_IOU_THRESHOLD   cross-class duplicate IoU cut-off     (default: 0.60)
+    BLUR_VARIANCE_THRESHOLD  Laplacian variance blur warning    (default: 50.0)
 
 The defaults follow CleanOps AI YOLOv8 inference specifications (`docs/LLD/13_AI_Service_Integration_Contract/ai-service-openapi.yaml`, conf 0.25, NMS IoU 0.70, max_det 100, imgsz 640).
 """
@@ -51,14 +53,16 @@ from pydantic import BaseModel, ConfigDict, Field
 try:
     from ai.inference.pipeline import HAZARD_WEIGHTS, map_label_to_class
     from ai.inference.severity_calculator import calculate_severity
-    from ai.inference.postprocess import filter_boxes, is_blank, union_area
+    from ai.inference.postprocess import (DUPLICATE_MAX_HAMMING, check_blur_and_exposure, dhash_similarity,
+                                          filter_boxes, is_blank, union_area)
 except ImportError:
     _inference_dir = str(Path(__file__).resolve().parent)
     if _inference_dir not in sys.path:
         sys.path.insert(0, _inference_dir)
     from pipeline import HAZARD_WEIGHTS, map_label_to_class
     from severity_calculator import calculate_severity
-    from postprocess import filter_boxes, is_blank, union_area
+    from postprocess import (DUPLICATE_MAX_HAMMING, check_blur_and_exposure, dhash_similarity,
+                             filter_boxes, is_blank, union_area)
 
 logger = logging.getLogger("cleanops.inference")
 
@@ -82,6 +86,7 @@ class Settings:
     min_box_area_ratio: float = 0.0002
     dedup_iou_threshold: float = 0.60
     internal_key: str = ""
+    blur_variance_threshold: float = 50.0
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -98,7 +103,8 @@ class Settings:
             max_image_pixels=int(env.get("MAX_IMAGE_PIXELS", d.max_image_pixels)),
             min_box_area_ratio=float(env.get("MIN_BOX_AREA_RATIO", d.min_box_area_ratio)),
             dedup_iou_threshold=float(env.get("DEDUP_IOU_THRESHOLD", d.dedup_iou_threshold)),
-                        internal_key=env.get("CLEANOPS_AI_INTERNAL_KEY", "").strip(),
+            internal_key=env.get("CLEANOPS_AI_INTERNAL_KEY", "").strip(),
+            blur_variance_threshold=float(env.get("BLUR_VARIANCE_THRESHOLD", d.blur_variance_threshold)),
         )
 
 
@@ -157,6 +163,23 @@ class SeverityInfo(BaseModel):
 
 class DetectUrlRequest(BaseModel):
     image_url: str = Field(..., min_length=1, description="HTTP or HTTPS URL of a JPEG / PNG / WebP image")
+
+
+class VerifyCleanupRequest(BaseModel):
+    before_url: str = Field(..., min_length=1, description="Photo taken before the cleanup")
+    after_url: str = Field(..., min_length=1, description="Photo taken after the cleanup")
+
+
+class VerifyCleanupResponse(BaseModel):
+    cleared: bool
+    before_count: int = Field(ge=0)
+    after_count: int = Field(ge=0)
+    after_severity_score: float = Field(ge=0, le=10)
+    after_severity_level: Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+    duplicate_suspect: bool
+    similarity_score: float = Field(ge=0, le=1)
+    blur_warning: bool
+    audit_summary: str
 
 
 class ModelInfo(BaseModel):
@@ -417,7 +440,39 @@ def _run_inference(data: bytes, settings: Settings, state: Any) -> DetectRespons
         image = decode_image(data, settings.max_image_pixels)
     except ImageDecodeError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+    return _run_image(image, settings, state)
 
+
+def _confident_count(response: DetectResponse) -> int:
+    """Count detections at or above TAU_DET matching severity logic."""
+    if "no_waste_detected" in response.report_flags:
+        return 0
+    return sum(1 for d in response.detections if d.confidence >= TAU_DET)
+
+
+def _format_cleanup_summary(
+    before_count: int,
+    after_count: int,
+    duplicate: bool,
+    similarity: float,
+    blur_warning: bool,
+) -> str:
+    """Build a concise human-readable audit summary without changing contract flags."""
+    if duplicate:
+        return f"Warning: similar before/after image detected ({similarity:.0%} match)."
+    if after_count:
+        noun = "item" if after_count == 1 else "items"
+        base = f"Residual waste detected: {after_count} {noun} still present."
+    else:
+        noun = "item" if before_count == 1 else "items"
+        base = f"Cleared: {before_count} waste {noun} reduced to 0."
+    if blur_warning:
+        return f"{base} Blurry or blank after photo — manual review recommended."
+    return base
+
+
+def _run_image(image: Image.Image, settings: Settings, state: Any) -> DetectResponse:
+    """Run detection on an already decoded image."""
     if is_blank(image):  # nothing to detect: same JSON contract, no model call
         width, height = image.size
         return DetectResponse(
@@ -581,6 +636,56 @@ def create_app(
             raise HTTPException(status_code=exc.status_code, detail=exc.detail)
 
         return _run_inference(data, settings, state)
+
+    @app.post(
+        "/api/v1/verify-cleanup",
+        dependencies=[Depends(require_key)],
+        response_model=VerifyCleanupResponse,
+        tags=["verification"],
+        summary="Compare before / after photos of a cleanup",
+        responses={
+            400: {"description": "Invalid URL, empty body, or invalid image"},
+            413: {"description": "Remote file or image too large"},
+            415: {"description": "Remote content type is not an image"},
+            500: {"description": "Inference failed"},
+            502: {"description": "Could not download image from URL"},
+            503: {"description": "Model is not loaded"},
+        },
+    )
+    def verify_cleanup(request: Request, body: VerifyCleanupRequest):
+        state = request.app.state
+        if state.model is None:
+            raise HTTPException(status_code=503, detail="Model is not loaded")
+
+        urls = [body.before_url.strip(), body.after_url.strip()]
+        for url in urls:  # validate both before downloading anything
+            try:
+                validate_image_url(url)
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc))
+
+        limit = int(settings.max_upload_mb * 1024 * 1024)
+        try:
+            before, after = [decode_image(url_fetcher(url, limit, 10.0), settings.max_image_pixels)
+                             for url in urls]
+        except ImageDecodeError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+        results = [_run_image(img, settings, state) for img in (before, after)]
+        before_count, after_count = [_confident_count(r) for r in results]
+
+        similarity, distance = dhash_similarity(before, after)
+        duplicate = distance <= DUPLICATE_MAX_HAMMING
+        blur_warning, _ = check_blur_and_exposure(after, settings.blur_variance_threshold)
+        cleared = after_count == 0 and not duplicate
+        summary = _format_cleanup_summary(before_count, after_count, duplicate, similarity, blur_warning)
+
+        return VerifyCleanupResponse(
+            cleared=cleared, before_count=before_count, after_count=after_count,
+            after_severity_score=results[1].severity.score,
+            after_severity_level=results[1].severity.level,
+            duplicate_suspect=duplicate, similarity_score=round(similarity, 4),
+            blur_warning=blur_warning, audit_summary=summary)
 
     return app
 
