@@ -1,0 +1,1935 @@
+{
+  "generated_at": "2026-12-25T00:14:03+00:00",
+  "sql_file": "docs/analytics/hotspot_analysis.sql",
+  "sql_sha256": "2e83c505c15a4d78de319aa03bccf700a01dbdbae8460c315880ba1873e90b4c",
+  "query_count": 12,
+  "layers": {
+    "static": [
+      {
+        "layer": null,
+        "name": "query blocks parsed",
+        "status": "PASS",
+        "detail": "12 blocks"
+      },
+      {
+        "layer": null,
+        "name": "query ids unique",
+        "status": "PASS",
+        "detail": "q_hs_0_1_area_scope, q_hs_1_1_area_hotspot_cells, q_hs_1_2_area_hotspot_cells_all, q_hs_2_1_area_reopened_cells, q_hs_2_2_area_chronic_cells, q_hs_2_3_company_chronic_areas, q_hs_2_4_area_reopen_detail, q_hs_3_1_area_temporal_matrix, q_hs_3_2_area_temporal_peaks, q_hs_4_1_naive_vs_guarded_hotspot_count, q_hs_4_2_hotspot_integrity_checks, q_hs_4_3_area_volume_reconciliation"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_* namespace",
+        "status": "PASS",
+        "detail": "all ids start with q_hs_"
+      },
+      {
+        "layer": null,
+        "name": "schema parsed from 01_schema.sql",
+        "status": "PASS",
+        "detail": "12 tables: applications, areas, assignments, categories, companies, images, locations, proofs, reports, teams, tickets, users"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_0_1_area_scope: exactly one statement",
+        "status": "PASS",
+        "detail": "1 statement(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_0_1_area_scope: starts with SELECT or WITH",
+        "status": "PASS",
+        "detail": "SELECT"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_0_1_area_scope: no write or DDL keyword",
+        "status": "PASS",
+        "detail": "clean"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_0_1_area_scope: bind parameters declared and used",
+        "status": "PASS",
+        "detail": "used=['area_id'] declared=['area_id']"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_0_1_area_scope: no literal UUID in statement",
+        "status": "PASS",
+        "detail": "scope comes from parameters"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_0_1_area_scope: only schema tables referenced",
+        "status": "PASS",
+        "detail": "areas, companies, teams"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_0_1_area_scope: qualified columns exist in 01_schema.sql",
+        "status": "PASS",
+        "detail": "all qualified references resolve"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_1_area_hotspot_cells: exactly one statement",
+        "status": "PASS",
+        "detail": "1 statement(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_1_area_hotspot_cells: starts with SELECT or WITH",
+        "status": "PASS",
+        "detail": "WITH"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_1_area_hotspot_cells: no write or DDL keyword",
+        "status": "PASS",
+        "detail": "clean"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_1_area_hotspot_cells: bind parameters declared and used",
+        "status": "PASS",
+        "detail": "used=['area_id'] declared=['area_id']"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_1_area_hotspot_cells: no literal UUID in statement",
+        "status": "PASS",
+        "detail": "scope comes from parameters"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_1_area_hotspot_cells: only schema tables referenced",
+        "status": "PASS",
+        "detail": "assignments, categories, cell_category, cell_stats, dominant_category, locations, per_report, report_cycles, reports, scoped"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_1_area_hotspot_cells: qualified columns exist in 01_schema.sql",
+        "status": "PASS",
+        "detail": "all qualified references resolve"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_2_area_hotspot_cells_all: exactly one statement",
+        "status": "PASS",
+        "detail": "1 statement(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_2_area_hotspot_cells_all: starts with SELECT or WITH",
+        "status": "PASS",
+        "detail": "WITH"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_2_area_hotspot_cells_all: no write or DDL keyword",
+        "status": "PASS",
+        "detail": "clean"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_2_area_hotspot_cells_all: bind parameters declared and used",
+        "status": "PASS",
+        "detail": "used=['area_id'] declared=['area_id']"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_2_area_hotspot_cells_all: no literal UUID in statement",
+        "status": "PASS",
+        "detail": "scope comes from parameters"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_2_area_hotspot_cells_all: only schema tables referenced",
+        "status": "PASS",
+        "detail": "cell_stats, locations, reports, scoped"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_2_area_hotspot_cells_all: qualified columns exist in 01_schema.sql",
+        "status": "PASS",
+        "detail": "all qualified references resolve"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_1_area_reopened_cells: exactly one statement",
+        "status": "PASS",
+        "detail": "1 statement(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_1_area_reopened_cells: starts with SELECT or WITH",
+        "status": "PASS",
+        "detail": "WITH"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_1_area_reopened_cells: no write or DDL keyword",
+        "status": "PASS",
+        "detail": "clean"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_1_area_reopened_cells: bind parameters declared and used",
+        "status": "PASS",
+        "detail": "used=['area_id'] declared=['area_id']"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_1_area_reopened_cells: no literal UUID in statement",
+        "status": "PASS",
+        "detail": "scope comes from parameters"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_1_area_reopened_cells: only schema tables referenced",
+        "status": "PASS",
+        "detail": "assignments, categories, cell_category, cell_stats, dominant_category, locations, per_report, report_cycles, reports, scoped"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_1_area_reopened_cells: qualified columns exist in 01_schema.sql",
+        "status": "PASS",
+        "detail": "all qualified references resolve"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_2_area_chronic_cells: exactly one statement",
+        "status": "PASS",
+        "detail": "1 statement(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_2_area_chronic_cells: starts with SELECT or WITH",
+        "status": "PASS",
+        "detail": "WITH"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_2_area_chronic_cells: no write or DDL keyword",
+        "status": "PASS",
+        "detail": "clean"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_2_area_chronic_cells: bind parameters declared and used",
+        "status": "PASS",
+        "detail": "used=['area_id'] declared=['area_id']"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_2_area_chronic_cells: no literal UUID in statement",
+        "status": "PASS",
+        "detail": "scope comes from parameters"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_2_area_chronic_cells: only schema tables referenced",
+        "status": "PASS",
+        "detail": "assignments, categories, cell_category, cell_stats, dominant_category, locations, per_report, report_cycles, reports, scoped, thresholds"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_2_area_chronic_cells: qualified columns exist in 01_schema.sql",
+        "status": "PASS",
+        "detail": "all qualified references resolve"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_3_company_chronic_areas: exactly one statement",
+        "status": "PASS",
+        "detail": "1 statement(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_3_company_chronic_areas: starts with SELECT or WITH",
+        "status": "PASS",
+        "detail": "WITH"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_3_company_chronic_areas: no write or DDL keyword",
+        "status": "PASS",
+        "detail": "clean"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_3_company_chronic_areas: bind parameters declared and used",
+        "status": "PASS",
+        "detail": "used=['company_id'] declared=['company_id']"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_3_company_chronic_areas: no literal UUID in statement",
+        "status": "PASS",
+        "detail": "scope comes from parameters"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_3_company_chronic_areas: only schema tables referenced",
+        "status": "PASS",
+        "detail": "area_reports, areas, assignments, locations, reports"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_3_company_chronic_areas: qualified columns exist in 01_schema.sql",
+        "status": "PASS",
+        "detail": "all qualified references resolve"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_4_area_reopen_detail: exactly one statement",
+        "status": "PASS",
+        "detail": "1 statement(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_4_area_reopen_detail: starts with SELECT or WITH",
+        "status": "PASS",
+        "detail": "WITH"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_4_area_reopen_detail: no write or DDL keyword",
+        "status": "PASS",
+        "detail": "clean"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_4_area_reopen_detail: bind parameters declared and used",
+        "status": "PASS",
+        "detail": "used=['area_id'] declared=['area_id']"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_4_area_reopen_detail: no literal UUID in statement",
+        "status": "PASS",
+        "detail": "scope comes from parameters"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_4_area_reopen_detail: only schema tables referenced",
+        "status": "PASS",
+        "detail": "assignments, categories, locations, report_cycles, reports, scoped"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_4_area_reopen_detail: qualified columns exist in 01_schema.sql",
+        "status": "PASS",
+        "detail": "all qualified references resolve"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_1_area_temporal_matrix: exactly one statement",
+        "status": "PASS",
+        "detail": "1 statement(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_1_area_temporal_matrix: starts with SELECT or WITH",
+        "status": "PASS",
+        "detail": "WITH"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_1_area_temporal_matrix: no write or DDL keyword",
+        "status": "PASS",
+        "detail": "clean"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_1_area_temporal_matrix: bind parameters declared and used",
+        "status": "PASS",
+        "detail": "used=['area_id'] declared=['area_id']"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_1_area_temporal_matrix: no literal UUID in statement",
+        "status": "PASS",
+        "detail": "scope comes from parameters"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_1_area_temporal_matrix: only schema tables referenced",
+        "status": "PASS",
+        "detail": "generate_series, locations, reports, scoped, tz, window_stats, windows"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_1_area_temporal_matrix: qualified columns exist in 01_schema.sql",
+        "status": "PASS",
+        "detail": "all qualified references resolve"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_2_area_temporal_peaks: exactly one statement",
+        "status": "PASS",
+        "detail": "1 statement(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_2_area_temporal_peaks: starts with SELECT or WITH",
+        "status": "PASS",
+        "detail": "WITH"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_2_area_temporal_peaks: no write or DDL keyword",
+        "status": "PASS",
+        "detail": "clean"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_2_area_temporal_peaks: bind parameters declared and used",
+        "status": "PASS",
+        "detail": "used=['area_id'] declared=['area_id']"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_2_area_temporal_peaks: no literal UUID in statement",
+        "status": "PASS",
+        "detail": "scope comes from parameters"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_2_area_temporal_peaks: only schema tables referenced",
+        "status": "PASS",
+        "detail": "day_totals, locations, reports, scoped, tz, window_stats"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_2_area_temporal_peaks: qualified columns exist in 01_schema.sql",
+        "status": "PASS",
+        "detail": "all qualified references resolve"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_1_naive_vs_guarded_hotspot_count: exactly one statement",
+        "status": "PASS",
+        "detail": "1 statement(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_1_naive_vs_guarded_hotspot_count: starts with SELECT or WITH",
+        "status": "PASS",
+        "detail": "WITH"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_1_naive_vs_guarded_hotspot_count: no write or DDL keyword",
+        "status": "PASS",
+        "detail": "clean"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_1_naive_vs_guarded_hotspot_count: bind parameters declared and used",
+        "status": "PASS",
+        "detail": "used=['area_id'] declared=['area_id']"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_1_naive_vs_guarded_hotspot_count: no literal UUID in statement",
+        "status": "PASS",
+        "detail": "scope comes from parameters"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_1_naive_vs_guarded_hotspot_count: only schema tables referenced",
+        "status": "PASS",
+        "detail": "assignments, locations, per_cell, reports, scoped"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_1_naive_vs_guarded_hotspot_count: qualified columns exist in 01_schema.sql",
+        "status": "PASS",
+        "detail": "all qualified references resolve"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_2_hotspot_integrity_checks: exactly one statement",
+        "status": "PASS",
+        "detail": "1 statement(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_2_hotspot_integrity_checks: starts with SELECT or WITH",
+        "status": "PASS",
+        "detail": "WITH"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_2_hotspot_integrity_checks: no write or DDL keyword",
+        "status": "PASS",
+        "detail": "clean"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_2_hotspot_integrity_checks: bind parameters declared and used",
+        "status": "PASS",
+        "detail": "used=['area_id'] declared=['area_id']"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_2_hotspot_integrity_checks: no literal UUID in statement",
+        "status": "PASS",
+        "detail": "scope comes from parameters"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_2_hotspot_integrity_checks: only schema tables referenced",
+        "status": "PASS",
+        "detail": "areas, assignments, cell_volume, distances, locations, reports, scoped"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_2_hotspot_integrity_checks: qualified columns exist in 01_schema.sql",
+        "status": "PASS",
+        "detail": "all qualified references resolve"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_3_area_volume_reconciliation: exactly one statement",
+        "status": "PASS",
+        "detail": "1 statement(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_3_area_volume_reconciliation: starts with SELECT or WITH",
+        "status": "PASS",
+        "detail": "WITH"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_3_area_volume_reconciliation: no write or DDL keyword",
+        "status": "PASS",
+        "detail": "clean"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_3_area_volume_reconciliation: bind parameters declared and used",
+        "status": "PASS",
+        "detail": "used=['area_id'] declared=['area_id']"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_3_area_volume_reconciliation: no literal UUID in statement",
+        "status": "PASS",
+        "detail": "scope comes from parameters"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_3_area_volume_reconciliation: only schema tables referenced",
+        "status": "PASS",
+        "detail": "cell_totals, counts, locations, reports, scoped, tz, window_totals"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_3_area_volume_reconciliation: qualified columns exist in 01_schema.sql",
+        "status": "PASS",
+        "detail": "all qualified references resolve"
+      }
+    ],
+    "execution": [
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_0_1_area_scope",
+        "status": "PASS",
+        "detail": "rows=1"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_1_1_area_hotspot_cells",
+        "status": "PASS",
+        "detail": "rows=2"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_1_2_area_hotspot_cells_all",
+        "status": "PASS",
+        "detail": "rows=2"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_2_1_area_reopened_cells",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_2_2_area_chronic_cells",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_2_3_company_chronic_areas",
+        "status": "PASS",
+        "detail": "rows=2"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_2_4_area_reopen_detail",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_3_1_area_temporal_matrix",
+        "status": "PASS",
+        "detail": "rows=168"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_3_2_area_temporal_peaks",
+        "status": "PASS",
+        "detail": "rows=2"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_4_1_naive_vs_guarded_hotspot_count",
+        "status": "PASS",
+        "detail": "rows=1"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_4_2_hotspot_integrity_checks",
+        "status": "PASS",
+        "detail": "rows=1"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_4_3_area_volume_reconciliation",
+        "status": "PASS",
+        "detail": "rows=1"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_3 reconciliation_ok is TRUE",
+        "status": "PASS",
+        "detail": "guarded=2 cells=2 windows=2"
+      },
+      {
+        "layer": null,
+        "name": "sum of q_hs_1_2 cell counts equals the guarded count",
+        "status": "PASS",
+        "detail": "cells_sum=2 guarded=2"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_2 occupied cells equals q_hs_4_3 occupied_cell_count",
+        "status": "PASS",
+        "detail": "rows=2 recon=2"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_1 returns at most 20 cells and at most the full cell set",
+        "status": "PASS",
+        "detail": "rows=2 cells=2"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_1 ranks are 1..n without gaps",
+        "status": "PASS",
+        "detail": "2 ranks"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_1 returns the full 168-row grid",
+        "status": "PASS",
+        "detail": "rows=168"
+      },
+      {
+        "layer": null,
+        "name": "sum of q_hs_3_1 window counts equals the guarded count",
+        "status": "PASS",
+        "detail": "windows_sum=2 guarded=2"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_1 peak flags every tied maximum window",
+        "status": "PASS",
+        "detail": "peaks=2 at max=1"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_1 shares sum to 100 (+/- 0.1)",
+        "status": "PASS",
+        "detail": "share_sum=100.0"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_1 rates and counts stay within bounds",
+        "status": "PASS",
+        "detail": "0 bad row(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_1 cells are a subset of q_hs_1_2 cells",
+        "status": "PASS",
+        "detail": "0 chronic cell(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_2 is a filtered subset of q_hs_2_1",
+        "status": "PASS",
+        "detail": "0 of 0"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_2 rows all carry at least one multi-cycle report",
+        "status": "PASS",
+        "detail": "0 row(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_4 returns one row per report (no dispatch-cycle fan-out)",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_4 multi-cycle rows match q_hs_4_2 multi_cycle_reports",
+        "status": "PASS",
+        "detail": "detail=0"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_1 guarded count equals q_hs_4_3 guarded count",
+        "status": "PASS",
+        "detail": "2 vs 2"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_1 naive-minus-guarded arithmetic reconciles",
+        "status": "PASS",
+        "detail": "naive=1 guarded=2"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_2 referential guards are zero",
+        "status": "PASS",
+        "detail": "orphans=0"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_0_1_area_scope: zero rows",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_1_1_area_hotspot_cells: zero rows",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_1_2_area_hotspot_cells_all: zero rows",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_2_1_area_reopened_cells: zero rows",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_2_2_area_chronic_cells: zero rows",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_2_3_company_chronic_areas: zero rows",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_2_4_area_reopen_detail: zero rows",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_3_2_area_temporal_peaks: zero rows",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_3_1: full grid of zeros",
+        "status": "PASS",
+        "detail": "rows=168"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_4_3: one row, reconciled, no NULLs",
+        "status": "PASS",
+        "detail": "guarded=0 ok=True"
+      },
+      {
+        "layer": null,
+        "name": "a write inside the read-only transaction is refused",
+        "status": "PASS",
+        "detail": "server refused the INSERT"
+      },
+      {
+        "layer": null,
+        "name": "table row counts unchanged by verification",
+        "status": "PASS",
+        "detail": "before={'reports': 3, 'locations': 3, 'assignments': 2, 'areas': 2, 'categories': 5} after={'reports': 3, 'locations': 3, 'assignments': 2, 'areas': 2, 'categories': 5}"
+      }
+    ],
+    "selftest": [
+      {
+        "layer": null,
+        "name": "selftest schema loaded from 01_schema.sql",
+        "status": "PASS",
+        "detail": "cleanops_hs_selftest_3fee924f"
+      },
+      {
+        "layer": null,
+        "name": "selftest fixtures loaded",
+        "status": "PASS",
+        "detail": "2 areas, 13 reports, 18 dispatch cycles"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_0_1_area_scope",
+        "status": "PASS",
+        "detail": "rows=1"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_1_1_area_hotspot_cells",
+        "status": "PASS",
+        "detail": "rows=4"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_1_2_area_hotspot_cells_all",
+        "status": "PASS",
+        "detail": "rows=4"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_2_1_area_reopened_cells",
+        "status": "PASS",
+        "detail": "rows=2"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_2_2_area_chronic_cells",
+        "status": "PASS",
+        "detail": "rows=1"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_2_3_company_chronic_areas",
+        "status": "PASS",
+        "detail": "rows=2"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_2_4_area_reopen_detail",
+        "status": "PASS",
+        "detail": "rows=3"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_3_1_area_temporal_matrix",
+        "status": "PASS",
+        "detail": "rows=168"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_3_2_area_temporal_peaks",
+        "status": "PASS",
+        "detail": "rows=9"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_4_1_naive_vs_guarded_hotspot_count",
+        "status": "PASS",
+        "detail": "rows=1"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_4_2_hotspot_integrity_checks",
+        "status": "PASS",
+        "detail": "rows=1"
+      },
+      {
+        "layer": null,
+        "name": "executes read-only: q_hs_4_3_area_volume_reconciliation",
+        "status": "PASS",
+        "detail": "rows=1"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_3 reconciliation_ok is TRUE",
+        "status": "PASS",
+        "detail": "guarded=9 cells=9 windows=9"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_3 guarded count matches the expected scenario",
+        "status": "PASS",
+        "detail": "actual=9 expected=9"
+      },
+      {
+        "layer": null,
+        "name": "sum of q_hs_1_2 cell counts equals the guarded count",
+        "status": "PASS",
+        "detail": "cells_sum=9 guarded=9"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_2 occupied cells equals q_hs_4_3 occupied_cell_count",
+        "status": "PASS",
+        "detail": "rows=4 recon=4"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_1 returns at most 20 cells and at most the full cell set",
+        "status": "PASS",
+        "detail": "rows=4 cells=4"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_1_1 ranks are 1..n without gaps",
+        "status": "PASS",
+        "detail": "4 ranks"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_1 returns the full 168-row grid",
+        "status": "PASS",
+        "detail": "rows=168"
+      },
+      {
+        "layer": null,
+        "name": "sum of q_hs_3_1 window counts equals the guarded count",
+        "status": "PASS",
+        "detail": "windows_sum=9 guarded=9"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_1 peak flags every tied maximum window",
+        "status": "PASS",
+        "detail": "peaks=9 at max=1"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_3_1 shares sum to 100 (+/- 0.1)",
+        "status": "PASS",
+        "detail": "share_sum=99.99"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_1 rates and counts stay within bounds",
+        "status": "PASS",
+        "detail": "0 bad row(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_1 cells are a subset of q_hs_1_2 cells",
+        "status": "PASS",
+        "detail": "2 chronic cell(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_2 is a filtered subset of q_hs_2_1",
+        "status": "PASS",
+        "detail": "1 of 2"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_2 rows all carry at least one multi-cycle report",
+        "status": "PASS",
+        "detail": "1 row(s)"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_4 returns one row per report (no dispatch-cycle fan-out)",
+        "status": "PASS",
+        "detail": "rows=3"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_2_4 multi-cycle rows match q_hs_4_2 multi_cycle_reports",
+        "status": "PASS",
+        "detail": "detail=3"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_1 guarded count equals q_hs_4_3 guarded count",
+        "status": "PASS",
+        "detail": "9 vs 9"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_1 naive-minus-guarded arithmetic reconciles",
+        "status": "PASS",
+        "detail": "naive=13 guarded=9"
+      },
+      {
+        "layer": null,
+        "name": "q_hs_4_2 referential guards are zero",
+        "status": "PASS",
+        "detail": "orphans=0"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_0_1_area_scope: row count",
+        "status": "PASS",
+        "detail": "actual=1 expected=1"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_0_1_area_scope: row 0 area_name",
+        "status": "PASS",
+        "detail": "actual='Heliopolis Test Area' expected='Heliopolis Test Area'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_0_1_area_scope: row 0 zone_code",
+        "status": "PASS",
+        "detail": "actual='CAI-HEL' expected='CAI-HEL'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_0_1_area_scope: row 0 coverage_radius_km",
+        "status": "PASS",
+        "detail": "actual='6.500' expected='6.500'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_0_1_area_scope: row 0 team_name",
+        "status": "PASS",
+        "detail": "actual='Alpha Test Team' expected='Alpha Test Team'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_0_1_area_scope: row 0 company_name",
+        "status": "PASS",
+        "detail": "actual='Hotspot Test Company' expected='Hotspot Test Company'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row count",
+        "status": "PASS",
+        "detail": "actual=4 expected=4"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 0 hotspot_rank",
+        "status": "PASS",
+        "detail": "actual='1' expected='1'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 0 cell_lat",
+        "status": "PASS",
+        "detail": "actual='30.089' expected='30.089'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 0 cell_lon",
+        "status": "PASS",
+        "detail": "actual='31.324' expected='31.324'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 0 report_count",
+        "status": "PASS",
+        "detail": "actual='5' expected='5'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 0 avg_severity_score",
+        "status": "PASS",
+        "detail": "actual='6.40' expected='6.40'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 0 max_severity_score",
+        "status": "PASS",
+        "detail": "actual='9.00' expected='9.00'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 0 dominant_category",
+        "status": "PASS",
+        "detail": "actual='Plastic' expected='Plastic'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 0 dominant_category_reports",
+        "status": "PASS",
+        "detail": "actual='5' expected='5'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 0 dominant_category_share_pct",
+        "status": "PASS",
+        "detail": "actual='100.00' expected='100.00'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 0 resolved_count",
+        "status": "PASS",
+        "detail": "actual='2' expected='2'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 0 reopened_count",
+        "status": "PASS",
+        "detail": "actual='2' expected='2'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 0 multi_cycle_report_count",
+        "status": "PASS",
+        "detail": "actual='2' expected='2'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 0 avg_assignment_cycles",
+        "status": "PASS",
+        "detail": "actual='1.40' expected='1.40'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 0 max_assignment_cycles",
+        "status": "PASS",
+        "detail": "actual='3' expected='3'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 1 hotspot_rank",
+        "status": "PASS",
+        "detail": "actual='2' expected='2'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 1 cell_lat",
+        "status": "PASS",
+        "detail": "actual='30.089' expected='30.089'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 1 cell_lon",
+        "status": "PASS",
+        "detail": "actual='31.330' expected='31.330'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 1 report_count",
+        "status": "PASS",
+        "detail": "actual='2' expected='2'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 1 avg_severity_score",
+        "status": "PASS",
+        "detail": "actual='5.00' expected='5.00'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 1 dominant_category",
+        "status": "PASS",
+        "detail": "actual='Glass' expected='Glass'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 1 dominant_category_share_pct",
+        "status": "PASS",
+        "detail": "actual='50.00' expected='50.00'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 2 hotspot_rank",
+        "status": "PASS",
+        "detail": "actual='3' expected='3'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 2 cell_lat",
+        "status": "PASS",
+        "detail": "actual='30.088' expected='30.088'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 2 cell_lon",
+        "status": "PASS",
+        "detail": "actual='31.325' expected='31.325'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 2 report_count",
+        "status": "PASS",
+        "detail": "actual='1' expected='1'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 2 dominant_category",
+        "status": "PASS",
+        "detail": "actual='Metal' expected='Metal'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 2 max_assignment_cycles",
+        "status": "PASS",
+        "detail": "actual='4' expected='4'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 3 hotspot_rank",
+        "status": "PASS",
+        "detail": "actual='4' expected='4'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 3 cell_lat",
+        "status": "PASS",
+        "detail": "actual='30.150' expected='30.150'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 3 cell_lon",
+        "status": "PASS",
+        "detail": "actual='31.400' expected='31.400'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 3 report_count",
+        "status": "PASS",
+        "detail": "actual='1' expected='1'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 3 avg_severity_score",
+        "status": "PASS",
+        "detail": "actual=None expected=None"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 3 max_severity_score",
+        "status": "PASS",
+        "detail": "actual=None expected=None"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_1_area_hotspot_cells: row 3 dominant_category",
+        "status": "PASS",
+        "detail": "actual='(unclassified)' expected='(unclassified)'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_2_area_hotspot_cells_all: row count",
+        "status": "PASS",
+        "detail": "actual=4 expected=4"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_2_area_hotspot_cells_all: row 0 cell_lat",
+        "status": "PASS",
+        "detail": "actual='30.089' expected='30.089'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_2_area_hotspot_cells_all: row 0 cell_lon",
+        "status": "PASS",
+        "detail": "actual='31.324' expected='31.324'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_2_area_hotspot_cells_all: row 0 report_count",
+        "status": "PASS",
+        "detail": "actual='5' expected='5'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_2_area_hotspot_cells_all: row 0 avg_severity_score",
+        "status": "PASS",
+        "detail": "actual='6.40' expected='6.40'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_2_area_hotspot_cells_all: row 0 reopened_count",
+        "status": "PASS",
+        "detail": "actual='2' expected='2'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_1_2_area_hotspot_cells_all: row 0 reopened_rate_pct",
+        "status": "PASS",
+        "detail": "actual='40.00' expected='40.00'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row count",
+        "status": "PASS",
+        "detail": "actual=2 expected=2"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 0 cell_lat",
+        "status": "PASS",
+        "detail": "actual='30.089' expected='30.089'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 0 cell_lon",
+        "status": "PASS",
+        "detail": "actual='31.324' expected='31.324'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 0 report_count",
+        "status": "PASS",
+        "detail": "actual='5' expected='5'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 0 reopened_count",
+        "status": "PASS",
+        "detail": "actual='2' expected='2'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 0 reopened_rate_pct",
+        "status": "PASS",
+        "detail": "actual='40.00' expected='40.00'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 0 multi_cycle_report_count",
+        "status": "PASS",
+        "detail": "actual='2' expected='2'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 0 multi_cycle_rate_pct",
+        "status": "PASS",
+        "detail": "actual='40.00' expected='40.00'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 0 cancelled_cycle_total",
+        "status": "PASS",
+        "detail": "actual='1' expected='1'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 0 avg_assignment_cycles",
+        "status": "PASS",
+        "detail": "actual='1.40' expected='1.40'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 0 max_assignment_cycles",
+        "status": "PASS",
+        "detail": "actual='3' expected='3'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 0 dominant_category",
+        "status": "PASS",
+        "detail": "actual='Plastic' expected='Plastic'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 1 cell_lat",
+        "status": "PASS",
+        "detail": "actual='30.088' expected='30.088'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 1 cell_lon",
+        "status": "PASS",
+        "detail": "actual='31.325' expected='31.325'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 1 report_count",
+        "status": "PASS",
+        "detail": "actual='1' expected='1'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 1 reopened_count",
+        "status": "PASS",
+        "detail": "actual='0' expected='0'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 1 reopened_rate_pct",
+        "status": "PASS",
+        "detail": "actual='0.00' expected='0.00'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 1 multi_cycle_report_count",
+        "status": "PASS",
+        "detail": "actual='1' expected='1'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 1 multi_cycle_rate_pct",
+        "status": "PASS",
+        "detail": "actual='100.00' expected='100.00'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 1 cancelled_cycle_total",
+        "status": "PASS",
+        "detail": "actual='4' expected='4'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_1_area_reopened_cells: row 1 max_assignment_cycles",
+        "status": "PASS",
+        "detail": "actual='4' expected='4'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_2_area_chronic_cells: row count",
+        "status": "PASS",
+        "detail": "actual=1 expected=1"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_2_area_chronic_cells: row 0 cell_lat",
+        "status": "PASS",
+        "detail": "actual='30.089' expected='30.089'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_2_area_chronic_cells: row 0 cell_lon",
+        "status": "PASS",
+        "detail": "actual='31.324' expected='31.324'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_2_area_chronic_cells: row 0 report_count",
+        "status": "PASS",
+        "detail": "actual='5' expected='5'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_2_area_chronic_cells: row 0 reopened_count",
+        "status": "PASS",
+        "detail": "actual='2' expected='2'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_2_area_chronic_cells: row 0 reopened_rate_pct",
+        "status": "PASS",
+        "detail": "actual='40.00' expected='40.00'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_2_area_chronic_cells: row 0 multi_cycle_report_count",
+        "status": "PASS",
+        "detail": "actual='2' expected='2'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_2_area_chronic_cells: row 0 max_assignment_cycles",
+        "status": "PASS",
+        "detail": "actual='3' expected='3'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_2_area_chronic_cells: row 0 dominant_category",
+        "status": "PASS",
+        "detail": "actual='Plastic' expected='Plastic'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row count",
+        "status": "PASS",
+        "detail": "actual=2 expected=2"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 0 area_name",
+        "status": "PASS",
+        "detail": "actual='Nasr City Test Area' expected='Nasr City Test Area'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 0 report_count",
+        "status": "PASS",
+        "detail": "actual='3' expected='3'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 0 reopened_count",
+        "status": "PASS",
+        "detail": "actual='1' expected='1'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 0 reopened_rate_pct",
+        "status": "PASS",
+        "detail": "actual='33.33' expected='33.33'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 0 multi_cycle_report_count",
+        "status": "PASS",
+        "detail": "actual='1' expected='1'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 0 multi_cycle_rate_pct",
+        "status": "PASS",
+        "detail": "actual='33.33' expected='33.33'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 0 avg_assignment_cycles",
+        "status": "PASS",
+        "detail": "actual='1.33' expected='1.33'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 0 max_assignment_cycles",
+        "status": "PASS",
+        "detail": "actual='2' expected='2'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 0 chronic_rank",
+        "status": "PASS",
+        "detail": "actual='1' expected='1'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 1 area_name",
+        "status": "PASS",
+        "detail": "actual='Heliopolis Test Area' expected='Heliopolis Test Area'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 1 report_count",
+        "status": "PASS",
+        "detail": "actual='9' expected='9'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 1 reopened_count",
+        "status": "PASS",
+        "detail": "actual='2' expected='2'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 1 reopened_rate_pct",
+        "status": "PASS",
+        "detail": "actual='22.22' expected='22.22'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 1 multi_cycle_report_count",
+        "status": "PASS",
+        "detail": "actual='3' expected='3'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 1 multi_cycle_rate_pct",
+        "status": "PASS",
+        "detail": "actual='33.33' expected='33.33'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 1 avg_assignment_cycles",
+        "status": "PASS",
+        "detail": "actual='1.44' expected='1.44'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 1 max_assignment_cycles",
+        "status": "PASS",
+        "detail": "actual='4' expected='4'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_3_company_chronic_areas: row 1 chronic_rank",
+        "status": "PASS",
+        "detail": "actual='2' expected='2'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_4_area_reopen_detail: row count",
+        "status": "PASS",
+        "detail": "actual=3 expected=3"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_4_area_reopen_detail: row 0 report_id",
+        "status": "PASS",
+        "detail": "actual='90000000-0000-0000-0000-000000000008' expected='90000000-0000-0000-0000-000000000008'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_4_area_reopen_detail: row 0 report_status",
+        "status": "PASS",
+        "detail": "actual='ANALYZED' expected='ANALYZED'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_4_area_reopen_detail: row 0 assignment_cycles",
+        "status": "PASS",
+        "detail": "actual='4' expected='4'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_4_area_reopen_detail: row 0 completed_cycles",
+        "status": "PASS",
+        "detail": "actual='0' expected='0'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_4_area_reopen_detail: row 0 cancelled_cycles",
+        "status": "PASS",
+        "detail": "actual='4' expected='4'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_4_area_reopen_detail: row 1 report_id",
+        "status": "PASS",
+        "detail": "actual='90000000-0000-0000-0000-000000000002' expected='90000000-0000-0000-0000-000000000002'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_4_area_reopen_detail: row 1 report_status",
+        "status": "PASS",
+        "detail": "actual='REOPENED' expected='REOPENED'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_4_area_reopen_detail: row 1 assignment_cycles",
+        "status": "PASS",
+        "detail": "actual='3' expected='3'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_4_area_reopen_detail: row 1 completed_cycles",
+        "status": "PASS",
+        "detail": "actual='1' expected='1'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_4_area_reopen_detail: row 1 cancelled_cycles",
+        "status": "PASS",
+        "detail": "actual='1' expected='1'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_4_area_reopen_detail: row 2 report_id",
+        "status": "PASS",
+        "detail": "actual='90000000-0000-0000-0000-000000000003' expected='90000000-0000-0000-0000-000000000003'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_4_area_reopen_detail: row 2 report_status",
+        "status": "PASS",
+        "detail": "actual='REOPENED' expected='REOPENED'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_2_4_area_reopen_detail: row 2 assignment_cycles",
+        "status": "PASS",
+        "detail": "actual='2' expected='2'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_3_2_area_temporal_peaks: row count",
+        "status": "PASS",
+        "detail": "actual=9 expected=9"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_3_2_area_temporal_peaks: row 0 day_of_week",
+        "status": "PASS",
+        "detail": "actual='0' expected='0'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_3_2_area_temporal_peaks: row 0 hour_of_day",
+        "status": "PASS",
+        "detail": "actual='10' expected='10'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_3_2_area_temporal_peaks: row 0 report_count",
+        "status": "PASS",
+        "detail": "actual='1' expected='1'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_3_2_area_temporal_peaks: row 0 share_of_area_pct",
+        "status": "PASS",
+        "detail": "actual='11.11' expected='11.11'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_3_2_area_temporal_peaks: row 0 share_of_day_pct",
+        "status": "PASS",
+        "detail": "actual='50.00' expected='50.00'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_1_naive_vs_guarded_hotspot_count: row count",
+        "status": "PASS",
+        "detail": "actual=1 expected=1"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_1_naive_vs_guarded_hotspot_count: row 0 guarded_report_count",
+        "status": "PASS",
+        "detail": "actual='9' expected='9'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_1_naive_vs_guarded_hotspot_count: row 0 naive_join_row_count",
+        "status": "PASS",
+        "detail": "actual='13' expected='13'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_1_naive_vs_guarded_hotspot_count: row 0 naive_minus_guarded",
+        "status": "PASS",
+        "detail": "actual='4' expected='4'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_1_naive_vs_guarded_hotspot_count: row 0 cells_where_naive_differs",
+        "status": "PASS",
+        "detail": "actual='3' expected='3'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_1_naive_vs_guarded_hotspot_count: row 0 reports_without_assignment",
+        "status": "PASS",
+        "detail": "actual='2' expected='2'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_2_hotspot_integrity_checks: row count",
+        "status": "PASS",
+        "detail": "actual=1 expected=1"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_2_hotspot_integrity_checks: row 0 reports_outside_area_radius",
+        "status": "PASS",
+        "detail": "actual='1' expected='1'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_2_hotspot_integrity_checks: row 0 unclassified_reports",
+        "status": "PASS",
+        "detail": "actual='1' expected='1'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_2_hotspot_integrity_checks: row 0 multi_cycle_reports",
+        "status": "PASS",
+        "detail": "actual='3' expected='3'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_2_hotspot_integrity_checks: row 0 reopened_reports",
+        "status": "PASS",
+        "detail": "actual='2' expected='2'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_2_hotspot_integrity_checks: row 0 max_reports_in_one_cell",
+        "status": "PASS",
+        "detail": "actual='5' expected='5'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_2_hotspot_integrity_checks: row 0 assignments_without_report",
+        "status": "PASS",
+        "detail": "actual='0' expected='0'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_2_hotspot_integrity_checks: row 0 reports_without_location",
+        "status": "PASS",
+        "detail": "actual='0' expected='0'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_3_area_volume_reconciliation: row count",
+        "status": "PASS",
+        "detail": "actual=1 expected=1"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_3_area_volume_reconciliation: row 0 guarded_report_count",
+        "status": "PASS",
+        "detail": "actual='9' expected='9'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_3_area_volume_reconciliation: row 0 cell_grouped_sum",
+        "status": "PASS",
+        "detail": "actual='9' expected='9'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_3_area_volume_reconciliation: row 0 occupied_cell_count",
+        "status": "PASS",
+        "detail": "actual='4' expected='4'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_3_area_volume_reconciliation: row 0 window_grouped_sum",
+        "status": "PASS",
+        "detail": "actual='9' expected='9'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_3_area_volume_reconciliation: row 0 occupied_window_count",
+        "status": "PASS",
+        "detail": "actual='9' expected='9'"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_4_3_area_volume_reconciliation: row 0 reconciliation_ok",
+        "status": "PASS",
+        "detail": "actual='True' expected='True'"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_0_1_area_scope: zero rows",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_1_1_area_hotspot_cells: zero rows",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_1_2_area_hotspot_cells_all: zero rows",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_2_1_area_reopened_cells: zero rows",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_2_2_area_chronic_cells: zero rows",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_2_3_company_chronic_areas: zero rows",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_2_4_area_reopen_detail: zero rows",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_3_2_area_temporal_peaks: zero rows",
+        "status": "PASS",
+        "detail": "rows=0"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_3_1: full grid of zeros",
+        "status": "PASS",
+        "detail": "rows=168"
+      },
+      {
+        "layer": null,
+        "name": "empty state q_hs_4_3: one row, reconciled, no NULLs",
+        "status": "PASS",
+        "detail": "guarded=0 ok=True"
+      },
+      {
+        "layer": null,
+        "name": "a write inside the read-only transaction is refused",
+        "status": "PASS",
+        "detail": "server refused the INSERT"
+      },
+      {
+        "layer": null,
+        "name": "table row counts unchanged by verification",
+        "status": "PASS",
+        "detail": "before={'reports': 13, 'locations': 13, 'assignments': 18, 'areas': 2, 'categories': 5} after={'reports': 13, 'locations': 13, 'assignments': 18, 'areas': 2, 'categories': 5}"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_3_1: every report lands in its Africa/Cairo window",
+        "status": "PASS",
+        "detail": "9 windows"
+      },
+      {
+        "layer": null,
+        "name": "fixture q_hs_3_1: the UTC window stays empty (timezone is pinned)",
+        "status": "PASS",
+        "detail": "dow=1 hour=22 count=0"
+      },
+      {
+        "layer": null,
+        "name": "selftest area 2: one cell with 3 reports",
+        "status": "PASS",
+        "detail": "cells=[(Decimal('30.072'), Decimal('31.327'), 3)]"
+      }
+    ]
+  },
+  "selftest_fixture": {
+    "database": "created and dropped by this script",
+    "areas": 2,
+    "reports": 13,
+    "dispatch_cycles": 18,
+    "cancelled_reports": 1,
+    "guarded_reports_in_area_1": 9,
+    "expected_local_windows": {
+      "0-10": 1,
+      "0-13": 1,
+      "2-00": 1,
+      "2-08": 1,
+      "2-18": 1,
+      "3-07": 1,
+      "4-22": 1,
+      "5-11": 1,
+      "6-12": 1
+    }
+  },
+  "summary": {
+    "checks": 316,
+    "passed": 316,
+    "failed": 0,
+    "status": "PASS"
+  }
+}

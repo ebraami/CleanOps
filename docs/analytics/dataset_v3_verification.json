@@ -1,0 +1,127 @@
+{
+ "tool": "scripts/analytics/verify_dataset_v3.py",
+ "dataset_root": "build_v3_real",
+ "manifest": "dataset_v3_manifest.json",
+ "manifest_sha256": "3d9211467913fa07032556cfbad4e4c59c7c5bf83e6d4be86943319741ec2612",
+ "manifest_build_status": "real",
+ "dataset_fingerprint": "92327aca2c5e6d3c9e34539ff07547d931d6f9a5e85db8216a2b6a1478259026",
+ "hash_threshold_bits": 4,
+ "strict_dhash": false,
+ "images": 1126,
+ "hard_negatives": 69,
+ "negative_ratio": 0.0613,
+ "negative_ratio_window": [
+  0.12,
+  0.15
+ ],
+ "min_negatives": 60,
+ "checks": {
+  "labels_parse": true,
+  "negatives_have_empty_labels": true,
+  "positives_have_boxes": true,
+  "negatives_in_train": true,
+  "negatives_in_valid": true,
+  "negative_count_meets_minimum": true,
+  "no_cross_split_sha256": true,
+  "no_cross_split_phash": true,
+  "no_cross_split_source_key": true,
+  "pinned_test_isolated": true,
+  "counts_match_manifest": true,
+  "assignment_matches_splits": true
+ },
+ "passed": true,
+ "warnings": [
+  "negative ratio 0.061 is outside the card window [0.12, 0.15]: the fixed negative budget is small relative to the number of positive images this source set supplies"
+ ],
+ "problems": [],
+ "negative_label_problems": [],
+ "positive_without_boxes": [],
+ "cross_split": {
+  "sha256": [],
+  "phash": [],
+  "dhash": [],
+  "source_key": []
+ },
+ "pinned_test": {
+  "pinned_manifest": "docs/analytics/dataset_v2_manifest.json",
+  "checks": [
+   "sha256",
+   "source_id",
+   "phash"
+  ],
+  "sha256_hits": [],
+  "source_id_hits": [],
+  "pinned_images": 601,
+  "passed": true,
+  "manifest_guard_excluded": 190,
+  "manifest_guard_phash_comparisons": 1126,
+  "phash_basis": "pinned_source_photographs",
+  "pinned_source_root": "data/TACO_street_raw",
+  "pinned_phash_files": 569,
+  "pinned_phash_unresolved": 11,
+  "phash_hits": [],
+  "phash_comparisons": 640694
+ },
+ "manifest_mismatches": [],
+ "assignment_mismatches": [],
+ "measured": {
+  "splits": {
+   "train": {
+    "images": 921,
+    "positive_images": 862,
+    "hard_negatives": 59,
+    "boxes": 2027,
+    "classes": {
+     "Plastic": {
+      "boxes": 1377,
+      "images_with_class": 715
+     },
+     "Paper/Cardboard": {
+      "boxes": 54,
+      "images_with_class": 45
+     },
+     "Glass": {
+      "boxes": 75,
+      "images_with_class": 25
+     },
+     "Metal": {
+      "boxes": 307,
+      "images_with_class": 173
+     },
+     "Organic/Trash": {
+      "boxes": 214,
+      "images_with_class": 64
+     }
+    }
+   },
+   "valid": {
+    "images": 205,
+    "positive_images": 195,
+    "hard_negatives": 10,
+    "boxes": 1015,
+    "classes": {
+     "Plastic": {
+      "boxes": 325,
+      "images_with_class": 123
+     },
+     "Paper/Cardboard": {
+      "boxes": 101,
+      "images_with_class": 75
+     },
+     "Glass": {
+      "boxes": 149,
+      "images_with_class": 45
+     },
+     "Metal": {
+      "boxes": 79,
+      "images_with_class": 35
+     },
+     "Organic/Trash": {
+      "boxes": 361,
+      "images_with_class": 131
+     }
+    }
+   }
+  }
+ }
+}
