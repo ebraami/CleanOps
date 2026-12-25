@@ -6,9 +6,12 @@ Build status: **real**. Every number below is read from
 `scripts/analytics/verify_dataset_v3.py`. Nothing here is estimated; where a
 figure is not measured, the report says so.
 
-Manifest fingerprint `9947605a332e166d`,
-manifest SHA-256 `2ad532cfd5cd8a91`,
-generated `2026-12-25T15:55:16+0200`, seed 42, perceptual threshold
+Manifest fingerprint `9947605a332e166d` (a digest over the
+emitted files), the manifest's canonical digest `2ad532cfd5cd8a91`
+(computed over the manifest content with its own `manifest_sha256` field
+excluded), and the manifest file's SHA-256 `8c0e35485f0a1590` (what
+`sha256sum docs/analytics/dataset_v3_manifest.json` returns; the two differ by
+construction), generated `2026-12-25T15:55:16+0200`, seed 42, perceptual threshold
 4 bits.
 
 ## 1. What the dataset is
@@ -144,8 +147,8 @@ The absolute count is met: 69 verified negatives sit inside the card's 60-100 ra
 
 The pinned DA-5B evaluation partition is the leakage reference:
 `docs/analytics/dataset_v2_manifest.json`
-(SHA-256 `439d947c22ba93cd`, 601
-images). The guard is fail-closed: if the pinned hashes or the perceptual
+(recorded digest `439d947c22ba93cd`, which equals that
+file's own SHA-256 `439d947c22ba93cd`; 601 images). The guard is fail-closed: if the pinned hashes or the perceptual
 evidence are unavailable, the build stops rather than shipping an unproven
 split.
 
