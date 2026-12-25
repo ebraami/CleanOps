@@ -1,0 +1,5422 @@
+{
+ "source": "TACO trash-in-context (https://github.com/pedropro/TACO), 1,500 images",
+ "review": "DA-6A street/outdoor review, 32 contact sheets, 48 tiles per sheet",
+ "key_format": "batch_N/<photo id>; TACO reuses file names across batch directories, so the batch is part of the key",
+ "reviewed": 1500,
+ "accepted": 1353,
+ "rejected": 147,
+ "photos": [
+  {
+   "id": "batch_1/000000",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000001",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000003",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000004",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000005",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000006",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000010",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000011",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000012",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000013",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000014",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000015",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000016",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000017",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000019",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000021",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000022",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000023",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000024",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000025",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000026",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000027",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000028",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000029",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000030",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000031",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000032",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000037",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000055",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000062",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000064",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000066",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000068",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000069",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000070",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000071",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000072",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000073",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000074",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000076",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000078",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000079",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000081",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000082",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000083",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000084",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000085",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000086",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000087",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000093",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000094",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000096",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000098",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000099",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000100",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000102",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000107",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000108",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000110",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000111",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000115",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000117",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000118",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000119",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000120",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000121",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000122",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000124",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_1/000129",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000000",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000001",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000002",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000003",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000004",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000006",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000007",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000008",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000009",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000010",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000011",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000012",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000013",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000014",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000015",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000016",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000017",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000018",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000019",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000020",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000021",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000022",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000023",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000024",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000025",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000027",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000028",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000029",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000030",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000031",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000032",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000033",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000034",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000035",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000036",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000037",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000040",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000041",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000042",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000043",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000044",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000045",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000046",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000047",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000048",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000049",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000050",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000051",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000052",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000053",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000054",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000055",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000056",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000057",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000058",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000059",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000060",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000061",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000062",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000063",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000064",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000065",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000066",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000067",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000068",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000069",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000070",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000071",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000072",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000073",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000074",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000075",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000076",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000079",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000080",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000081",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000082",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000084",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000085",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000086",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000087",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000089",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000090",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000091",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000092",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000093",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000094",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000095",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000096",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000097",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000098",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_10/000099",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000001",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000002",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000005",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000007",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000008",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000009",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000010",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000011",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000014",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000015",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000016",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000018",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000019",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000020",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000021",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000022",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000023",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000024",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000025",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000026",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000027",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000028",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000029",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000030",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000031",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000032",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000033",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000037",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000038",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000039",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000040",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000041",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000042",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000043",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000044",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000045",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000046",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000047",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000048",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000049",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000050",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000051",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000052",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000053",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000054",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000055",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000056",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000057",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000058",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000059",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000060",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000061",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000062",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000063",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000064",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000065",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000066",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000067",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000068",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000069",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000070",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000071",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000072",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000073",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000074",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000075",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000076",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000077",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000078",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000079",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000080",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000081",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000082",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000083",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000084",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000086",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000087",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000088",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000089",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000090",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000091",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000092",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000093",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000094",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000095",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000096",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000097",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000098",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_11/000099",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000000",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000001",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000002",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000003",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000004",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000005",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000006",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000007",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000008",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000009",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000010",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000011",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000012",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000013",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000014",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000015",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000016",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000017",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000018",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000019",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000020",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000021",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000022",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000023",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000024",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000025",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000026",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000027",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000028",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000029",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000030",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000031",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000032",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000033",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000034",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000035",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000036",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000037",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000038",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000039",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000040",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000041",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000042",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000043",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000044",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000045",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000046",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000047",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000048",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000049",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000050",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000051",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000052",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000053",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000054",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000055",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000056",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000057",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000058",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000059",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000060",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000061",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000062",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000065",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000066",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000067",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000068",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000069",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000070",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000071",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000072",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000073",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000074",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000075",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000076",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000077",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000078",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000079",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000080",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000081",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000082",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000083",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000084",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000085",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000086",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000087",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000088",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000089",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000090",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000091",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000092",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000093",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000094",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000095",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000097",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000098",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_12/000099",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000000",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000001",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000002",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000003",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000004",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000005",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000006",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000007",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000008",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000009",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000010",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000011",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000012",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000013",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000014",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000015",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000016",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000017",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000018",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000019",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000021",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000022",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000023",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000024",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000025",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000026",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000027",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000028",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000029",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000030",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000031",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000032",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000033",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000034",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000035",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000036",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000037",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000038",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000039",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000040",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000041",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000042",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000043",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000044",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000045",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000046",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000047",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000048",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000049",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000050",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000051",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000052",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000053",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000054",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000055",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000056",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000057",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000058",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000059",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000060",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000061",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000062",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000063",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000064",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000065",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000066",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000067",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000068",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000069",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000070",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000071",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000072",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000073",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000074",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000075",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000076",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000077",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000078",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000079",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000080",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000081",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000082",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000083",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000084",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000085",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000086",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000087",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000088",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000089",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000090",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000091",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000092",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000093",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000094",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000095",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000096",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000097",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000098",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_13/000099",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000000",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000001",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000002",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000003",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000004",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000005",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000006",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000007",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000009",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000010",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000011",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000012",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000013",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000014",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000015",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000016",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000017",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000018",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000019",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000020",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000021",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000022",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000023",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000024",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000025",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000026",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000027",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000028",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000029",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000030",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000031",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000032",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000033",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000034",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000035",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000036",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000037",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000038",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000039",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000040",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000041",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000042",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000043",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000044",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000045",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000046",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000047",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000048",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000049",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000050",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000051",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000052",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000053",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000054",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000055",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000056",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000057",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000058",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000059",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000060",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000061",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000062",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000063",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000064",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000065",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000066",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000067",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000068",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000069",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000070",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000071",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000072",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000073",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000074",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000075",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000076",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000077",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000078",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000079",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000080",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000081",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000082",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000083",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000084",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000085",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000086",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000087",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000088",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000089",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000090",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000091",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000092",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000093",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000094",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000095",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000096",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000097",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000098",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_14/000099",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000000",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000001",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000002",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000003",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000004",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000005",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000006",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000007",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000008",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000009",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000010",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000011",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000012",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000013",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000014",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000015",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000016",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000017",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000018",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000019",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000020",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000021",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000022",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000023",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000024",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000025",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000026",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000027",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000028",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000029",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000030",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000031",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000032",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000033",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000034",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000035",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000036",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000037",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000038",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000039",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000040",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000041",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000042",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000043",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000044",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000045",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000046",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000047",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000048",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000049",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000050",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000051",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000052",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000053",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000055",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000056",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000057",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000058",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000059",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000060",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000061",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000062",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000063",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000064",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000065",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000066",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000067",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000068",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000069",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000070",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000071",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000072",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000073",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000074",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000075",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000076",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000077",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000079",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000080",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000081",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000082",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000083",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_15/000084",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000000",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000001",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000006",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000007",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000008",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000010",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000012",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000013",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000014",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000015",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000016",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000017",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000018",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000019",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000020",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000021",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000022",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000025",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000026",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000029",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000030",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000031",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000033",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000034",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000035",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000036",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000037",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000038",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000039",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000040",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000041",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000042",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000043",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000044",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000046",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000047",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000048",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000049",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000050",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000051",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000052",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000053",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000054",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000055",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000056",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000057",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000058",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000059",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000060",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000061",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000062",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000063",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000064",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000065",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000067",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000068",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000069",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000070",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000071",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000072",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000073",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000074",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000075",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000076",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000077",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000080",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000081",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000082",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000083",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000084",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000085",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000086",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000088",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000089",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000090",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000091",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000092",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000093",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000094",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000095",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000096",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000098",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_2/000099",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4852",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4854",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4855",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4856",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4857",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4859",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4862",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4881",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4883",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4889",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4891",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4893",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4895",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4897",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4898",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4901",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4902",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4907",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4911",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4914",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4915",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4919",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4921",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4922",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4924",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4926",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4928",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4929",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4932",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4936",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4941",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4948",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4950",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4961",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4963",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4964",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4965",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4966",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4967",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4969",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4971",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4972",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4977",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4978",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4980",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4992",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4994",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4996",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4997",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_4998",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_5037",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_5039",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_5046",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_5055",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_5056",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_5057",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_5058",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_5060",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_3/IMG_5067",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000000",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000002",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000003",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000004",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000005",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000006",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000007",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000008",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000009",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000010",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000011",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000012",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000013",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000014",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000015",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000016",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000018",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000019",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000020",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000021",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000022",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000023",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000025",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000026",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000027",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000028",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000029",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000032",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000034",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000035",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000036",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000037",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000039",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000040",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000041",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000042",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000043",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000045",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000046",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000047",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000048",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000049",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000050",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000051",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000052",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000053",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000054",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000055",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000056",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000057",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000058",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000059",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000060",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000061",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000062",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000063",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000064",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000065",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000066",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000067",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000068",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000069",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000070",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000071",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000072",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000073",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000074",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000076",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000077",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000079",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000080",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000081",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000082",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000083",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000084",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000085",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000086",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000087",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000088",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000089",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000090",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000092",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000093",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000095",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000096",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000097",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_4/000098",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000000",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000001",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000002",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000004",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000005",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000006",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000007",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000008",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000009",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000010",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000011",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000012",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000013",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000014",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000015",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000016",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000017",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000018",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000019",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000020",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000021",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000022",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000023",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000024",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000025",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000026",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000027",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000028",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000029",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000030",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000031",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000033",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000034",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000035",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000036",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000037",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000038",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000039",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000040",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000041",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000042",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000043",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000045",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000046",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000047",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000048",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000049",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000050",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000051",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000052",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000054",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000055",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000056",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000057",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000058",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000060",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000061",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000062",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000064",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000066",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000067",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000068",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000069",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000070",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000071",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000072",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000073",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000074",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000075",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000076",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000079",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000081",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000082",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000083",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000084",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000085",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000086",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000087",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000088",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000089",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000090",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000091",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000092",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000093",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000094",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000095",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000096",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000097",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000098",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000099",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000100",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000101",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000102",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000103",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000104",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000105",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000106",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000107",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000108",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000110",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000111",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000112",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000113",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000114",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000115",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000116",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000117",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000118",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000119",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_5/000120",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000000",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000003",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000005",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000006",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000007",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000008",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000011",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000013",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000014",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000015",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000018",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000019",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000020",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000024",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000026",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000027",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000028",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000029",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000031",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000032",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000033",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000034",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000035",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000036",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000037",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000038",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000040",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000043",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000045",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000046",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000047",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000049",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000050",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000051",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000052",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000053",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000055",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000061",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000062",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000063",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000064",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000066",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000068",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000069",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000070",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000071",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000072",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000073",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000076",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000077",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000078",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000079",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000080",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000082",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000083",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000085",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000086",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000087",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000088",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000089",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000090",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000091",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000092",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000094",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000095",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000096",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000097",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000098",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000099",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000100",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000101",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000102",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_6/000103",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000000",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000001",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000002",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000003",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000004",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000005",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000006",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000008",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000010",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000011",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000012",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000013",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000014",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000016",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000017",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000018",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000019",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000020",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000021",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000022",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000023",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000024",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000025",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000034",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000035",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000036",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000037",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000038",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000039",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000042",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000043",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000044",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000045",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000047",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000048",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000049",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000050",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000051",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000052",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000053",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000054",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000055",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000056",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000057",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000058",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000060",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000062",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000063",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000064",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000065",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000066",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000067",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000068",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000069",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000070",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000071",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000072",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000073",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000075",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000076",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000077",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000078",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000079",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000080",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000081",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000082",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000083",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000084",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000085",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000086",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000087",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000088",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000089",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000090",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000091",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000092",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000093",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000094",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000095",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000096",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000097",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000098",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000100",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000101",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000102",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000103",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000104",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000106",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000107",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000108",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000109",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000110",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000112",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000113",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000114",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000115",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000117",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000118",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000119",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000120",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000121",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000122",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000124",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000125",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000126",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000127",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000128",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000131",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000132",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000133",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000134",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000135",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000136",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000137",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000138",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000139",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000140",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000141",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_7/000142",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000000",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000001",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000002",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000003",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000004",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000005",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000006",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000007",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000008",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000009",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000010",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000011",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000012",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000013",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000014",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000015",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000016",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000017",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000018",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000019",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000020",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000021",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000022",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000023",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000025",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000026",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000027",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000028",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000029",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000030",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000031",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000032",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000033",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000034",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000035",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000036",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000037",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000038",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000039",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000040",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000041",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000042",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000043",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000044",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000045",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000046",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000047",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000048",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000049",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000050",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000051",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000052",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000053",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000054",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000055",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000056",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000057",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000058",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000059",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000060",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000061",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000062",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000063",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000064",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000065",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000066",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000067",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000068",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000069",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000070",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000071",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000072",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000073",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000074",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000075",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000076",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000077",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000078",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000079",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000080",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000081",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000082",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000083",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000084",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000085",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000086",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000087",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000088",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000089",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000090",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000091",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000092",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000093",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000094",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000095",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000096",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000097",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000098",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_8/000099",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000000",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000001",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000002",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000003",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000004",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000005",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000007",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000009",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000010",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000011",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000012",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000013",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000014",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000015",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000016",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000017",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000018",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000019",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000020",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000021",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000022",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000023",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000024",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000026",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000027",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000028",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000029",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000030",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000031",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000032",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000033",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000034",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000035",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000036",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000038",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000039",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000040",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000041",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000042",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000043",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000044",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000045",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000046",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000047",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000048",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000049",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000050",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000051",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000052",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000053",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000054",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000055",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000056",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000057",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000058",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000059",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000060",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000061",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000062",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000063",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000064",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000065",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000066",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000067",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000068",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000069",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000070",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000071",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000072",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000073",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000074",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000075",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000076",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000077",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000078",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000080",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000081",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000082",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000083",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000084",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000085",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000086",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000087",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000088",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000089",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000090",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000091",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000092",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000093",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000094",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000095",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000096",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000097",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000098",
+   "scene_group": "street/outdoor"
+  },
+  {
+   "id": "batch_9/000099",
+   "scene_group": "street/outdoor"
+  }
+ ]
+}

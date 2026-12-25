@@ -1,0 +1,30 @@
+# CleanOps YOLOv8 v3 Dataset Configuration (DA-6A)
+# Generated for the street-litter v3 build produced by
+# scripts/analytics/build_dataset_v3.py.
+#
+# The class list below is the frozen five-class label space from the DA-6A card.
+# It is identical to ai/cleanops_data_v2.yaml and must not be changed: the build
+# maps every source category into exactly these five slots and drops anything it
+# cannot map, rather than adding a class or a catch-all.
+#
+# Layout is identical to ai/cleanops_data_v2.yaml: the dataset folder sits next
+# to this file (ai/TACO_street_v3) or wherever the notebook puts it, and `path`
+# is resolved from the YAML's own directory. Images are not committed to git;
+# see docs/analytics/da6a_v3_dataset_report.md for the rebuild and download
+# steps.
+#
+# `test` is intentionally the pinned DA-5B leakage-free 601-image split, which is
+# kept outside the built tree and is never written by the build.
+
+path: ./TACO_street_v3
+train: train/images
+val: valid/images
+test: ../TACO_clean_v2/test/images
+
+nc: 5
+names:
+  0: Plastic
+  1: Paper/Cardboard
+  2: Glass
+  3: Metal
+  4: Organic/Trash
