@@ -80,7 +80,7 @@ cp docs/analytics/da6a_v3/street_allowlist.json data/TACO_street_raw/allowlist.j
 # 3. build
 python scripts/analytics/build_dataset_v3.py \
     --sources docs/analytics/da6a_v3/sources.json \
-    --output-dir TACO_street_v3 \
+    --output-dir ai/TACO_street_v3 \
     --pinned-test-manifest docs/analytics/dataset_v2_manifest.json \
     --pinned-source-root data/TACO_street_raw \
     --hash-cache /tmp/v3_hashcache.json \
@@ -88,8 +88,8 @@ python scripts/analytics/build_dataset_v3.py \
 
 # 4. verify (re-reads the tree, re-hashes every file, re-proves the pinned isolation)
 python scripts/analytics/verify_dataset_v3.py \
-    --dataset-root TACO_street_v3 \
-    --manifest TACO_street_v3/dataset_v3_manifest.json \
+    --dataset-root ai/TACO_street_v3 \
+    --manifest ai/TACO_street_v3/dataset_v3_manifest.json \
     --pinned-test-manifest docs/analytics/dataset_v2_manifest.json \
     --pinned-source-root data/TACO_street_raw
 ```
@@ -105,10 +105,10 @@ A correct run of the manifests as committed here reports:
 | excluded by the pinned DA-5B guard | 190 |
 | positives used | 1,057 |
 | clean-street negatives | 69 (59 train, 10 valid) |
-| total images | 1,126 (921 train, 205 valid) |
-| boxes | 3,042 (2,027 train, 1,015 valid) |
+| total images | 1,126 (940 train, 186 valid) |
+| boxes | 3,042 (2,494 train, 548 valid) |
 | negative ratio | 6.13% |
-| manifest fingerprint | starts `92327aca` |
+| manifest fingerprint | starts `9947605a` |
 
 A different count means a different input: check that the allowlist was copied
 in, that the negatives manifest is the verified-only version, and that the TACO
