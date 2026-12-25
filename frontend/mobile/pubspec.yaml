@@ -115,6 +115,19 @@ flutter:
     - assets/images/figma/citizen_status_analyzed.svg
     - assets/images/figma/citizen_status_in_progress.svg
     - assets/images/figma/citizen_status_resolved.svg
+    - assets/images/figma/company_icon_building.svg
+    - assets/images/figma/company_icon_clock.svg
+    - assets/images/figma/company_icon_users.svg
+    - assets/images/figma/company_nav_building.svg
+    - assets/images/figma/company_nav_building_inactive.svg
+    - assets/images/figma/company_nav_dashboard.svg
+    - assets/images/figma/company_nav_dashboard_active.svg
+    - assets/images/figma/company_nav_staff.svg
+    - assets/images/figma/company_nav_staff_active.svg
+    - assets/images/figma/company_nav_teams.svg
+    - assets/images/figma/company_nav_teams_active.svg
+    - assets/images/figma/company_nav_tickets.svg
+    - assets/images/figma/company_nav_tickets_active.svg
     - assets/images/figma/role_citizen.svg
     - assets/images/figma/role_company.svg
     - assets/images/figma/role_field_team.svg

@@ -1,40 +1,43 @@
+import 'package:clean_ops/features/company/presentation/cubit/company_reports_cubit.dart';
+import 'package:clean_ops/features/company/presentation/cubit/company_tickets_cubit.dart';
 import 'package:get_it/get_it.dart';
 
 import 'package:clean_ops/core/network/api_consumer.dart';
 import 'package:clean_ops/core/network/dio_consumer.dart';
 import 'package:clean_ops/core/storage/token_storage.dart';
 
-// Citizen Registration
+// Auth - Citizen Registration
 import 'package:clean_ops/features/auth/data/datasources/citizen_auth_remote_data_source.dart';
 import 'package:clean_ops/features/auth/data/repositories/citizen_auth_repository_impl.dart';
 import 'package:clean_ops/features/auth/domain/repositories/citizen_auth_repository.dart';
 import 'package:clean_ops/features/auth/presentation/cubit/citizen_signup_cubit.dart';
 
-// Company Application
+// Auth - Company Application
 import 'package:clean_ops/features/auth/data/datasources/company_application_remote_data_source.dart';
 import 'package:clean_ops/features/auth/data/repositories/company_application_repository_impl.dart';
 import 'package:clean_ops/features/auth/domain/repositories/company_application_repository.dart';
 import 'package:clean_ops/features/auth/company_application/presentation/cubit/company_application_cubit.dart';
 
-// Withdraw Company Application
+// Auth - Withdraw Company Application
 import 'package:clean_ops/features/auth/data/datasources/withdraw_company_application_remote_data_source.dart';
 import 'package:clean_ops/features/auth/data/repositories/withdraw_company_application_repository_impl.dart';
 import 'package:clean_ops/features/auth/domain/repositories/withdraw_company_application_repository.dart';
 
-// Login
+// Auth - Login
 import 'package:clean_ops/features/auth/data/datasources/login_remote_data_source.dart';
 import 'package:clean_ops/features/auth/data/repositories/login_repository_impl.dart';
 import 'package:clean_ops/features/auth/data/services/google_identity_service.dart';
 import 'package:clean_ops/features/auth/domain/repositories/login_repository.dart';
 import 'package:clean_ops/features/auth/presentation/cubit/auth_login_cubit.dart';
+import 'package:clean_ops/features/auth/presentation/cubit/login_form_cubit.dart';
 
-// Staff Auth - Invite Code
+// Auth - Staff
 import 'package:clean_ops/features/auth/data/datasources/staff_auth_remote_data_source.dart';
 import 'package:clean_ops/features/auth/data/repositories/staff_auth_repository_impl.dart';
 import 'package:clean_ops/features/auth/domain/repositories/staff_auth_repository.dart';
 import 'package:clean_ops/features/auth/presentation/cubit/staff_auth_cubit.dart';
 
-// Profile - User & Delete Account
+// Profile
 import 'package:clean_ops/features/profile/data/datasources/delete_account_remote_data_source.dart';
 import 'package:clean_ops/features/profile/data/datasources/user_remote_data_source.dart';
 import 'package:clean_ops/features/profile/data/repositories/delete_account_repository_impl.dart';
@@ -42,8 +45,10 @@ import 'package:clean_ops/features/profile/data/repositories/user_repository_imp
 import 'package:clean_ops/features/profile/domain/repositories/delete_account_repository.dart';
 import 'package:clean_ops/features/profile/domain/repositories/user_repository.dart';
 import 'package:clean_ops/features/profile/presentation/cubit/delete_account_cubit.dart';
+import 'package:clean_ops/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:clean_ops/features/profile/presentation/models/profile_display_data.dart';
 
-// Citizen Live API
+// Citizen
 import 'package:clean_ops/features/citizen/new_report/data/services/location_service.dart';
 import 'package:clean_ops/features/citizen/new_report/data/services/photo_picker_service.dart';
 import 'package:clean_ops/features/citizen/shared/data/datasources/citizen_remote_data_source.dart';
@@ -52,38 +57,50 @@ import 'package:clean_ops/features/citizen/shared/data/repositories/citizen_repo
 import 'package:clean_ops/features/citizen/tickets/data/datasources/citizen_tickets_mock_data_source.dart';
 import 'package:clean_ops/features/citizen/tickets/data/repositories/citizen_tickets_repository.dart';
 
+// Company Manager - Mock Data Only
+import 'package:clean_ops/features/company/data/datasources/company_manager_mock_data_source.dart';
+import 'package:clean_ops/features/company/data/repositories/company_manager_repository.dart';
+import 'package:clean_ops/features/company/data/repositories/mock_company_manager_repository.dart';
+import 'package:clean_ops/features/company/presentation/cubit/company_dashboard_cubit.dart';
+import 'package:clean_ops/features/company/presentation/cubit/company_profile_cubit.dart';
+import 'package:clean_ops/features/company/presentation/cubit/company_staff_cubit.dart';
+import 'package:clean_ops/features/company/presentation/cubit/company_teams_cubit.dart';
+
 // Shared Ops/Crew Foundation
 import 'package:clean_ops/shared/data/datasources/shared_assignment_mock_data_source.dart';
 import 'package:clean_ops/shared/data/repositories/shared_assignment_repository.dart';
 
-// Other Cubits
-import 'package:clean_ops/features/auth/presentation/cubit/login_form_cubit.dart';
-import 'package:clean_ops/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:clean_ops/features/profile/presentation/models/profile_display_data.dart';
-
 final getIt = GetIt.instance;
 
 void configureDependencies() {
+  // ---------------------------------------------------------------------------
   // Secure Storage
+  // ---------------------------------------------------------------------------
+
   if (!getIt.isRegistered<TokenStorage>()) {
     getIt.registerLazySingleton<TokenStorage>(() => const TokenStorage());
   }
 
+  // ---------------------------------------------------------------------------
   // Network
+  // ---------------------------------------------------------------------------
+
   if (!getIt.isRegistered<ApiConsumer>()) {
     getIt.registerLazySingleton<ApiConsumer>(
       () => DioConsumer(tokenStorage: getIt<TokenStorage>()),
     );
   }
 
-  // Citizen Registration Remote Data Source
+  // ---------------------------------------------------------------------------
+  // Auth - Citizen Registration
+  // ---------------------------------------------------------------------------
+
   if (!getIt.isRegistered<CitizenAuthRemoteDataSource>()) {
     getIt.registerLazySingleton<CitizenAuthRemoteDataSource>(
       () => CitizenAuthRemoteDataSourceImpl(apiConsumer: getIt<ApiConsumer>()),
     );
   }
 
-  // Citizen Registration Repository
   if (!getIt.isRegistered<CitizenAuthRepository>()) {
     getIt.registerLazySingleton<CitizenAuthRepository>(
       () => CitizenAuthRepositoryImpl(
@@ -92,7 +109,10 @@ void configureDependencies() {
     );
   }
 
-  // Company Application Remote Data Source
+  // ---------------------------------------------------------------------------
+  // Auth - Company Application
+  // ---------------------------------------------------------------------------
+
   if (!getIt.isRegistered<CompanyApplicationRemoteDataSource>()) {
     getIt.registerLazySingleton<CompanyApplicationRemoteDataSource>(
       () => CompanyApplicationRemoteDataSourceImpl(
@@ -101,7 +121,6 @@ void configureDependencies() {
     );
   }
 
-  // Company Application Repository
   if (!getIt.isRegistered<CompanyApplicationRepository>()) {
     getIt.registerLazySingleton<CompanyApplicationRepository>(
       () => CompanyApplicationRepositoryImpl(
@@ -110,7 +129,10 @@ void configureDependencies() {
     );
   }
 
-  // Withdraw Company Application Remote Data Source
+  // ---------------------------------------------------------------------------
+  // Auth - Withdraw Company Application
+  // ---------------------------------------------------------------------------
+
   if (!getIt.isRegistered<WithdrawCompanyApplicationRemoteDataSource>()) {
     getIt.registerLazySingleton<WithdrawCompanyApplicationRemoteDataSource>(
       () => WithdrawCompanyApplicationRemoteDataSourceImpl(
@@ -119,7 +141,6 @@ void configureDependencies() {
     );
   }
 
-  // Withdraw Company Application Repository
   if (!getIt.isRegistered<WithdrawCompanyApplicationRepository>()) {
     getIt.registerLazySingleton<WithdrawCompanyApplicationRepository>(
       () => WithdrawCompanyApplicationRepositoryImpl(
@@ -128,14 +149,16 @@ void configureDependencies() {
     );
   }
 
-  // Login Remote Data Source
+  // ---------------------------------------------------------------------------
+  // Auth - Login
+  // ---------------------------------------------------------------------------
+
   if (!getIt.isRegistered<LoginRemoteDataSource>()) {
     getIt.registerLazySingleton<LoginRemoteDataSource>(
       () => LoginRemoteDataSourceImpl(apiConsumer: getIt<ApiConsumer>()),
     );
   }
 
-  // Login Repository
   if (!getIt.isRegistered<LoginRepository>()) {
     getIt.registerLazySingleton<LoginRepository>(
       () =>
@@ -143,14 +166,22 @@ void configureDependencies() {
     );
   }
 
-  // Staff Auth Remote Data Source
+  if (!getIt.isRegistered<GoogleIdentityService>()) {
+    getIt.registerLazySingleton<GoogleIdentityService>(
+      () => GoogleSignInIdentityService(),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Auth - Staff
+  // ---------------------------------------------------------------------------
+
   if (!getIt.isRegistered<StaffAuthRemoteDataSource>()) {
     getIt.registerLazySingleton<StaffAuthRemoteDataSource>(
       () => StaffAuthRemoteDataSourceImpl(apiConsumer: getIt<ApiConsumer>()),
     );
   }
 
-  // Staff Auth Repository
   if (!getIt.isRegistered<StaffAuthRepository>()) {
     getIt.registerLazySingleton<StaffAuthRepository>(
       () => StaffAuthRepositoryImpl(
@@ -159,14 +190,10 @@ void configureDependencies() {
     );
   }
 
-  // Google Identity
-  if (!getIt.isRegistered<GoogleIdentityService>()) {
-    getIt.registerLazySingleton<GoogleIdentityService>(
-      () => GoogleSignInIdentityService(),
-    );
-  }
+  // ---------------------------------------------------------------------------
+  // Profile - Delete Account
+  // ---------------------------------------------------------------------------
 
-  // Delete Account Remote Data Source
   if (!getIt.isRegistered<DeleteAccountRemoteDataSource>()) {
     getIt.registerLazySingleton<DeleteAccountRemoteDataSource>(
       () =>
@@ -174,7 +201,6 @@ void configureDependencies() {
     );
   }
 
-  // Delete Account Repository
   if (!getIt.isRegistered<DeleteAccountRepository>()) {
     getIt.registerLazySingleton<DeleteAccountRepository>(
       () => DeleteAccountRepositoryImpl(
@@ -183,21 +209,26 @@ void configureDependencies() {
     );
   }
 
-  // User Remote Data Source
+  // ---------------------------------------------------------------------------
+  // Profile - User
+  // ---------------------------------------------------------------------------
+
   if (!getIt.isRegistered<UserRemoteDataSource>()) {
     getIt.registerLazySingleton<UserRemoteDataSource>(
       () => UserRemoteDataSourceImpl(apiConsumer: getIt<ApiConsumer>()),
     );
   }
 
-  // User Repository
   if (!getIt.isRegistered<UserRepository>()) {
     getIt.registerLazySingleton<UserRepository>(
       () => UserRepositoryImpl(remoteDataSource: getIt<UserRemoteDataSource>()),
     );
   }
 
-  // Citizen Remote Data Source & Repositories
+  // ---------------------------------------------------------------------------
+  // Citizen - Data Sources & Repositories
+  // ---------------------------------------------------------------------------
+
   if (!getIt.isRegistered<CitizenRemoteDataSource>()) {
     getIt.registerLazySingleton<CitizenRemoteDataSource>(
       () => CitizenRemoteDataSourceImpl(apiConsumer: getIt<ApiConsumer>()),
@@ -234,7 +265,10 @@ void configureDependencies() {
     );
   }
 
-  // Shared Assignment/Proof repository: one in-memory instance for Ops + Crew.
+  // ---------------------------------------------------------------------------
+  // Shared Ops/Crew Foundation - Mock Data Only
+  // ---------------------------------------------------------------------------
+
   if (!getIt.isRegistered<SharedAssignmentRepository>()) {
     getIt.registerLazySingleton<SharedAssignmentRepository>(
       () => SharedAssignmentRepository(SharedAssignmentMockDataSource.seeded()),
@@ -242,7 +276,26 @@ void configureDependencies() {
     );
   }
 
+  // ---------------------------------------------------------------------------
+  // Company Manager - Mock Data Only
+  // ---------------------------------------------------------------------------
+
+  if (!getIt.isRegistered<CompanyManagerMockDataSource>()) {
+    getIt.registerLazySingleton<CompanyManagerMockDataSource>(
+      () => CompanyManagerMockDataSource.seeded(),
+    );
+  }
+
+  if (!getIt.isRegistered<CompanyManagerRepository>()) {
+    getIt.registerLazySingleton<CompanyManagerRepository>(
+      () => MockCompanyManagerRepository(getIt<CompanyManagerMockDataSource>()),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
   // Cubits
+  // ---------------------------------------------------------------------------
+
   if (!getIt.isRegistered<LoginFormCubit>()) {
     getIt.registerFactory<LoginFormCubit>(() => LoginFormCubit());
   }
@@ -298,6 +351,43 @@ void configureDependencies() {
         repository: getIt<CompanyApplicationRepository>(),
         tokenStorage: getIt<TokenStorage>(),
       ),
+    );
+  }
+
+  // Company Manager Cubits
+
+  if (!getIt.isRegistered<CompanyDashboardCubit>()) {
+    getIt.registerFactory<CompanyDashboardCubit>(
+      () => CompanyDashboardCubit(getIt<CompanyManagerRepository>()),
+    );
+  }
+
+  if (!getIt.isRegistered<CompanyProfileCubit>()) {
+    getIt.registerFactory<CompanyProfileCubit>(
+      () => CompanyProfileCubit(getIt<CompanyManagerRepository>()),
+    );
+  }
+
+  if (!getIt.isRegistered<CompanyStaffCubit>()) {
+    getIt.registerFactory<CompanyStaffCubit>(
+      () => CompanyStaffCubit(getIt<CompanyManagerRepository>()),
+    );
+  }
+
+  if (!getIt.isRegistered<CompanyTeamsCubit>()) {
+    getIt.registerFactory<CompanyTeamsCubit>(
+      () => CompanyTeamsCubit(getIt<CompanyManagerRepository>()),
+    );
+  }
+
+  if (!getIt.isRegistered<CompanyReportsCubit>()) {
+    getIt.registerFactory<CompanyReportsCubit>(
+      () => CompanyReportsCubit(getIt<CompanyManagerRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<CompanyTicketsCubit>()) {
+    getIt.registerFactory<CompanyTicketsCubit>(
+      () => CompanyTicketsCubit(getIt<CompanyManagerRepository>()),
     );
   }
 }

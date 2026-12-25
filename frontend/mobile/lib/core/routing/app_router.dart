@@ -1,3 +1,6 @@
+import 'package:clean_ops/features/company/presentation/cubit/company_teams_cubit.dart';
+import 'package:clean_ops/features/company/presentation/cubit/company_tickets_cubit.dart';
+import 'package:clean_ops/features/company/presentation/views/company_teams_view.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,13 +11,11 @@ import 'package:clean_ops/core/network/api_consumer.dart';
 import 'package:clean_ops/core/network/dio_consumer.dart';
 import 'package:clean_ops/core/routing/auth_session_navigator.dart';
 import 'package:clean_ops/core/storage/token_storage.dart';
-
+import 'package:clean_ops/features/company/presentation/views/company_tickets_view.dart';
 import 'package:clean_ops/features/auth/data/services/google_identity_service.dart';
 import 'package:clean_ops/features/auth/domain/repositories/company_application_repository.dart';
 import 'package:clean_ops/features/auth/domain/repositories/withdraw_company_application_repository.dart';
-
 import 'package:clean_ops/features/auth/presentation/cubit/staff_auth_cubit.dart';
-
 import 'package:clean_ops/features/auth/presentation/models/login/login_notice.dart';
 import 'package:clean_ops/features/auth/presentation/view/citizen_signup_view.dart';
 import 'package:clean_ops/features/auth/presentation/view/login_view.dart';
@@ -23,7 +24,6 @@ import 'package:clean_ops/features/auth/presentation/view/pending_staff_view.dar
 import 'package:clean_ops/features/auth/presentation/view/role_selection_screen.dart';
 import 'package:clean_ops/features/auth/presentation/view/staff_signup_view.dart';
 import 'package:clean_ops/features/auth/data/models/citizen_register_response_model.dart';
-
 import 'package:clean_ops/features/auth/company_application/presentation/view/company_application_view.dart';
 import 'package:clean_ops/features/citizen/home/presentation/view/citizen_home_view.dart';
 import 'package:clean_ops/features/citizen/home/data/datasources/citizen_home_mock_data_source.dart';
@@ -37,6 +37,17 @@ import 'package:clean_ops/features/citizen/reports/presentation/view/citizen_rep
 import 'package:clean_ops/features/citizen/report_details/presentation/view/report_details_view.dart';
 import 'package:clean_ops/features/citizen/tickets/presentation/view/citizen_tickets_view.dart';
 import 'package:clean_ops/features/citizen/tickets/data/repositories/citizen_tickets_repository.dart';
+
+// Company Manager
+import 'package:clean_ops/features/company/presentation/cubit/company_dashboard_cubit.dart';
+import 'package:clean_ops/features/company/presentation/cubit/company_profile_cubit.dart';
+import 'package:clean_ops/features/company/presentation/cubit/company_reports_cubit.dart';
+import 'package:clean_ops/features/company/presentation/cubit/company_staff_cubit.dart';
+import 'package:clean_ops/features/company/presentation/views/company_dashboard_view.dart';
+import 'package:clean_ops/features/company/presentation/views/company_profile_view.dart';
+import 'package:clean_ops/features/company/presentation/views/company_profile_edit_view.dart';
+import 'package:clean_ops/features/company/presentation/views/company_reports_view.dart';
+import 'package:clean_ops/features/company/presentation/views/company_staff_view.dart';
 
 import 'package:clean_ops/features/onboarding/presentation/view/onboarding_view.dart';
 import 'package:clean_ops/features/ops/dashboard/presentation/view/ops_dashboard_view.dart';
@@ -63,10 +74,31 @@ abstract class AppRouter {
 
   static const kCitizenHomeView = '/citizen/home';
   static const kCitizenProfileView = '/citizen/profile';
+
+  static const kCompanyDashboardView = '/company/dashboard';
+  static const kCompanyProfileView = '/company/profile';
+  static const kCompanyProfileEditView = '/company/profile/edit';
+  static const kCompanyStaffView = '/company/staff';
+  static const kCompanyTeamsView = '/company/teams-areas';
+  static const kCompanyReportsView = '/company/reports';
+  static const kCompanyTicketsView = '/company/tickets';
+
   static const kCrewTasksView = '/crew/tasks';
   static const kPendingCompanyView = '/onboarding/pending-company';
   static const kPendingStaffView = '/onboarding/pending-staff';
   static const kLoginPendingView = kLoginView;
+
+  static String? _resolveUserRoute({
+    required String role,
+    required String accountStatus,
+    required String? fallbackRoute,
+  }) {
+    if (role == 'COMPANY_MANAGER' && accountStatus == 'ACTIVE') {
+      return kCompanyDashboardView;
+    }
+
+    return fallbackRoute;
+  }
 
   static final GoRouter router = _createRouter();
 
@@ -134,20 +166,29 @@ abstract class AppRouter {
                 if (!context.mounted) return;
 
                 final destination = AuthSessionNavigator.resolve(user);
-                if (destination.isAllowed) {
-                  context.go(destination.route!, extra: destination.extra);
+                final route = _resolveUserRoute(
+                  role: user.role,
+                  accountStatus: user.accountStatus,
+                  fallbackRoute: destination.route,
+                );
+
+                if (destination.isAllowed && route != null) {
+                  context.go(route, extra: destination.extra);
                   return;
                 }
 
                 await _clearSession();
+
                 if (context.mounted) {
                   context.go(kLoginView);
                 }
               } on DioException catch (error) {
                 final code = error.response?.statusCode;
+
                 if (code == 401 || code == 403 || code == 404) {
                   await _clearSession();
                 }
+
                 if (context.mounted) {
                   context.go(kLoginView);
                 }
@@ -218,6 +259,97 @@ abstract class AppRouter {
           path: kCompanyApplicationView,
           builder: (context, state) => const CompanyApplicationView(),
         ),
+
+        // Company Manager Dashboard
+        GoRoute(
+          path: kCompanyDashboardView,
+          builder: (context, state) {
+            return BlocProvider(
+              create: (_) => getIt<CompanyDashboardCubit>()..loadDashboard(),
+              child: const CompanyDashboardView(),
+            );
+          },
+        ),
+
+        // Company Manager Profile
+        GoRoute(
+          path: kCompanyProfileView,
+          builder: (context, state) {
+            return BlocProvider(
+              create: (_) => getIt<CompanyProfileCubit>()..loadProfile(),
+              child: const CompanyProfileView(),
+            );
+          },
+        ),
+
+        // Company Manager Edit Profile
+        GoRoute(
+          path: kCompanyProfileEditView,
+          builder: (context, state) {
+            return BlocProvider(
+              create: (_) => getIt<CompanyProfileCubit>()..loadProfile(),
+              child: const CompanyProfileEditView(),
+            );
+          },
+        ),
+
+        // Company Manager Staff
+        GoRoute(
+          path: kCompanyStaffView,
+          builder: (context, state) {
+            return BlocProvider(
+              create: (_) => getIt<CompanyStaffCubit>()..loadStaff(),
+              child: const CompanyStaffView(),
+            );
+          },
+        ),
+        // Company Manager Teams & Areas
+        GoRoute(
+          path: kCompanyTeamsView,
+          builder: (context, state) {
+            return BlocProvider(
+              create: (_) => getIt<CompanyTeamsCubit>()..loadTeams(),
+              child: const CompanyTeamsView(),
+            );
+          },
+        ),
+
+        // Company Manager Reports (read-only)
+        GoRoute(
+          path: kCompanyReportsView,
+          builder: (context, state) {
+            return BlocProvider(
+              create: (_) => getIt<CompanyReportsCubit>()..loadReports(),
+              child: const CompanyReportsView(),
+            );
+          },
+          routes: [
+            GoRoute(
+              path: ':id',
+              builder: (context, state) {
+                return BlocProvider(
+                  create: (_) =>
+                      getIt<CompanyReportsCubit>()
+                        ..loadReportById(state.pathParameters['id']!),
+                  child: CompanyReportDetailView(
+                    reportId: state.pathParameters['id']!,
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+
+        // Company Manager Tickets
+        GoRoute(
+          path: kCompanyTicketsView,
+          builder: (context, state) {
+            return BlocProvider(
+              create: (_) => getIt<CompanyTicketsCubit>()..loadTickets(),
+              child: const CompanyTicketsView(),
+            );
+          },
+        ),
         GoRoute(
           path: kPendingCompanyView,
           builder: (context, state) {
@@ -241,9 +373,16 @@ abstract class AppRouter {
                   if (!context.mounted) return null;
 
                   final destination = AuthSessionNavigator.resolve(user);
-                  if (destination.isAllowed) {
-                    context.go(destination.route!, extra: destination.extra);
+                  final route = _resolveUserRoute(
+                    role: user.role,
+                    accountStatus: user.accountStatus,
+                    fallbackRoute: destination.route,
+                  );
+
+                  if (destination.isAllowed && route != null) {
+                    context.go(route, extra: destination.extra);
                   }
+
                   return null;
                 }
 
@@ -293,12 +432,19 @@ abstract class AppRouter {
               }
 
               final destination = AuthSessionNavigator.resolve(user);
-              if (destination.isAllowed) {
-                context.go(destination.route!, extra: destination.extra);
+              final route = _resolveUserRoute(
+                role: user.role,
+                accountStatus: user.accountStatus,
+                fallbackRoute: destination.route,
+              );
+
+              if (destination.isAllowed && route != null) {
+                context.go(route, extra: destination.extra);
                 return true;
               }
 
               await _clearSession();
+
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -308,8 +454,10 @@ abstract class AppRouter {
                     ),
                   ),
                 );
+
                 context.go(kLoginView);
               }
+
               return true;
             },
             onLogout: () async {
@@ -351,6 +499,7 @@ abstract class AppRouter {
           builder: (context, state) {
             final reportsRepository = context.read<CitizenReportsRepository>();
             final useRemote = reportsRepository.hasRemote;
+
             return CitizenHomeView(
               repository: CitizenHomeRepository(
                 const CitizenHomeMockDataSource(),
@@ -372,6 +521,7 @@ abstract class AppRouter {
           builder: (context, state) {
             final reportsRepository = context.read<CitizenReportsRepository>();
             final useNative = reportsRepository.hasRemote;
+
             return NewReportView(
               repository: reportsRepository,
               locationService:
@@ -396,6 +546,7 @@ abstract class AppRouter {
           builder: (context, state) {
             final reportsRepository = context.read<CitizenReportsRepository>();
             final useNative = reportsRepository.hasRemote;
+
             return NewReportView(
               repository: reportsRepository,
               reportId: state.pathParameters['id']!,
@@ -427,10 +578,13 @@ abstract class AppRouter {
 
     if (getIt.isRegistered<ApiConsumer>()) {
       final consumer = getIt<ApiConsumer>();
+
       if (consumer is DioConsumer) {
         consumer.onUnauthorized = () {
           _clearCitizenCaches();
+
           final path = goRouter.routerDelegate.currentConfiguration.uri.path;
+
           if (path != kSplashView &&
               path != kOnboardingView &&
               path != kLoginView) {
@@ -447,6 +601,7 @@ abstract class AppRouter {
     if (getIt.isRegistered<CitizenReportsRepository>()) {
       getIt<CitizenReportsRepository>().clear(notify: false);
     }
+
     if (getIt.isRegistered<CitizenTicketsRepository>()) {
       getIt<CitizenTicketsRepository>().clear();
     }
@@ -462,10 +617,13 @@ abstract class AppRouter {
     if (iso == null || iso.trim().isEmpty) {
       return 'Submitted recently';
     }
+
     final parsed = DateTime.tryParse(iso)?.toLocal();
+
     if (parsed == null) {
       return iso;
     }
+
     const months = [
       'Jan',
       'Feb',
@@ -480,9 +638,11 @@ abstract class AppRouter {
       'Nov',
       'Dec',
     ];
+
     final month = months[parsed.month - 1];
     final hour = parsed.hour.toString().padLeft(2, '0');
     final minute = parsed.minute.toString().padLeft(2, '0');
+
     return '${parsed.day} $month ${parsed.year}, $hour:$minute';
   }
 }
