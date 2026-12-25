@@ -1,4 +1,3 @@
-import 'package:clean_ops/features/company/data/repositories/company_manager_repository.dart';
 import 'package:clean_ops/features/company/presentation/cubit/company_teams_cubit.dart';
 import 'package:clean_ops/features/company/presentation/cubit/company_tickets_cubit.dart';
 import 'package:clean_ops/features/company/presentation/views/company_teams_view.dart';
@@ -24,6 +23,7 @@ import 'package:clean_ops/features/auth/presentation/view/pending_company_view.d
 import 'package:clean_ops/features/auth/presentation/view/pending_staff_view.dart';
 import 'package:clean_ops/features/auth/presentation/view/role_selection_screen.dart';
 import 'package:clean_ops/features/auth/presentation/view/staff_signup_view.dart';
+import 'package:clean_ops/features/auth/data/models/citizen_register_response_model.dart';
 import 'package:clean_ops/features/auth/company_application/presentation/view/company_application_view.dart';
 import 'package:clean_ops/features/citizen/home/presentation/view/citizen_home_view.dart';
 import 'package:clean_ops/features/citizen/home/data/datasources/citizen_home_mock_data_source.dart';
@@ -41,17 +41,27 @@ import 'package:clean_ops/features/citizen/tickets/data/repositories/citizen_tic
 // Company Manager
 import 'package:clean_ops/features/company/presentation/cubit/company_dashboard_cubit.dart';
 import 'package:clean_ops/features/company/presentation/cubit/company_profile_cubit.dart';
+import 'package:clean_ops/features/company/presentation/cubit/company_reports_cubit.dart';
 import 'package:clean_ops/features/company/presentation/cubit/company_staff_cubit.dart';
 import 'package:clean_ops/features/company/presentation/views/company_dashboard_view.dart';
 import 'package:clean_ops/features/company/presentation/views/company_profile_view.dart';
 import 'package:clean_ops/features/company/presentation/views/company_profile_edit_view.dart';
+import 'package:clean_ops/features/company/presentation/views/company_reports_view.dart';
 import 'package:clean_ops/features/company/presentation/views/company_staff_view.dart';
 
 import 'package:clean_ops/features/onboarding/presentation/view/onboarding_view.dart';
+import 'package:clean_ops/features/ops/dashboard/presentation/view/ops_dashboard_view.dart';
+import 'package:clean_ops/features/ops/assignments/presentation/view/ops_assignments_view.dart';
+import 'package:clean_ops/features/ops/team/presentation/view/ops_team_view.dart';
+import 'package:clean_ops/features/ops/shared/presentation/view/ops_navigation_shell.dart';
+import 'package:clean_ops/shared/data/repositories/shared_assignment_repository.dart';
+import 'package:clean_ops/shared/domain/models/field_enums.dart';
 import 'package:clean_ops/features/profile/domain/repositories/user_repository.dart';
 import 'package:clean_ops/features/profile/presentation/models/profile_display_data.dart';
 import 'package:clean_ops/features/profile/presentation/view/citizen_profile_route_view.dart';
 import 'package:clean_ops/features/splash/presentation/view/splash_view.dart';
+import 'package:clean_ops/features/crew/tasks/presentation/view/crew_task_queue_view.dart';
+import 'package:clean_ops/features/crew/tasks/presentation/view/crew_task_detail_view.dart';
 
 abstract class AppRouter {
   static const kSplashView = '/splash';
@@ -70,8 +80,10 @@ abstract class AppRouter {
   static const kCompanyProfileEditView = '/company/profile/edit';
   static const kCompanyStaffView = '/company/staff';
   static const kCompanyTeamsView = '/company/teams-areas';
+  static const kCompanyReportsView = '/company/reports';
   static const kCompanyTicketsView = '/company/tickets';
 
+  static const kCrewTasksView = '/crew/tasks';
   static const kPendingCompanyView = '/onboarding/pending-company';
   static const kPendingStaffView = '/onboarding/pending-staff';
   static const kLoginPendingView = kLoginView;
@@ -95,6 +107,48 @@ abstract class AppRouter {
       initialLocation: kSplashView,
       routes: [
         GoRoute(path: '/', redirect: (context, state) => kSplashView),
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, shell) => OpsNavigationShell(shell: shell),
+          branches: [
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/ops/dashboard',
+                  builder: (context, state) => OpsDashboardView(
+                    repository: getIt<SharedAssignmentRepository>(),
+                  ),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/ops/assignments',
+                  builder: (context, state) => OpsAssignmentsView(
+                    repository: getIt<SharedAssignmentRepository>(),
+                    initialFilter:
+                        state.uri.queryParameters['filter'] == 'PENDING_REVIEW'
+                        ? AssignmentStatus.pendingReview
+                        : null,
+                    navigationRequest: state.extra is Map<String, String>
+                        ? state.extra as Map<String, String>
+                        : null,
+                  ),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/ops/team',
+                  builder: (context, state) => OpsTeamView(
+                    repository: getIt<SharedAssignmentRepository>(),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
         GoRoute(
           path: kSplashView,
           builder: (context, state) => SplashView(
@@ -145,6 +199,31 @@ abstract class AppRouter {
               }
             },
           ),
+        ),
+        GoRoute(
+          path: kCrewTasksView,
+          builder: (context, state) => CrewTaskQueueView(
+            repository: getIt<SharedAssignmentRepository>(),
+            user: state.extra is CitizenUserModel
+                ? state.extra as CitizenUserModel
+                : null,
+          ),
+          routes: [
+            GoRoute(
+              path: ':id',
+              builder: (context, state) {
+                final user = state.extra is CitizenUserModel
+                    ? state.extra as CitizenUserModel
+                    : null;
+                return CrewTaskDetailView(
+                  repository: getIt<SharedAssignmentRepository>(),
+                  photoPickerService: getIt<PhotoPickerService>(),
+                  user: user,
+                  assignmentId: state.pathParameters['id']!,
+                );
+              },
+            ),
+          ],
         ),
         GoRoute(
           path: kOnboardingView,
@@ -229,12 +308,36 @@ abstract class AppRouter {
           path: kCompanyTeamsView,
           builder: (context, state) {
             return BlocProvider(
-              create: (_) =>
-                  CompanyTeamsCubit(getIt<CompanyManagerRepository>())
-                    ..loadTeams(),
+              create: (_) => getIt<CompanyTeamsCubit>()..loadTeams(),
               child: const CompanyTeamsView(),
             );
           },
+        ),
+
+        // Company Manager Reports (read-only)
+        GoRoute(
+          path: kCompanyReportsView,
+          builder: (context, state) {
+            return BlocProvider(
+              create: (_) => getIt<CompanyReportsCubit>()..loadReports(),
+              child: const CompanyReportsView(),
+            );
+          },
+          routes: [
+            GoRoute(
+              path: ':id',
+              builder: (context, state) {
+                return BlocProvider(
+                  create: (_) =>
+                      getIt<CompanyReportsCubit>()
+                        ..loadReportById(state.pathParameters['id']!),
+                  child: CompanyReportDetailView(
+                    reportId: state.pathParameters['id']!,
+                  ),
+                );
+              },
+            ),
+          ],
         ),
 
         // Company Manager Tickets

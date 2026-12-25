@@ -66,6 +66,10 @@ import 'package:clean_ops/features/company/presentation/cubit/company_profile_cu
 import 'package:clean_ops/features/company/presentation/cubit/company_staff_cubit.dart';
 import 'package:clean_ops/features/company/presentation/cubit/company_teams_cubit.dart';
 
+// Shared Ops/Crew Foundation
+import 'package:clean_ops/shared/data/datasources/shared_assignment_mock_data_source.dart';
+import 'package:clean_ops/shared/data/repositories/shared_assignment_repository.dart';
+
 final getIt = GetIt.instance;
 
 void configureDependencies() {
@@ -258,6 +262,17 @@ void configureDependencies() {
   if (!getIt.isRegistered<PhotoPickerService>()) {
     getIt.registerLazySingleton<PhotoPickerService>(
       () => ImagePickerPhotoService(),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Shared Ops/Crew Foundation - Mock Data Only
+  // ---------------------------------------------------------------------------
+
+  if (!getIt.isRegistered<SharedAssignmentRepository>()) {
+    getIt.registerLazySingleton<SharedAssignmentRepository>(
+      () => SharedAssignmentRepository(SharedAssignmentMockDataSource.seeded()),
+      dispose: (repository) => repository.dispose(),
     );
   }
 

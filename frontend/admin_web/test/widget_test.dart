@@ -36,6 +36,7 @@ class _FakeAdminApi extends AdminApiClient {
     const CompanyItem(
       id: 'comp-1',
       name: 'Delta Clean Co.',
+      inviteCode: 'DELTA2026',
       regionName: 'Maadi',
       registrationNo: 'CR-2026-102',
       contactEmail: 'info@deltaclean.eg',
@@ -55,6 +56,12 @@ class _FakeAdminApi extends AdminApiClient {
       name: 'Plastic',
       description: 'Bottles, bags, packaging',
       active: true,
+    ),
+    const WasteCategory(
+      id: 'cat-inactive',
+      name: 'Inactive Glass',
+      description: 'Archived category',
+      active: false,
     ),
   ];
 
@@ -183,7 +190,7 @@ class _FakeAdminApi extends AdminApiClient {
 
   @override
   Future<List<WasteCategory>> listCategories() async =>
-      categories.where((c) => c.active).toList();
+      List.of(categories);
 
   @override
   Future<WasteCategory> createCategory({
@@ -342,11 +349,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Delta Clean Co.'), findsOneWidget);
     expect(find.text('Setup Mode'), findsOneWidget);
+    expect(find.text('DELTA2026'), findsOneWidget);
 
     // Categories -> validation
     await tester.tap(find.text('Waste Categories'));
     await tester.pumpAndSettle();
     expect(find.text('Plastic'), findsOneWidget);
+    expect(find.text('Inactive Glass'), findsOneWidget);
     await tester.tap(find.text('New Category'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save Category'));

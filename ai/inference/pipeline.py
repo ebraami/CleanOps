@@ -34,8 +34,10 @@ ImageInput = Union[bytes, bytearray, str, os.PathLike]
 # --------------------------------------------------------------------------
 try:
     from ai.inference import severity_calculator as _sc
+    from ai.inference.postprocess import filter_boxes, is_blank , union_area
 except ImportError:  # when run as a script from inside ai/inference
-    import severity_calculator as _sc
+    import severity_calculator as _sc 
+    from postprocess import filter_boxes, is_blank , union_area
 
 calculate_severity = _sc.calculate_severity
 HAZARD_WEIGHTS = getattr(_sc, "HAZARD_WEIGHTS", {})
@@ -121,10 +123,10 @@ class PipelineError(Exception):
 # --------------------------------------------------------------------------
 class SeverityPipeline:
     def __init__(self, detector: Optional[Detector] = None,
-                 model_path: Union[str, os.PathLike] = DEFAULT_MODEL_PATH, conf: float = 0.25,
+                 model_path: Optional[Union[str, os.PathLike]] = None, conf: float = 0.25,
                  severity_fn=None, tau_det: float = TAU_DET):
         self._detector = detector
-        self._model_path = str(model_path)
+        self._model_path = str(model_path or os.environ.get("MODEL_PATH") or DEFAULT_MODEL_PATH)
         self._conf = conf
         self._severity_fn = severity_fn or calculate_severity
         self._tau_det = tau_det
@@ -191,16 +193,25 @@ class SeverityPipeline:
             img = self._load_image(source)
             logger.info("[%s] image loaded %dx%d", request_id, img.width, img.height)
 
-            raw = self.detector.detect(img)
+            raw = [] if is_blank(img) else self.detector.detect(img)
             detections = self._with_area_ratio(raw, img.width, img.height)
+            keep = filter_boxes([d["bbox"] for d in detections], [d["confidence"] for d in detections],
+                                float(img.width * img.height))
+            detections = [detections[i] for i in keep]
             logger.info("[%s] detection done: %d objects", request_id, len(detections))
 
             items = [d for d in detections if d["confidence"] >= self._tau_det]
             extras: Dict[str, Any] = {}
             if items:
                 inputs = aggregate_detections(items)
+                boxes_area = union_area([d["bbox"] for d in items])
+                inputs["area_ratio"] = round(min(1.0, boxes_area / (img.width * img.height)), 4)
+
+                # custom severity functions keep their 3-argument signature
+                conf_arg = ({"confidence": max(d["confidence"] for d in items)}
+                            if self._severity_fn is calculate_severity else {})
                 sev = self._severity_fn(inputs["area_ratio"], inputs["waste_class"],
-                                        inputs["item_count"])
+                                        inputs["item_count"], **conf_arg)
                 score = round(max(SEVERITY_MIN, min(SEVERITY_MAX, float(sev["severity_score"]))), 2)
                 level = sev["severity_level"] if sev["severity_level"] in LEVELS else score_to_level(score)
                 extras["scoring_inputs"] = inputs

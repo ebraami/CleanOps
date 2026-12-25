@@ -1,5 +1,6 @@
 package com.cleanops.repository;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import com.cleanops.model.User;
 import java.util.UUID;
 import java.util.Collection;
@@ -13,6 +14,7 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, UUID> {
     long countByRoleAndAccountStatus(Role role, AccountStatus accountStatus);
 
+    @EntityGraph(attributePaths = "team")
     Optional<User> findByEmail(String email);
     Optional<User> findByGoogleId(String googleId);
     boolean existsByEmail(String email);

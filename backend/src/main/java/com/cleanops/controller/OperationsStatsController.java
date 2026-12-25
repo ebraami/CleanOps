@@ -17,6 +17,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/stats")
 public class OperationsStatsController {
+    private static final String PENDING_PROOF_REVIEW_COUNT_SQL = """
+        select count(*) from assignments a
+        join teams t on t.id = a.team_id
+        where t.ops_manager_id = ? and a.status = 'PENDING_REVIEW'
+        """;
     private static final String OPS_PAYLOAD_SQL = """
         WITH scope_areas AS (SELECT a.id area_id FROM teams t JOIN areas a ON a.team_id=t.id WHERE t.ops_manager_id=?),
         scope_teams AS (SELECT id team_id FROM teams WHERE ops_manager_id=?),
@@ -61,7 +66,7 @@ public class OperationsStatsController {
         String payload=jdbc.queryForObject(OPS_PAYLOAD_SQL,String.class,id,id,id);
         try {
             Map<String,Object> result=mapper.readValue(payload,new TypeReference<>(){});
-            Integer pending=jdbc.queryForObject("select count(*) from assignments where ops_manager_id=? and status='PENDING_REVIEW'",Integer.class,id);
+            Integer pending=jdbc.queryForObject(PENDING_PROOF_REVIEW_COUNT_SQL,Integer.class,id);
             result.put("pendingProofReviewsCount",pending==null?0:pending);
             return result;
         } catch(Exception e) { throw new ApiException("INTERNAL_ERROR",HttpStatus.INTERNAL_SERVER_ERROR,"Unable to build operations statistics"); }

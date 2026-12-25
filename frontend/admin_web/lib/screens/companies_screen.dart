@@ -220,11 +220,6 @@ class _CompaniesScreenState extends State<CompaniesScreen> {
                     ),
                   ),
           ),
-          const SizedBox(height: 12),
-          const Text(
-            'Note: occupied = ACTIVE + PENDING_APPROVAL staff. Invite codes are shown when issued on approval in this session; GET /api/v1/admin/companies does not currently return inviteCode.',
-            style: TextStyle(fontSize: 12, color: AdminColors.textMuted),
-          ),
         ],
       ),
     );

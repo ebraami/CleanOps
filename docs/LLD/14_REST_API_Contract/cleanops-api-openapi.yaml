@@ -49,6 +49,7 @@ components:
         applicationId: { type: string, format: uuid }
         managerUserId: { type: string, format: uuid }
         name: { type: string }
+        inviteCode: { type: string }
         regionName: { type: string }
         registrationNo: { type: ["string", "null"] }
         contactEmail: { type: string, format: email }
@@ -114,6 +115,7 @@ components:
         accountStatus: { type: string, enum: [PENDING_APPROVAL, ACTIVE, REJECTED, SUSPENDED, DELETED] }
         companyId: { type: ["string", "null"], format: uuid }
         teamId: { type: ["string", "null"], format: uuid }
+        teamName: { type: ["string", "null"] }
         approvedAt: { type: ["string", "null"], format: date-time }
     LoginRequest:
       type: object
@@ -213,6 +215,7 @@ components:
             latitude: { type: number }
             longitude: { type: number }
             addressText: { type: ["string", "null"] }
+            zoneCode: { type: ["string", "null"] }
         proofs:
           type: array
           items: { $ref: "#/components/schemas/CitizenSafeProofView" }
@@ -235,6 +238,49 @@ components:
         reportId: { type: ["string", "null"], format: uuid, description: "Required for REPORT_ISSUE; must be null for GENERAL_APP_FEEDBACK" }
         subject: { type: string, minLength: 3, maxLength: 200 }
         description: { type: string, minLength: 5 }
+    ProofView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        photoUrl: { type: string, format: uri }
+        completionNotes: { type: ["string", "null"] }
+        reviewStatus: { type: string, enum: [PENDING, APPROVED, REJECTED] }
+        reviewNotes: { type: ["string", "null"] }
+        submittedAt: { type: ["string", "null"], format: date-time }
+        reviewedAt: { type: ["string", "null"], format: date-time }
+    AssignmentView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        teamId: { type: string, format: uuid }
+        teamName: { type: string }
+        status: { type: string, enum: [ASSIGNED, IN_PROGRESS, PENDING_REVIEW, COMPLETED, CANCELLED] }
+        instructions: { type: ["string", "null"] }
+        assignedAt: { type: ["string", "null"], format: date-time }
+        startedAt: { type: ["string", "null"], format: date-time }
+        completedAt: { type: ["string", "null"], format: date-time }
+        report:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string }
+            beforePhotoUrl: { type: ["string", "null"] }
+            addressText: { type: ["string", "null"] }
+            areaName: { type: ["string", "null"] }
+            latitude: { type: ["number", "null"] }
+            longitude: { type: ["number", "null"] }
+            category: { type: ["string", "null"] }
+            categoryName: { type: ["string", "null"] }
+            severityLevel: { type: ["string", "null"] }
+            severityScore: { type: ["number", "null"] }
+            priority: { type: ["string", "null"] }
+            location:
+              type: object
+              properties: { areaId: { type: string, format: uuid }, areaName: { type: string }, latitude: { type: number }, longitude: { type: number }, addressText: { type: ["string", "null"] } }
+        team: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } }
+        operationsManager: { type: ["object", "null"], properties: { id: { type: string, format: uuid }, fullName: { type: string } } }
+        proof: { oneOf: [{ $ref: "#/components/schemas/ProofView" }, { type: "null" }] }
+        proofs: { type: array, items: { $ref: "#/components/schemas/ProofView" } }
 
 paths:
   /auth/login:
@@ -303,13 +349,34 @@ paths:
 
   /companies/me:
     get: { security: [{ BearerAuth: [] }], summary: "AC-06 Read own Company details", responses: { "200": { description: Company DTO } } }
-    patch: { security: [{ BearerAuth: [] }], summary: "AC-06 CM updates Company Profile & capacities (>= occupied count)", responses: { "200": { description: Updated }, "409": { description: Below occupied staff count } } }
+    patch: { security: [{ BearerAuth: [] }], summary: "AC-06 CM updates Company Profile, active status & capacities (>= occupied count)", requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { name: { type: string }, regionName: { type: string }, headquartersAddress: { type: string }, description: { type: string }, registrationNo: { type: string }, contactEmail: { type: string, format: email }, contactPhone: { type: string }, maxOpsManagers: { type: integer, minimum: 1 }, maxTeamMembers: { type: integer, minimum: 1 }, active: { type: boolean } } } } } }, responses: { "200": { description: Updated }, "409": { description: Below occupied staff count } } }
   /companies/me/invite-code/regenerate:
     post: { security: [{ BearerAuth: [] }], summary: "AC-06 CM rotates Company InviteCode", responses: { "200": { description: New InviteCode } } }
   /companies/me/staff:
     get: { security: [{ BearerAuth: [] }], summary: "AC-07 CM lists staff / Ops reads own Team", responses: { "200": { description: Staff list } } }
   /companies/me/staff/{userId}/decision:
     patch: { security: [{ BearerAuth: [] }], summary: "AC-07 CM approves/rejects/assigns staff member", responses: { "200": { description: Staff updated } } }
+  /companies/me/staff/{userId}:
+    patch:
+      security: [{ BearerAuth: [] }]
+      summary: "BE-5B CM reassigns, suspends or reactivates staff"
+      parameters: [{ in: path, name: userId, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, minProperties: 1, properties: { teamId: { type: string, format: uuid }, accountStatus: { type: string, enum: [ACTIVE, SUSPENDED] } } } } } }
+      responses: { "200": { description: Updated, content: { application/json: { schema: { $ref: "#/components/schemas/UserProfile" } } } }, "400": { description: Invalid request }, "403": { description: Company Manager required }, "404": { description: Staff or Team not found }, "409": { description: STATE_CONFLICT or CAPACITY_EXCEEDED } }
+  /admin/users/{userId}/status:
+    patch:
+      security: [{ BearerAuth: [] }]
+      summary: "BE-5B Platform Admin suspends or reactivates a user"
+      parameters: [{ in: path, name: userId, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [accountStatus], properties: { accountStatus: { type: string, enum: [ACTIVE, SUSPENDED] } } } } } }
+      responses: { "200": { description: Updated, content: { application/json: { schema: { $ref: "#/components/schemas/UserProfile" } } } }, "400": { description: Invalid status }, "403": { description: Platform Admin required }, "404": { description: User not found }, "409": { description: STATE_CONFLICT } }
+  /admin/companies/{companyId}:
+    patch:
+      security: [{ BearerAuth: [] }]
+      summary: "BE-5B Platform Admin activates or deactivates a Company"
+      parameters: [{ in: path, name: companyId, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [active], properties: { active: { type: boolean } } } } } }
+      responses: { "200": { description: Updated, content: { application/json: { schema: { $ref: "#/components/schemas/AdminCompanyResponse" } } } }, "403": { description: Platform Admin required }, "404": { description: Company not found } }
   /admin/companies:
     get:
       security: [{ BearerAuth: [] }]
@@ -341,6 +408,11 @@ paths:
       responses:
         "200": { description: Active categories, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/CategoryResponse" } } } } }
   /admin/categories:
+    get:
+      security: [{ BearerAuth: [] }]
+      summary: "Platform Admin lists all categories"
+      responses:
+        "200": { description: All categories, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminCategoryResponse" } } } } }
     post:
       security: [{ BearerAuth: [] }]
       summary: "BE-3C Platform Admin creates a waste category"
@@ -383,6 +455,8 @@ paths:
   /assignments:
     post: { security: [{ BearerAuth: [] }], summary: "AC-14 Ops dispatches Area report to own Team", responses: { "201": { description: ASSIGNED } } }
     get: { security: [{ BearerAuth: [] }], summary: "AC-14 Scoped assignment queue", responses: { "200": { description: Assignments } } }
+  /assignments/{assignmentId}:
+    get: { security: [{ BearerAuth: [] }], summary: "Assignment detail", parameters: [{ in: path, name: assignmentId, required: true, schema: { type: string, format: uuid } }], responses: { "200": { description: Updated, content: { application/json: { schema: { $ref: "#/components/schemas/AssignmentView" } } } } } }
   /assignments/{assignmentId}/start:
     post: { security: [{ BearerAuth: [] }], summary: "AC-15 Team Member marks IN_PROGRESS", responses: { "200": { description: Started } } }
   /assignments/{assignmentId}/cancel:
@@ -412,7 +486,7 @@ paths:
     post: { security: [{ BearerAuth: [] }], summary: "AC-18 Creator confirms (CLOSED) or rejects resolution (IN_REVIEW)", responses: { "200": { description: Updated } } }
 
   /stats/area: { get: { security: [{ BearerAuth: [] }], summary: "AC-20 Citizen aggregated Area stats (no PII)", responses: { "200": { description: Metrics } } } }
-  /stats/operations: { get: { security: [{ BearerAuth: [] }], summary: "AC-20 Ops Manager Area KPIs", responses: { "200": { description: Metrics } } } }
+  /stats/operations: { get: { security: [{ BearerAuth: [] }], summary: "AC-20 Ops Manager Area KPIs", responses: { "200": { description: Metrics, content: { application/json: { schema: { type: object, properties: { pendingProofReviewsCount: { type: integer } }, additionalProperties: true } } } } } } }
   /stats/company: { get: { security: [{ BearerAuth: [] }], summary: "AC-20 Company Manager Company KPIs", responses: { "200": { description: Metrics } } } }
   /admin/stats/platform:
     get:

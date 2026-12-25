@@ -70,6 +70,7 @@ public class CompanyController {
         if (body.description() != null) company.setDescription(body.description().trim());
         if (body.registrationNo() != null) company.setRegistrationNo(body.registrationNo().trim());
         if (body.contactPhone() != null) company.setContactPhone(body.contactPhone().trim());
+        if (body.active() != null) company.setActive(body.active());
         company.setMaxOpsManagers(newOps);
         company.setMaxTeamMembers(newTm);
         companies.saveAndFlush(company);
@@ -164,5 +165,6 @@ public class CompanyController {
             @Email @Size(max = 255) String contactEmail,
             @Size(max = 30) String contactPhone,
             @Min(1) Integer maxOpsManagers,
-            @Min(1) Integer maxTeamMembers) {}
+            @Min(1) Integer maxTeamMembers,
+            Boolean active) {}
 }

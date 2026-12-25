@@ -63,6 +63,40 @@ class AssignmentControllerTest {
         org.junit.jupiter.api.Assertions.assertEquals(ReportStatus.ASSIGNED,report.getStatus());
     }
 
+    @Test void dispatchSkipsOlderInactivePairedTeam() throws Exception {
+        UUID managerId=UUID.randomUUID(), reportId=UUID.randomUUID(); User manager=stubUser(managerId,Role.OPERATIONS_MANAGER);
+        CleaningTeam inactive=team(manager,UUID.randomUUID(),"Old inactive team"); inactive.setActive(false);
+        CleaningTeam active=team(manager,UUID.randomUUID(),"Current active team");
+        when(teams.findAll()).thenReturn(List.of(inactive,active));
+        Company company=new Company(); company.setActive(true);
+        Area area=new Area(); area.setTeam(active); area.setCompany(company); area.setActive(true);
+        Location location=new Location(); location.setArea(area); location.setLatitude(30d); location.setLongitude(31d);
+        Image image=new Image(); image.setPhotoUrl("https://example.test/before.jpg");
+        Report report=new Report(); ReflectionTestUtils.setField(report,"id",reportId); report.setLocation(location); report.setImage(image); report.setStatus(ReportStatus.ANALYZED);
+        when(reports.findByIdForUpdate(reportId)).thenReturn(Optional.of(report));
+        when(assignments.existsByReport_IdAndStatusIn(eq(reportId),any())).thenReturn(false);
+        when(assignments.save(any(Assignment.class))).thenAnswer(i->{Assignment a=i.getArgument(0);ReflectionTestUtils.setField(a,"id",UUID.randomUUID());return a;});
+        when(proofs.findByAssignment_IdOrderBySubmittedAtDesc(any())).thenReturn(List.of());
+
+        mvc.perform(post("/api/v1/assignments").header("Authorization",token(managerId,Role.OPERATIONS_MANAGER)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"reportId\":\""+reportId+"\"}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.teamId").value(active.getId().toString()))
+                .andExpect(jsonPath("$.teamName").value("Current active team"));
+    }
+
+    @Test void operationsManagerCannotDispatchReportOutsidePairedTeamArea() throws Exception {
+        UUID managerId=UUID.randomUUID(), reportId=UUID.randomUUID(); User manager=stubUser(managerId,Role.OPERATIONS_MANAGER);
+        CleaningTeam paired=team(manager,UUID.randomUUID(),"Paired"); when(teams.findAll()).thenReturn(List.of(paired));
+        CleaningTeam otherTeam=team(new User(),UUID.randomUUID(),"Other"); Company company=new Company(); company.setActive(true);
+        Area area=new Area(); area.setActive(true); area.setTeam(otherTeam); area.setCompany(company);
+        Location location=new Location(); location.setArea(area); location.setLatitude(30d); location.setLongitude(31d);
+        Report report=new Report(); ReflectionTestUtils.setField(report,"id",reportId); report.setLocation(location); report.setStatus(ReportStatus.ANALYZED);
+        when(reports.findByIdForUpdate(reportId)).thenReturn(Optional.of(report));
+        mvc.perform(post("/api/v1/assignments").header("Authorization",token(managerId,Role.OPERATIONS_MANAGER)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"reportId\":\""+reportId+"\"}"))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
+
     @Test void assignedTeamMemberStartsWorkAndReportMovesInProgress() throws Exception {
         UUID memberId=UUID.randomUUID(), assignmentId=UUID.randomUUID(); User member=stubUser(memberId,Role.TEAM_MEMBER);
         Assignment a=assignmentFixture(member); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.ASSIGNED);
@@ -82,8 +116,93 @@ class AssignmentControllerTest {
         when(proofs.findByAssignment_IdOrderBySubmittedAtDesc(a.getId())).thenReturn(List.of());
         mvc.perform(get("/api/v1/assignments?status=IN_PROGRESS").header("Authorization",token(memberId,Role.TEAM_MEMBER)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$",org.hamcrest.Matchers.hasSize(1)))
-                .andExpect(jsonPath("$[0].status").value("IN_PROGRESS"));
+                .andExpect(jsonPath("$[0].status").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$[0].teamId").value(teamId.toString()))
+                .andExpect(jsonPath("$[0].teamName").value("Team"))
+                .andExpect(jsonPath("$[0].report.beforePhotoUrl").value("https://example.test/before.jpg"));
         verify(assignments).findByTeam_IdOrderByAssignedAtDesc(teamId);
+    }
+
+    @Test void assignmentDetailReturnsMobileContractFieldsAndLatestProof() throws Exception {
+        UUID memberId=UUID.randomUUID(), assignmentId=UUID.randomUUID(); User member=stubUser(memberId,Role.TEAM_MEMBER);
+        Assignment a=assignmentFixture(member); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.PENDING_REVIEW);
+        a.setInstructions("Wear gloves");
+        Category category=new Category(); category.setName("Illegal dumping"); a.getReport().setCategory(category);
+        a.getReport().setSeverityLevel(SeverityLevel.MEDIUM); a.getReport().setSeverityScore(java.math.BigDecimal.valueOf(5.6));
+        a.getReport().setPriority(Priority.HIGH);
+        UUID proofId=UUID.randomUUID(); Proof proof=new Proof(); ReflectionTestUtils.setField(proof,"id",proofId);
+        proof.setAssignment(a); proof.setPhotoUrl("https://abc.supabase.co/storage/v1/object/public/proofs/after.jpg");
+        proof.setCompletionNotes("Cleared bags"); proof.setReviewStatus(ReviewStatus.PENDING);
+        when(assignments.findById(assignmentId)).thenReturn(Optional.of(a));
+        when(proofs.findByAssignment_IdOrderBySubmittedAtDesc(assignmentId)).thenReturn(List.of(proof));
+
+        mvc.perform(get("/api/v1/assignments/"+assignmentId).header("Authorization",token(memberId,Role.TEAM_MEMBER)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(assignmentId.toString()))
+                .andExpect(jsonPath("$.teamId").value(a.getTeam().getId().toString()))
+                .andExpect(jsonPath("$.teamName").value("Team"))
+                .andExpect(jsonPath("$.report.id").value(a.getReport().getId().toString()))
+                .andExpect(jsonPath("$.report.beforePhotoUrl").value("https://example.test/before.jpg"))
+                .andExpect(jsonPath("$.report.categoryName").value("Illegal dumping"))
+                .andExpect(jsonPath("$.report.addressText").value("12 Main Street"))
+                .andExpect(jsonPath("$.report.areaName").value("Area"))
+                .andExpect(jsonPath("$.report.latitude").value(30.0))
+                .andExpect(jsonPath("$.report.longitude").value(31.0))
+                .andExpect(jsonPath("$.report.severityLevel").value("MEDIUM"))
+                .andExpect(jsonPath("$.report.severityScore").value(5.6))
+                .andExpect(jsonPath("$.report.priority").value("HIGH"))
+                .andExpect(jsonPath("$.proof.id").value(proofId.toString()))
+                .andExpect(jsonPath("$.proof.completionNotes").value("Cleared bags"))
+                .andExpect(jsonPath("$.proof.photoUrl").value("https://abc.supabase.co/storage/v1/object/public/proofs/after.jpg"))
+                .andExpect(jsonPath("$.proof.reviewNotes").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.proof.submittedAt").isNotEmpty())
+                .andExpect(jsonPath("$.proof.reviewedAt").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.proofs[0].reviewStatus").value("PENDING"));
+    }
+
+    @Test void assignmentDetailRejectsAnotherTeamsMember() throws Exception {
+        UUID ownerId=UUID.randomUUID(), otherId=UUID.randomUUID(), assignmentId=UUID.randomUUID();
+        User owner=stubUser(ownerId,Role.TEAM_MEMBER), other=stubUser(otherId,Role.TEAM_MEMBER);
+        Assignment a=assignmentFixture(owner); ReflectionTestUtils.setField(a,"id",assignmentId);
+        other.setTeam(assignmentFixture(other).getTeam());
+        when(assignments.findById(assignmentId)).thenReturn(Optional.of(a));
+
+        mvc.perform(get("/api/v1/assignments/"+assignmentId).header("Authorization",token(otherId,Role.TEAM_MEMBER)))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
+
+    @Test void operationsManagerCanReadOnlyAssignmentsForPairedTeam() throws Exception {
+        UUID managerId=UUID.randomUUID(), otherManagerId=UUID.randomUUID(), assignmentId=UUID.randomUUID();
+        User manager=stubUser(managerId,Role.OPERATIONS_MANAGER); User other=stubUser(otherManagerId,Role.OPERATIONS_MANAGER);
+        Assignment a=assignmentFixture(manager); ReflectionTestUtils.setField(a,"id",assignmentId);
+        when(teams.findAll()).thenReturn(List.of(a.getTeam())); when(assignments.findById(assignmentId)).thenReturn(Optional.of(a));
+        when(assignments.findByTeam_IdOrderByAssignedAtDesc(a.getTeam().getId())).thenReturn(List.of(a));
+        when(proofs.findByAssignment_IdOrderBySubmittedAtDesc(assignmentId)).thenReturn(List.of());
+
+        mvc.perform(get("/api/v1/assignments").header("Authorization",token(managerId,Role.OPERATIONS_MANAGER)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].teamId").value(a.getTeam().getId().toString()));
+        mvc.perform(get("/api/v1/assignments/"+assignmentId).header("Authorization",token(managerId,Role.OPERATIONS_MANAGER)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.teamId").value(a.getTeam().getId().toString()));
+        mvc.perform(get("/api/v1/assignments/"+assignmentId).header("Authorization",token(otherManagerId,Role.OPERATIONS_MANAGER)))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
+
+    @Test void teamMemberCannotStartAnotherTeamsAssignment() throws Exception {
+        UUID ownerId=UUID.randomUUID(), otherId=UUID.randomUUID(), assignmentId=UUID.randomUUID();
+        User owner=stubUser(ownerId,Role.TEAM_MEMBER); stubUser(otherId,Role.TEAM_MEMBER);
+        Assignment a=assignmentFixture(owner); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.ASSIGNED);
+        when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
+        mvc.perform(post("/api/v1/assignments/"+assignmentId+"/start").header("Authorization",token(otherId,Role.TEAM_MEMBER)))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
+
+    @Test void operationsManagerCannotCancelAnotherManagersAssignment() throws Exception {
+        UUID ownerId=UUID.randomUUID(), otherId=UUID.randomUUID(), assignmentId=UUID.randomUUID();
+        User owner=stubUser(ownerId,Role.OPERATIONS_MANAGER), other=stubUser(otherId,Role.OPERATIONS_MANAGER);
+        Assignment a=assignmentFixture(owner); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.ASSIGNED);
+        when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
+        when(reports.findByIdForUpdate(a.getReport().getId())).thenReturn(Optional.of(a.getReport()));
+        mvc.perform(post("/api/v1/assignments/"+assignmentId+"/cancel").header("Authorization",token(otherId,Role.OPERATIONS_MANAGER)))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
     }
 
     @Test void cancelReroutesToNearestOtherActiveArea() throws Exception {
@@ -214,6 +333,27 @@ class AssignmentControllerTest {
         org.junit.jupiter.api.Assertions.assertNull(a.getReport().getSeverityScore());
     }
 
+    @Test void teamMemberCannotSubmitProofForAnotherTeamsAssignment() throws Exception {
+        UUID ownerId=UUID.randomUUID(), otherId=UUID.randomUUID(), assignmentId=UUID.randomUUID();
+        User owner=stubUser(ownerId,Role.TEAM_MEMBER); stubUser(otherId,Role.TEAM_MEMBER);
+        Assignment a=assignmentFixture(owner); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.IN_PROGRESS);
+        when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
+        mvc.perform(post("/api/v1/assignments/"+assignmentId+"/proofs").header("Authorization",token(otherId,Role.TEAM_MEMBER)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"photoUrl\":\"https://abc.supabase.co/storage/v1/object/public/proofs/after.jpg\"}"))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
+
+    @Test void operationsManagerCannotReviewAnotherManagersProof() throws Exception {
+        UUID ownerId=UUID.randomUUID(), otherId=UUID.randomUUID(), assignmentId=UUID.randomUUID(), proofId=UUID.randomUUID();
+        User owner=stubUser(ownerId,Role.OPERATIONS_MANAGER); stubUser(otherId,Role.OPERATIONS_MANAGER);
+        Assignment a=assignmentFixture(owner); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.PENDING_REVIEW);
+        Proof proof=new Proof(); ReflectionTestUtils.setField(proof,"id",proofId); proof.setAssignment(a); proof.setReviewStatus(ReviewStatus.PENDING);
+        when(proofs.findById(proofId)).thenReturn(Optional.of(proof)); when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
+        mvc.perform(post("/api/v1/proofs/"+proofId+"/review").header("Authorization",token(otherId,Role.OPERATIONS_MANAGER)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"decision\":\"APPROVED\"}"))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
+
     @Test void rejectionRequiresNotesAndDecisionContractWorks() throws Exception {
         UUID managerId=UUID.randomUUID(), assignmentId=UUID.randomUUID(), proofId=UUID.randomUUID(); User manager=stubUser(managerId,Role.OPERATIONS_MANAGER);
         Assignment a=assignmentFixture(manager); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.PENDING_REVIEW);
@@ -230,6 +370,10 @@ class AssignmentControllerTest {
         area.setCenterLatitude(lat);area.setCenterLongitude(lon);area.setCoverageRadiusKm(java.math.BigDecimal.valueOf(5));return area;
     }
 
+    private CleaningTeam team(User manager,UUID id,String name) {
+        CleaningTeam team=new CleaningTeam(); ReflectionTestUtils.setField(team,"id",id); team.setName(name); team.setActive(true); team.setOperationsManager(manager); return team;
+    }
+
     private User stubUser(UUID id,Role role) { User u=new User();ReflectionTestUtils.setField(u,"id",id);u.setRole(role);u.setAccountStatus(AccountStatus.ACTIVE);when(users.findById(id)).thenReturn(Optional.of(u));return u; }
     private String token(UUID id,Role role) { return "Bearer "+jwt.generateToken(id,role.name(),AccountStatus.ACTIVE.name(),null,null); }
     private Assignment assignmentFixture(User actor) {
@@ -240,6 +384,7 @@ class AssignmentControllerTest {
         Area area=new Area();area.setName("Area");area.setTeam(team);area.setCompany(company);area.setActive(true);
         Location location=new Location();location.setArea(area);location.setLatitude(30.0);location.setLongitude(31.0);
         Image image=new Image();image.setPhotoUrl("https://example.test/before.jpg");
+        location.setAddressText("12 Main Street");
         Report report=new Report();ReflectionTestUtils.setField(report,"id",UUID.randomUUID());report.setLocation(location);report.setImage(image);report.setStatus(ReportStatus.IN_PROGRESS);
         Assignment a=new Assignment();a.setReport(report);a.setTeam(team);a.setOperationsManager(manager);return a;
     }

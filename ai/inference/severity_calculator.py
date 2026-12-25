@@ -26,15 +26,18 @@ HAZARD_WEIGHTS = {
 }
 
 
-def calculate_severity(bbox_area_ratio: float, waste_class: str, item_count: int = 1) -> dict:
+def calculate_severity(bbox_area_ratio: float, waste_class: str, item_count: int = 1,
+                       confidence: float = 1.0) -> dict:
     """Return {"severity_score": float, "severity_level": str}.
 
     bbox_area_ratio -- fraction of the image covered by the waste (expected 0.0 - 1.0)
     waste_class     -- material class name (case-insensitive); unknown classes use hazard 0.3
     item_count      -- number of detected items; counts above 5 are treated as 5
+    confidence      -- detection confidence (0.0 - 1.0); below 0.5 lowers the score
     """
     hazard = HAZARD_WEIGHTS.get(waste_class.lower(), 0.3)
     score = (bbox_area_ratio * 5.0) + (hazard * 3.0) + (min(item_count, 5) * 0.4)
+    score *= min(1.0, 0.5 + max(0.0, confidence))  # only dampens confidence below 0.5
     score = min(max(round(score, 2), 0.0), 10.0)
 
     if score >= 7.5:

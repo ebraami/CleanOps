@@ -298,7 +298,7 @@ class CompanyManagerMockDataSource {
       CompanyReport(
         id: 'report-001',
         status: CompanyReportStatus.resolved,
-        beforePhotoUrl: 'assets/images/citizen_report_nasr.png',
+        beforePhotoUrl: 'assets/images/figma/citizen_report_nasr.png',
         location: CompanyReportLocation(
           areaId: area.id,
           areaName: area.name,
@@ -315,7 +315,7 @@ class CompanyManagerMockDataSource {
         proofs: [
           CompanyCleanupProof(
             id: 'proof-001',
-            photoUrl: 'assets/images/citizen_report_tahrir.png',
+            photoUrl: 'assets/images/mock/mock_proof_approved_after.png',
             reviewStatus: CompanyProofStatus.approved,
             completionNotes: 'The waste was collected and the area cleaned.',
             reviewedAt: now.subtract(const Duration(days: 2)),
@@ -326,7 +326,7 @@ class CompanyManagerMockDataSource {
       CompanyReport(
         id: 'report-002',
         status: CompanyReportStatus.inProgress,
-        beforePhotoUrl: 'assets/images/citizen_report_tahrir.png',
+        beforePhotoUrl: 'assets/images/figma/citizen_report_tahrir.png',
         location: CompanyReportLocation(
           areaId: area.id,
           areaName: area.name,
@@ -344,7 +344,7 @@ class CompanyManagerMockDataSource {
       CompanyReport(
         id: 'report-003',
         status: CompanyReportStatus.pendingReview,
-        beforePhotoUrl: 'assets/images/citizen_report_makram.png',
+        beforePhotoUrl: 'assets/images/figma/citizen_report_makram.png',
         location: CompanyReportLocation(
           areaId: area.id,
           areaName: area.name,
@@ -361,7 +361,7 @@ class CompanyManagerMockDataSource {
         proofs: [
           CompanyCleanupProof(
             id: 'proof-003',
-            photoUrl: 'assets/images/citizen_report_tahrir.png',
+            photoUrl: 'assets/images/mock/mock_proof_pending_after.png',
             reviewStatus: CompanyProofStatus.pending,
             completionNotes: 'Cleaning team submitted completion evidence.',
           ),
@@ -380,7 +380,7 @@ class CompanyManagerMockDataSource {
         reportId: 'report-002',
         reportAddress: 'Makram Ebeid Street, Nasr City, Cairo',
         reportStatus: CompanyReportStatus.inProgress,
-        reportBeforePhotoUrl: 'assets/images/citizen_report_tahrir.png',
+        reportBeforePhotoUrl: 'assets/images/figma/citizen_report_tahrir.png',
         escalatedAt: now.subtract(const Duration(hours: 5)),
       ),
     ];

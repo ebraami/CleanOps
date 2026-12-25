@@ -153,7 +153,7 @@ def test_level_boundaries(score, level):
 
 def test_pipeline_matches_calculator_for_aggregated_inputs():
     """3 plastic boxes of 0.25 image-area each -> area 0.75, class plastic, count 3."""
-    boxes = [[0, 0, 320, 240]] * 3
+    boxes = [[0, 0, 320, 240], [320, 0, 640, 240], [0, 240, 320, 480]]
     r = make(boxes).run(street_image_bytes())
     assert r["scoring_inputs"] == {"area_ratio": 0.75, "waste_class": "plastic", "item_count": 3}
     expected = calculate_severity(0.75, "plastic", 3)

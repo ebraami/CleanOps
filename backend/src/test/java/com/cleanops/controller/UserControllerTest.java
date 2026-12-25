@@ -186,6 +186,38 @@ public class UserControllerTest {
     }
 
     @Test
+    @DisplayName("ME-08: pending approval user can GET and PATCH /api/v1/users/me")
+    public void pendingApprovalUserCanReadAndUpdateProfile() throws Exception {
+        User user = savePendingCompanyManager("Pending Manager", "pending-manager@cleanops.org");
+        String token = jwtService.generateToken(user);
+
+        mockMvc.perform(get("/api/v1/users/me").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accountStatus").value("PENDING_APPROVAL"));
+        mockMvc.perform(patch("/api/v1/users/me")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"fullName\":\"Updated Pending Manager\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fullName").value("Updated Pending Manager"))
+                .andExpect(jsonPath("$.accountStatus").value("PENDING_APPROVAL"));
+    }
+
+    @Test
+    @DisplayName("ME-09: pending approval user remains blocked from operational endpoints")
+    public void pendingApprovalUserCannotReadReportsOrDeleteAccount() throws Exception {
+        User user = savePendingCompanyManager("Pending Manager", "pending-ops@cleanops.org");
+        String token = jwtService.generateToken(user);
+
+        mockMvc.perform(get("/api/v1/reports").header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+        mockMvc.perform(delete("/api/v1/users/me").header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
+
+    @Test
     @DisplayName("ME-05: PATCH /api/v1/users/me rejects whitespace-only fullName with 400")
     public void testPatchMeRejectsWhitespaceFullName() throws Exception {
         User user = saveActiveUser("Valid Name", "patch2@cleanops.org", Role.CITIZEN);
@@ -243,6 +275,17 @@ public class UserControllerTest {
         u.setAuthProvider(AuthProvider.LOCAL);
         u.setRole(role);
         u.setAccountStatus(AccountStatus.ACTIVE);
+        return userRepository.save(u);
+    }
+
+    private User savePendingCompanyManager(String name, String email) {
+        User u = new User();
+        u.setFullName(name);
+        u.setEmail(email);
+        u.setPasswordHash(passwordEncoder.encode("Password123!"));
+        u.setAuthProvider(AuthProvider.LOCAL);
+        u.setRole(Role.COMPANY_MANAGER);
+        u.setAccountStatus(AccountStatus.PENDING_APPROVAL);
         return userRepository.save(u);
     }
 }

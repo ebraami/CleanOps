@@ -34,7 +34,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       final active = await widget.session.api.listCategories();
       if (!mounted) return;
       setState(() {
-        _categories = widget.session.mergeSessionCategories(active);
+        _categories = active;
         _loading = false;
       });
     } on ApiFailure catch (failure) {
@@ -56,7 +56,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     );
 
     if (saved == null || !mounted) return;
-    widget.session.rememberCategory(saved);
     await _load();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -179,11 +178,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       ],
                     ),
                   ),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Note: GET /api/v1/categories returns active categories only; categories deactivated during this session remain visible here.',
-            style: TextStyle(fontSize: 12, color: AdminColors.textMuted),
           ),
         ],
       ),

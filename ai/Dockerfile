@@ -15,6 +15,9 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
 COPY ai/inference ai/inference
 COPY ai/models ai/models
 
+# Override to swap in new weights without code changes
+ENV MODEL_PATH=/app/ai/models/yolov8n_cleanops_best.pt
+
 EXPOSE 8000
 
 CMD ["sh", "-c", "uvicorn ai.inference.app:app --host 0.0.0.0 --port ${PORT:-8000}"]

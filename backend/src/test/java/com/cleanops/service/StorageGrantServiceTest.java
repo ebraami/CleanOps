@@ -63,7 +63,7 @@ class StorageGrantServiceTest {
     }
 
     @Test
-    void activeAssignedTeamMemberGetsOnlyApiKeyAuthenticatedSupabaseGrant() {
+    void activeAssignedTeamMemberGetsApiKeyAndBearerAuthenticatedSupabaseGrant() {
         UserRepository users = mock(UserRepository.class);
         AssignmentRepository assignments = mock(AssignmentRepository.class);
         UUID uid = UUID.randomUUID();
@@ -81,7 +81,7 @@ class StorageGrantServiceTest {
         server.expect(request -> {
             assertEquals("POST", request.getMethod().name());
             assertEquals("service-secret", request.getHeaders().getFirst("apikey"));
-            assertNull(request.getHeaders().getFirst("Authorization"));
+            assertEquals("Bearer service-secret", request.getHeaders().getFirst("Authorization"));
         }).andRespond(MockRestResponseCreators.withSuccess(
                 "{\"url\":\"/object/upload/sign/cleanops-media/path?token=abc\",\"token\":\"abc\"}",
                 MediaType.APPLICATION_JSON));

@@ -69,12 +69,13 @@ class AdminEndpointsControllerTest {
     void companyListPassesActiveAndSearchFilters() throws Exception {
         UUID adminId = UUID.randomUUID(); activeUser(adminId, Role.PLATFORM_ADMIN);
         when(service.companies(Boolean.TRUE, "Cairo")).thenReturn(List.of(
-                new CompanyResponse(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "Cairo Clean",
+                new CompanyResponse(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "Cairo Clean", "INVITE123",
                         "Cairo", null, "ops@example.com", null, 2, 8, true, Instant.now(), 1, 2, 1)));
 
         mvc.perform(get("/api/v1/admin/companies?active=true&search=Cairo")
                         .header("Authorization", bearer(adminId, Role.PLATFORM_ADMIN)))
-                .andExpect(status().isOk()).andExpect(jsonPath("$[0].name").value("Cairo Clean"));
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].name").value("Cairo Clean"))
+                .andExpect(jsonPath("$[0].inviteCode").value("INVITE123"));
         verify(service).companies(Boolean.TRUE, "Cairo");
 
         UUID citizenId = UUID.randomUUID(); activeUser(citizenId, Role.CITIZEN);
@@ -131,14 +132,56 @@ class AdminEndpointsControllerTest {
 
     @Test
     void categoryEndpointsRejectNonAdmin() throws Exception {
-        UUID citizenId = UUID.randomUUID(); activeUser(citizenId, Role.CITIZEN);
-        String auth = bearer(citizenId, Role.CITIZEN);
-        mvc.perform(post("/api/v1/admin/categories").header("Authorization", auth)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Glass\"}"))
-                .andExpect(status().isForbidden());
-        mvc.perform(patch("/api/v1/admin/categories/" + UUID.randomUUID()).header("Authorization", auth)
+        for (Role role : List.of(Role.CITIZEN, Role.COMPANY_MANAGER,
+                Role.OPERATIONS_MANAGER, Role.TEAM_MEMBER)) {
+            UUID id = UUID.randomUUID(); activeUser(id, role);
+            String auth = bearer(id, role);
+            mvc.perform(get("/api/v1/admin/companies").header("Authorization", auth))
+                    .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
+            mvc.perform(get("/api/v1/admin/categories").header("Authorization", auth))
+                    .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
+            mvc.perform(post("/api/v1/admin/categories").header("Authorization", auth)
+                            .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Glass\"}"))
+                    .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
+            mvc.perform(patch("/api/v1/admin/categories/" + UUID.randomUUID()).header("Authorization", auth)
+                            .contentType(MediaType.APPLICATION_JSON).content("{\"active\":false}"))
+                    .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
+            mvc.perform(get("/api/v1/admin/stats/platform").header("Authorization", auth))
+                    .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
+        }
+    }
+
+    @Test
+    void adminCategoryListIncludesActiveAndInactiveCategoriesInServiceOrder() throws Exception {
+        UUID adminId = UUID.randomUUID(); activeUser(adminId, Role.PLATFORM_ADMIN);
+        when(service.adminCategories()).thenReturn(List.of(
+                new CategoryResponse(UUID.randomUUID(), "Glass", null, true),
+                new CategoryResponse(UUID.randomUUID(), "Plastic", null, false)));
+
+        mvc.perform(get("/api/v1/admin/categories")
+                        .header("Authorization", bearer(adminId, Role.PLATFORM_ADMIN)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Glass"))
+                .andExpect(jsonPath("$[0].active").value(true))
+                .andExpect(jsonPath("$[1].name").value("Plastic"))
+                .andExpect(jsonPath("$[1].active").value(false));
+        verify(service).adminCategories();
+    }
+
+    @Test
+    void adminChangesCompanyStatus() throws Exception {
+        UUID adminId = UUID.randomUUID();
+        UUID companyId = UUID.randomUUID();
+        activeUser(adminId, Role.PLATFORM_ADMIN);
+        mvc.perform(patch("/api/v1/admin/companies/" + companyId)
+                        .header("Authorization", bearer(adminId, Role.PLATFORM_ADMIN))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"active\":false}"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk());
+        verify(service).setCompanyActive(companyId, false);
+        mvc.perform(patch("/api/v1/admin/companies/" + companyId)
+                        .header("Authorization", bearer(adminId, Role.PLATFORM_ADMIN))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
     }
 
     private void activeUser(UUID id, Role role) {
