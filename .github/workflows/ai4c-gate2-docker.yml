@@ -1,0 +1,75 @@
+name: AI-4C Gate 2 Docker Benchmark
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/ai-4c-v3-street-docker-gate
+    paths:
+      - '.github/workflows/ai4c-gate2-docker.yml'
+      - 'ai/models/candidates/ai4c_v3_street_n640_ctrl.pt'
+
+jobs:
+  docker-gate-2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install benchmark deps
+        run: pip install -q requests
+
+      - name: Build AI Docker image
+        run: docker build -f ai/Dockerfile -t cleanops-ai:bench .
+
+      - name: Benchmark v1 (baseline) imgsz=640 memory=1024m
+        run: |
+          mkdir -p bench_v1
+          python ai/benchmark_docker.py \
+            --image cleanops-ai:bench \
+            --name cleanops-ai-bench-v1 \
+            --memory 1024m \
+            --port 8001 \
+            --imgsz 640 \
+            --urls ai/urls_benchmark.txt \
+            --out-dir bench_v1
+
+      - name: Benchmark v3_street_n640_ctrl imgsz=640 memory=1024m
+        if: hashFiles('ai/models/candidates/ai4c_v3_street_n640_ctrl.pt') != ''
+        run: |
+          mkdir -p bench_v3_ctrl
+          python ai/benchmark_docker.py \
+            --image cleanops-ai:bench \
+            --name cleanops-ai-bench-v3-ctrl \
+            --memory 1024m \
+            --port 8002 \
+            --imgsz 640 \
+            --weights ai/models/candidates/ai4c_v3_street_n640_ctrl.pt \
+            --urls ai/urls_benchmark.txt \
+            --out-dir bench_v3_ctrl
+
+      - name: Print summary outputs
+        if: always()
+        run: |
+          echo "=== V1 BENCHMARK ===" | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in bench_v1/*.json bench_v1/*.md; do
+            if [ -f "$f" ]; then echo "--- $f ---"; cat "$f"; echo ""; fi
+          done
+          echo "=== V3 CTRL BENCHMARK ===" | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in bench_v3_ctrl/*.json bench_v3_ctrl/*.md; do
+            if [ -f "$f" ]; then echo "--- $f ---"; cat "$f"; echo ""; fi
+          done
+
+      - name: Upload benchmark artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai4c-gate2-docker-results
+          path: |
+            bench_v1/
+            bench_v3_ctrl/
