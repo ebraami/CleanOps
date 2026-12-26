@@ -58,11 +58,11 @@ jobs:
         run: |
           echo "=== V1 BENCHMARK ===" | tee -a "$GITHUB_STEP_SUMMARY"
           for f in bench_v1/*.json bench_v1/*.md; do
-            [ -f "$f" ] && echo "--- $f ---" && cat "$f" && echo ""
+            if [ -f "$f" ]; then echo "--- $f ---"; cat "$f"; echo ""; fi
           done
           echo "=== V3 CTRL BENCHMARK ===" | tee -a "$GITHUB_STEP_SUMMARY"
           for f in bench_v3_ctrl/*.json bench_v3_ctrl/*.md; do
-            [ -f "$f" ] && echo "--- $f ---" && cat "$f" && echo ""
+            if [ -f "$f" ]; then echo "--- $f ---"; cat "$f"; echo ""; fi
           done
 
       - name: Upload benchmark artifacts
