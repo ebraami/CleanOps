@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "QA Process & Bug Taxonomy Guide"
+    url: "https://github.com/ebraami/CleanOps/blob/main/docs/qa/README.md"
+    about: "Read Test IO-style bug types, severity levels, attachment rules, and Term 1 QA workflow."
+  - name: "Term 1 Happy-Path Test Matrix"
+    url: "https://github.com/ebraami/CleanOps/blob/main/docs/qa/TERM1_TEST_MATRIX.md"
+    about: "Step-by-step checklist for testing every role before logging bugs."
