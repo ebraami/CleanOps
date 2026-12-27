@@ -1,0 +1,147 @@
+name: "Bug Report (Test IO Style)"
+description: "Log a structured CleanOps QA bug with type, severity, steps, expected/actual results, and attachments."
+title: "[BUG] "
+labels: ["bug", "qa:triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### CleanOps Term 1 QA — Structured Bug Report
+        Follow our **Test IO-style** standard so every bug is reproducible, traceable to a PR (`Fixes #<id>`), and ready for academic QA documentation.
+        > Tip: After submitting, add the matching `type:*`, `severity:*`, `role:*`, and layer (`Flutter` / `Backend` / `Ai` / `Security`) labels (or set them in the **CleanOps QA Bug Tracker** Project board).
+
+  - type: dropdown
+    id: bug_type
+    attributes:
+      label: "Bug Type"
+      description: "Test IO classification of the defect."
+      options:
+        - "Functional — Logic, flow, button, API, or state behaves incorrectly"
+        - "Visual — Layout overflow, alignment, styling, icon, or rendering issue"
+        - "Content — Wrong/missing text, typo, label, or language issue"
+        - "Crash — App crash, freeze, white/red screen, or unhandled exception"
+        - "Performance — Slow loading, lag, timeout, or excessive resource use"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: "Severity"
+      description: "Impact on the Term 1 happy path and demo readiness."
+      options:
+        - "Critical — Blocks core happy path, crash, data loss, or security flaw"
+        - "High — Major feature broken with no easy workaround"
+        - "Medium — Partial malfunction or issue with a workaround"
+        - "Low — Minor visual polish or trivial text issue"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: role
+    attributes:
+      label: "Affected Role"
+      options:
+        - "Citizen"
+        - "Company Manager"
+        - "Operations Manager"
+        - "Team Member (Field Cleaner)"
+        - "Platform Admin"
+        - "Auth / All Roles"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: layer
+    attributes:
+      label: "Platform / Layer"
+      options:
+        - "Android APK (Flutter Mobile)"
+        - "Backend API (Spring Boot)"
+        - "AI Service (FastAPI / YOLOv8)"
+        - "Database (PostgreSQL / Supabase)"
+        - "Admin / Web Portal"
+    validations:
+      required: true
+
+  - type: input
+    id: location
+    attributes:
+      label: "Where It Happens (Screen / Route / Endpoint)"
+      description: "Exact path, screen name, or API endpoint where the bug occurs."
+      placeholder: "e.g., Citizen > Report Trash > Map Location Picker  OR  POST /api/v1/reports"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: "Environment, Build & Test Account"
+      description: "APK/branch version, device & Android version, server target, and test account email/role."
+      placeholder: "e.g., APK v1.0.x (Dec 26) | Android 14 (Galaxy A54) | Live API | tarek@greencairo.com (COMPANY_MANAGER)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: preconditions
+    attributes:
+      label: "Preconditions (Optional)"
+      description: "Any setup required before running the steps (e.g., active company/area exists, GPS enabled, logged in)."
+      placeholder: "- User is logged in as Citizen\n- Location permission granted"
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to Reproduce"
+      description: "Exact numbered steps from start to bug so anyone can reproduce it consistently."
+      value: |
+        1. Open the app and log in as ...
+        2. Navigate to ...
+        3. Tap / enter ...
+        4. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: "Actual Result (What Happened)"
+      description: "Describe precisely what went wrong, including any error message or wrong behavior shown."
+      placeholder: "e.g., Tapping 'Submit Report' shows 'Area not served yet' even though the pin is inside an active team's radius."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Expected Result (What Should Happen)"
+      description: "Describe the correct behavior according to the happy-path spec."
+      placeholder: "e.g., The report should be accepted, saved, analyzed by AI, and routed to the active team covering those coordinates."
+    validations:
+      required: true
+
+  - type: textarea
+    id: attachments
+    attributes:
+      label: "Attachments (Screenshots, Screen Recordings, Logs)"
+      description: "Drag and drop screenshots (.png/.jpg), screen recordings (.mp4), or paste HTTP/console logs directly in this box."
+      placeholder: "Drag & drop screenshots or screen recordings here, or paste relevant error logs / curl responses."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: scope_bucket
+    attributes:
+      label: "Scope Decision (Term 1 vs Term 2)"
+      options:
+        - "Term 1 — Core happy-path fix (before defense)"
+        - "Term 2 — Deferred (alternative path / enhancement)"
+        - "Needs triage"
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: "Suspected Cause / Workaround / Related PR (Optional)"
+      placeholder: "e.g., Temporary DB workaround applied: set service_areas.is_active = true. Related issue/PR: #..."
