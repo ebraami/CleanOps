@@ -29,6 +29,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
   }
 
   Future<void> _load() async {
+    final gen = widget.session.generation;
     setState(() {
       _loading = true;
       _error = null;
@@ -39,11 +40,18 @@ class _OverviewScreenState extends State<OverviewScreen> {
         widget.session.api.listApplications(status: 'PENDING'),
         widget.session.api.listFeedbackTickets(),
       ]);
-      final stats = results[0] as PlatformStats;
-      final apps = results[1] as List<ApplicationItem>;
-      final tickets = results[2] as List<FeedbackTicket>;
-      widget.session.setPendingApplicationsCount(apps.length);
       if (!mounted) return;
+      final stats = results[0] as PlatformStats;
+      final apps = List<ApplicationItem>.from(
+        results[1] as List<ApplicationItem>,
+      )..sort((a, b) => b.submittedAt.compareTo(a.submittedAt));
+      final tickets = List<FeedbackTicket>.from(
+        results[2] as List<FeedbackTicket>,
+      )..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      widget.session.setPendingApplicationsCount(
+        apps.length,
+        forGeneration: gen,
+      );
       setState(() {
         _stats = stats;
         _pendingApps = apps;
@@ -94,180 +102,205 @@ class _OverviewScreenState extends State<OverviewScreen> {
             ),
             const SizedBox(height: 20),
           ],
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final columns = constraints.maxWidth >= 900 ? 4 : 2;
-              const spacing = 16.0;
-              final itemWidth =
-                  (constraints.maxWidth - (columns - 1) * spacing) / columns;
-              final cards = _loading
-                  ? List.generate(
-                      4,
-                      (_) => SizedBox(
-                        width: itemWidth,
-                        child: const AdminCard(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              SkeletonBox(width: 120, height: 14),
-                              SizedBox(height: 14),
-                              SkeletonBox(width: 64, height: 32),
-                              SizedBox(height: 8),
-                              SkeletonBox(width: 100, height: 12),
-                            ],
+          if (_error == null || _stats != null) ...[
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 900
+                    ? 4
+                    : constraints.maxWidth >= 520
+                    ? 2
+                    : 1;
+                const spacing = 16.0;
+                final itemWidth =
+                    (constraints.maxWidth - (columns - 1) * spacing) / columns;
+                final cards = _loading
+                    ? List.generate(
+                        4,
+                        (_) => SizedBox(
+                          width: itemWidth,
+                          child: const AdminCard(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SkeletonBox(width: 120, height: 14),
+                                SizedBox(height: 14),
+                                SkeletonBox(width: 64, height: 32),
+                                SizedBox(height: 8),
+                                SkeletonBox(width: 100, height: 12),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    )
-                  : [
-                      _KpiCard(
-                        width: itemWidth,
-                        label: 'Pending Applications',
-                        value: '${stats?.pendingApplicationsCount ?? 0}',
-                        helper: 'Awaiting admin review',
-                        icon: Icons.fact_check_outlined,
-                        accent: AdminColors.orange,
-                      ),
-                      _KpiCard(
-                        width: itemWidth,
-                        label: 'Active Companies',
-                        value: '${stats?.activeCompanies ?? 0}',
-                        helper: '${stats?.totalCompanies ?? 0} registered total',
-                        icon: Icons.business_outlined,
-                        accent: AdminColors.success,
-                      ),
-                      _KpiCard(
-                        width: itemWidth,
-                        label: 'Total System Reports',
-                        value: '${stats?.totalReports ?? 0}',
-                        helper:
-                            '${(stats?.resolutionRatePct ?? 0).toStringAsFixed(1)}% resolution rate',
-                        icon: Icons.description_outlined,
-                        accent: AdminColors.navy,
-                      ),
-                      _KpiCard(
-                        width: itemWidth,
-                        label: 'Open Feedback Tickets',
-                        value: '${stats?.openFeedbackCount ?? 0}',
-                        helper:
-                            '${stats?.inReviewFeedbackCount ?? 0} in review · GENERAL_APP_FEEDBACK',
-                        icon: Icons.support_agent_outlined,
-                        accent: AdminColors.infoStroke,
-                      ),
-                    ];
-              return Wrap(spacing: spacing, runSpacing: spacing, children: cards);
-            },
-          ),
-          const SizedBox(height: 24),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final stacked = constraints.maxWidth < 900;
-              final appsPanel = _QuickTableCard(
-                title: 'Latest Pending Applications',
-                onViewAll: () => context.go('/admin/applications'),
-                child: _loading
-                    ? const _TableSkeleton()
-                    : _pendingApps.isEmpty
-                    ? const EmptyPanel(
-                        icon: Icons.inbox_outlined,
-                        title: 'No pending applications',
-                        subtitle: 'All company applications have been reviewed.',
                       )
-                    : Column(
-                        children: [
-                          for (final app in _pendingApps.take(5)) ...[
-                            ListTile(
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 4,
-                              ),
-                              title: Text(
-                                app.companyName,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: AdminColors.navy,
+                    : [
+                        _KpiCard(
+                          width: itemWidth,
+                          label: 'Pending Applications',
+                          value: '${stats?.pendingApplicationsCount ?? 0}',
+                          helper: 'Awaiting admin review',
+                          icon: Icons.fact_check_outlined,
+                          accent: AdminColors.orange,
+                        ),
+                        _KpiCard(
+                          width: itemWidth,
+                          label: 'Active Companies',
+                          value: '${stats?.activeCompanies ?? 0}',
+                          helper:
+                              '${stats?.totalCompanies ?? 0} registered total',
+                          icon: Icons.business_outlined,
+                          accent: AdminColors.success,
+                        ),
+                        _KpiCard(
+                          width: itemWidth,
+                          label: 'Total System Reports',
+                          value: '${stats?.totalReports ?? 0}',
+                          helper:
+                              '${(stats?.resolutionRatePct ?? 0).toStringAsFixed(1)}% resolution rate',
+                          icon: Icons.description_outlined,
+                          accent: AdminColors.navy,
+                        ),
+                        _KpiCard(
+                          width: itemWidth,
+                          label: 'Open Feedback Tickets',
+                          value: '${stats?.openFeedbackCount ?? 0}',
+                          helper:
+                              '${stats?.inReviewFeedbackCount ?? 0} in review · App Feedback',
+                          icon: Icons.support_agent_outlined,
+                          accent: AdminColors.infoStroke,
+                        ),
+                      ];
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: spacing,
+                  children: cards,
+                );
+              },
+            ),
+            const SizedBox(height: 24),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final stacked = constraints.maxWidth < 900;
+                final appsPanel = _QuickTableCard(
+                  title: 'Latest Pending Applications',
+                  onViewAll: () => context.go('/admin/applications'),
+                  child: _loading
+                      ? const _TableSkeleton()
+                      : _pendingApps.isEmpty
+                      ? const EmptyPanel(
+                          icon: Icons.inbox_outlined,
+                          title: 'No pending applications',
+                          subtitle:
+                              'All company applications have been reviewed.',
+                        )
+                      : Column(
+                          children: [
+                            for (final app in _pendingApps.take(5)) ...[
+                              Material(
+                                color: Colors.transparent,
+                                child: ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 4,
+                                  ),
+                                  onTap: () => context.go(
+                                    '/admin/applications?select=${Uri.encodeQueryComponent(app.id)}',
+                                  ),
+                                  title: Text(
+                                    app.companyName,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: AdminColors.navy,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    '${app.applicantName} · ${app.regionName} · ${formatDateShort(app.submittedAt)}',
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                  trailing: TextButton(
+                                    onPressed: () => context.go(
+                                      '/admin/applications?select=${Uri.encodeQueryComponent(app.id)}',
+                                    ),
+                                    child: const Text('Review →'),
+                                  ),
                                 ),
                               ),
-                              subtitle: Text(
-                                '${app.applicantName} · ${app.regionName} · ${formatDateShort(app.submittedAt)}',
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                              trailing: TextButton(
-                                onPressed: () =>
-                                    context.go('/admin/applications'),
-                                child: const Text('Review →'),
-                              ),
-                            ),
-                            const Divider(height: 1),
+                              const Divider(height: 1),
+                            ],
                           ],
-                        ],
-                      ),
-              );
+                        ),
+                );
 
-              final openTickets = _feedbackTickets
-                  .where((t) => t.status == 'OPEN')
-                  .toList();
-              final ticketsPanel = _QuickTableCard(
-                title: 'Newest General Feedback Tickets',
-                onViewAll: () => context.go('/admin/tickets'),
-                child: _loading
-                    ? const _TableSkeleton()
-                    : openTickets.isEmpty
-                    ? const EmptyPanel(
-                        icon: Icons.mark_chat_read_outlined,
-                        title: 'No open feedback tickets',
-                        subtitle: 'GENERAL_APP_FEEDBACK queue is clear.',
-                      )
-                    : Column(
-                        children: [
-                          for (final ticket in openTickets.take(5)) ...[
-                            ListTile(
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 4,
-                              ),
-                              title: Text(
-                                ticket.subject,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: AdminColors.navy,
+                final openTickets = _feedbackTickets
+                    .where((t) => t.status == 'OPEN')
+                    .toList();
+                final ticketsPanel = _QuickTableCard(
+                  title: 'Newest App Feedback Tickets',
+                  onViewAll: () => context.go('/admin/tickets'),
+                  child: _loading
+                      ? const _TableSkeleton()
+                      : openTickets.isEmpty
+                      ? const EmptyPanel(
+                          icon: Icons.mark_chat_read_outlined,
+                          title: 'No open feedback tickets',
+                          subtitle: 'App feedback queue is clear.',
+                        )
+                      : Column(
+                          children: [
+                            for (final ticket in openTickets.take(5)) ...[
+                              Material(
+                                color: Colors.transparent,
+                                child: ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 4,
+                                  ),
+                                  onTap: () => context.go(
+                                    '/admin/tickets?select=${Uri.encodeQueryComponent(ticket.id)}',
+                                  ),
+                                  title: Text(
+                                    ticket.subject,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: AdminColors.navy,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    '${formatRelativeTime(ticket.createdAt)} · ${ticket.description}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                  trailing: StatusBadge(label: ticket.status),
                                 ),
                               ),
-                              subtitle: Text(
-                                '${formatRelativeTime(ticket.createdAt)} · ${ticket.description}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                              trailing: StatusBadge(label: ticket.status),
-                            ),
-                            const Divider(height: 1),
+                              const Divider(height: 1),
+                            ],
                           ],
-                        ],
-                      ),
-              );
+                        ),
+                );
 
-              if (stacked) {
-                return Column(
+                if (stacked) {
+                  return Column(
+                    children: [
+                      appsPanel,
+                      const SizedBox(height: 20),
+                      ticketsPanel,
+                    ],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    appsPanel,
-                    const SizedBox(height: 20),
-                    ticketsPanel,
+                    Expanded(child: appsPanel),
+                    const SizedBox(width: 20),
+                    Expanded(child: ticketsPanel),
                   ],
                 );
-              }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: appsPanel),
-                  const SizedBox(width: 20),
-                  Expanded(child: ticketsPanel),
-                ],
-              );
-            },
-          ),
+              },
+            ),
+          ],
         ],
       ),
     );

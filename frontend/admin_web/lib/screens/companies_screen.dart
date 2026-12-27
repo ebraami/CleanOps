@@ -45,6 +45,15 @@ class _CompaniesScreenState extends State<CompaniesScreen> {
         _error = failure;
         _loading = false;
       });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = const ApiFailure(
+          code: 'LOAD_ERROR',
+          message: 'Could not load registered companies. Please retry.',
+        );
+        _loading = false;
+      });
     }
   }
 
@@ -52,10 +61,16 @@ class _CompaniesScreenState extends State<CompaniesScreen> {
   Widget build(BuildContext context) {
     final q = _search.trim().toLowerCase();
     final rows = _companies.where((c) {
+      final code =
+          (c.inviteCode != null && c.inviteCode!.isNotEmpty
+                  ? c.inviteCode!
+                  : (widget.session.inviteCodeForCompany(c.id) ?? ''))
+              .toLowerCase();
       return q.isEmpty ||
           c.name.toLowerCase().contains(q) ||
           c.regionName.toLowerCase().contains(q) ||
-          c.registrationNo.toLowerCase().contains(q);
+          c.registrationNo.toLowerCase().contains(q) ||
+          code.contains(q);
     }).toList();
 
     return AdminShell(
@@ -83,22 +98,24 @@ class _CompaniesScreenState extends State<CompaniesScreen> {
           ],
           AdminCard(
             padding: const EdgeInsets.all(16),
-            child: Row(
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 10,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
-                  child: Text(
-                    '${rows.length} ${rows.length == 1 ? 'company' : 'companies'}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: AdminColors.textSecondary,
-                    ),
+                Text(
+                  '${rows.length} ${rows.length == 1 ? 'company' : 'companies'}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: AdminColors.textSecondary,
                   ),
                 ),
                 SizedBox(
                   width: 280,
                   child: TextField(
                     decoration: const InputDecoration(
-                      hintText: 'Search company or region…',
+                      hintText: 'Search name, region, or invite code…',
                       prefixIcon: Icon(Icons.search, size: 18),
                       isDense: true,
                     ),
@@ -125,15 +142,23 @@ class _CompaniesScreenState extends State<CompaniesScreen> {
                     ),
                   )
                 : rows.isEmpty
-                ? const EmptyPanel(
+                ? EmptyPanel(
                     icon: Icons.business_outlined,
-                    title: 'No companies yet',
-                    subtitle:
-                        'Approve a pending company application to provision it here.',
+                    title: _companies.isEmpty
+                        ? 'No companies yet'
+                        : 'No matching companies',
+                    subtitle: _companies.isEmpty
+                        ? 'Approve a pending company application to provision it here.'
+                        : 'Try clearing or adjusting your search query.',
                   )
-                : SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: DataTable(
+                : LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minWidth: constraints.maxWidth,
+                        ),
+                        child: DataTable(
                       columnSpacing: 20,
                       horizontalMargin: 16,
                       headingRowColor: WidgetStateProperty.all(
@@ -219,6 +244,13 @@ class _CompaniesScreenState extends State<CompaniesScreen> {
                       ],
                     ),
                   ),
+                ),
+                ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Note: occupied = ACTIVE + PENDING_APPROVAL staff.',
+            style: TextStyle(fontSize: 12, color: AdminColors.textMuted),
           ),
         ],
       ),
@@ -226,8 +258,10 @@ class _CompaniesScreenState extends State<CompaniesScreen> {
   }
 
   Widget _inviteCodeCell(CompanyItem company) {
-    final code =
-        company.inviteCode ?? widget.session.inviteCodeForCompany(company.id);
+    final raw = company.inviteCode;
+    final code = (raw != null && raw.isNotEmpty)
+        ? raw
+        : widget.session.inviteCodeForCompany(company.id);
     if (code == null || code.isEmpty) {
       return const Text(
         'Issued on approval',

@@ -54,8 +54,11 @@ class AdminShell extends StatelessWidget {
                 child: Column(
                   children: [
                     Container(
-                      height: 76,
-                      padding: const EdgeInsets.symmetric(horizontal: 28),
+                      constraints: const BoxConstraints(minHeight: 76),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 10,
+                      ),
                       decoration: const BoxDecoration(
                         color: AdminColors.card,
                         border: Border(
@@ -80,6 +83,8 @@ class AdminShell extends StatelessWidget {
                               children: [
                                 Text(
                                   title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w700,
@@ -88,6 +93,7 @@ class AdminShell extends StatelessWidget {
                                 ),
                                 Text(
                                   subtitle,
+                                  maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     fontSize: 13,
@@ -98,59 +104,77 @@ class AdminShell extends StatelessWidget {
                             ),
                           ),
                           if (actions != null) ...[
-                            ...actions!,
-                            const SizedBox(width: 16),
+                            const SizedBox(width: 8),
+                            Wrap(spacing: 8, runSpacing: 6, children: actions!),
+                            const SizedBox(width: 12),
                           ],
                           if (user != null)
-                            InkWell(
-                              onTap: () => context.go('/admin/profile'),
-                              borderRadius: BorderRadius.circular(999),
-                              child: Container(
-                                padding: const EdgeInsets.fromLTRB(6, 5, 14, 5),
-                                decoration: BoxDecoration(
-                                  color: AdminColors.canvas,
+                            Flexible(
+                              flex: 0,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 230),
+                                child: InkWell(
+                                  onTap: () => context.go('/admin/profile'),
                                   borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(color: AdminColors.border),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    CircleAvatar(
-                                      radius: 17,
-                                      backgroundColor: AdminColors.navy,
-                                      child: Text(
-                                        user.initials,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
+                                  child: Container(
+                                    padding:
+                                        const EdgeInsets.fromLTRB(6, 5, 14, 5),
+                                    decoration: BoxDecoration(
+                                      color: AdminColors.canvas,
+                                      borderRadius: BorderRadius.circular(999),
+                                      border:
+                                          Border.all(color: AdminColors.border),
                                     ),
-                                    const SizedBox(width: 10),
-                                    Column(
+                                    child: Row(
                                       mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          user.fullName.isEmpty
-                                              ? user.email
-                                              : user.fullName,
-                                          style: const TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w600,
-                                            color: AdminColors.navy,
+                                        CircleAvatar(
+                                          radius: 17,
+                                          backgroundColor: AdminColors.navy,
+                                          child: Text(
+                                            user.initials,
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                            ),
                                           ),
                                         ),
-                                        const SizedBox(height: 2),
-                                        const StatusBadge(
-                                          label: 'PLATFORM_ADMIN',
-                                          tone: AdminBadgeTone.info,
-                                        ),
+                                        if (!isCompact) ...[
+                                          const SizedBox(width: 10),
+                                          Flexible(
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  user.fullName.isEmpty
+                                                      ? user.email
+                                                      : user.fullName,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: AdminColors.navy,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                StatusBadge(
+                                                  label: user.role.isEmpty
+                                                      ? 'PLATFORM_ADMIN'
+                                                      : user.role,
+                                                  tone: AdminBadgeTone.info,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                       ],
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ),

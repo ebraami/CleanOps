@@ -1,5 +1,6 @@
 import 'package:cleanops_admin_web/core/models/admin_models.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 class AdminApiClient {
   AdminApiClient({Dio? dio, String? baseUrl})
@@ -24,6 +25,7 @@ class AdminApiClient {
 
   final Dio _dio;
   String? _accessToken;
+  VoidCallback? onUnauthorized;
 
   void setAccessToken(String? token) {
     _accessToken = token;
@@ -61,11 +63,12 @@ class AdminApiClient {
 
   Future<AdminUser> updateMe({required String fullName, String? phone}) async {
     return _guard(() async {
+      final cleanPhone = (phone ?? '').trim();
       final response = await _dio.patch<dynamic>(
         '/api/v1/users/me',
         data: {
           'fullName': fullName.trim(),
-          'phone': (phone ?? '').trim(),
+          if (cleanPhone.isNotEmpty) 'phone': cleanPhone,
         },
         options: _authOptions(),
       );
@@ -92,7 +95,7 @@ class AdminApiClient {
             : {'status': status},
         options: _authOptions(),
       );
-      final list = response.data is List ? response.data as List : const [];
+      final list = _asList(response.data);
       return list
           .whereType<Map>()
           .map((e) => ApplicationItem.fromJson(Map<String, dynamic>.from(e)))
@@ -138,7 +141,7 @@ class AdminApiClient {
         queryParameters: query.isEmpty ? null : query,
         options: _authOptions(),
       );
-      final list = response.data is List ? response.data as List : const [];
+      final list = _asList(response.data);
       return list
           .whereType<Map>()
           .map((e) => CompanyItem.fromJson(Map<String, dynamic>.from(e)))
@@ -152,7 +155,7 @@ class AdminApiClient {
         '/api/v1/admin/categories',
         options: _authOptions(),
       );
-      final list = response.data is List ? response.data as List : const [];
+      final list = _asList(response.data);
       return list
           .whereType<Map>()
           .map((e) => WasteCategory.fromJson(Map<String, dynamic>.from(e)))
@@ -166,11 +169,12 @@ class AdminApiClient {
     bool active = true,
   }) async {
     return _guard(() async {
+      final cleanDesc = description?.trim();
       final response = await _dio.post<dynamic>(
         '/api/v1/admin/categories',
         data: {
           'name': name.trim(),
-          if (description != null) 'description': description.trim(),
+          if (cleanDesc != null && cleanDesc.isNotEmpty) 'description': cleanDesc,
           'active': active,
         },
         options: _authOptions(),
@@ -186,11 +190,12 @@ class AdminApiClient {
     bool? active,
   }) async {
     return _guard(() async {
+      final cleanDesc = description?.trim();
       final response = await _dio.patch<dynamic>(
         '/api/v1/admin/categories/$categoryId',
         data: {
           if (name != null) 'name': name.trim(),
-          if (description != null) 'description': description.trim(),
+          if (cleanDesc != null && cleanDesc.isNotEmpty) 'description': cleanDesc,
           if (active != null) 'active': active,
         },
         options: _authOptions(),
@@ -206,7 +211,7 @@ class AdminApiClient {
         queryParameters: const {'ticketType': 'GENERAL_APP_FEEDBACK'},
         options: _authOptions(),
       );
-      final list = response.data is List ? response.data as List : const [];
+      final list = _asList(response.data);
       return list
           .whereType<Map>()
           .map((e) => FeedbackTicket.fromJson(Map<String, dynamic>.from(e)))
@@ -242,8 +247,15 @@ class AdminApiClient {
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {
       return await action();
+    } on ApiFailure {
+      rethrow;
     } on DioException catch (error) {
-      throw _parseError(error);
+      final failure = _parseError(error);
+      if (failure.statusCode == 401 &&
+          !error.requestOptions.path.contains('/auth/login')) {
+        onUnauthorized?.call();
+      }
+      throw failure;
     }
   }
 
@@ -255,7 +267,6 @@ class AdminApiClient {
       final detail =
           data['detail']?.toString() ??
           data['title']?.toString() ??
-          error.message ??
           'Request failed.';
       return ApiFailure(code: code, message: detail, statusCode: status);
     }
@@ -266,10 +277,33 @@ class AdminApiClient {
             'Could not reach the CleanOps API. Check your connection or backend CORS configuration.',
       );
     }
+    if (error.type == DioExceptionType.connectionTimeout ||
+        error.type == DioExceptionType.sendTimeout ||
+        error.type == DioExceptionType.receiveTimeout) {
+      return const ApiFailure(
+        code: 'TIMEOUT',
+        message: 'The server took too long to respond. Please try again.',
+      );
+    }
+    if (status != null && status >= 500) {
+      return ApiFailure(
+        code: 'SERVER_ERROR',
+        message: 'The server is temporarily unavailable (HTTP $status).',
+        statusCode: status,
+      );
+    }
     return ApiFailure(
       code: status == null ? 'NETWORK_ERROR' : 'HTTP_$status',
-      message: error.message ?? 'Unexpected error occurred.',
+      message: 'Unexpected error occurred. Please try again.',
       statusCode: status,
+    );
+  }
+
+  static List<dynamic> _asList(Object? data) {
+    if (data is List) return data;
+    throw const ApiFailure(
+      code: 'INVALID_RESPONSE',
+      message: 'Received an unexpected response format from the server.',
     );
   }
 

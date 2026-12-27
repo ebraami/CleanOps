@@ -67,6 +67,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } on ApiFailure catch (failure) {
       if (!mounted) return;
       setState(() => _error = failure);
+    } catch (_) {
+      if (!mounted) return;
+      setState(
+        () => _error = const ApiFailure(
+          code: 'UPDATE_FAILED',
+          message: 'Could not update profile. Please retry.',
+        ),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -206,13 +214,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         TextFormField(
                           controller: _phoneController,
                           enabled: !_saving,
+                          keyboardType: TextInputType.phone,
+                          textInputAction: TextInputAction.done,
+                          maxLength: 30,
                           decoration: const InputDecoration(
                             labelText: 'Phone (optional)',
                             hintText: '+20 100 000 0000',
                           ),
                           validator: (value) {
-                            if ((value ?? '').trim().length > 30) {
+                            final t = (value ?? '').trim();
+                            if (t.length > 30) {
                               return 'Phone must be at most 30 characters';
+                            }
+                            if (t.isNotEmpty &&
+                                !RegExp(r'^[+0-9()\-\s]{6,30}$').hasMatch(t)) {
+                              return 'Enter a valid phone number';
                             }
                             return null;
                           },
@@ -230,7 +246,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           alignment: Alignment.centerRight,
                           child: FilledButton(
                             onPressed: (!_dirty || _saving) ? null : _save,
-                            child: Text(_saving ? 'Saving…' : 'Save Changes'),
+                            child: _saving
+                                ? const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox.square(
+                                        dimension: 16,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: AdminColors.navy,
+                                        ),
+                                      ),
+                                      SizedBox(width: 8),
+                                      Text('Saving…'),
+                                    ],
+                                  )
+                                : const Text('Save Changes'),
                           ),
                         ),
                       ],

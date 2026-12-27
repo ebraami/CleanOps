@@ -104,7 +104,7 @@ class AdminTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: AdminColors.orange,
-          foregroundColor: Colors.white,
+          foregroundColor: AdminColors.navy,
           disabledBackgroundColor: const Color(0xFFE9ECEF),
           disabledForegroundColor: AdminColors.textMuted,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
