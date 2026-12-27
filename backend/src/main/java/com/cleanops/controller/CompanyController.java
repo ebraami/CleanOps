@@ -2,16 +2,21 @@ package com.cleanops.controller;
 
 import com.cleanops.exception.ApiException;
 import com.cleanops.model.*;
+import com.cleanops.repository.AreaRepository;
+import com.cleanops.repository.CleaningTeamRepository;
 import com.cleanops.repository.CompanyRepository;
 import com.cleanops.repository.UserRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,10 +34,20 @@ public class CompanyController {
 
     private final CompanyRepository companies;
     private final UserRepository users;
+    private final CleaningTeamRepository teams;
+    private final AreaRepository areas;
 
     public CompanyController(CompanyRepository companies, UserRepository users) {
+        this(companies, users, null, null);
+    }
+
+    @Autowired
+    public CompanyController(CompanyRepository companies, UserRepository users,
+            CleaningTeamRepository teams, AreaRepository areas) {
         this.companies = companies;
         this.users = users;
+        this.teams = teams;
+        this.areas = areas;
     }
 
     @GetMapping
@@ -65,12 +80,34 @@ public class CompanyController {
 
         if (body.name() != null) company.setName(required(body.name(), "name"));
         if (body.regionName() != null) company.setRegionName(required(body.regionName(), "regionName"));
-        if (body.contactEmail() != null) company.setContactEmail(required(body.contactEmail(), "contactEmail"));
-        if (body.headquartersAddress() != null) company.setHeadquartersAddress(body.headquartersAddress().trim());
-        if (body.description() != null) company.setDescription(body.description().trim());
-        if (body.registrationNo() != null) company.setRegistrationNo(body.registrationNo().trim());
-        if (body.contactPhone() != null) company.setContactPhone(body.contactPhone().trim());
-        if (body.active() != null) company.setActive(body.active());
+        if (body.contactEmail() != null) {
+            company.setContactEmail(required(body.contactEmail(), "contactEmail").toLowerCase(Locale.ROOT));
+        }
+        if (body.headquartersAddress() != null) company.setHeadquartersAddress(blankToNull(body.headquartersAddress()));
+        if (body.description() != null) company.setDescription(blankToNull(body.description()));
+        if (body.registrationNo() != null) company.setRegistrationNo(blankToNull(body.registrationNo()));
+        if (body.contactPhone() != null) company.setContactPhone(blankToNull(body.contactPhone()));
+        if (body.active() != null) {
+            if (Boolean.TRUE.equals(body.active()) && Boolean.FALSE.equals(company.getActive())) {
+                throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN,
+                        "Only a Platform Administrator can reactivate a deactivated company");
+            }
+            company.setActive(body.active());
+            if (Boolean.FALSE.equals(body.active()) && teams != null && areas != null) {
+                for (CleaningTeam t : teams.findByCompany_Id(company.getId())) {
+                    if (Boolean.TRUE.equals(t.getActive())) {
+                        t.setActive(false);
+                        teams.save(t);
+                    }
+                    areas.findByTeam_Id(t.getId()).ifPresent(a -> {
+                        if (Boolean.TRUE.equals(a.getActive())) {
+                            a.setActive(false);
+                            areas.save(a);
+                        }
+                    });
+                }
+            }
+        }
         company.setMaxOpsManagers(newOps);
         company.setMaxTeamMembers(newTm);
         companies.saveAndFlush(company);
@@ -124,6 +161,11 @@ public class CompanyController {
                 new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "User not found"));
     }
 
+    private static String blankToNull(String value) {
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
     private static String required(String value, String field) {
         String trimmed = value.trim();
         if (trimmed.length() < 2) {
@@ -160,11 +202,11 @@ public class CompanyController {
             @Size(max = 180) String name,
             @Size(max = 120) String regionName,
             @Size(max = 255) String headquartersAddress,
-            String description,
+            @Size(max = 2000) String description,
             @Size(max = 100) String registrationNo,
             @Email @Size(max = 255) String contactEmail,
             @Size(max = 30) String contactPhone,
-            @Min(1) Integer maxOpsManagers,
-            @Min(1) Integer maxTeamMembers,
+            @Min(1) @Max(500) Integer maxOpsManagers,
+            @Min(1) @Max(5000) Integer maxTeamMembers,
             Boolean active) {}
 }

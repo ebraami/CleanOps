@@ -51,13 +51,15 @@ public class AreaController {
         User caller = requireManager(authentication);
         Company company = companyOf(caller);
         if (body.teamId() == null) throw validation("teamId is required");
-        String name = requireText(body.name(), "name");
+        String name = requireText(body.name(), "name", 150);
         if (body.centerLatitude() == null) throw validation("centerLatitude is required");
         if (body.centerLongitude() == null) throw validation("centerLongitude is required");
         if (body.coverageRadiusKm() == null) throw validation("coverageRadiusKm is required");
         double lat = checkLatitude(body.centerLatitude());
         double lon = checkLongitude(body.centerLongitude());
         BigDecimal radius = checkRadius(body.coverageRadiusKm());
+        String zoneCode = optionalBounded(body.zoneCode(), "zoneCode", 40);
+        String description = optionalBounded(body.description(), "description", 2000);
 
         CleaningTeam team = teams.findByIdForUpdate(body.teamId())
                 .filter(t -> t.getCompany() != null && t.getCompany().getId().equals(company.getId()))
@@ -70,11 +72,11 @@ public class AreaController {
         area.setCompany(company);
         area.setTeam(team);
         area.setName(name);
-        area.setZoneCode(body.zoneCode());
+        area.setZoneCode(zoneCode);
         area.setCenterLatitude(lat);
         area.setCenterLongitude(lon);
         area.setCoverageRadiusKm(radius);
-        area.setDescription(body.description());
+        area.setDescription(description);
         area.setActive(false);
         areas.saveAndFlush(area);
         return AreaResponse.from(area);
@@ -86,16 +88,16 @@ public class AreaController {
                                @RequestBody UpdateAreaRequest body) {
         User caller = requireManager(authentication);
         UUID companyId = companyOf(caller).getId();
-        Area area = areas.findById(areaId)
+        Area area = areas.findByIdForUpdate(areaId)
                 .filter(a -> a.getCompany() != null && a.getCompany().getId().equals(companyId))
                 .orElseThrow(() -> notFound("Area not found"));
 
-        if (body.name() != null) area.setName(requireText(body.name(), "name"));
-        if (body.zoneCode() != null) area.setZoneCode(body.zoneCode());
+        if (body.name() != null) area.setName(requireText(body.name(), "name", 150));
+        if (body.zoneCode() != null) area.setZoneCode(optionalBounded(body.zoneCode(), "zoneCode", 40));
         if (body.centerLatitude() != null) area.setCenterLatitude(checkLatitude(body.centerLatitude()));
         if (body.centerLongitude() != null) area.setCenterLongitude(checkLongitude(body.centerLongitude()));
         if (body.coverageRadiusKm() != null) area.setCoverageRadiusKm(checkRadius(body.coverageRadiusKm()));
-        if (body.description() != null) area.setDescription(body.description());
+        if (body.description() != null) area.setDescription(optionalBounded(body.description(), "description", 2000));
         areas.save(area);
         return AreaResponse.from(area);
     }
@@ -111,8 +113,12 @@ public class AreaController {
     }
 
     private static BigDecimal checkRadius(BigDecimal value) {
-        if (value.signum() <= 0) throw validation("coverageRadiusKm must be greater than 0");
-        return value;
+        BigDecimal min = new BigDecimal("0.001");
+        BigDecimal max = new BigDecimal("99999.999");
+        if (value.compareTo(min) < 0 || value.compareTo(max) > 0) {
+            throw validation("coverageRadiusKm must be between 0.001 and 99999.999");
+        }
+        return value.setScale(3, java.math.RoundingMode.HALF_UP);
     }
 
     private User requireManager(Authentication authentication) {
@@ -138,9 +144,23 @@ public class AreaController {
         return caller.getCompany();
     }
 
-    private static String requireText(String value, String field) {
+    private static String requireText(String value, String field, int maxLength) {
         if (value == null || value.isBlank()) throw validation(field + " is required");
-        return value.trim();
+        String trimmed = value.trim();
+        if (trimmed.length() > maxLength) {
+            throw validation(field + " must be at most " + maxLength + " characters");
+        }
+        return trimmed;
+    }
+
+    private static String optionalBounded(String value, String field, int maxLength) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        if (trimmed.isEmpty()) return null;
+        if (trimmed.length() > maxLength) {
+            throw validation(field + " must be at most " + maxLength + " characters");
+        }
+        return trimmed;
     }
 
     private static ApiException validation(String detail) {

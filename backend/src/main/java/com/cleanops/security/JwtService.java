@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class JwtService {
+    public static final String ISSUER = "cleanops-api";
     private final SecretKey key;
     private final Duration lifetime;
 
@@ -48,6 +49,7 @@ public class JwtService {
         Instant now = Instant.now();
 
         var builder = Jwts.builder()
+                .issuer(ISSUER)
                 .subject(userId.toString())
                 .claim("role", role)
                 .claim("accountStatus", accountStatus)
@@ -80,6 +82,8 @@ public class JwtService {
     public Claims parse(String token) {
         return Jwts.parser()
                 .verifyWith(key)
+                .requireIssuer(ISSUER)
+                .clockSkewSeconds(30)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();

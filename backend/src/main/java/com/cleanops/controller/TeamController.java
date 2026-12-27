@@ -49,9 +49,15 @@ public class TeamController {
     public TeamResponse create(Authentication authentication, @RequestBody CreateTeamRequest body) {
         User caller = requireManager(authentication);
         Company company = companyOf(caller);
-        String name = requireText(body.name(), "name");
+        String name = requireText(body.name(), "name", 150);
         if (body.opsManagerId() == null) throw validation("opsManagerId is required");
-        if (body.maxMembers() != null && body.maxMembers() < 1) throw validation("maxMembers must be at least 1");
+        if (body.maxMembers() != null) {
+            if (body.maxMembers() < 1) throw validation("maxMembers must be at least 1");
+            if (company.getMaxTeamMembers() != null && body.maxMembers() > company.getMaxTeamMembers()) {
+                throw new ApiException("CAPACITY_EXCEEDED", HttpStatus.CONFLICT,
+                        "maxMembers cannot exceed company maxTeamMembers (" + company.getMaxTeamMembers() + ")");
+            }
+        }
         User opsManager = freeOpsManager(body.opsManagerId(), company.getId(), null);
 
         CleaningTeam team = new CleaningTeam();
@@ -69,15 +75,20 @@ public class TeamController {
     public TeamResponse update(Authentication authentication, @PathVariable UUID teamId,
             @RequestBody UpdateTeamRequest body) {
         User caller = requireManager(authentication);
-        UUID companyId = companyOf(caller).getId();
+        Company company = companyOf(caller);
+        UUID companyId = company.getId();
         CleaningTeam team = ownedTeamForUpdate(teamId, companyId);
 
-        if (body.name() != null) team.setName(requireText(body.name(), "name"));
+        if (body.name() != null) team.setName(requireText(body.name(), "name", 150));
         if (body.opsManagerId() != null) {
             team.setOperationsManager(freeOpsManager(body.opsManagerId(), companyId, team.getId()));
         }
         if (body.maxMembers() != null) {
             if (body.maxMembers() < 1) throw validation("maxMembers must be at least 1");
+            if (company.getMaxTeamMembers() != null && body.maxMembers() > company.getMaxTeamMembers()) {
+                throw new ApiException("CAPACITY_EXCEEDED", HttpStatus.CONFLICT,
+                        "maxMembers cannot exceed company maxTeamMembers (" + company.getMaxTeamMembers() + ")");
+            }
             if (body.maxMembers() < activeCleaners(team)) {
                 throw new ApiException("CAPACITY_EXCEEDED", HttpStatus.CONFLICT,
                         "maxMembers is lower than the number of active team members");
@@ -106,6 +117,9 @@ public class TeamController {
     public TeamResponse activate(Authentication authentication, @PathVariable UUID teamId) {
         User caller = requireManager(authentication);
         CleaningTeam team = ownedTeamForUpdate(teamId, companyOf(caller).getId());
+        if (Boolean.FALSE.equals(team.getCompany().getActive())) {
+            throw conflict("Cannot activate a team while the company is deactivated");
+        }
 
         Area area = areas.findByTeam_Id(team.getId())
                 .orElseThrow(() -> conflict("The team has no paired area yet"));
@@ -182,9 +196,13 @@ public class TeamController {
         return caller.getCompany();
     }
 
-    private static String requireText(String value, String field) {
+    private static String requireText(String value, String field, int maxLength) {
         if (value == null || value.isBlank()) throw validation(field + " is required");
-        return value.trim();
+        String trimmed = value.trim();
+        if (trimmed.length() > maxLength) {
+            throw validation(field + " must be at most " + maxLength + " characters");
+        }
+        return trimmed;
     }
 
     private static ApiException validation(String detail) {

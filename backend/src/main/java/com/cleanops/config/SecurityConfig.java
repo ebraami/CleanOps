@@ -102,8 +102,7 @@ public class SecurityConfig {
                                 "/api/v1/auth/google",
                                 "/api/v1/auth/forgot-password",
                                 "/api/v1/auth/reset-password/verify-code",
-                                "/api/v1/auth/reset-password",
-                                "/api/v1/applications/company").permitAll()
+                                "/api/v1/auth/reset-password").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/v1/auth/invite-code/validate").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/applications/me")

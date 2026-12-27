@@ -45,7 +45,8 @@ public class ReportQueryController {
                                          @RequestParam double lat,
                                          @RequestParam double lng,
                                          @RequestParam(defaultValue = "50") double radiusMeters) {
-        Role role = currentUser(authentication).getRole();
+        User caller = currentUser(authentication);
+        Role role = caller.getRole();
         if (role != Role.CITIZEN && role != Role.OPERATIONS_MANAGER && role != Role.COMPANY_MANAGER) {
             throw forbidden("Your role cannot search nearby reports");
         }
@@ -57,6 +58,7 @@ public class ReportQueryController {
         }
         return reports.findByStatusInWithLocation(OPEN_STATUSES).stream()
                 .filter(r -> r.getLocation() != null)
+                .filter(r -> role == Role.CITIZEN || visibleTo(caller, r))
                 .map(r -> nearbyView(r, lat, lng))
                 .filter(v -> v.distanceMeters() <= radiusMeters)
                 .sorted(Comparator.comparingDouble(NearbyReportView::distanceMeters))
@@ -115,11 +117,22 @@ public class ReportQueryController {
         User caller = currentUser(authentication);
         // The row lock serialises concurrent transitions (the schema has no version column).
         Report report = reports.findByIdForUpdate(reportId).orElseThrow(ReportQueryController::notFound);
-        if (caller.getRole() != Role.CITIZEN || !report.getCitizen().getId().equals(caller.getId())) {
+        if (caller.getRole() != Role.CITIZEN || report.getCitizen() == null
+                || !report.getCitizen().getId().equals(caller.getId())) {
             throw forbidden("Only the citizen who filed this report can reopen it");
         }
         if (report.getStatus() != ReportStatus.RESOLVED) {
             throw new ApiException("STATE_CONFLICT", HttpStatus.CONFLICT, "Only RESOLVED reports can be reopened");
+        }
+        Location loc = report.getLocation();
+        Area area = loc == null ? null : loc.getArea();
+        CleaningTeam team = area == null ? null : area.getTeam();
+        Company company = area == null ? null : area.getCompany();
+        if (area == null || !Boolean.TRUE.equals(area.getActive())
+                || team == null || !Boolean.TRUE.equals(team.getActive())
+                || company == null || !Boolean.TRUE.equals(company.getActive())) {
+            throw new ApiException("STATE_CONFLICT", HttpStatus.CONFLICT,
+                    "This report's service area is currently inactive");
         }
         report.setStatus(ReportStatus.REOPENED);
         report.setResolvedAt(null);
@@ -127,19 +140,21 @@ public class ReportQueryController {
     }
 
     private boolean visibleTo(User caller, Report report) {
+        Location loc = report.getLocation();
+        Area area = loc == null ? null : loc.getArea();
         return switch (caller.getRole()) {
-            case CITIZEN -> report.getCitizen().getId().equals(caller.getId());
+            case CITIZEN -> report.getCitizen() != null && report.getCitizen().getId().equals(caller.getId());
             case OPERATIONS_MANAGER -> {
-                CleaningTeam team = report.getLocation().getArea().getTeam();
-                yield team.getOperationsManager() != null
+                CleaningTeam team = area == null ? null : area.getTeam();
+                yield team != null && team.getOperationsManager() != null
                         && team.getOperationsManager().getId().equals(caller.getId());
             }
-            case COMPANY_MANAGER -> caller.getCompany() != null
-                    && report.getLocation().getArea().getCompany().getId().equals(caller.getCompany().getId());
+            case COMPANY_MANAGER -> caller.getCompany() != null && area != null && area.getCompany() != null
+                    && area.getCompany().getId().equals(caller.getCompany().getId());
             case TEAM_MEMBER -> caller.getTeam() != null
                     && assignments.findTopByReport_IdOrderByAssignedAtDesc(report.getId())
                     .filter(a -> a.getStatus() != AssignmentStatus.CANCELLED)
-                    .map(a -> a.getTeam().getId().equals(caller.getTeam().getId()))
+                    .map(a -> a.getTeam() != null && a.getTeam().getId().equals(caller.getTeam().getId()))
                     .orElse(false);
             case PLATFORM_ADMIN -> true;
         };
@@ -147,7 +162,7 @@ public class ReportQueryController {
 
     private ReportResponse view(Report r) {
         Location location = r.getLocation();
-        Area area = location.getArea();
+        Area area = location == null ? null : location.getArea();
         List<ReportResponse.ProofResponse> proofViews = proofs.findByReport_IdOrderBySubmittedAtAsc(r.getId()).stream()
                 .map(p -> new ReportResponse.ProofResponse(p.getId(), p.getPhotoUrl(), p.getCompletionNotes(),
                         p.getReviewStatus().name(), p.getReviewedAt()))
@@ -156,8 +171,9 @@ public class ReportQueryController {
                 r.getCategory() == null ? null : r.getCategory().getName(),
                 r.getSeverityScore(), r.getSeverityLevel() == null ? null : r.getSeverityLevel().name(),
                 r.getPriority() == null ? null : r.getPriority().name(),
-                r.getImage().getPhotoUrl(), r.getDescription(),
-                new ReportResponse.LocationView(area.getId(), area.getName(), location.getLatitude(),
+                r.getImage() == null ? null : r.getImage().getPhotoUrl(), r.getDescription(),
+                location == null || area == null ? null
+                        : new ReportResponse.LocationView(area.getId(), area.getName(), location.getLatitude(),
                         location.getLongitude(), location.getAddressText(), area.getZoneCode()),
                 proofViews, r.getCreatedAt(), r.getResolvedAt());
     }
@@ -169,8 +185,12 @@ public class ReportQueryController {
         } catch (RuntimeException ex) {
             throw new ApiException("UNAUTHORIZED", HttpStatus.UNAUTHORIZED, "Invalid user identity");
         }
-        return users.findById(id).orElseThrow(() ->
+        User user = users.findById(id).orElseThrow(() ->
                 new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "User not found"));
+        if (user.getAccountStatus() != AccountStatus.ACTIVE) {
+            throw forbidden("Active account required");
+        }
+        return user;
     }
 
     private static ApiException notFound() {

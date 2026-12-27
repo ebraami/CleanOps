@@ -194,6 +194,7 @@ class CompanyStaffControllerTest {
     private Company company() {
         Company company = new Company();
         ReflectionTestUtils.setField(company, "id", UUID.randomUUID());
+        when(companies.findByIdForUpdate(company.getId())).thenReturn(Optional.of(company));
         return company;
     }
 
@@ -214,6 +215,7 @@ class CompanyStaffControllerTest {
         user.setAccountStatus(status);
         user.setCompany(company);
         when(users.findById(user.getId())).thenReturn(Optional.of(user));
+        when(users.findByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
         return user;
     }
 

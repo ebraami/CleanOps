@@ -40,23 +40,24 @@ public class ReportAiController {
     @PostMapping("/{reportId}/retry-ai")
     public ReportResponse retry(Authentication authentication,
             @PathVariable UUID reportId) {
-        User caller = users.findById(UUID.fromString(authentication.getName())).orElseThrow(() ->
+        UUID callerId;
+        try {
+            callerId = UUID.fromString(authentication.getName());
+        } catch (RuntimeException ex) {
+            throw new ApiException("UNAUTHORIZED", HttpStatus.UNAUTHORIZED, "Invalid user identity");
+        }
+        User caller = users.findById(callerId).orElseThrow(() ->
                 new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "User not found"));
-        if (caller.getRole() != Role.OPERATIONS_MANAGER) {
-            throw forbidden("Only an Operations Manager can retry the AI analysis");
+        if (caller.getRole() != Role.OPERATIONS_MANAGER || caller.getAccountStatus() != AccountStatus.ACTIVE) {
+            throw forbidden("Only an active Operations Manager can retry the AI analysis");
         }
 
         String photoUrl = transaction.execute(tx -> {
             Report report = reports.findById(reportId).orElseThrow(ReportAiController::notFound);
-            User owner = report.getLocation().getArea().getTeam().getOperationsManager();
-            if (owner == null || !owner.getId().equals(caller.getId())) {
-                throw forbidden("This report is outside your area");
-            }
-            requireNotCancelled(report);
-            if (report.getStatus() != ReportStatus.PENDING_AI && report.getCategory() != null
-                    && report.getSeverityScore() != null && report.getSeverityLevel() != null
-                    && report.getPriority() != null) {
-                throw conflict("This report has already been analyzed");
+            verifyOwnerAndActive(report, callerId);
+            requireRetryable(report);
+            if (report.getImage() == null || report.getImage().getPhotoUrl() == null) {
+                throw conflict("Report has no photo to analyze");
             }
             return report.getImage().getPhotoUrl();
         });
@@ -66,7 +67,8 @@ public class ReportAiController {
 
         transaction.executeWithoutResult(tx -> {
             Report report = reports.findByIdForUpdate(reportId).orElseThrow(ReportAiController::notFound);
-            requireNotCancelled(report);
+            verifyOwnerAndActive(report, callerId);
+            requireRetryable(report);
             if (result.isPresent()) {
                 apply(report, result.get());
             } else if (report.getStatus() == ReportStatus.SUBMITTED) {
@@ -76,6 +78,40 @@ public class ReportAiController {
         });
 
         return queries.detail(authentication, reportId);
+    }
+
+    private static void verifyOwnerAndActive(Report report, UUID callerId) {
+        Location loc = report.getLocation();
+        Area area = loc == null ? null : loc.getArea();
+        CleaningTeam team = area == null ? null : area.getTeam();
+        User owner = team == null ? null : team.getOperationsManager();
+        if (owner == null || !owner.getId().equals(callerId)) {
+            throw forbidden("This report is outside your area");
+        }
+        if (area != null && Boolean.FALSE.equals(area.getActive())) {
+            throw conflict("Service area is inactive");
+        }
+        if (team != null && Boolean.FALSE.equals(team.getActive())) {
+            throw conflict("Cleaning team is inactive");
+        }
+        if (area != null && area.getCompany() != null && Boolean.FALSE.equals(area.getCompany().getActive())) {
+            throw conflict("Company account is deactivated");
+        }
+    }
+
+    private static void requireRetryable(Report report) {
+        if (report.getStatus() == ReportStatus.CANCELLED) {
+            throw conflict("Cancelled reports cannot be analyzed");
+        }
+        if (report.getStatus() == ReportStatus.RESOLVED || report.getStatus() == ReportStatus.PENDING_REVIEW) {
+            throw conflict("Resolved or pending-review reports cannot be re-analyzed");
+        }
+        boolean alreadyAnalyzed = report.getSeverityScore() != null
+                && report.getSeverityLevel() != null
+                && report.getPriority() != null;
+        if (report.getStatus() != ReportStatus.PENDING_AI && alreadyAnalyzed) {
+            throw conflict("This report has already been analyzed");
+        }
     }
 
     private void apply(Report report, AiDetectUrlClient.Severity severity) {
@@ -96,12 +132,6 @@ public class ReportAiController {
         // A dispatched report keeps its operational status.
         if (report.getStatus() == ReportStatus.PENDING_AI || report.getStatus() == ReportStatus.SUBMITTED) {
             report.setStatus(ReportStatus.ANALYZED);
-        }
-    }
-
-    private static void requireNotCancelled(Report report) {
-        if (report.getStatus() == ReportStatus.CANCELLED) {
-            throw conflict("Cancelled reports cannot be analyzed");
         }
     }
 

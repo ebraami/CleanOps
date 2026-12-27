@@ -156,6 +156,20 @@ class TicketControllerTest {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"confirmed\":false}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("IN_REVIEW"))
                 .andExpect(jsonPath("$.resolvedAt").value(org.hamcrest.Matchers.nullValue()));
+        // Rejecting a CM-resolved escalated ticket must return to ESCALATED and clear resolutionNote (#139).
+        UUID cmId = UUID.randomUUID();
+        User cm = stubUser(cmId, Role.COMPANY_MANAGER);
+        UUID cmResolvedId = UUID.randomUUID();
+        Ticket cmTicket = openTicket(creator);
+        cmTicket.setStatus(TicketStatus.RESOLVED);
+        cmTicket.setReviewedBy(cm);
+        cmTicket.setResolutionNote("CM note to clear");
+        when(tickets.findByIdForUpdate(cmResolvedId)).thenReturn(Optional.of(cmTicket));
+        mvc.perform(post("/api/v1/tickets/" + cmResolvedId + "/confirm").header("Authorization", auth)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"confirmed\":false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ESCALATED"))
+                .andExpect(jsonPath("$.resolutionNote").value(org.hamcrest.Matchers.nullValue()));
     }
 
     @Test void operationsManagerSeesOnlyReportsInTheirAreas() throws Exception {
@@ -238,7 +252,7 @@ class TicketControllerTest {
         org.junit.jupiter.api.Assertions.assertEquals(admin,feedback.getReviewedBy());
 
         UUID opsId=UUID.randomUUID(), issueId=UUID.randomUUID(); User ops=stubUser(opsId,Role.OPERATIONS_MANAGER);
-        CleaningTeam team=new CleaningTeam(); team.setOperationsManager(ops); Area area=new Area(); area.setTeam(team);
+        CleaningTeam team=new CleaningTeam(); team.setActive(true); team.setOperationsManager(ops); Area area=new Area(); area.setActive(true); area.setTeam(team);
         Ticket issue=reportTicket(reportIn(area,citizenId),UUID.randomUUID()); issue.setStatus(TicketStatus.IN_REVIEW);
         when(tickets.findByIdForUpdate(issueId)).thenReturn(Optional.of(issue));
         mvc.perform(post("/api/v1/tickets/"+issueId+"/escalate").header("Authorization",token(opsId,Role.OPERATIONS_MANAGER)))

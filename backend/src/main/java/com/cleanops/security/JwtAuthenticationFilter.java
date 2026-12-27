@@ -46,7 +46,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        if (!header.startsWith("Bearer ") || header.substring(7).isBlank()) {
+        if (header.length() <= 7 || !header.regionMatches(true, 0, "Bearer ", 0, 7)
+                || header.substring(7).isBlank()) {
             reject(request, response);
             return;
         }
@@ -70,9 +71,29 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         AccountStatus status = user.getAccountStatus();
 
-        if (status != AccountStatus.ACTIVE
-                && status != AccountStatus.PENDING_APPROVAL) {
+        if (status == AccountStatus.DELETED) {
             reject(request, response);
+            return;
+        }
+        if (status != AccountStatus.ACTIVE && status != AccountStatus.PENDING_APPROVAL) {
+            SecurityContextHolder.clearContext();
+            String msg = status == AccountStatus.SUSPENDED
+                    ? "Your account has been suspended."
+                    : "Your account is not eligible to access CleanOps.";
+            ProblemDetailWriter.write(
+                    request, response, objectMapper, HttpStatus.FORBIDDEN, "FORBIDDEN", msg);
+            return;
+        }
+
+        if (status == AccountStatus.ACTIVE
+                && user.getCompany() != null
+                && Boolean.FALSE.equals(user.getCompany().getActive())
+                && !"/api/v1/users/me".equals(request.getRequestURI())
+                && !"/api/v1/companies/me".equals(request.getRequestURI())) {
+            SecurityContextHolder.clearContext();
+            ProblemDetailWriter.write(
+                    request, response, objectMapper, HttpStatus.FORBIDDEN, "COMPANY_DEACTIVATED",
+                    "Your company account has been deactivated.");
             return;
         }
 

@@ -2,6 +2,7 @@ package com.cleanops.controller;
 
 import com.cleanops.dto.CreateReportRequest;
 import com.cleanops.dto.ReportResponse;
+import com.cleanops.exception.ApiException;
 import com.cleanops.service.ReportService;
 import jakarta.validation.Valid;
 import java.util.UUID;
@@ -31,7 +32,7 @@ public class ReportController {
     public ReportResponse create(
             @AuthenticationPrincipal UUID uid,
             @Valid @RequestBody CreateReportRequest req) {
-        return service.create(uid, req);
+        return service.create(requireUid(uid), req);
     }
 
     @PatchMapping("/{id}")
@@ -39,13 +40,20 @@ public class ReportController {
             @AuthenticationPrincipal UUID uid,
             @PathVariable UUID id,
             @Valid @RequestBody ReportService.UpdateReportRequest req) {
-        return service.update(uid, id, req);
+        return service.update(requireUid(uid), id, req);
     }
 
     @DeleteMapping("/{id}")
     public ReportResponse cancel(
             @AuthenticationPrincipal UUID uid,
             @PathVariable UUID id) {
-        return service.cancel(uid, id);
+        return service.cancel(requireUid(uid), id);
+    }
+
+    private static UUID requireUid(UUID uid) {
+        if (uid == null) {
+            throw new ApiException("UNAUTHORIZED", HttpStatus.UNAUTHORIZED, "Authentication required");
+        }
+        return uid;
     }
 }

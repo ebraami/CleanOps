@@ -39,6 +39,7 @@ class AssignmentControllerTest {
     @MockBean CleaningTeamRepository teams;
     @MockBean AreaRepository areas;
     @MockBean AiVerifyCleanupClient verifyCleanupClient;
+    @MockBean org.springframework.transaction.PlatformTransactionManager txManager;
 
     @Test void operationsManagerDispatchesReportToOwnActiveTeam() throws Exception {
         UUID managerId=UUID.randomUUID(), reportId=UUID.randomUUID(), teamId=UUID.randomUUID(), areaId=UUID.randomUUID();

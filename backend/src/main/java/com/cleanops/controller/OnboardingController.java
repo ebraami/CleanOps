@@ -13,6 +13,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
@@ -33,6 +35,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Validated
 public class OnboardingController {
+    private static final String CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private static final int CODE_LENGTH = 10;
+    private static final SecureRandom RANDOM = new SecureRandom();
+    private static final int MAX_BCRYPT_BYTES = 72;
+
     private final CompanyRepository companies;
     private final UserRepository users;
     private final ApplicationRepository applications;
@@ -51,9 +58,13 @@ public class OnboardingController {
 
     @GetMapping("/api/v1/auth/invite-code/validate")
     @Transactional(readOnly = true)
-    public InviteCodeValidation validateInviteCode(
-            @RequestParam @NotBlank @Size(min = 4, max = 32) String code) {
-        Company company = companies.findByInviteCode(code.trim().toUpperCase(Locale.ROOT))
+    public InviteCodeValidation validateInviteCode(@RequestParam String code) {
+        String normalized = code == null ? "" : code.trim().toUpperCase(Locale.ROOT);
+        if (normalized.length() < 4 || normalized.length() > 32) {
+            throw new ApiException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
+                    "Invite code must be between 4 and 32 characters");
+        }
+        Company company = companies.findByInviteCode(normalized)
                 .filter(c -> Boolean.TRUE.equals(c.getActive()))
                 .filter(c -> c.getApplication() != null
                         && c.getApplication().getStatus() == ApplicationStatus.APPROVED)
@@ -63,14 +74,19 @@ public class OnboardingController {
         long teamUsed = countStaff(company.getId(), Role.TEAM_MEMBER);
         int opsLeft = Math.max(0, company.getMaxOpsManagers() - (int) opsUsed);
         int teamLeft = Math.max(0, company.getMaxTeamMembers() - (int) teamUsed);
-        return new InviteCodeValidation(opsLeft > 0 || teamLeft > 0, company.getId(), company.getName(),
-                opsLeft, teamLeft);
+        boolean valid = opsLeft > 0 || teamLeft > 0;
+        return new InviteCodeValidation(valid, valid ? company.getId() : null,
+                valid ? company.getName() : null, opsLeft, teamLeft);
     }
 
     @PostMapping("/api/v1/auth/register/company-application")
     @Transactional
     public ResponseEntity<CompanyApplicationCreated> registerCompany(
             @Valid @RequestBody CompanyApplicationRequest request) {
+        if (request.password().getBytes(StandardCharsets.UTF_8).length > MAX_BCRYPT_BYTES) {
+            throw new ApiException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
+                    "Password must be at most 72 bytes");
+        }
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         if (users.existsByEmail(email)) {
             throw new ApiException("DUPLICATE_EMAIL", HttpStatus.CONFLICT, "Email is already registered");
@@ -141,9 +157,11 @@ public class OnboardingController {
     @Transactional
     public ApplicationDetails withdrawMyApplication(Authentication authentication) {
         UUID userId = authenticatedUserId(authentication);
-        CompanyApplication application = applications.findFirstByApplicantUser_IdOrderBySubmittedAtDesc(userId)
+        CompanyApplication latest = applications.findFirstByApplicantUser_IdOrderBySubmittedAtDesc(userId)
                 .orElseThrow(() -> new ApiException("APPLICATION_NOT_FOUND", HttpStatus.NOT_FOUND,
                         "No company application was found for this account"));
+        CompanyApplication application = applications.findByIdForUpdate(latest.getId())
+                .orElse(latest);
         if (application.getStatus() != ApplicationStatus.PENDING) {
             throw new ApiException("APPLICATION_NOT_PENDING", HttpStatus.CONFLICT,
                     "Only a pending application can be withdrawn");
@@ -152,11 +170,26 @@ public class OnboardingController {
         applications.save(application);
         User manager = application.getApplicantUser();
         manager.setAccountStatus(AccountStatus.REJECTED); // There is no WITHDRAWN account status in the schema.
-        if (manager.getCompany() != null) manager.getCompany().setActive(false);
+        Company company = manager.getCompany();
+        if (company != null) {
+            company.setActive(false);
+            releaseCompanyName(company, "withdrawn");
+            companies.save(company);
+        }
         users.save(manager);
         return new ApplicationDetails(application.getId(), application.getStatus().name(),
                 application.getCompanyName(), application.getRegionName(), application.getSubmittedAt(),
                 application.getReviewedAt(), application.getRejectionReason());
+    }
+
+    private static void releaseCompanyName(Company company, String suffix) {
+        if (company.getId() == null || company.getName() == null || company.getName().contains(" [" + suffix + "-")) {
+            return;
+        }
+        String tag = " [" + suffix + "-" + company.getId().toString().substring(0, 8) + "]";
+        int maxBase = Math.max(1, 180 - tag.length());
+        String base = company.getName().length() > maxBase ? company.getName().substring(0, maxBase) : company.getName();
+        company.setName(base + tag);
     }
 
     private long countStaff(UUID companyId, Role role) {
@@ -172,8 +205,16 @@ public class OnboardingController {
         }
     }
 
-    private static String generateInviteCode() {
-        return UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase(Locale.ROOT);
+    private String generateInviteCode() {
+        String code;
+        do {
+            StringBuilder sb = new StringBuilder(CODE_LENGTH);
+            for (int i = 0; i < CODE_LENGTH; i++) {
+                sb.append(CODE_ALPHABET.charAt(RANDOM.nextInt(CODE_ALPHABET.length())));
+            }
+            code = sb.toString();
+        } while (companies.existsByInviteCode(code));
+        return code;
     }
 
     public record InviteCodeValidation(boolean valid, UUID companyId, String companyName,
@@ -190,15 +231,28 @@ public class OnboardingController {
     public record CompanyApplicationRequest(
             @NotBlank @Size(min = 2, max = 150) String fullName,
             @NotBlank @Email @Size(max = 255) String email,
-            @NotBlank @Size(min = 8, max = 128) String password,
+            @NotBlank @Size(min = 8, max = 72) String password,
             @Size(max = 30) String phone,
-            @NotBlank @Size(max = 180) String companyName,
-            @NotBlank @Size(max = 120) String regionName,
+            @NotBlank @Size(min = 2, max = 180) String companyName,
+            @NotBlank @Size(min = 2, max = 120) String regionName,
             @Size(max = 255) String headquartersAddress,
-            String description,
+            @Size(max = 2000) String description,
             @Size(max = 100) String registrationNo,
             @NotBlank @Email @Size(max = 255) String contactEmail,
             @Size(max = 30) String contactPhone,
             @Min(1) int maxOpsManagers,
-            @Min(1) int maxTeamMembers) {}
+            @Min(1) int maxTeamMembers) {
+        public CompanyApplicationRequest {
+            fullName = fullName == null ? null : fullName.trim();
+            email = email == null ? null : email.trim();
+            phone = phone == null || phone.isBlank() ? null : phone.trim();
+            companyName = companyName == null ? null : companyName.trim();
+            regionName = regionName == null ? null : regionName.trim();
+            headquartersAddress = headquartersAddress == null || headquartersAddress.isBlank() ? null : headquartersAddress.trim();
+            description = description == null || description.isBlank() ? null : description.trim();
+            registrationNo = registrationNo == null || registrationNo.isBlank() ? null : registrationNo.trim();
+            contactEmail = contactEmail == null ? null : contactEmail.trim();
+            contactPhone = contactPhone == null || contactPhone.isBlank() ? null : contactPhone.trim();
+        }
+    }
 }

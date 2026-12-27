@@ -215,6 +215,7 @@ class AreaControllerTest {
         a.setActive(active);
         when(areas.findByTeam_Id(team.getId())).thenReturn(Optional.of(a));
         when(areas.findById(a.getId())).thenReturn(Optional.of(a));
+        when(areas.findByIdForUpdate(a.getId())).thenReturn(Optional.of(a));
         return a;
     }
 

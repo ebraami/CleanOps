@@ -36,8 +36,11 @@ public class GoogleAuthController {
     @PostMapping("/api/v1/auth/google")
     public ResponseEntity<AuthResponse> signIn(@Valid @RequestBody GoogleAuthRequest body) {
         var account = google.verify(body.idToken());
+        if (account.sub() == null || account.sub().isBlank()) {
+            throw new ApiException("INVALID_GOOGLE_TOKEN", HttpStatus.UNAUTHORIZED, "Invalid Google token");
+        }
         String email = account.email().trim().toLowerCase(Locale.ROOT);
-        User user = users.findByEmail(email).orElse(null);
+        User user = users.findByGoogleId(account.sub()).orElseGet(() -> users.findByEmail(email).orElse(null));
         HttpStatus status = HttpStatus.OK;
 
         if (user == null) {

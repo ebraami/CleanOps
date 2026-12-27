@@ -20,9 +20,14 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import com.cleanops.exception.ProblemDetailWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +39,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
+
+    private static final int MAX_BCRYPT_BYTES = 72;
+    private static final String DUMMY_BCRYPT_HASH =
+            "$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW";
 
     private final UserRepository users;
     private final CompanyRepository companies;
@@ -59,6 +68,7 @@ public class AuthController {
             @Valid @RequestBody CitizenRegisterRequest body) {
 
         String email = normalize(body.email());
+        checkPasswordBytes(body.password());
         ensureEmailAvailable(email);
 
         User user = new User();
@@ -82,9 +92,15 @@ public class AuthController {
     public ResponseEntity<AuthResponse> registerStaff(
             @Valid @RequestBody StaffRegisterRequest body) {
 
-        String email = normalize(body.email());
-        ensureEmailAvailable(email);
+        if (body.targetRole() != Role.OPERATIONS_MANAGER
+                && body.targetRole() != Role.TEAM_MEMBER) {
+            throw new ApiException(
+                    "VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
+                    "Staff role must be OPERATIONS_MANAGER or TEAM_MEMBER");
+        }
+        checkPasswordBytes(body.password());
 
+        // Validate invite code BEFORE checking email availability to avoid email enumeration.
         Company company = companies.findByInviteCodeForUpdate(
                         body.inviteCode().trim().toUpperCase(Locale.ROOT))
                 .filter(c -> Boolean.TRUE.equals(c.getActive()))
@@ -94,12 +110,8 @@ public class AuthController {
                         "INVALID_INVITE_CODE", HttpStatus.NOT_FOUND,
                         "Invite code is invalid or the company is not approved"));
 
-        if (body.targetRole() != Role.OPERATIONS_MANAGER
-                && body.targetRole() != Role.TEAM_MEMBER) {
-            throw new ApiException(
-                    "VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
-                    "Staff role must be OPERATIONS_MANAGER or TEAM_MEMBER");
-        }
+        String email = normalize(body.email());
+        ensureEmailAvailable(email);
 
         int roleCapacity = body.targetRole() == Role.OPERATIONS_MANAGER
                 ? company.getMaxOpsManagers()
@@ -134,25 +146,33 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(
+    public ResponseEntity<?> login(
             @Valid @RequestBody LoginRequest body) {
 
         String email = normalize(body.email());
 
         if (attempts.isBlocked(email)) {
-            throw new ApiException(
-                    "RATE_LIMIT_EXCEEDED", HttpStatus.TOO_MANY_REQUESTS,
-                    "Too many failed attempts, try again later");
+            long retryAfter = attempts.retryAfterSeconds(email);
+            var problem = ProblemDetailWriter.create(
+                    HttpStatus.TOO_MANY_REQUESTS,
+                    "RATE_LIMIT_EXCEEDED",
+                    "Too many failed attempts, try again in " + retryAfter + " seconds",
+                    "/api/v1/auth/login",
+                    Map.of());
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .header(HttpHeaders.RETRY_AFTER, String.valueOf(retryAfter))
+                    .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                    .body(problem);
         }
 
         User user = users.findByEmail(email).orElse(null);
 
-        if (user == null || user.getPasswordHash() == null
-                || !passwordEncoder.matches(
-                body.password(), user.getPasswordHash())) {
+        boolean passwordMatches = user != null && user.getPasswordHash() != null
+                ? passwordEncoder.matches(body.password(), user.getPasswordHash())
+                : passwordEncoder.matches(body.password(), DUMMY_BCRYPT_HASH) && false;
 
+        if (!passwordMatches) {
             attempts.recordFailure(email);
-
             throw new ApiException(
                     "INVALID_CREDENTIALS", HttpStatus.UNAUTHORIZED,
                     "Invalid email or password");
@@ -179,9 +199,21 @@ public class AuthController {
                             "Your company application was rejected.");
                 }
             }
+            String message = switch (status) {
+                case SUSPENDED -> "Your account has been suspended. Please contact support.";
+                case REJECTED -> "Your account application was rejected.";
+                case DELETED -> "This account has been deleted.";
+                default -> "Your account is not active.";
+            };
+            throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, message);
+        }
+
+        if (status == AccountStatus.ACTIVE
+                && user.getCompany() != null
+                && Boolean.FALSE.equals(user.getCompany().getActive())) {
             throw new ApiException(
-                    "FORBIDDEN", HttpStatus.FORBIDDEN,
-                    "Account is " + status);
+                    "COMPANY_DEACTIVATED", HttpStatus.FORBIDDEN,
+                    "Your company account has been deactivated.");
         }
 
         return ResponseEntity.ok(jwtService.createAuthResponse(user));
@@ -195,6 +227,14 @@ public class AuthController {
         }
     }
 
+    private static void checkPasswordBytes(String password) {
+        if (password == null || password.getBytes(StandardCharsets.UTF_8).length > MAX_BCRYPT_BYTES) {
+            throw new ApiException(
+                    "VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
+                    "Password must be at most 72 bytes");
+        }
+    }
+
     private static String normalize(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
     }
@@ -202,8 +242,13 @@ public class AuthController {
     public record CitizenRegisterRequest(
             @NotBlank @Size(min = 2, max = 150) String fullName,
             @NotBlank @Email @Size(max = 255) String email,
-            @NotBlank @Size(min = 8, max = 128) String password,
+            @NotBlank @Size(min = 8, max = 72) String password,
             @Size(max = 30) String phone) {
+        public CitizenRegisterRequest {
+            fullName = fullName == null ? null : fullName.trim();
+            email = email == null ? null : email.trim();
+            phone = phone == null || phone.isBlank() ? null : phone.trim();
+        }
     }
 
     public record StaffRegisterRequest(
@@ -211,12 +256,21 @@ public class AuthController {
             @NotNull Role targetRole,
             @NotBlank @Size(min = 2, max = 150) String fullName,
             @NotBlank @Email @Size(max = 255) String email,
-            @NotBlank @Size(min = 8, max = 128) String password,
+            @NotBlank @Size(min = 8, max = 72) String password,
             @Size(max = 30) String phone) {
+        public StaffRegisterRequest {
+            inviteCode = inviteCode == null ? null : inviteCode.trim();
+            fullName = fullName == null ? null : fullName.trim();
+            email = email == null ? null : email.trim();
+            phone = phone == null || phone.isBlank() ? null : phone.trim();
+        }
     }
 
     public record LoginRequest(
-            @NotBlank @Email String email,
+            @NotBlank @Email @Size(max = 255) String email,
             @NotBlank @Size(min = 8, max = 128) String password) {
+        public LoginRequest {
+            email = email == null ? null : email.trim();
+        }
     }
 }
