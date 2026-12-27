@@ -11,9 +11,19 @@ import 'package:cleanops_admin_web/screens/tickets_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+final GlobalKey<ScaffoldMessengerState> _adminMessengerKey =
+    GlobalKey<ScaffoldMessengerState>();
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(CleanOpsAdminApp(session: AdminSession(api: AdminApiClient())));
+  runApp(
+    CleanOpsAdminApp(
+      session: AdminSession(
+        api: AdminApiClient(),
+        onSignedOut: () => _adminMessengerKey.currentState?.clearSnackBars(),
+      ),
+    ),
+  );
 }
 
 class CleanOpsAdminApp extends StatefulWidget {
@@ -32,14 +42,47 @@ class _CleanOpsAdminAppState extends State<CleanOpsAdminApp> {
     redirect: (context, state) {
       final loggedIn = widget.session.isAuthenticated;
       final isLogin = state.matchedLocation == '/admin/login';
-      if (!loggedIn && !isLogin) return '/admin/login';
-      if (loggedIn && isLogin) return '/admin/overview';
       if (state.matchedLocation == '/') {
         return loggedIn ? '/admin/overview' : '/admin/login';
       }
+      if (!loggedIn && !isLogin) return '/admin/login';
+      if (loggedIn && isLogin) return '/admin/overview';
       return null;
     },
+    errorBuilder: (context, state) => Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline, size: 48),
+              const SizedBox(height: 12),
+              Text(
+                'Page not found: ${state.uri.path}',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: () => context.go(
+                  widget.session.isAuthenticated
+                      ? '/admin/overview'
+                      : '/admin/login',
+                ),
+                child: const Text('Return to Console'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
     routes: [
+      GoRoute(
+        path: '/',
+        redirect: (_, _) => widget.session.isAuthenticated
+            ? '/admin/overview'
+            : '/admin/login',
+      ),
       GoRoute(
         path: '/admin/login',
         builder: (_, _) => AdminLoginScreen(session: widget.session),
@@ -50,7 +93,10 @@ class _CleanOpsAdminAppState extends State<CleanOpsAdminApp> {
       ),
       GoRoute(
         path: '/admin/applications',
-        builder: (_, _) => ApplicationsScreen(session: widget.session),
+        builder: (_, state) => ApplicationsScreen(
+          session: widget.session,
+          initialSelectedId: state.uri.queryParameters['select'],
+        ),
       ),
       GoRoute(
         path: '/admin/companies',
@@ -62,7 +108,10 @@ class _CleanOpsAdminAppState extends State<CleanOpsAdminApp> {
       ),
       GoRoute(
         path: '/admin/tickets',
-        builder: (_, _) => TicketsScreen(session: widget.session),
+        builder: (_, state) => TicketsScreen(
+          session: widget.session,
+          initialSelectedId: state.uri.queryParameters['select'],
+        ),
       ),
       GoRoute(
         path: '/admin/profile',
@@ -75,6 +124,7 @@ class _CleanOpsAdminAppState extends State<CleanOpsAdminApp> {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: _adminMessengerKey,
       title: 'CleanOps Admin Console',
       theme: AdminTheme.light(),
       routerConfig: _router,

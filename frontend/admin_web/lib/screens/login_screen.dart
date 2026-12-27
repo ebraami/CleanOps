@@ -194,9 +194,11 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                 : Icons.visibility_off_outlined,
                             size: 19,
                           ),
-                          onPressed: () => setState(
-                            () => _obscurePassword = !_obscurePassword,
-                          ),
+                          onPressed: _isSubmitting
+                              ? null
+                              : () => setState(
+                                    () => _obscurePassword = !_obscurePassword,
+                                  ),
                         ),
                       ),
                       validator: (value) {

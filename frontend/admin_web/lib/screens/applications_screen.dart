@@ -7,9 +7,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class ApplicationsScreen extends StatefulWidget {
-  const ApplicationsScreen({required this.session, super.key});
+  const ApplicationsScreen({
+    required this.session,
+    this.initialSelectedId,
+    super.key,
+  });
 
   final AdminSession session;
+  final String? initialSelectedId;
 
   @override
   State<ApplicationsScreen> createState() => _ApplicationsScreenState();
@@ -24,6 +29,7 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
     'ALL',
   ];
 
+  final _searchController = TextEditingController();
   bool _loading = true;
   bool _actionBusy = false;
   ApiFailure? _error;
@@ -31,34 +37,82 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
   String _selectedStatus = 'PENDING';
   String _search = '';
   ApplicationItem? _selected;
+  bool _drawerOpen = false;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _load(selectId: widget.initialSelectedId);
   }
 
-  Future<void> _load() async {
+  @override
+  void didUpdateWidget(covariant ApplicationsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialSelectedId != null &&
+        widget.initialSelectedId != oldWidget.initialSelectedId) {
+      final match = _all
+          .where((a) => a.id == widget.initialSelectedId)
+          .firstOrNull;
+      if (match != null) {
+        _openDrawer(match);
+      } else {
+        _load(selectId: widget.initialSelectedId);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load({String? selectId}) async {
+    final gen = widget.session.generation;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
       final list = await widget.session.api.listApplications();
-      final pendingCount = list.where((a) => a.isPending).length;
-      widget.session.setPendingApplicationsCount(pendingCount);
       if (!mounted) return;
+      final pendingCount = list.where((a) => a.isPending).length;
+      widget.session.setPendingApplicationsCount(
+        pendingCount,
+        forGeneration: gen,
+      );
+      ApplicationItem? target;
+      if (selectId != null && selectId.isNotEmpty) {
+        target = list.where((a) => a.id == selectId).firstOrNull;
+      } else if (_selected != null) {
+        target = list.where((a) => a.id == _selected!.id).firstOrNull;
+      }
       setState(() {
         _all = list;
-        if (_selected != null) {
-          _selected = list.where((a) => a.id == _selected!.id).firstOrNull;
+        _selected = target;
+        if (selectId != null && target != null) {
+          _selectedStatus = target.status;
         }
         _loading = false;
       });
+      if (selectId != null && target != null && !_drawerOpen && mounted) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_drawerOpen) _openDrawer(target!);
+        });
+      }
     } on ApiFailure catch (failure) {
       if (!mounted) return;
       setState(() {
         _error = failure;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = const ApiFailure(
+          code: 'LOAD_ERROR',
+          message: 'Could not load company applications. Please retry.',
+        );
         _loading = false;
       });
     }
@@ -84,9 +138,64 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
     }).toList();
   }
 
-  Future<void> _approve(ApplicationItem app) async {
+  Future<void> _openDrawer(ApplicationItem app) async {
+    if (_actionBusy) return;
+    setState(() {
+      _selected = app;
+      _drawerOpen = true;
+    });
+    await showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: !_actionBusy,
+      barrierLabel: 'Close application detail',
+      barrierColor: Colors.black38,
+      transitionDuration: const Duration(milliseconds: 180),
+      pageBuilder: (dialogCtx, _, _) {
+        return Align(
+          alignment: Alignment.centerRight,
+          child: Material(
+            color: AdminColors.card,
+            elevation: 8,
+            child: SizedBox(
+              width: 420,
+              height: double.infinity,
+              child: SafeArea(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: _ApplicationDetailPanel(
+                    app: app,
+                    busy: _actionBusy,
+                    onClose: () => Navigator.of(dialogCtx).pop(),
+                    onApprove: () async {
+                      final ok = await _approve(app);
+                      if (ok && dialogCtx.mounted) {
+                        Navigator.of(dialogCtx).pop();
+                      }
+                    },
+                    onReject: () async {
+                      final ok = await _reject(app);
+                      if (ok && dialogCtx.mounted) {
+                        Navigator.of(dialogCtx).pop();
+                      }
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    if (mounted) {
+      setState(() => _drawerOpen = false);
+    }
+  }
+
+  Future<bool> _approve(ApplicationItem app) async {
+    if (_actionBusy) return false;
     final confirmed = await showDialog<bool>(
       context: context,
+      barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         title: const Text('Approve company application?'),
         content: ConstrainedBox(
@@ -121,7 +230,7 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !mounted) return false;
 
     setState(() {
       _actionBusy = true;
@@ -131,7 +240,7 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
       final result = await widget.session.api.approveApplication(app.id);
       widget.session.rememberInviteCode(result.companyId, result.inviteCode);
       await _load();
-      if (!mounted) return;
+      if (!mounted) return true;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           duration: const Duration(seconds: 6),
@@ -154,41 +263,48 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
           ),
         ),
       );
+      return true;
     } on ApiFailure catch (failure) {
-      if (!mounted) return;
+      if (failure.statusCode == 409) await _load();
+      if (!mounted) return false;
       setState(() => _error = failure);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${failure.code}: ${failure.message}')),
+      );
+      return false;
+    } catch (_) {
+      if (!mounted) return false;
+      const failure = ApiFailure(
+        code: 'APPROVE_FAILED',
+        message: 'Could not approve application. Please retry.',
+      );
+      setState(() => _error = failure);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(failure.message)),
+      );
+      return false;
     } finally {
       if (mounted) setState(() => _actionBusy = false);
     }
   }
 
-  Future<void> _reject(ApplicationItem app) async {
-    final reason = await showDialog<String>(
+  Future<bool> _reject(ApplicationItem app) async {
+    if (_actionBusy) return false;
+    final rejected = await showDialog<bool>(
       context: context,
-      builder: (_) => _RejectApplicationDialog(companyName: app.companyName),
+      barrierDismissible: false,
+      builder: (_) => _RejectApplicationDialog(
+        session: widget.session,
+        app: app,
+      ),
     );
-    if (reason == null || !mounted) return;
-
-    setState(() {
-      _actionBusy = true;
-      _error = null;
-    });
-    try {
-      await widget.session.api.rejectApplication(
-        app.id,
-        rejectionReason: reason,
-      );
-      await _load();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Rejected ${app.companyName}.')),
-      );
-    } on ApiFailure catch (failure) {
-      if (!mounted) return;
-      setState(() => _error = failure);
-    } finally {
-      if (mounted) setState(() => _actionBusy = false);
-    }
+    if (rejected != true || !mounted) return false;
+    await _load();
+    if (!mounted) return true;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Rejected ${app.companyName}.')),
+    );
+    return true;
   }
 
   @override
@@ -201,7 +317,7 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
       subtitle: 'Review, approve, and provision waste management companies',
       actions: [
         OutlinedButton.icon(
-          onPressed: _loading ? null : _load,
+          onPressed: (_loading || _actionBusy) ? null : _load,
           icon: const Icon(Icons.refresh, size: 17),
           label: const Text('Refresh'),
         ),
@@ -251,9 +367,20 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
                 SizedBox(
                   width: 280,
                   child: TextField(
-                    decoration: const InputDecoration(
+                    controller: _searchController,
+                    decoration: InputDecoration(
                       hintText: 'Search applicant or company…',
-                      prefixIcon: Icon(Icons.search, size: 18),
+                      prefixIcon: const Icon(Icons.search, size: 18),
+                      suffixIcon: _search.isNotEmpty
+                          ? IconButton(
+                              tooltip: 'Clear search',
+                              icon: const Icon(Icons.close, size: 18),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _search = '');
+                              },
+                            )
+                          : null,
                       isDense: true,
                     ),
                     onChanged: (value) => setState(() => _search = value),
@@ -263,34 +390,35 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                flex: 3,
-                child: AdminCard(
-                  padding: EdgeInsets.zero,
-                  child: _loading
-                      ? const Padding(
-                          padding: EdgeInsets.all(20),
-                          child: Column(
-                            children: [
-                              SkeletonBox(height: 48),
-                              SizedBox(height: 10),
-                              SkeletonBox(height: 48),
-                              SizedBox(height: 10),
-                              SkeletonBox(height: 48),
-                            ],
-                          ),
-                        )
-                      : rows.isEmpty
-                      ? const EmptyPanel(
-                          icon: Icons.folder_open_outlined,
-                          title: 'No applications found',
-                          subtitle:
-                              'Try switching filter tabs or clearing your search query.',
-                        )
-                      : Column(
+          AdminCard(
+            padding: EdgeInsets.zero,
+            child: _loading
+                ? const Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Column(
+                      children: [
+                        SkeletonBox(height: 48),
+                        SizedBox(height: 10),
+                        SkeletonBox(height: 48),
+                        SizedBox(height: 10),
+                        SkeletonBox(height: 48),
+                      ],
+                    ),
+                  )
+                : rows.isEmpty
+                ? const EmptyPanel(
+                    icon: Icons.folder_open_outlined,
+                    title: 'No applications found',
+                    subtitle:
+                        'Try switching filter tabs or clearing your search query.',
+                  )
+                : SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minWidth: 880),
+                      child: SizedBox(
+                        width: 1160,
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Container(
@@ -381,7 +509,7 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
                             ),
                             for (final app in rows)
                               InkWell(
-                                onTap: () => setState(() => _selected = app),
+                                onTap: _actionBusy ? null : () => _openDrawer(app),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 18,
@@ -401,24 +529,47 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
                                     children: [
                                       Expanded(
                                         flex: 3,
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                        child: Row(
                                           children: [
-                                            Text(
-                                              app.applicantName,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.w600,
-                                                fontSize: 13,
+                                            CircleAvatar(
+                                              radius: 16,
+                                              backgroundColor: AdminColors.navy,
+                                              child: Text(
+                                                _initials(app.applicantName),
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
                                               ),
                                             ),
-                                            Text(
-                                              app.applicantEmail,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                fontSize: 12,
-                                                color: AdminColors.textMuted,
+                                            const SizedBox(width: 10),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    app.applicantName,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      fontSize: 13,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    app.applicantEmail,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                      fontSize: 12,
+                                                      color:
+                                                          AdminColors.textMuted,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
                                             ),
                                           ],
@@ -477,8 +628,9 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
                                         child: Align(
                                           alignment: Alignment.centerRight,
                                           child: TextButton(
-                                            onPressed: () =>
-                                                setState(() => _selected = app),
+                                            onPressed: _actionBusy
+                                                ? null
+                                                : () => _openDrawer(app),
                                             child: const Text('Review →'),
                                           ),
                                         ),
@@ -489,22 +641,9 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
                               ),
                           ],
                         ),
-                ),
-              ),
-              if (_selected != null) ...[
-                const SizedBox(width: 20),
-                SizedBox(
-                  width: 370,
-                  child: _ApplicationDetailPanel(
-                    app: _selected!,
-                    busy: _actionBusy,
-                    onClose: () => setState(() => _selected = null),
-                    onApprove: () => _approve(_selected!),
-                    onReject: () => _reject(_selected!),
+                      ),
+                    ),
                   ),
-                ),
-              ],
-            ],
           ),
         ],
       ),
@@ -572,7 +711,7 @@ class _ApplicationDetailPanel extends StatelessWidget {
           if (app.status == 'REJECTED' &&
               app.rejectionReason != null &&
               app.rejectionReason!.trim().isNotEmpty) ...[
-            ErrorBanner(
+            WarningCallout(
               title: 'Rejection Reason',
               message: app.rejectionReason!,
             ),
@@ -666,10 +805,25 @@ class _DetailRow extends StatelessWidget {
   }
 }
 
-class _RejectApplicationDialog extends StatefulWidget {
-  const _RejectApplicationDialog({required this.companyName});
+String _initials(String name) {
+  final parts = name
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((p) => p.isNotEmpty)
+      .toList();
+  if (parts.isEmpty) return '?';
+  if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
+  return (parts.first[0] + parts.last[0]).toUpperCase();
+}
 
-  final String companyName;
+class _RejectApplicationDialog extends StatefulWidget {
+  const _RejectApplicationDialog({
+    required this.session,
+    required this.app,
+  });
+
+  final AdminSession session;
+  final ApplicationItem app;
 
   @override
   State<_RejectApplicationDialog> createState() =>
@@ -679,6 +833,8 @@ class _RejectApplicationDialog extends StatefulWidget {
 class _RejectApplicationDialogState extends State<_RejectApplicationDialog> {
   final _controller = TextEditingController();
   String? _inlineError;
+  String? _submitError;
+  bool _submitting = false;
 
   @override
   void dispose() {
@@ -686,59 +842,97 @@ class _RejectApplicationDialogState extends State<_RejectApplicationDialog> {
     super.dispose();
   }
 
+  Future<void> _submit() async {
+    if (_submitting) return;
+    final text = _controller.text.trim();
+    if (text.isEmpty) {
+      setState(() => _inlineError = 'Rejection reason is required');
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _inlineError = null;
+      _submitError = null;
+    });
+    try {
+      await widget.session.api.rejectApplication(
+        widget.app.id,
+        rejectionReason: text,
+      );
+      if (mounted) Navigator.pop(context, true);
+    } on ApiFailure catch (failure) {
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        _submitError = '${failure.code}: ${failure.message}';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        _submitError = 'Could not reject application. Please try again.';
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Reject company application'),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Provide a rejection reason for "${widget.companyName}". The applicant will see this status.',
-              style: const TextStyle(
-                fontSize: 13,
-                color: AdminColors.textSecondary,
+    return PopScope(
+      canPop: !_submitting,
+      child: AlertDialog(
+        title: const Text('Reject company application'),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Provide a rejection reason for "${widget.app.companyName}". The applicant will see this status.',
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AdminColors.textSecondary,
+                ),
               ),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: _controller,
-              maxLines: 4,
-              decoration: InputDecoration(
-                labelText: 'Rejection reason *',
-                hintText: 'Explain why the application was rejected…',
-                errorText: _inlineError,
+              const SizedBox(height: 12),
+              if (_submitError != null) ...[
+                ErrorBanner(title: 'Reject failed', message: _submitError!),
+                const SizedBox(height: 12),
+              ],
+              TextField(
+                controller: _controller,
+                enabled: !_submitting,
+                maxLines: 4,
+                maxLength: 2000,
+                decoration: InputDecoration(
+                  labelText: 'Rejection reason *',
+                  hintText: 'Explain why the application was rejected…',
+                  errorText: _inlineError,
+                ),
+                onChanged: (_) {
+                  if (_inlineError != null) {
+                    setState(() => _inlineError = null);
+                  }
+                },
               ),
-              onChanged: (_) {
-                if (_inlineError != null) {
-                  setState(() => _inlineError = null);
-                }
-              },
-            ),
-          ],
+            ],
+          ),
         ),
+        actions: [
+          OutlinedButton(
+            onPressed: _submitting ? null : () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AdminColors.error,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: _submitting ? null : _submit,
+            child: Text(_submitting ? 'Rejecting…' : 'Reject Application'),
+          ),
+        ],
       ),
-      actions: [
-        OutlinedButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: AdminColors.error),
-          onPressed: () {
-            final text = _controller.text.trim();
-            if (text.isEmpty) {
-              setState(() => _inlineError = 'Rejection reason is required');
-              return;
-            }
-            Navigator.pop(context, text);
-          },
-          child: const Text('Reject Application'),
-        ),
-      ],
     );
   }
 }

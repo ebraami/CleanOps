@@ -3,17 +3,25 @@ import 'package:cleanops_admin_web/core/network/admin_api_client.dart';
 import 'package:flutter/foundation.dart';
 
 class AdminSession extends ChangeNotifier {
-  AdminSession({required this.api});
+  AdminSession({required this.api, this.onSignedOut}) {
+    api.onUnauthorized = handleUnauthorized;
+  }
 
   final AdminApiClient api;
+  final VoidCallback? onSignedOut;
 
   AdminUser? _user;
   String? _accessToken;
   int _pendingApplicationsCount = 0;
+  int _generation = 0;
+  bool _sessionExpired = false;
   final Map<String, String> _issuedInviteCodes = {};
 
   AdminUser? get user => _user;
-  bool get isAuthenticated => _user != null && _accessToken != null;
+  int get generation => _generation;
+  bool get sessionExpired => _sessionExpired;
+  bool get isAuthenticated =>
+      _user != null && _accessToken != null && _accessToken!.isNotEmpty;
   int get pendingApplicationsCount => _pendingApplicationsCount;
 
   String? inviteCodeForCompany(String companyId) =>
@@ -25,10 +33,34 @@ class AdminSession extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setPendingApplicationsCount(int count) {
+  void setPendingApplicationsCount(int count, {int? forGeneration}) {
+    if (forGeneration != null && forGeneration != _generation) return;
+    if (!isAuthenticated) return;
     if (_pendingApplicationsCount == count) return;
     _pendingApplicationsCount = count;
     notifyListeners();
+  }
+
+  Future<bool> restoreWithToken(String token) async {
+    final trimmed = token.trim();
+    if (trimmed.isEmpty) return false;
+    api.setAccessToken(trimmed);
+    try {
+      final me = await api.getMe();
+      if (me.role != 'PLATFORM_ADMIN' || me.accountStatus != 'ACTIVE') {
+        api.setAccessToken(null);
+        return false;
+      }
+      _accessToken = trimmed;
+      _user = me;
+      _sessionExpired = false;
+      _generation++;
+      notifyListeners();
+      return true;
+    } catch (_) {
+      api.setAccessToken(null);
+      return false;
+    }
   }
 
   Future<void> signIn({
@@ -54,21 +86,39 @@ class AdminSession extends ChangeNotifier {
     }
     _accessToken = response.accessToken;
     _user = response.user;
+    _sessionExpired = false;
+    _generation++;
     api.setAccessToken(_accessToken);
     notifyListeners();
   }
 
   void updateUser(AdminUser updated) {
+    if (!isAuthenticated) return;
     _user = updated;
     notifyListeners();
   }
 
-  void signOut() {
+  void handleUnauthorized() {
+    if (!isAuthenticated) return;
+    _sessionExpired = true;
+    signOut(preserveExpiredFlag: true);
+  }
+
+  void clearSessionExpired() {
+    if (!_sessionExpired) return;
+    _sessionExpired = false;
+    notifyListeners();
+  }
+
+  void signOut({bool preserveExpiredFlag = false}) {
+    _generation++;
     _accessToken = null;
     _user = null;
     _pendingApplicationsCount = 0;
+    if (!preserveExpiredFlag) _sessionExpired = false;
     _issuedInviteCodes.clear();
     api.setAccessToken(null);
+    onSignedOut?.call();
     notifyListeners();
   }
 }

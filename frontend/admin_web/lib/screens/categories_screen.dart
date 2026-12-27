@@ -43,12 +43,22 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         _error = failure;
         _loading = false;
       });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = const ApiFailure(
+          code: 'LOAD_ERROR',
+          message: 'Could not load waste categories. Please retry.',
+        );
+        _loading = false;
+      });
     }
   }
 
   Future<void> _openEditor({WasteCategory? existing}) async {
     final saved = await showDialog<WasteCategory>(
       context: context,
+      barrierDismissible: false,
       builder: (_) => _CategoryEditorDialog(
         session: widget.session,
         existing: existing,
@@ -59,11 +69,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     await _load();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          existing == null ? 'Category created' : 'Category updated',
-        ),
-      ),
+      const SnackBar(content: Text('Category updated')),
     );
   }
 
@@ -81,7 +87,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           label: const Text('Refresh'),
         ),
         FilledButton.icon(
-          onPressed: () => _openEditor(),
+          onPressed: _loading ? null : () => _openEditor(),
           icon: const Icon(Icons.add, size: 18),
           label: const Text('New Category'),
         ),
@@ -124,58 +130,72 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     title: 'No categories found',
                     subtitle: 'Add a waste category to configure AI mapping.',
                   )
-                : SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: DataTable(
-                      headingRowColor: WidgetStateProperty.all(
-                        AdminColors.canvas,
-                      ),
-                      columns: const [
-                        DataColumn(label: Text('Category Name')),
-                        DataColumn(label: Text('Description')),
-                        DataColumn(label: Text('Status')),
-                        DataColumn(label: Text('Actions')),
-                      ],
-                      rows: [
-                        for (final cat in _categories)
-                          DataRow(
-                            cells: [
-                              DataCell(
-                                Text(
-                                  cat.name,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: AdminColors.navy,
-                                  ),
-                                ),
-                              ),
-                              DataCell(
-                                ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    maxWidth: 420,
-                                  ),
-                                  child: Text(
-                                    cat.description.trim().isEmpty
-                                        ? '—'
-                                        : cat.description,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ),
-                              DataCell(
-                                StatusBadge(
-                                  label: cat.active ? 'ACTIVE' : 'INACTIVE',
-                                ),
-                              ),
-                              DataCell(
-                                TextButton(
-                                  onPressed: () => _openEditor(existing: cat),
-                                  child: const Text('Edit'),
-                                ),
-                              ),
-                            ],
+                : LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minWidth: constraints.maxWidth,
+                        ),
+                        child: DataTable(
+                          headingRowColor: WidgetStateProperty.all(
+                            AdminColors.canvas,
                           ),
-                      ],
+                          columns: const [
+                            DataColumn(label: Text('Category Name')),
+                            DataColumn(label: Text('Description')),
+                            DataColumn(label: Text('Status')),
+                            DataColumn(label: Text('Actions')),
+                          ],
+                          rows: [
+                            for (final cat in _categories)
+                              DataRow(
+                                cells: [
+                                  DataCell(
+                                    Text(
+                                      cat.name,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        color: AdminColors.navy,
+                                      ),
+                                    ),
+                                  ),
+                                  DataCell(
+                                    Tooltip(
+                                      message: cat.description.trim().isEmpty
+                                          ? 'No description'
+                                          : cat.description,
+                                      child: ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                          maxWidth: 420,
+                                        ),
+                                        child: Text(
+                                          cat.description.trim().isEmpty
+                                              ? '—'
+                                              : cat.description,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  DataCell(
+                                    StatusBadge(
+                                      label: cat.active ? 'ACTIVE' : 'INACTIVE',
+                                    ),
+                                  ),
+                                  DataCell(
+                                    TextButton(
+                                      onPressed: () =>
+                                          _openEditor(existing: cat),
+                                      child: const Text('Edit'),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
           ),
@@ -221,6 +241,7 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     final name = _nameController.text.trim();
     if (name.isEmpty || name.length > 100) {
       setState(() => _nameError = 'Name is required (max 100 characters)');
@@ -231,16 +252,17 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
       _submitError = null;
     });
     try {
+      final desc = _descController.text.trim();
       final result = widget.existing == null
           ? await widget.session.api.createCategory(
               name: name,
-              description: _descController.text.trim(),
+              description: desc.isEmpty ? null : desc,
               active: _active,
             )
           : await widget.session.api.updateCategory(
               widget.existing!.id,
               name: name,
-              description: _descController.text.trim(),
+              description: desc.isEmpty ? null : desc,
               active: _active,
             );
       if (mounted) Navigator.pop(context, result);
@@ -249,6 +271,12 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
       setState(() {
         _saving = false;
         _submitError = '${failure.code}: ${failure.message}';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _submitError = 'Unexpected error while saving category.';
       });
     }
   }
