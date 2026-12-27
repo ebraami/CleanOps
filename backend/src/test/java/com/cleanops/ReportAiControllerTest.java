@@ -132,10 +132,12 @@ class ReportAiControllerTest {
 
     private Report report(User ops, ReportStatus status) {
         CleaningTeam team = new CleaningTeam();
+        team.setActive(true);
         team.setOperationsManager(ops);
         Area area = new Area();
         ReflectionTestUtils.setField(area, "id", UUID.randomUUID());
         area.setName("Heliopolis");
+        area.setActive(true);
         area.setTeam(team);
         Location location = new Location();
         location.setArea(area);

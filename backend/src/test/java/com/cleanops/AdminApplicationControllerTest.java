@@ -44,8 +44,10 @@ class AdminApplicationControllerTest {
     @Test void adminApprovesPendingApplicationAndActivatesCompany() throws Exception {
         UUID adminId = UUID.randomUUID(); UUID applicantId = UUID.randomUUID(); UUID appId = UUID.randomUUID();
         User admin = user(adminId, Role.PLATFORM_ADMIN); User manager = user(applicantId, Role.COMPANY_MANAGER);
+        manager.setAccountStatus(AccountStatus.PENDING_APPROVAL);
         CompanyApplication app = application(appId, manager);
         when(users.findById(adminId)).thenReturn(Optional.of(admin));
+        when(users.findByIdForUpdate(applicantId)).thenReturn(Optional.of(manager));
         when(applications.findByIdForUpdate(appId)).thenReturn(Optional.of(app));
         when(companies.findByApplication_Id(appId)).thenReturn(Optional.empty());
         when(companies.existsByInviteCode(any())).thenReturn(false);
@@ -63,8 +65,10 @@ class AdminApplicationControllerTest {
     @Test void adminRejectsPendingApplication() throws Exception {
         UUID adminId = UUID.randomUUID(); UUID applicantId = UUID.randomUUID(); UUID appId = UUID.randomUUID();
         User admin = user(adminId, Role.PLATFORM_ADMIN); User manager = user(applicantId, Role.COMPANY_MANAGER);
+        manager.setAccountStatus(AccountStatus.PENDING_APPROVAL);
         CompanyApplication app = application(appId, manager);
         when(users.findById(adminId)).thenReturn(Optional.of(admin));
+        when(users.findByIdForUpdate(applicantId)).thenReturn(Optional.of(manager));
         when(applications.findByIdForUpdate(appId)).thenReturn(Optional.of(app));
         when(applications.save(any(CompanyApplication.class))).thenAnswer(i -> i.getArgument(0));
         mvc.perform(post("/api/v1/admin/applications/" + appId + "/reject")

@@ -20,39 +20,64 @@ import java.util.Locale;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class PasswordResetService {
     private static final Logger log = LoggerFactory.getLogger(PasswordResetService.class);
     private static final Duration TOKEN_LIFETIME = Duration.ofMinutes(10);
     private static final int MAX_OTP_ATTEMPTS = 5;
+    private static final int MAX_BCRYPT_BYTES = 72;
     private final UserRepository users;
     private final PasswordResetTokenRepository tokens;
     private final PasswordEncoder passwords;
     private final OtpEmailSender emailSender;
     private final LoginAttemptService loginAttempts;
+    private final TransactionTemplate txTemplate;
     private final SecureRandom random = new SecureRandom();
 
     public PasswordResetService(UserRepository users, PasswordResetTokenRepository tokens,
             PasswordEncoder passwords, OtpEmailSender emailSender, LoginAttemptService loginAttempts) {
+        this(users, tokens, passwords, emailSender, loginAttempts, null);
+    }
+
+    @Autowired
+    public PasswordResetService(UserRepository users, PasswordResetTokenRepository tokens,
+            PasswordEncoder passwords, OtpEmailSender emailSender, LoginAttemptService loginAttempts,
+            PlatformTransactionManager txManager) {
         this.users = users;
         this.tokens = tokens;
         this.passwords = passwords;
         this.emailSender = emailSender;
         this.loginAttempts = loginAttempts;
+        this.txTemplate = txManager == null ? null : new TransactionTemplate(txManager);
     }
 
-    @Transactional
     public void requestReset(String email) {
         String normalized = normalize(email);
+        String code = txTemplate != null ? txTemplate.execute(s -> issueResetCode(normalized)) : issueResetCode(normalized);
+        if (code == null) {
+            return;
+        }
+        // Dispatch email outside DB transactions so mail provider stalls never pin DB connections.
+        try {
+            emailSender.sendResetCode(normalized, code);
+        } catch (RuntimeException ex) {
+            log.warn("OTP email delivery failed ({}): {}", ex.getClass().getSimpleName(), ex.getMessage());
+        }
+    }
+
+    private String issueResetCode(String normalized) {
         Optional<User> eligible = users.findByEmail(normalized)
                 .filter(user -> user.getAuthProvider() == AuthProvider.LOCAL)
-                .filter(user -> user.getAccountStatus() != AccountStatus.DELETED);
-        if (eligible.isEmpty()) return;
+                .filter(user -> user.getAccountStatus() == AccountStatus.ACTIVE);
+        if (eligible.isEmpty()) return null;
 
         User user = eligible.get();
         Instant now = Instant.now();
@@ -65,12 +90,7 @@ public class PasswordResetService {
         token.setCreatedAt(now);
         token.setExpiresAt(now.plus(TOKEN_LIFETIME));
         tokens.save(token);
-        try {
-            emailSender.sendResetCode(normalized, code);
-        } catch (RuntimeException ex) {
-            // Preserve the anti-enumeration response when mail delivery is unavailable.
-            log.warn("OTP email delivery failed ({}): {}", ex.getClass().getSimpleName(), ex.getMessage());
-        }
+        return code;
     }
 
     @Transactional(noRollbackFor = ApiException.class)
@@ -78,7 +98,7 @@ public class PasswordResetService {
         String normalized = normalize(email);
         User user = users.findByEmail(normalized)
                 .filter(account -> account.getAuthProvider() == AuthProvider.LOCAL)
-                .filter(account -> account.getAccountStatus() != AccountStatus.DELETED)
+                .filter(account -> account.getAccountStatus() == AccountStatus.ACTIVE)
                 .orElseThrow(PasswordResetService::invalidCode);
         PasswordResetToken token = tokens
                 .findFirstByUser_IdAndUsedAtIsNullAndResetTokenHashIsNullOrderByCreatedAtDesc(user.getId())
@@ -88,7 +108,7 @@ public class PasswordResetService {
                 || token.getAttempts() >= MAX_OTP_ATTEMPTS) {
             throw invalidCode();
         }
-        if (!constantTimeHashMatch(token.getOtpHash(), code)) {
+        if (!constantTimeHashMatch(token.getOtpHash(), code.trim())) {
             int attempts = token.getAttempts() + 1;
             token.setAttempts(attempts);
             if (attempts >= MAX_OTP_ATTEMPTS) token.setUsedAt(now);
@@ -106,13 +126,17 @@ public class PasswordResetService {
 
     @Transactional
     public void resetPassword(String resetToken, String newPassword) {
+        if (newPassword == null || newPassword.getBytes(StandardCharsets.UTF_8).length > MAX_BCRYPT_BYTES) {
+            throw new ApiException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
+                    "Password must be at most 72 bytes");
+        }
         String hashed = sha256(resetToken);
         PasswordResetToken token = tokens
                 .findFirstByResetTokenHashAndUsedAtIsNullAndExpiresAtAfter(hashed, Instant.now())
                 .filter(candidate -> constantTimeHashMatch(candidate.getResetTokenHash(), resetToken))
                 .orElseThrow(PasswordResetService::invalidCode);
         User user = token.getUser();
-        if (user.getAuthProvider() != AuthProvider.LOCAL || user.getAccountStatus() == AccountStatus.DELETED) {
+        if (user.getAuthProvider() != AuthProvider.LOCAL || user.getAccountStatus() != AccountStatus.ACTIVE) {
             throw invalidCode();
         }
         user.setPasswordHash(passwords.encode(newPassword));

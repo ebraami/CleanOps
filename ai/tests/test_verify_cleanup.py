@@ -99,6 +99,7 @@ def test_blank_and_blurry_after_photos_warn():
     Image.new("RGB", (640, 480)).save(buf, format="PNG")
     blank_res = verify(photo(1), buf.getvalue()).json()
     assert blank_res["blur_warning"]
+    assert not blank_res["cleared"]
     assert "manual review recommended" in blank_res["audit_summary"]
 
     # Non-blank heavily blurred photo exercises Laplacian variance path cleanly

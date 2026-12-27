@@ -35,7 +35,9 @@ public class AreaStatsController {
     public AreaStats stats(Authentication authentication, @RequestParam(required = false) UUID areaId) {
         List<Report> all = reports.findAll();
         Area area = areaId != null
-                ? areas.findById(areaId).orElseThrow(AreaStatsController::notFound)
+                ? areas.findById(areaId)
+                        .filter(a -> Boolean.TRUE.equals(a.getActive()))
+                        .orElseThrow(AreaStatsController::notFound)
                 : defaultArea(UUID.fromString(authentication.getName()), all);
 
         List<Report> counted = all.stream()
@@ -69,7 +71,9 @@ public class AreaStatsController {
     /** Area of the caller's latest report, otherwise the first active area by name. */
     private Area defaultArea(UUID callerId, List<Report> all) {
         return all.stream()
-                .filter(r -> r.getCitizen().getId().equals(callerId))
+                .filter(r -> r.getCitizen() != null && r.getCitizen().getId().equals(callerId))
+                .filter(r -> r.getLocation() != null && r.getLocation().getArea() != null
+                        && Boolean.TRUE.equals(r.getLocation().getArea().getActive()))
                 .max(Comparator.comparing(Report::getCreatedAt))
                 .map(r -> r.getLocation().getArea())
                 .or(() -> areas.findAll().stream()

@@ -73,8 +73,13 @@ class StorageGrantServiceTest {
         member.setRole(Role.TEAM_MEMBER);
         member.setAccountStatus(AccountStatus.ACTIVE);
         when(users.findById(uid)).thenReturn(Optional.of(member));
+        Assignment assignment = new Assignment();
+        assignment.setStatus(AssignmentStatus.IN_PROGRESS);
+        com.cleanops.model.CleaningTeam team = new com.cleanops.model.CleaningTeam();
+        team.setActive(true);
+        assignment.setTeam(team);
         when(assignments.findActiveAssignmentForMember(aid, uid, AssignmentStatus.CANCELLED))
-                .thenReturn(Optional.of(new Assignment()));
+                .thenReturn(Optional.of(assignment));
 
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();

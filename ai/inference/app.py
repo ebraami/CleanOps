@@ -676,8 +676,9 @@ def create_app(
 
         similarity, distance = dhash_similarity(before, after)
         duplicate = distance <= DUPLICATE_MAX_HAMMING
+        after_blank = is_blank(after)
         blur_warning, _ = check_blur_and_exposure(after, settings.blur_variance_threshold)
-        cleared = after_count == 0 and not duplicate
+        cleared = after_count == 0 and not duplicate and not after_blank
         summary = _format_cleanup_summary(before_count, after_count, duplicate, similarity, blur_warning)
 
         return VerifyCleanupResponse(

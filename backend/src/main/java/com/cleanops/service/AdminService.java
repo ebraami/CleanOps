@@ -21,26 +21,42 @@ public class AdminService {
     private final CategoryRepository categories;
     private final TicketRepository tickets;
     private final CleaningTeamRepository teams;
+    private final AreaRepository areas;
 
     public AdminService(CompanyRepository companies, UserRepository users,
             ApplicationRepository applications, ReportRepository reports,
             CategoryRepository categories, TicketRepository tickets, CleaningTeamRepository teams) {
+        this(companies, users, applications, reports, categories, tickets, teams, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public AdminService(CompanyRepository companies, UserRepository users,
+            ApplicationRepository applications, ReportRepository reports,
+            CategoryRepository categories, TicketRepository tickets, CleaningTeamRepository teams,
+            AreaRepository areas) {
         this.companies = companies; this.users = users; this.applications = applications;
         this.reports = reports; this.categories = categories; this.tickets = tickets; this.teams = teams;
+        this.areas = areas;
     }
 
     @Transactional(readOnly = true)
     public List<CompanyResponse> companies(Boolean active, String search) {
         String term = search == null ? null : search.trim().toLowerCase(Locale.ROOT);
         return companies.findAll().stream()
+                .filter(AdminService::isApprovedCompany)
                 .filter(c -> active == null || active.equals(c.getActive()))
                 .filter(c -> term == null || term.isEmpty()
                         || c.getName().toLowerCase(Locale.ROOT).contains(term)
                         || c.getRegionName().toLowerCase(Locale.ROOT).contains(term)
                         || (c.getRegistrationNo() != null && c.getRegistrationNo().toLowerCase(Locale.ROOT).contains(term))
+                        || (c.getInviteCode() != null && c.getInviteCode().toLowerCase(Locale.ROOT).contains(term))
                         || c.getContactEmail().toLowerCase(Locale.ROOT).contains(term))
                 .map(this::companyView)
                 .toList();
+    }
+
+    private static boolean isApprovedCompany(Company c) {
+        return c.getApplication() != null && c.getApplication().getStatus() == ApplicationStatus.APPROVED;
     }
 
     @Transactional
@@ -48,6 +64,20 @@ public class AdminService {
         var company = companies.findByIdForUpdate(companyId).orElseThrow(() ->
                 new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "Company not found"));
         company.setActive(active);
+        if (!active && areas != null) {
+            for (CleaningTeam t : teams.findByCompany_Id(companyId)) {
+                if (Boolean.TRUE.equals(t.getActive())) {
+                    t.setActive(false);
+                    teams.save(t);
+                }
+                areas.findByTeam_Id(t.getId()).ifPresent(a -> {
+                    if (Boolean.TRUE.equals(a.getActive())) {
+                        a.setActive(false);
+                        areas.save(a);
+                    }
+                });
+            }
+        }
         companies.saveAndFlush(company);
         return companyView(company);
     }
@@ -100,7 +130,12 @@ public class AdminService {
                 ReportStatus.PENDING_REVIEW, ReportStatus.REOPENED));
         double resolutionRate = totalReports == 0 ? 0.0
                 : Math.round(resolved * 10000.0 / totalReports) / 100.0;
-        return new PlatformStats(companies.count(), companies.countByActiveTrue(),
+        long approvedCompaniesCount = companies.findAll().stream().filter(AdminService::isApprovedCompany).count();
+        long activeApprovedCompaniesCount = companies.findAll().stream()
+                .filter(AdminService::isApprovedCompany)
+                .filter(c -> Boolean.TRUE.equals(c.getActive()))
+                .count();
+        return new PlatformStats(approvedCompaniesCount, activeApprovedCompaniesCount,
                 applications.countByStatus(ApplicationStatus.PENDING),
                 users.countByRoleAndAccountStatus(Role.CITIZEN, AccountStatus.ACTIVE),
                 users.countByRoleAndAccountStatus(Role.OPERATIONS_MANAGER, AccountStatus.ACTIVE),

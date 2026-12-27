@@ -7,6 +7,7 @@ import com.cleanops.repository.CompanyRepository;
 import com.cleanops.repository.UserRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
@@ -50,12 +51,15 @@ public class AdminApplicationController {
         if (application.getStatus() != ApplicationStatus.PENDING) {
             throw conflict("Only pending applications can be approved");
         }
+        User manager = application.getApplicantUser();
+        manager = users.findByIdForUpdate(manager.getId()).orElse(manager);
+        if (manager.getAccountStatus() != AccountStatus.PENDING_APPROVAL) {
+            throw conflict("Applicant account is not pending approval");
+        }
         Instant now = Instant.now();
         application.setStatus(ApplicationStatus.APPROVED);
         application.setReviewedBy(admin);
         application.setReviewedAt(now);
-
-        User manager = application.getApplicantUser();
         Company company = companies.findByApplication_Id(application.getId()).orElseGet(Company::new);
         company.setApplication(application);
         company.setManager(manager);
@@ -97,6 +101,16 @@ public class AdminApplicationController {
         application.setReviewedAt(now);
         User applicant = application.getApplicantUser();
         applicant.setAccountStatus(AccountStatus.REJECTED);
+        companies.findByApplication_Id(application.getId()).ifPresent(company -> {
+            company.setActive(false);
+            if (company.getId() != null && company.getName() != null && !company.getName().contains(" [rejected-")) {
+                String tag = " [rejected-" + company.getId().toString().substring(0, 8) + "]";
+                int maxBase = Math.max(1, 180 - tag.length());
+                String base = company.getName().length() > maxBase ? company.getName().substring(0, maxBase) : company.getName();
+                company.setName(base + tag);
+            }
+            companies.save(company);
+        });
         users.save(applicant);
         return view(applications.save(application));
     }
@@ -142,5 +156,9 @@ public class AdminApplicationController {
     public record CompanyView(UUID id, String name, String inviteCode, Boolean active,
             Integer maxOpsManagers, Integer maxTeamMembers) {}
     public record ApprovalResult(ApplicationView application, CompanyView company) {}
-    public record RejectRequest(@NotBlank String rejectionReason) {}
+    public record RejectRequest(@NotBlank @Size(max = 2000) String rejectionReason) {
+        public RejectRequest {
+            rejectionReason = rejectionReason == null ? null : rejectionReason.trim();
+        }
+    }
 }

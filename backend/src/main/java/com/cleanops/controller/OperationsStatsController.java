@@ -20,11 +20,12 @@ public class OperationsStatsController {
     private static final String PENDING_PROOF_REVIEW_COUNT_SQL = """
         select count(*) from assignments a
         join teams t on t.id = a.team_id
-        where t.ops_manager_id = ? and a.status = 'PENDING_REVIEW'
+        join companies c on c.id = t.company_id
+        where t.ops_manager_id = ? and t.active = TRUE and c.active = TRUE and a.status = 'PENDING_REVIEW'
         """;
     private static final String OPS_PAYLOAD_SQL = """
-        WITH scope_areas AS (SELECT a.id area_id FROM teams t JOIN areas a ON a.team_id=t.id WHERE t.ops_manager_id=?),
-        scope_teams AS (SELECT id team_id FROM teams WHERE ops_manager_id=?),
+        WITH scope_areas AS (SELECT a.id area_id FROM teams t JOIN areas a ON a.team_id=t.id JOIN companies c ON c.id=t.company_id WHERE t.ops_manager_id=? AND t.active=TRUE AND a.active=TRUE AND c.active=TRUE),
+        scope_teams AS (SELECT t.id team_id FROM teams t JOIN companies c ON c.id=t.company_id WHERE t.ops_manager_id=? AND t.active=TRUE AND c.active=TRUE),
         report_counts AS (SELECT count(*) FILTER (WHERE r.status IN ('SUBMITTED','ANALYZED','PENDING_AI','ASSIGNED','IN_PROGRESS','PENDING_REVIEW','REOPENED')) open_backlog_count,
           count(*) FILTER (WHERE r.status='PENDING_AI') pending_ai_count, count(*) FILTER (WHERE r.status='REOPENED') reopened_count,
           round(100.0*count(*) FILTER (WHERE r.status='REOPENED')/NULLIF(count(*),0),2) reopen_rate_pct

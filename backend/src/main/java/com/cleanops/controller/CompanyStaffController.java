@@ -63,8 +63,13 @@ public class CompanyStaffController {
             throw forbidden("Only the Company Manager can decide on staff");
         }
         UUID companyId = companyOf(caller).getId();
+        Company company = companies.findByIdForUpdate(companyId)
+                .orElseThrow(() -> notFound("No company is linked to this account"));
+        if (Boolean.FALSE.equals(company.getActive())) {
+            throw conflict("Cannot manage staff while the company is deactivated");
+        }
 
-        User target = users.findById(userId).orElseThrow(() -> notFound("Staff member not found"));
+        User target = users.findByIdForUpdate(userId).orElseThrow(() -> notFound("Staff member not found"));
         if (target.getCompany() == null || !target.getCompany().getId().equals(companyId)) {
             throw notFound("Staff member not found");
         }
@@ -118,8 +123,11 @@ public class CompanyStaffController {
         UUID companyId = companyOf(caller).getId();
         Company company = companies.findByIdForUpdate(companyId)
                 .orElseThrow(() -> notFound("No company is linked to this account"));
+        if (Boolean.FALSE.equals(company.getActive())) {
+            throw conflict("Cannot manage staff while the company is deactivated");
+        }
 
-        User target = users.findById(userId).orElseThrow(() -> notFound("Staff member not found"));
+        User target = users.findByIdForUpdate(userId).orElseThrow(() -> notFound("Staff member not found"));
         if (target.getCompany() == null || !target.getCompany().getId().equals(companyId)
                 || !STAFF_ROLES.contains(target.getRole())) {
             throw notFound("Staff member not found");
@@ -148,6 +156,18 @@ public class CompanyStaffController {
                         .filter(t -> Boolean.TRUE.equals(t.getActive())).isPresent()) {
             throw conflict("Reassign the active team before suspending its Operations Manager");
         }
+        UUID oldTeamId = target.getTeam() == null ? null : target.getTeam().getId();
+        UUID newTeamId = body.teamId() != null ? body.teamId() : oldTeamId;
+        if (target.getRole() == Role.TEAM_MEMBER
+                && current == AccountStatus.ACTIVE
+                && oldTeamId != null
+                && (next == AccountStatus.SUSPENDED || (newTeamId != null && !newTeamId.equals(oldTeamId)))) {
+            CleaningTeam oldTeam = teams.findByIdForUpdate(oldTeamId).orElse(null);
+            if (oldTeam != null && Boolean.TRUE.equals(oldTeam.getActive())
+                    && users.countByTeam_IdAndRoleAndAccountStatus(oldTeamId, Role.TEAM_MEMBER, AccountStatus.ACTIVE) <= 1) {
+                throw conflict("Cannot remove or suspend the last active team member of an active team");
+            }
+        }
         if (reactivating) {
             int limit = target.getRole() == Role.OPERATIONS_MANAGER
                     ? company.getMaxOpsManagers() : company.getMaxTeamMembers();
@@ -158,8 +178,6 @@ public class CompanyStaffController {
             }
         }
 
-        UUID oldTeamId = target.getTeam() == null ? null : target.getTeam().getId();
-        UUID newTeamId = body.teamId() != null ? body.teamId() : oldTeamId;
         if (target.getRole() == Role.TEAM_MEMBER && next == AccountStatus.ACTIVE && newTeamId != null
                 && (reactivating || !newTeamId.equals(oldTeamId))) {
             CleaningTeam team = teams.findByIdForUpdate(newTeamId)

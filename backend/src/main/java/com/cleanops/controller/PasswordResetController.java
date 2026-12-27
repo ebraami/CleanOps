@@ -43,11 +43,24 @@ public class PasswordResetController {
         service.resetPassword(body.resetToken(), body.newPassword());
     }
 
-    public record ForgotPasswordRequest(@NotBlank @Email @Size(max = 255) String email) {}
+    public record ForgotPasswordRequest(@NotBlank @Email @Size(max = 255) String email) {
+        public ForgotPasswordRequest {
+            email = email == null ? null : email.trim();
+        }
+    }
     public record ForgotPasswordResponse(boolean sent, String message) {}
     public record VerifyCodeRequest(@NotBlank @Email @Size(max = 255) String email,
-            @NotBlank @Pattern(regexp = "\\d{6}") String code) {}
+            @NotBlank @Pattern(regexp = "\\d{6}") String code) {
+        public VerifyCodeRequest {
+            email = email == null ? null : email.trim();
+            code = code == null ? null : code.trim();
+        }
+    }
     public record VerifyCodeResponse(String resetToken) {}
     public record ResetPasswordRequest(@NotBlank @Size(max = 128) String resetToken,
-            @NotBlank @Size(min = 8, max = 128) String newPassword) {}
+            @NotBlank @Size(min = 8, max = 72) String newPassword) {
+        public ResetPasswordRequest {
+            resetToken = resetToken == null ? null : resetToken.trim();
+        }
+    }
 }

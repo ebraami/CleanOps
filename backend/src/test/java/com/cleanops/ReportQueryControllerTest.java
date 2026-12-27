@@ -146,13 +146,16 @@ class ReportQueryControllerTest {
     private Report report(User citizen, ReportStatus status, String createdAt) {
         Company company = new Company();
         ReflectionTestUtils.setField(company, "id", UUID.randomUUID());
+        company.setActive(true);
         CleaningTeam team = new CleaningTeam();
         ReflectionTestUtils.setField(team, "id", UUID.randomUUID());
+        team.setActive(true);
         team.setOperationsManager(user(Role.OPERATIONS_MANAGER));
         Area area = new Area();
         ReflectionTestUtils.setField(area, "id", UUID.randomUUID());
         area.setCompany(company);
         area.setTeam(team);
+        area.setActive(true);
         area.setName("Heliopolis");
         Location location = new Location();
         location.setArea(area);

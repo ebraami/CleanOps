@@ -118,6 +118,17 @@ class AuthRateLimitControllerTest {
                 .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
                 .andExpect(jsonPath("$.code").value("RATE_LIMIT_EXCEEDED"));
 
+        // Encoded path /api/v1/auth/%6cogin must NOT bypass the rate limiter (#146).
+        mockMvc.perform(post(java.net.URI.create("/api/v1/auth/%6cogin"))
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"email\":\"x@cleanops.test\",\"password\":\"Password123\"}")
+                        .with(req -> {
+                            req.setRemoteAddr("198.51.100.77");
+                            return req;
+                        }))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("RATE_LIMIT_EXCEEDED"));
+
         // OPTIONS preflight is never throttled.
         mockMvc.perform(options("/api/v1/auth/login")
                         .header("Origin", "http://localhost:3000")

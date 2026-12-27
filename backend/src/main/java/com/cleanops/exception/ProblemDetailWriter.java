@@ -28,7 +28,13 @@ public final class ProblemDetailWriter {
         String slug = code.toLowerCase().replace('_', '-');
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
         problem.setType(URI.create("https://api.cleanops.example.com/problems/" + slug));
-        problem.setInstance(URI.create(path.replace(" ", "%20")));
+        if (path != null && !path.isBlank()) {
+            try {
+                problem.setInstance(URI.create(path.replace(" ", "%20")));
+            } catch (IllegalArgumentException ex) {
+                problem.setInstance(URI.create("/invalid-path"));
+            }
+        }
         problem.setProperty("code", code);
         problem.setProperty("timestamp", Instant.now());
         if (fieldErrors != null && !fieldErrors.isEmpty()) {

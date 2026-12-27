@@ -54,6 +54,7 @@ public class UserController {
     }
 
     @DeleteMapping("/api/v1/users/me")
+    @Transactional
     public ResponseEntity<Void> delete(Authentication authentication) {
         User user = current(authentication);
 

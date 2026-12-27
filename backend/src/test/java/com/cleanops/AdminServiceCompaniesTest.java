@@ -43,6 +43,7 @@ class AdminServiceCompaniesTest {
         company.setInviteCode("CLEAN123");
         CompanyApplication application = new CompanyApplication();
         ReflectionTestUtils.setField(application, "id", java.util.UUID.randomUUID());
+        application.setStatus(com.cleanops.model.ApplicationStatus.APPROVED);
         company.setApplication(application);
         User manager = new User();
         ReflectionTestUtils.setField(manager, "id", java.util.UUID.randomUUID());

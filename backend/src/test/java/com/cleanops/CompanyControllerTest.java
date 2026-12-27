@@ -32,6 +32,8 @@ class CompanyControllerTest {
     @Autowired JwtService jwt;
     @MockBean CompanyRepository companies;
     @MockBean UserRepository users;
+    @MockBean com.cleanops.repository.CleaningTeamRepository teams;
+    @MockBean com.cleanops.repository.AreaRepository areas;
 
     @Test void everyStaffRoleReadsOwnCompany() throws Exception {
         Company company = company();
@@ -120,6 +122,11 @@ class CompanyControllerTest {
                         .contentType("application/json").content("{\"active\":false}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.active").value(false));
+        // Company Manager must NOT be able to self-reactivate a deactivated company (#145).
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .patch("/api/v1/companies/me").header("Authorization", token(manager))
+                        .contentType("application/json").content("{\"active\":true}"))
+                .andExpect(status().isForbidden());
     }
 
     private Company company() {

@@ -103,8 +103,11 @@ public class TicketController {
         if (Boolean.TRUE.equals(body.confirmed())) {
             ticket.setStatus(TicketStatus.CLOSED);
         } else {
-            ticket.setStatus(TicketStatus.IN_REVIEW);
+            boolean resolvedByCompanyManager = ticket.getReviewedBy() != null
+                    && ticket.getReviewedBy().getRole() == Role.COMPANY_MANAGER;
+            ticket.setStatus(resolvedByCompanyManager ? TicketStatus.ESCALATED : TicketStatus.IN_REVIEW);
             ticket.setResolvedAt(null);
+            ticket.setResolutionNote(null);
         }
         return view(tickets.save(ticket));
     }
@@ -130,8 +133,8 @@ public class TicketController {
     public TicketView escalate(Authentication authentication, @PathVariable UUID ticketId) {
         User caller = currentUser(authentication);
         Ticket ticket = tickets.findByIdForUpdate(ticketId).orElseThrow(() -> new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "Ticket not found"));
-        requireOpsForArea(caller, ticket);
         if (ticket.getTicketType() != TicketType.REPORT_ISSUE) throw badRequest("Only REPORT_ISSUE tickets can be escalated");
+        requireOpsForArea(caller, ticket);
         if (ticket.getStatus() != TicketStatus.IN_REVIEW) throw stateConflict("Only IN_REVIEW tickets can be escalated");
         ticket.setStatus(TicketStatus.ESCALATED);
         return view(tickets.save(ticket));
@@ -174,6 +177,9 @@ public class TicketController {
         Area area = location == null ? null : location.getArea();
         CleaningTeam team = area == null ? null : area.getTeam();
         User opsManager = team == null ? null : team.getOperationsManager();
+        if (area != null && Boolean.FALSE.equals(area.getActive())) return false;
+        if (team != null && Boolean.FALSE.equals(team.getActive())) return false;
+        if (area != null && area.getCompany() != null && Boolean.FALSE.equals(area.getCompany().getActive())) return false;
         return opsManager != null && caller.getId().equals(opsManager.getId());
     }
 
@@ -184,13 +190,16 @@ public class TicketController {
         Location location = ticket.getReport().getLocation();
         Area area = location == null ? null : location.getArea();
         Company company = area == null ? null : area.getCompany();
+        if (company != null && Boolean.FALSE.equals(company.getActive())) return false;
         return company != null && caller.getCompany().getId().equals(company.getId());
     }
 
     private Ticket creatorTicket(Authentication auth, UUID id) {
-        UUID userId = userId(auth);
-        Ticket ticket = tickets.findById(id).orElseThrow(() ->
-                new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "Ticket not found"));
+        User caller = currentUser(auth);
+        UUID userId = caller.getId();
+        Ticket ticket = tickets.findByIdForUpdate(id)
+                .or(() -> tickets.findById(id))
+                .orElseThrow(() -> new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "Ticket not found"));
         if (!ticket.getCreatedBy().getId().equals(userId)) {
             throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, "Only the ticket creator may perform this action");
         }
@@ -236,8 +245,12 @@ public class TicketController {
     }
 
     private User currentUser(Authentication auth) {
-        return users.findById(userId(auth)).orElseThrow(() ->
+        User user = users.findById(userId(auth)).orElseThrow(() ->
                 new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "User not found"));
+        if (user.getAccountStatus() != AccountStatus.ACTIVE) {
+            throw new ApiException("FORBIDDEN", HttpStatus.FORBIDDEN, "Active account required");
+        }
+        return user;
     }
     private static UUID userId(Authentication auth) {
         try { return UUID.fromString(auth.getName()); }
@@ -253,11 +266,25 @@ public class TicketController {
     private static ApiException stateConflict(String detail) { return new ApiException("STATE_CONFLICT", HttpStatus.CONFLICT, detail); }
 
     public record CreateTicketRequest(@NotNull TicketType ticketType, UUID reportId,
-            @NotBlank @Size(min=3,max=200) String subject, @NotBlank @Size(min=5) String description) {}
+            @NotBlank @Size(min=3,max=200) String subject, @NotBlank @Size(min=5,max=5000) String description) {
+        public CreateTicketRequest {
+            subject = subject == null ? null : subject.trim();
+            description = description == null ? null : description.trim();
+        }
+    }
     public record UpdateTicketRequest(@NotBlank @Size(min=3,max=200) String subject,
-            @NotBlank @Size(min=5) String description) {}
+            @NotBlank @Size(min=5,max=5000) String description) {
+        public UpdateTicketRequest {
+            subject = subject == null ? null : subject.trim();
+            description = description == null ? null : description.trim();
+        }
+    }
     public record ConfirmResolutionRequest(@NotNull Boolean confirmed) {}
-    public record ResolveTicketRequest(@NotBlank @Size(min=1,max=5000) String resolutionNote) {}
+    public record ResolveTicketRequest(@NotBlank @Size(min=1,max=5000) String resolutionNote) {
+        public ResolveTicketRequest {
+            resolutionNote = resolutionNote == null ? null : resolutionNote.trim();
+        }
+    }
     public record TicketView(UUID id, UUID createdBy, UUID reportId, TicketType ticketType,
             String subject, String description, TicketStatus status, Instant createdAt, Instant resolvedAt,
             UUID reviewedBy, String resolutionNote) {}

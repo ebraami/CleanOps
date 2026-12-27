@@ -16,7 +16,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -31,15 +34,24 @@ public class AssignmentController {
     private final CleaningTeamRepository teams;
     private final AreaRepository areas;
     private final AiVerifyCleanupClient verifyCleanupClient;
+    private final TransactionTemplate txTemplate;
     @Value("${supabase.url:}") private String supabaseUrl;
     @Value("${supabase.storage-bucket:cleanops-media}") private String storageBucket;
 
     public AssignmentController(AssignmentRepository assignments, ProofRepository proofs,
                                 ReportRepository reports, UserRepository users, CleaningTeamRepository teams, AreaRepository areas,
                                 AiVerifyCleanupClient verifyCleanupClient) {
+        this(assignments, proofs, reports, users, teams, areas, verifyCleanupClient, null);
+    }
+
+    @Autowired
+    public AssignmentController(AssignmentRepository assignments, ProofRepository proofs,
+                                ReportRepository reports, UserRepository users, CleaningTeamRepository teams, AreaRepository areas,
+                                AiVerifyCleanupClient verifyCleanupClient, PlatformTransactionManager txManager) {
         this.assignments = assignments; this.proofs = proofs; this.reports = reports;
         this.users = users; this.teams = teams; this.areas = areas;
         this.verifyCleanupClient = verifyCleanupClient;
+        this.txTemplate = txManager == null ? null : new TransactionTemplate(txManager);
     }
 
     @PostMapping("/assignments")
@@ -51,9 +63,13 @@ public class AssignmentController {
                 .orElseThrow(() -> forbidden("Operations Manager has no active paired team"));
         if (body.teamId() != null && !body.teamId().equals(team.getId())) throw forbidden("Dispatch team does not match your paired team");
         Report report = reports.findByIdForUpdate(body.reportId()).orElseThrow(() -> notFound("Report not found"));
-        Area area = report.getLocation().getArea();
-        if (!Boolean.TRUE.equals(area.getActive()) || !area.getTeam().getId().equals(team.getId()))
+        Location loc = report.getLocation();
+        Area area = loc == null ? null : loc.getArea();
+        if (area == null || !Boolean.TRUE.equals(area.getActive()) || area.getTeam() == null
+                || !area.getTeam().getId().equals(team.getId()))
             throw forbidden("Report is outside your active paired area");
+        if (area.getCompany() != null && Boolean.FALSE.equals(area.getCompany().getActive()))
+            throw forbidden("Company account is deactivated");
         if (!List.of(ReportStatus.ANALYZED, ReportStatus.PENDING_AI, ReportStatus.REOPENED).contains(report.getStatus()))
             throw conflict("Only ANALYZED, PENDING_AI, or REOPENED reports can be dispatched");
         if (assignments.existsByReport_IdAndStatusIn(report.getId(), ACTIVE_ASSIGNMENTS))
@@ -106,6 +122,7 @@ public class AssignmentController {
         User member = current(auth); requireRole(member, Role.TEAM_MEMBER);
         Assignment a = assignments.findByIdForUpdate(assignmentId).orElseThrow(() -> notFound("Assignment not found"));
         requireTeam(member, a);
+        reports.findByIdForUpdate(a.getReport().getId());
         if (a.getStatus() != AssignmentStatus.ASSIGNED) throw conflict("Only ASSIGNED work can be started");
         Instant now = Instant.now(); a.setStatus(AssignmentStatus.IN_PROGRESS); a.setStartedAt(now);
         a.getReport().setStatus(ReportStatus.IN_PROGRESS);
@@ -116,9 +133,30 @@ public class AssignmentController {
     @Transactional
     public AssignmentView cancel(Authentication auth, @PathVariable UUID assignmentId) {
         User manager = current(auth); requireRole(manager, Role.OPERATIONS_MANAGER);
+        // Read report id first, then lock Report -> Assignment to match dispatch/reopen lock order (no deadlock).
+        Assignment initial = assignments.findById(assignmentId).orElse(null);
+        Report lockedReport = null;
+        if (initial != null && initial.getReport() != null) {
+            lockedReport = reports.findByIdForUpdate(initial.getReport().getId()).orElse(null);
+        }
         Assignment a = assignments.findByIdForUpdate(assignmentId).orElseThrow(() -> notFound("Assignment not found"));
-        Report report = reports.findByIdForUpdate(a.getReport().getId()).orElseThrow(() -> notFound("Report not found"));
-        if (!a.getOperationsManager().getId().equals(manager.getId())) throw forbidden("Assignment is outside your team");
+        Report report = lockedReport != null ? lockedReport
+                : reports.findByIdForUpdate(a.getReport().getId()).orElseThrow(() -> notFound("Report not found"));
+        boolean ownsByTeam = pairedTeam(manager)
+                .map(t -> a.getTeam() != null && t.getId().equals(a.getTeam().getId()))
+                .orElse(false);
+        boolean ownsByLegacyRef = a.getOperationsManager() != null
+                && a.getOperationsManager().getId().equals(manager.getId())
+                && pairedTeam(manager).isEmpty();
+        if (!ownsByTeam && (teams.findAll().stream().anyMatch(t -> Boolean.TRUE.equals(t.getActive())
+                && a.getTeam() != null && t.getId().equals(a.getTeam().getId())) || !ownsByLegacyRef)) {
+            if (!ownsByTeam && !ownsByLegacyRef) {
+                throw forbidden("Assignment is outside your team");
+            }
+            if (!ownsByTeam) {
+                throw forbidden("Assignment is outside your active paired team");
+            }
+        }
         if (a.getStatus() != AssignmentStatus.ASSIGNED && a.getStatus() != AssignmentStatus.IN_PROGRESS)
             throw conflict("Only ASSIGNED or IN_PROGRESS assignments can be cancelled");
         a.setStatus(AssignmentStatus.CANCELLED);
@@ -144,7 +182,9 @@ public class AssignmentController {
         Optional<Area> backup = areas.findAll().stream()
                 .filter(x -> Boolean.TRUE.equals(x.getActive())
                         && x.getTeam() != null
-                        && Boolean.TRUE.equals(x.getTeam().getActive()))
+                        && Boolean.TRUE.equals(x.getTeam().getActive())
+                        && (x.getTeam().getOperationsManager() == null
+                            || x.getTeam().getOperationsManager().getAccountStatus() == AccountStatus.ACTIVE))
                 .filter(x -> !previouslyCancelled.contains(x.getTeam().getId()))
                 .filter(x -> x.getCompany() != null && Boolean.TRUE.equals(x.getCompany().getActive()))
                 .filter(x -> within(x, report.getLocation().getLatitude(), report.getLocation().getLongitude()))
@@ -157,34 +197,51 @@ public class AssignmentController {
     }
 
     @PostMapping("/assignments/{assignmentId}/proofs")
-    @Transactional
     public ResponseEntity<ProofView> submitProof(Authentication auth, @PathVariable UUID assignmentId,
                                                  @Valid @RequestBody SubmitProofRequest body) {
-        User member = current(auth); requireRole(member, Role.TEAM_MEMBER);
-        Assignment a = assignments.findByIdForUpdate(assignmentId).orElseThrow(() -> notFound("Assignment not found"));
-        requireTeam(member, a);
-        if (a.getStatus() != AssignmentStatus.IN_PROGRESS) throw conflict("Proofs can only be submitted for IN_PROGRESS assignments");
-        if (proofs.existsByAssignment_IdAndReviewStatus(a.getId(), ReviewStatus.PENDING)) throw conflict("A proof is already awaiting review");
-        if (!validSupabaseUrl(body.photoUrl())) throw badRequest("photoUrl must be an HTTPS Supabase Storage object URL");
-        Proof proof = new Proof(); proof.setAssignment(a); proof.setReport(a.getReport()); proof.setSubmittedBy(member);
-        proof.setPhotoUrl(body.photoUrl().trim()); proof.setCompletionNotes(trimToNull(body.completionNotes()));
-        proof.setReviewStatus(ReviewStatus.PENDING); a.setStatus(AssignmentStatus.PENDING_REVIEW);
-        a.getReport().setStatus(ReportStatus.PENDING_REVIEW);
-        Proof saved = proofs.save(proof); assignments.save(a);
-        String beforeUrl = a.getReport().getImage() == null ? null : a.getReport().getImage().getPhotoUrl();
-        final Proof persisted = saved;
-        verifyCleanupClient.verify(beforeUrl, persisted.getPhotoUrl())
-                .ifPresent(v -> {
-                    persisted.setAiCleared(v.cleared());
-                    persisted.setAiDuplicateSuspect(v.duplicateSuspect());
-                    persisted.setAiAfterScore(v.afterScore());
-                    persisted.setAiAuditSummary(v.auditSummary());
-                    persisted.setAiBlurWarning(v.blurWarning());
-                });
-        if (persisted.getAiCleared() != null) {
-            saved = proofs.save(persisted);
+        record SavedProofCtx(Proof proof, String beforeUrl) {}
+        SavedProofCtx ctx = txRun(() -> {
+            User member = current(auth); requireRole(member, Role.TEAM_MEMBER);
+            Assignment a = assignments.findByIdForUpdate(assignmentId).orElseThrow(() -> notFound("Assignment not found"));
+            requireTeam(member, a);
+            reports.findByIdForUpdate(a.getReport().getId());
+            if (a.getStatus() != AssignmentStatus.IN_PROGRESS) throw conflict("Proofs can only be submitted for IN_PROGRESS assignments");
+            if (proofs.existsByAssignment_IdAndReviewStatus(a.getId(), ReviewStatus.PENDING)) throw conflict("A proof is already awaiting review");
+            if (!validSupabaseUrl(body.photoUrl())) throw badRequest("photoUrl must be an HTTPS Supabase Storage object URL");
+            Proof proof = new Proof(); proof.setAssignment(a); proof.setReport(a.getReport()); proof.setSubmittedBy(member);
+            proof.setPhotoUrl(body.photoUrl().trim()); proof.setCompletionNotes(trimToNull(body.completionNotes()));
+            proof.setReviewStatus(ReviewStatus.PENDING); a.setStatus(AssignmentStatus.PENDING_REVIEW);
+            a.getReport().setStatus(ReportStatus.PENDING_REVIEW);
+            Proof persisted = proofs.save(proof); assignments.save(a);
+            String before = a.getReport().getImage() == null ? null : a.getReport().getImage().getPhotoUrl();
+            return new SavedProofCtx(persisted, before);
+        });
+        Proof saved = ctx.proof();
+        // Run AI audit OUTSIDE database transaction/row-lock so slow AI never stalls DB connections or rolls back proofs.
+        Optional<AiVerifyCleanupClient.Verdict> verdict = Optional.empty();
+        try {
+            verdict = verifyCleanupClient.verify(ctx.beforeUrl(), saved.getPhotoUrl());
+        } catch (RuntimeException ex) {
+            verdict = Optional.empty();
+        }
+        if (verdict.isPresent()) {
+            final AiVerifyCleanupClient.Verdict v = verdict.get();
+            final UUID proofId = saved.getId();
+            saved = txRun(() -> {
+                Proof target = proofId == null ? ctx.proof() : proofs.findById(proofId).orElse(ctx.proof());
+                target.setAiCleared(v.cleared());
+                target.setAiDuplicateSuspect(v.duplicateSuspect());
+                target.setAiAfterScore(v.afterScore());
+                target.setAiAuditSummary(v.auditSummary());
+                target.setAiBlurWarning(v.blurWarning());
+                return proofs.save(target);
+            });
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(proofView(saved));
+    }
+
+    private <T> T txRun(java.util.function.Supplier<T> fn) {
+        return txTemplate != null ? txTemplate.execute(s -> fn.get()) : fn.get();
     }
 
     @PostMapping("/proofs/{proofId}/review")
@@ -193,7 +250,14 @@ public class AssignmentController {
         User manager = current(auth); requireRole(manager, Role.OPERATIONS_MANAGER);
         Proof proof = proofs.findById(proofId).orElseThrow(() -> notFound("Proof not found"));
         Assignment a = assignments.findByIdForUpdate(proof.getAssignment().getId()).orElseThrow(() -> notFound("Assignment not found"));
-        if (!a.getOperationsManager().getId().equals(manager.getId())) throw forbidden("Proof is outside your area");
+        reports.findByIdForUpdate(a.getReport().getId());
+        boolean liveOwner = pairedTeam(manager)
+                .map(t -> a.getTeam() != null && t.getId().equals(a.getTeam().getId()))
+                .orElse(false);
+        boolean legacyOwner = a.getOperationsManager() != null
+                && a.getOperationsManager().getId().equals(manager.getId())
+                && pairedTeam(manager).isEmpty();
+        if (!liveOwner && !legacyOwner) throw forbidden("Proof is outside your area");
         if (proof.getReviewStatus() != ReviewStatus.PENDING || a.getStatus() != AssignmentStatus.PENDING_REVIEW)
             throw conflict("Only pending proofs can be reviewed");
         boolean approved = body.isApproved();
@@ -266,11 +330,24 @@ public class AssignmentController {
         double h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(Math.toRadians(lat1))*Math.cos(Math.toRadians(lat2))*Math.sin(dLon/2)*Math.sin(dLon/2);
         return 6371.0088*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
     }
-    private static void requireTeam(User u, Assignment a) { if (u.getTeam()==null || !a.getTeam().getId().equals(u.getTeam().getId())) throw forbidden("Assignment is outside your team"); }
+    private static void requireTeam(User u, Assignment a) {
+        if (u.getTeam() == null || a.getTeam() == null || !a.getTeam().getId().equals(u.getTeam().getId())) {
+            throw forbidden("Assignment is outside your team");
+        }
+        if (Boolean.FALSE.equals(a.getTeam().getActive())) {
+            throw forbidden("Your team is currently inactive");
+        }
+        if (a.getTeam().getCompany() != null && Boolean.FALSE.equals(a.getTeam().getCompany().getActive())) {
+            throw forbidden("Your company account has been deactivated");
+        }
+    }
     private Optional<CleaningTeam> pairedTeam(User manager) {
-        return teams.findAll().stream().filter(team -> Boolean.TRUE.equals(team.getActive()))
+        return teams.findAll().stream()
+                .filter(team -> Boolean.TRUE.equals(team.getActive()))
+                .filter(team -> team.getCompany() == null || Boolean.TRUE.equals(team.getCompany().getActive()))
                 .filter(team -> team.getOperationsManager() != null
-                        && manager.getId().equals(team.getOperationsManager().getId())).findFirst();
+                        && manager.getId().equals(team.getOperationsManager().getId()))
+                .findFirst();
     }
     private static void requireActiveAccount(User user) {
         if (user.getAccountStatus() != AccountStatus.ACTIVE) throw forbidden("Active account required");

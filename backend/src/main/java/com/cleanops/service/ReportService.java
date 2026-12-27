@@ -81,26 +81,28 @@ public class ReportService {
         if (user.getRole() != Role.CITIZEN || user.getAccountStatus() != AccountStatus.ACTIVE) {
             throw forbidden();
         }
-        checkPhoto(req.photoUrl());
+        checkPhoto(req.photoUrl(), uid);
         Area area = routing.route(req.latitude(), req.longitude());
+        String cleanAddress = blankToNull(req.addressText());
+        String cleanDescription = blankToNull(req.description());
 
         Report saved = tx.execute(status -> {
             Image image = new Image();
-            image.setPhotoUrl(req.photoUrl());
+            image.setPhotoUrl(req.photoUrl().trim());
             images.save(image);
 
             Location location = new Location();
             location.setArea(area);
             location.setLatitude(req.latitude());
             location.setLongitude(req.longitude());
-            location.setAddressText(req.addressText());
+            location.setAddressText(cleanAddress);
             locations.save(location);
 
             Report report = new Report();
             report.setCitizen(user);
             report.setImage(image);
             report.setLocation(location);
-            report.setDescription(req.description());
+            report.setDescription(cleanDescription);
             report.setStatus(ReportStatus.SUBMITTED);
             return reports.save(report);
         });
@@ -119,8 +121,8 @@ public class ReportService {
         Report current = findOwnedOrThrow(id, uid);
         guard(current);
 
-        String photo = req.photoUrl() == null ? current.getImage().getPhotoUrl() : req.photoUrl();
-        checkPhoto(photo);
+        String photo = req.photoUrl() == null ? current.getImage().getPhotoUrl() : req.photoUrl().trim();
+        checkPhoto(photo, uid);
 
         double lat = req.latitude() == null ? current.getLocation().getLatitude() : req.latitude();
         double lon = req.longitude() == null ? current.getLocation().getLongitude() : req.longitude();
@@ -137,10 +139,10 @@ public class ReportService {
             locked.getLocation().setLongitude(lon);
             locked.getLocation().setArea(area);
             if (req.addressText() != null) {
-                locked.getLocation().setAddressText(req.addressText());
+                locked.getLocation().setAddressText(blankToNull(req.addressText()));
             }
             if (req.description() != null) {
-                locked.setDescription(req.description());
+                locked.setDescription(blankToNull(req.description()));
             }
             if (rerun) {
                 locked.setCategory(null);
@@ -190,6 +192,9 @@ public class ReportService {
     }
 
     private void apply(Report report, AiResult aiResult) {
+        if (report.getStatus() != ReportStatus.SUBMITTED && report.getStatus() != ReportStatus.PENDING_AI) {
+            return;
+        }
         if (aiResult == null) {
             if (report.getStatus() == ReportStatus.SUBMITTED) {
                 report.setStatus(ReportStatus.PENDING_AI);
@@ -200,9 +205,7 @@ public class ReportService {
         report.setSeverityScore(aiResult.score);
         report.setSeverityLevel(aiResult.level);
         report.setPriority(aiResult.priority);
-        if (report.getStatus() == ReportStatus.SUBMITTED || report.getStatus() == ReportStatus.PENDING_AI) {
-            report.setStatus(ReportStatus.ANALYZED);
-        }
+        report.setStatus(ReportStatus.ANALYZED);
     }
 
     private AiResult callAi(String url) {
@@ -227,20 +230,28 @@ public class ReportService {
         }
     }
 
-    private void checkPhoto(String value) {
+    private void checkPhoto(String value, UUID ownerUid) {
         try {
-            URI u = URI.create(value);
-            URI b = URI.create(storageUrl.replaceAll("/+$", "") + "/storage/v1/object/public/" + bucket + "/");
+            if (value == null || value.isBlank()) {
+                throw new IllegalArgumentException();
+            }
+            URI u = URI.create(value.trim());
+            URI b = URI.create(storageUrl.trim().replaceAll("/+$", "") + "/storage/v1/object/public/" + bucket + "/");
             String rawPath = u.getRawPath();
+            String normalizedPath = u.normalize().getRawPath();
+            String expectedPrefix = b.getRawPath();
             if (!"https".equalsIgnoreCase(u.getScheme())
                     || !"https".equalsIgnoreCase(b.getScheme())
+                    || u.getHost() == null
                     || !Objects.equals(u.getHost(), b.getHost())
                     || u.getPort() != b.getPort()
                     || u.getUserInfo() != null
                     || rawPath == null
+                    || normalizedPath == null
                     || rawPath.indexOf('%') >= 0
                     || rawPath.indexOf('\\') >= 0
-                    || !u.normalize().getRawPath().startsWith(b.getRawPath())
+                    || !normalizedPath.startsWith(expectedPrefix)
+                    || normalizedPath.length() <= expectedPrefix.length()
                     || u.getQuery() != null
                     || u.getFragment() != null) {
                 throw new IllegalArgumentException();
@@ -251,6 +262,12 @@ public class ReportService {
                     HttpStatus.BAD_REQUEST,
                     "photoUrl must belong to configured Supabase public bucket");
         }
+    }
+
+    private static String blankToNull(String s) {
+        if (s == null) return null;
+        String trimmed = s.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     private Report findOwnedOrThrow(UUID id, UUID uid) {

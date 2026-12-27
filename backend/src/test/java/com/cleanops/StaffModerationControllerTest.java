@@ -122,6 +122,7 @@ class StaffModerationControllerTest {
         user.setAccountStatus(status);
         user.setCompany(company);
         when(users.findById(user.getId())).thenReturn(Optional.of(user));
+        when(users.findByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
         return user;
     }
 

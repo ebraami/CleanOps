@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -40,7 +41,14 @@ public class StorageGrantService {
 
     @Autowired
     public StorageGrantService(UserRepository users, AssignmentRepository assignments) {
-        this(users, assignments, RestClient.create());
+        this(users, assignments, buildHttpClient());
+    }
+
+    private static RestClient buildHttpClient() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(5_000);
+        factory.setReadTimeout(10_000);
+        return RestClient.builder().requestFactory(factory).build();
     }
 
     StorageGrantService(UserRepository users, AssignmentRepository assignments, RestClient http) {
@@ -63,6 +71,9 @@ public class StorageGrantService {
         } else if (!before && user.getRole() == Role.TEAM_MEMBER
                 && req.assignmentId() != null
                 && assignments.findActiveAssignmentForMember(req.assignmentId(), uid, AssignmentStatus.CANCELLED)
+                        .filter(a -> a.getStatus() == AssignmentStatus.IN_PROGRESS)
+                        .filter(a -> a.getTeam() != null && Boolean.TRUE.equals(a.getTeam().getActive()))
+                        .filter(a -> a.getTeam().getCompany() == null || Boolean.TRUE.equals(a.getTeam().getCompany().getActive()))
                         .isPresent()) {
             root = "cleanops/proofs/" + req.assignmentId() + "/";
         } else {

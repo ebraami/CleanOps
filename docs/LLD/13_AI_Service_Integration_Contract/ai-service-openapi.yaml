@@ -31,11 +31,57 @@ paths:
               schema:
                 $ref: "#/components/schemas/HealthResponse"
 
+  /api/v1/detect:
+    post:
+      summary: Detect waste classes and score severity from an uploaded multipart image
+      operationId: detectWasteByUpload
+      tags: [detection]
+      security:
+        - InternalKeyAuth: []
+        - {}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Detection & severity calculation succeeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DetectResponse"
+        "400":
+          description: Empty or unreadable image
+        "401":
+          description: Missing X-CleanOps-Internal-Key when key auth is enabled
+        "403":
+          description: Invalid X-CleanOps-Internal-Key
+        "413":
+          description: File or image exceeds configured limits
+        "415":
+          description: Unsupported content type
+        "422":
+          description: Missing file form field
+        "500":
+          description: Internal YOLOv8 inference error
+        "503":
+          description: Model weights not loaded
+
   /api/v1/detect-url:
     post:
-      summary: Detect waste classes and score severity from Firebase image HTTPS URL
+      summary: Detect waste classes and score severity from image HTTPS URL
       operationId: detectWasteByUrl
       tags: [detection]
+      security:
+        - InternalKeyAuth: []
+        - {}
       requestBody:
         required: true
         content:
@@ -95,6 +141,9 @@ paths:
       summary: Verify before/after cleanup photos using YOLOv8, dHash anti-cheat, and blur guard
       operationId: verifyCleanup
       tags: [verification]
+      security:
+        - InternalKeyAuth: []
+        - {}
       requestBody:
         required: true
         content:
@@ -126,6 +175,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing X-CleanOps-Internal-Key when key auth is enabled
+        "403":
+          description: Invalid X-CleanOps-Internal-Key
+        "422":
+          description: Request payload validation error
         "500":
           description: Internal YOLOv8 inference error
           content:
@@ -146,6 +201,11 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
 
 components:
+  securitySchemes:
+    InternalKeyAuth:
+      type: apiKey
+      in: header
+      name: X-CleanOps-Internal-Key
   schemas:
     DetectUrlRequest:
       type: object

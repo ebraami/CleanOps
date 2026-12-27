@@ -20,6 +20,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -49,8 +50,21 @@ public class GlobalExceptionHandler {
             ConstraintViolationException ex, HttpServletRequest request) {
         Map<String, String> errors = new TreeMap<>();
         ex.getConstraintViolations()
-                .forEach(e -> errors.putIfAbsent(e.getPropertyPath().toString(), e.getMessage()));
+                .forEach(e -> {
+                    String prop = e.getPropertyPath().toString();
+                    int dot = prop.lastIndexOf('.');
+                    errors.putIfAbsent(dot >= 0 ? prop.substring(dot + 1) : prop, e.getMessage());
+                });
         return response(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Request validation failed",
+                request.getRequestURI(), errors, HttpHeaders.EMPTY);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ProblemDetail> handleMissingParam(
+            MissingServletRequestParameterException ex, HttpServletRequest request) {
+        Map<String, String> errors = Map.of(ex.getParameterName(), "Parameter is required");
+        return response(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR",
+                "Missing required parameter '" + ex.getParameterName() + "'",
                 request.getRequestURI(), errors, HttpHeaders.EMPTY);
     }
 
@@ -96,11 +110,13 @@ public class GlobalExceptionHandler {
             DataIntegrityViolationException ex, HttpServletRequest request) {
         String cause = ex.getMostSpecificCause() == null
                 ? "" : ex.getMostSpecificCause().getMessage();
-        String code = cause != null && cause.toLowerCase().contains("email")
-                ? "DUPLICATE_EMAIL" : "CONFLICT";
+        String lower = cause == null ? "" : cause.toLowerCase();
+        boolean dupEmail = lower.contains("users_email_key")
+                || lower.contains("uq_users_email")
+                || (lower.contains("unique") && lower.contains("(email)"));
+        String code = dupEmail ? "DUPLICATE_EMAIL" : "CONFLICT";
         return response(HttpStatus.CONFLICT, code,
-                code.equals("DUPLICATE_EMAIL")
-                        ? "Email is already registered" : "Request conflicts with existing data",
+                dupEmail ? "Email is already registered" : "Request conflicts with existing data",
                 request.getRequestURI(), Map.of(), HttpHeaders.EMPTY);
     }
 

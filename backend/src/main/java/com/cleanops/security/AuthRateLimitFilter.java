@@ -9,8 +9,11 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.net.InetAddress;
+import java.nio.charset.StandardCharsets;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.UriUtils;
 
 /**
  * Servlet filter applying per-IP rate limits on public auth endpoints before controller dispatch.
@@ -31,7 +34,8 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain chain) throws ServletException, IOException {
 
-        Policy policy = rateLimiter.resolvePolicy(request.getMethod(), request.getRequestURI());
+        String canonicalPath = canonicalPath(request.getRequestURI());
+        Policy policy = rateLimiter.resolvePolicy(request.getMethod(), canonicalPath);
         if (policy == null) {
             chain.doFilter(request, response);
             return;
@@ -54,17 +58,63 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 
-    /** Uses the first hop of X-Forwarded-For behind Caddy reverse proxy, falling back to remoteAddr. */
+    /** Percent-decodes and collapses duplicate slashes so encoded paths cannot bypass rate limits. */
+    static String canonicalPath(String rawUri) {
+        if (rawUri == null) {
+            return "";
+        }
+        String decoded;
+        try {
+            decoded = UriUtils.decode(rawUri, StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException ex) {
+            decoded = rawUri;
+        }
+        int semicolon = decoded.indexOf(';');
+        if (semicolon >= 0) {
+            decoded = decoded.substring(0, semicolon);
+        }
+        return decoded.replaceAll("/{2,}", "/");
+    }
+
+    /** Trusts X-Forwarded-For only from loopback/private reverse-proxy peers (e.g. Caddy on Docker bridge). */
     static String extractClientIp(HttpServletRequest request) {
-        String forwardedFor = request.getHeader("X-Forwarded-For");
-        if (forwardedFor != null && !forwardedFor.isBlank()) {
-            int comma = forwardedFor.indexOf(',');
-            String firstHop = (comma >= 0 ? forwardedFor.substring(0, comma) : forwardedFor).trim();
-            if (!firstHop.isEmpty()) {
-                return firstHop;
+        String remoteAddr = request.getRemoteAddr();
+        String normalizedRemote = (remoteAddr == null || remoteAddr.isBlank()) ? "unknown" : remoteAddr.trim();
+        if (isTrustedProxy(normalizedRemote)) {
+            String forwardedFor = request.getHeader("X-Forwarded-For");
+            if (forwardedFor != null && !forwardedFor.isBlank()) {
+                // Walk right-to-left, skipping internal proxy hops (Docker/LB), picking the closest public client IP.
+                String[] parts = forwardedFor.split(",");
+                String fallback = null;
+                for (int i = parts.length - 1; i >= 0; i--) {
+                    String hop = parts[i].trim();
+                    if (hop.isEmpty()) {
+                        continue;
+                    }
+                    if (fallback == null) {
+                        fallback = hop;
+                    }
+                    if (!isTrustedProxy(hop)) {
+                        return hop;
+                    }
+                }
+                if (fallback != null) {
+                    return fallback;
+                }
             }
         }
-        String remoteAddr = request.getRemoteAddr();
-        return (remoteAddr == null || remoteAddr.isBlank()) ? "unknown" : remoteAddr.trim();
+        return normalizedRemote;
+    }
+
+    private static boolean isTrustedProxy(String ip) {
+        if ("unknown".equals(ip)) {
+            return false;
+        }
+        try {
+            InetAddress addr = InetAddress.getByName(ip);
+            return addr.isLoopbackAddress() || addr.isSiteLocalAddress() || addr.isLinkLocalAddress();
+        } catch (Exception ex) {
+            return false;
+        }
     }
 }
