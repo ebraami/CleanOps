@@ -289,7 +289,7 @@ public class AssignmentController {
                         r.getCategory() == null ? null : r.getCategory().getName(), r.getCategory() == null ? null : r.getCategory().getName(),
                         r.getSeverityLevel(), r.getSeverityScore(), r.getPriority(), r.getDescription(), r.getCreatedAt(), new LocationView(area.getId(), area.getName(),
                         l.getLatitude(), l.getLongitude(), l.getAddressText())),
-                new TeamView(a.getTeam().getId(), a.getTeam().getName()),
+                new TeamView(a.getTeam().getId(), a.getTeam().getName(), Boolean.TRUE.equals(a.getTeam().getActive())),
                 new UserView(a.getOperationsManager().getId(), a.getOperationsManager().getFullName()), latestProof, proofViews);
     }
     private static ProofView proofView(Proof p) {
@@ -374,7 +374,7 @@ public class AssignmentController {
     public record AssignmentView(UUID id, UUID teamId, String teamName, AssignmentStatus status, String instructions, Instant assignedAt, Instant startedAt, Instant completedAt, ReportView report, TeamView team, UserView operationsManager, ProofView proof, List<ProofView> proofs) {}
     public record ReportView(UUID id, ReportStatus status, String beforePhotoUrl, String addressText, String areaName, Double latitude, Double longitude, String category, String categoryName, SeverityLevel severityLevel, BigDecimal severityScore, Priority priority, String description, Instant createdAt, LocationView location) {}
     public record LocationView(UUID areaId, String areaName, Double latitude, Double longitude, String addressText) {}
-    public record TeamView(UUID id, String name) {}
+    public record TeamView(UUID id, String name, Boolean active) {}
     public record UserView(UUID id, String fullName) {}
     public record ProofView(UUID id, String photoUrl, String completionNotes, ReviewStatus reviewStatus, String reviewNotes, Instant submittedAt, Instant reviewedAt, UserView submittedBy, Boolean aiCleared, Boolean aiDuplicateSuspect, BigDecimal aiAfterScore, String aiAuditSummary, Boolean aiBlurWarning) {}
 }

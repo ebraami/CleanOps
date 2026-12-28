@@ -35,6 +35,8 @@ class CitizenUserModel {
   final String accountStatus;
   final String? companyId;
   final String? teamId;
+  final String? teamName;
+  final bool? teamActive;
   final String? approvedAt;
 
   const CitizenUserModel({
@@ -47,6 +49,8 @@ class CitizenUserModel {
     required this.accountStatus,
     this.companyId,
     this.teamId,
+    this.teamName,
+    this.teamActive,
     this.approvedAt,
   });
 
@@ -63,6 +67,8 @@ class CitizenUserModel {
       accountStatus: json['accountStatus'] as String,
       companyId: json['companyId'] as String?,
       teamId: json['teamId'] as String?,
+      teamName: json['teamName'] as String?,
+      teamActive: json['teamActive'] is bool ? json['teamActive'] as bool : null,
       approvedAt: json['approvedAt'] as String?,
     );
   }
