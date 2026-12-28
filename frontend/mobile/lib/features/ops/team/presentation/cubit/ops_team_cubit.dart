@@ -59,7 +59,8 @@ class OpsTeamCubit extends Cubit<OpsTeamState> {
       }
       SharedArea? area;
       for (final candidate in _repository.areas()) {
-        if (candidate.teamId == team.id &&
+        if (candidate.active &&
+            candidate.teamId == team.id &&
             candidate.companyId == team.companyId) {
           area = candidate;
           break;
@@ -71,7 +72,11 @@ class OpsTeamCubit extends Cubit<OpsTeamState> {
       }
       final cleaners = _repository
           .cleaners(teamId: team.id)
-          .where((cleaner) => cleaner.companyId == team!.companyId)
+          .where(
+            (cleaner) =>
+                cleaner.companyId == team!.companyId &&
+                cleaner.role == 'TEAM_MEMBER',
+          )
           .toList();
       emit(
         OpsTeamReady(
@@ -81,6 +86,7 @@ class OpsTeamCubit extends Cubit<OpsTeamState> {
         ),
       );
     } catch (_) {
+      if (isClosed) return;
       emit(
         const OpsTeamFailure(
           'Unable to load your team and area. Please try again.',

@@ -1,6 +1,7 @@
 import 'package:clean_ops/features/ops/assignments/presentation/cubit/ops_assignments_cubit.dart';
 import 'package:clean_ops/features/ops/assignments/presentation/cubit/ops_assignments_state.dart';
 import 'package:clean_ops/features/ops/assignments/presentation/view/widgets/assignment_conflict_banner.dart';
+import 'package:clean_ops/features/ops/assignments/presentation/view/widgets/proof_photo.dart';
 import 'package:clean_ops/features/ops/assignments/presentation/view/widgets/proof_review_panel.dart';
 import 'package:clean_ops/shared/domain/models/shared_models.dart';
 import 'package:clean_ops/features/ops/assignments/presentation/view/widgets/assignment_report_summary.dart';
@@ -21,7 +22,16 @@ class AssignmentDetailView extends StatelessWidget {
       context: context,
       builder: (_) => const CancelRerouteDialog(),
     );
-    if (confirmed == true && !cubit.isClosed) await cubit.cancel(assignmentId);
+    if (confirmed != true || cubit.isClosed) return;
+    final succeeded = await cubit.cancel(assignmentId);
+    if (succeeded && context.mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(content: Text('Assignment cancelled and re-routed.')),
+      );
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+    }
   }
 
   @override
@@ -56,9 +66,14 @@ class AssignmentDetailView extends StatelessWidget {
               );
         final cubit = context.read<OpsAssignmentsCubit>();
         final area = cubit.areaById(assignment.report.location.areaId);
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          children: [
+        final completedProof = assignment.proofs
+            .where((proof) => proof.reviewStatus == ProofReviewStatus.approved)
+            .firstOrNull;
+        return SafeArea(
+          top: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            children: [
             AssignmentReportSummary(
               report: assignment.report,
               status: assignment.status,
@@ -110,7 +125,56 @@ class AssignmentDetailView extends StatelessWidget {
                 state: state,
               ),
             ],
+            if (assignment.status == AssignmentStatus.completed &&
+                completedProof != null) ...[
+              const SizedBox(height: 20),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Approved Cleanup Proof',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ProofPhoto(
+                              source: completedProof.beforePhotoUrl,
+                              label: 'BEFORE',
+                              caption: 'Original citizen report photo',
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ProofPhoto(
+                              source: completedProof.afterPhotoUrl,
+                              label: 'AFTER',
+                              caption: 'Approved cleanup proof',
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (completedProof.completionNotes?.trim().isNotEmpty ==
+                          true) ...[
+                        const SizedBox(height: 12),
+                        Text(completedProof.completionNotes!),
+                      ],
+                      if (completedProof.reviewNotes?.trim().isNotEmpty ==
+                          true) ...[
+                        const SizedBox(height: 8),
+                        Text('Review note: ${completedProof.reviewNotes!}'),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ],
+          ),
         );
       },
     ),

@@ -53,15 +53,18 @@ class _CrewTaskQueueBody extends StatelessWidget {
               );
             }
             return RefreshIndicator(
+              color: AppColors.orange,
               onRefresh: context.read<CrewTaskQueueCubit>().load,
               child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
                 children: [
-                  if (state.context != null)
-                    CrewTaskQueueHeader(
-                      firstName: _firstName(state.context!.cleaner.fullName),
-                      teamName: state.context!.team.name,
-                    ),
+                  CrewTaskQueueHeader(
+                    firstName: state.context != null
+                        ? _firstName(state.context!.cleaner.fullName)
+                        : _firstName(user?.fullName ?? ''),
+                    teamName: state.context?.team.name ?? 'Loading team…',
+                  ),
                   const SizedBox(height: 20),
                   if (state.status == CrewQueueStatus.loading)
                     const CrewTaskLoading()
@@ -92,10 +95,15 @@ class _CrewTaskQueueBody extends StatelessWidget {
                       for (final task in state.visibleTasks) ...[
                         CrewTaskCard(
                           assignment: task,
-                          onTap: () => context.push(
-                            '/crew/tasks/${Uri.encodeComponent(task.id)}',
-                            extra: user,
-                          ),
+                          onTap: () async {
+                            await context.push(
+                              '/crew/tasks/${Uri.encodeComponent(task.id)}',
+                              extra: user,
+                            );
+                            if (context.mounted) {
+                              context.read<CrewTaskQueueCubit>().load();
+                            }
+                          },
                         ),
                         const SizedBox(height: 12),
                       ],

@@ -75,9 +75,9 @@ class _FailOnceReviewRepository extends SharedAssignmentRepository {
 
 Future<void> _openPendingProofReview(WidgetTester tester) async {
   await tester.pumpAndSettle();
-  await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'PENDING_REVIEW'));
+  await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Pending Review'));
   await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(ChoiceChip, 'PENDING_REVIEW'));
+  await tester.tap(find.widgetWithText(ChoiceChip, 'Pending Review'));
   await tester.pumpAndSettle();
   await tester.ensureVisible(find.text('Review Proof'));
   await tester.pumpAndSettle();
@@ -181,17 +181,17 @@ void main() {
         ),
       ),
     );
-    final pendingText = find.text('PENDING_REVIEW');
+    final pendingText = find.text('Pending Review');
     final pendingContainer = tester.widget<Container>(
       find.ancestor(of: pendingText, matching: find.byType(Container)).first,
     );
     final decoration = pendingContainer.decoration! as BoxDecoration;
     expect(decoration.color, const Color(0xFFEEEDFD));
     expect(decoration.border!.top.color, const Color(0xFF6366F1));
-    expect(find.text('ASSIGNED'), findsOneWidget);
-    expect(find.text('IN_PROGRESS'), findsOneWidget);
-    expect(find.text('COMPLETED'), findsOneWidget);
-    expect(find.text('CANCELLED'), findsOneWidget);
+    expect(find.text('Assigned'), findsOneWidget);
+    expect(find.text('In Progress'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
+    expect(find.text('Cancelled'), findsOneWidget);
   });
 
   testWidgets('empty state names the selected filter and explains the queue', (
@@ -204,7 +204,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('No CANCELLED assignments'), findsOneWidget);
+    expect(find.text('No Cancelled assignments'), findsOneWidget);
     expect(
       find.text('Assignments with this status will show up here.'),
       findsOneWidget,
@@ -479,7 +479,7 @@ void main() {
 
     for (final status
         in OpsAssignmentsView.filters.whereType<AssignmentStatus>()) {
-      final label = status.wireValue;
+      final label = status.displayLabel;
       await tester.ensureVisible(find.widgetWithText(ChoiceChip, label));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ChoiceChip, label));
@@ -611,8 +611,8 @@ void main() {
     await tester.pumpAndSettle();
 
     for (final entry in <(String, String)>[
-      ('COMPLETED', 'Makram Ebeid St, Block 9'),
-      ('CANCELLED', 'El-Tahrir Side Street, Block 2'),
+      ('Completed', 'Makram Ebeid St, Block 9'),
+      ('Cancelled', 'El-Tahrir Side Street, Block 2'),
     ]) {
       await tester.ensureVisible(find.widgetWithText(ChoiceChip, entry.$1));
       await tester.pumpAndSettle();
@@ -644,6 +644,8 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Keep these notes');
     await tester.tap(find.text('Approve Cleanup'));
     await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Approve'));
+    await tester.pumpAndSettle();
 
     expect(
       find.text('The operation could not be completed. Please try again.'),
@@ -664,6 +666,8 @@ void main() {
     );
 
     await tester.tap(find.text('Approve Cleanup'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Approve'));
     await tester.pumpAndSettle();
     expect(repo.proofById('proof-pending')!.reviewNotes, 'Keep these notes');
     expect(
@@ -758,7 +762,7 @@ void main() {
         findsNWidgets(5),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'PENDING_REVIEW'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Pending Review'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Al-Nasr Rd, near metro'));
       await tester.pumpAndSettle();
@@ -771,7 +775,7 @@ void main() {
       expect(find.text('AFTER'), findsOneWidget);
       expect(find.text('Submitted By'), findsOneWidget);
       expect(find.text('Ahmed Ali'), findsOneWidget);
-      expect(find.text('TEAM_MEMBER · Team A'), findsOneWidget);
+      expect(find.text('Team Member · Team A'), findsOneWidget);
       expect(find.text('Crew completion notes'), findsOneWidget);
       expect(
         find.text('Bin emptied and the nearby litter collected.'),
@@ -889,7 +893,7 @@ void main() {
         'Clean the gate',
       );
       expect(find.text('Rework required · Clean the gate'), findsOneWidget);
-      expect(find.text('IN_PROGRESS'), findsOneWidget);
+      expect(find.text('In Progress'), findsOneWidget);
       expect(find.text('Proof Review'), findsNothing);
       expect(find.text('Cancel & Re-route'), findsOneWidget);
     },
@@ -903,14 +907,14 @@ void main() {
       MaterialApp(home: OpsAssignmentsView(repository: repo)),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'ASSIGNED'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Assigned'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Nasr City, Block 12'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel & Re-route'));
     await tester.pumpAndSettle();
     expect(find.text('Cancel & Re-route?'), findsOneWidget);
-    expect(find.textContaining('automatically re-routes it'), findsOneWidget);
+    expect(find.textContaining('atomically re-routes the report'), findsOneWidget);
     await tester.tap(find.text('Keep Assignment'));
     await tester.pumpAndSettle();
     expect(
@@ -942,7 +946,7 @@ void main() {
         MaterialApp(home: OpsAssignmentsView(repository: repo)),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'PENDING_REVIEW'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Pending Review'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Al-Nasr Rd, near metro'));
       await tester.pumpAndSettle();
@@ -958,6 +962,8 @@ void main() {
         'Reviewed the cleanup and photos.',
       );
       await tester.tap(find.text('Approve Cleanup'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Approve'));
       await tester.pump();
       expect(find.text('Approving…'), findsOneWidget);
       expect(
@@ -976,6 +982,7 @@ void main() {
             .onPressed,
         isNull,
       );
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
       expect(
         repo.proofById('proof-pending')!.reviewStatus,
@@ -1016,7 +1023,7 @@ void main() {
       expect(find.text('ASSIGNMENTS QUEUE'), findsNothing);
       final pendingCard = find
           .ancestor(
-            of: find.text('PENDING_REVIEW'),
+            of: find.text('Pending Review').last,
             matching: find.byType(Card),
           )
           .first;
@@ -1027,13 +1034,13 @@ void main() {
       expect(tester.widget<CitizenImage>(photo).width, 64);
       expect(find.text('Review Proof'), findsOneWidget);
 
-      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'CANCELLED'));
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Cancelled'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'CANCELLED'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Cancelled'));
       await tester.pumpAndSettle();
       expect(
         tester
-            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'CANCELLED'))
+            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Cancelled'))
             .selected,
         isTrue,
       );
@@ -1042,9 +1049,9 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'ASSIGNED'));
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Assigned'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'ASSIGNED'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Assigned'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Nasr City, Block 12'));
       await tester.pumpAndSettle();
@@ -1084,10 +1091,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.ensureVisible(
-        find.widgetWithText(ChoiceChip, 'IN_PROGRESS'),
+        find.widgetWithText(ChoiceChip, 'In Progress'),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'IN_PROGRESS'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'In Progress'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Makram Ebeid St, Block 3'));
       await tester.pumpAndSettle();
@@ -1124,7 +1131,7 @@ void main() {
   });
 
   testWidgets(
-    'local AFTER opens fullscreen and remote references stay offline',
+    'local AFTER opens fullscreen, remote https renders, and blank stays unavailable',
     (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
@@ -1143,6 +1150,7 @@ void main() {
                       source: 'https://mock.cleanops.invalid/after.jpg',
                       label: 'REMOTE',
                     ),
+                    ProofPhoto(source: '', label: 'EMPTY'),
                   ],
                 ),
               ),
@@ -1150,8 +1158,9 @@ void main() {
           ),
         ),
       );
-      expect(find.text('REMOTE photo unavailable'), findsOneWidget);
-      await tester.tap(find.byType(InkWell));
+      expect(find.text('EMPTY photo unavailable'), findsOneWidget);
+      expect(find.byType(CitizenImage), findsNWidgets(2));
+      await tester.tap(find.byType(InkWell).first);
       await tester.pumpAndSettle();
       expect(find.byType(InteractiveViewer), findsOneWidget);
     },

@@ -1,5 +1,6 @@
 import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/core/theme/app_text_styles.dart';
+import 'package:clean_ops/features/citizen/shared/presentation/widgets/citizen_image.dart';
 import 'package:clean_ops/features/ops/assignments/presentation/cubit/ops_assignments_cubit.dart';
 import 'package:clean_ops/features/ops/assignments/presentation/cubit/ops_assignments_state.dart';
 import 'package:clean_ops/features/ops/assignments/presentation/view/widgets/proof_photo.dart';
@@ -44,6 +45,31 @@ class _ProofReviewPanelState extends State<ProofReviewPanel> {
     OpsAssignmentsCubit cubit,
     SharedProof proof,
   ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierColor: AppColors.modalOverlay,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Approve Cleanup Proof?'),
+        content: const Text(
+          'Approving will mark this assignment Completed and resolve the citizen report.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.success,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Approve'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
     final succeeded = await cubit.review(
       widget.assignment.id,
       proof.id,
@@ -55,7 +81,11 @@ class _ProofReviewPanelState extends State<ProofReviewPanel> {
     // The existing list route shares this Cubit. Reset its filter before
     // returning so the completed assignment is visible in All Assignments.
     cubit.selectFilter(null);
-    Navigator.of(context).pop();
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) navigator.pop();
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      const SnackBar(content: Text('Cleanup approved and report resolved.')),
+    );
   }
 
   Future<void> _reject(
@@ -66,7 +96,10 @@ class _ProofReviewPanelState extends State<ProofReviewPanel> {
     cubit.clearError();
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
       builder: (_) => BlocProvider.value(
         value: cubit,
         child: RejectProofSheet(
@@ -93,24 +126,32 @@ class _ProofReviewPanelState extends State<ProofReviewPanel> {
         : _unavailableSubmitter;
     final submittedAt = _submittedAt(context, proof.submittedAt);
     final completionNotes = proof.completionNotes?.trim();
+    final isLivePhoto =
+        CitizenImage.isNetworkUrl(proof.beforePhotoUrl) ||
+        CitizenImage.isNetworkUrl(proof.afterPhotoUrl);
+    final roleLabel = cleaner?.role == 'TEAM_MEMBER'
+        ? 'Team Member'
+        : cleaner?.role;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Proof Review', style: AppTextStyles.secondaryButton),
-        const SizedBox(height: 12),
-        Semantics(
-          label: 'Mock data notice',
-          child: Card(
-            color: AppColors.sky,
-            child: const Padding(
-              padding: EdgeInsets.all(12),
-              child: Text(
-                'Mock preview · Images are illustrative, not verified cleanup evidence.',
+        if (!isLivePhoto) ...[
+          const SizedBox(height: 12),
+          Semantics(
+            label: 'Mock data notice',
+            child: const Card(
+              color: AppColors.sky,
+              child: Padding(
+                padding: EdgeInsets.all(12),
+                child: Text(
+                  'Mock preview · Images are illustrative, not verified cleanup evidence.',
+                ),
               ),
             ),
           ),
-        ),
+        ],
         const SizedBox(height: 16),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,7 +160,7 @@ class _ProofReviewPanelState extends State<ProofReviewPanel> {
               child: ProofPhoto(
                 source: proof.beforePhotoUrl,
                 label: 'BEFORE',
-                caption: '$submitterName · $submittedAt',
+                caption: 'Original citizen report photo',
               ),
             ),
             const SizedBox(width: 12),
@@ -135,7 +176,7 @@ class _ProofReviewPanelState extends State<ProofReviewPanel> {
         const SizedBox(height: 16),
         _SubmittedByCard(
           name: submitterName,
-          role: cleaner?.role,
+          role: roleLabel,
           teamName: widget.assignment.team.name,
           submittedAt: submittedAt,
         ),
@@ -186,6 +227,7 @@ class _ProofReviewPanelState extends State<ProofReviewPanel> {
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.success,
             foregroundColor: Colors.white,
+            minimumSize: const Size.fromHeight(50),
           ),
           onPressed: busy ? null : () => _approve(context, cubit, proof),
           child: Text(
@@ -195,17 +237,19 @@ class _ProofReviewPanelState extends State<ProofReviewPanel> {
                 : 'Approve Cleanup',
           ),
         ),
+        const SizedBox(height: 10),
         OutlinedButton(
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.errorTitle,
             side: const BorderSide(color: AppColors.errorTitle),
+            minimumSize: const Size.fromHeight(50),
           ),
           onPressed: busy ? null : () => _reject(context, cubit, proof),
           child: const Text('Reject & Rework'),
         ),
         const SizedBox(height: 8),
         Text(
-          'Approving completes the Assignment and marks the Report RESOLVED.',
+          'Approving completes the assignment and resolves the report.',
           textAlign: TextAlign.center,
           style: AppTextStyles.caption,
         ),

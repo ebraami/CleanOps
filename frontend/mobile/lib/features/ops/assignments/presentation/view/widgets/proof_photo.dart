@@ -2,7 +2,7 @@ import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/features/citizen/shared/presentation/widgets/citizen_image.dart';
 import 'package:flutter/material.dart';
 
-/// Only local images can be rendered in the offline mock flow.
+/// Renders cleanup proof photos from local assets, files, or remote https URLs.
 class ProofPhoto extends StatelessWidget {
   const ProofPhoto({
     required this.source,
@@ -15,8 +15,7 @@ class ProofPhoto extends StatelessWidget {
   final String label;
   final String? caption;
 
-  bool get _available =>
-      source.trim().isNotEmpty && !CitizenImage.isNetworkUrl(source);
+  bool get _available => source.trim().isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -45,9 +44,12 @@ class ProofPhoto extends StatelessWidget {
             if (_available)
               Material(
                 color: Colors.transparent,
-                child: InkWell(
-                  excludeFromSemantics: true,
-                  onTap: () => _openFullscreen(context),
+                child: Semantics(
+                  button: true,
+                  label: 'Open $label photo fullscreen',
+                  child: InkWell(
+                    onTap: () => _openFullscreen(context),
+                  ),
                 ),
               ),
             Positioned(

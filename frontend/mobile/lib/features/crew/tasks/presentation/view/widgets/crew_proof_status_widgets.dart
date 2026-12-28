@@ -1,6 +1,9 @@
 import 'package:clean_ops/core/constants/app_colors.dart';
+import 'package:clean_ops/core/widgets/status_badge.dart';
+import 'package:clean_ops/core/widgets/status_badge_tone.dart';
 import 'package:clean_ops/features/crew/tasks/presentation/view/widgets/crew_photo_viewer.dart';
 import 'package:clean_ops/features/crew/tasks/presentation/view/widgets/task_detail_sections.dart';
+import 'package:clean_ops/shared/domain/models/field_enums.dart';
 import 'package:clean_ops/shared/domain/models/shared_proof.dart';
 import 'package:flutter/material.dart';
 
@@ -39,12 +42,24 @@ class CrewSubmittedProofCard extends StatelessWidget {
               ],
             ),
           ),
-        ] else if (proof.reviewedAt != null) ...[
-          const SizedBox(height: 8),
-          Text(
-            'Reviewed ${crewFormatTime(proof.reviewedAt!)}',
-            style: crewMutedStyle,
+        ] else ...[
+          const SizedBox(height: 10),
+          StatusBadge(
+            label: proof.reviewStatus.displayLabel,
+            tone: switch (proof.reviewStatus) {
+              ProofReviewStatus.approved => StatusBadgeTone.green,
+              ProofReviewStatus.rejected => StatusBadgeTone.red,
+              ProofReviewStatus.pending => StatusBadgeTone.amber,
+            },
+            preserveLabel: true,
           ),
+          if (proof.reviewedAt != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Reviewed ${crewFormatTime(proof.reviewedAt!)}',
+              style: crewMutedStyle,
+            ),
+          ],
           if (proof.reviewNotes?.trim().isNotEmpty == true) ...[
             const SizedBox(height: 6),
             Text(proof.reviewNotes!, style: crewBodyStyle),

@@ -49,13 +49,16 @@ class _CrewTaskDetailBody extends StatelessWidget {
     appBar: AppBar(
       backgroundColor: Colors.white,
       foregroundColor: AppColors.navy,
-      title: const Text('Task details'),
+      title: const Text('Task Details'),
       elevation: 0,
     ),
     body: SafeArea(
       top: false,
       child: BlocBuilder<CrewTaskDetailCubit, CrewTaskDetailState>(
-        builder: (context, state) => _buildBody(context, state),
+        builder: (context, state) => PopScope(
+          canPop: !state.isBusy,
+          child: _buildBody(context, state),
+        ),
       ),
     ),
   );
@@ -94,9 +97,13 @@ class _CrewTaskDetailBody extends StatelessWidget {
     }
 
     final assignment = state.assignment!;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-      children: [
+    return RefreshIndicator(
+      color: AppColors.orange,
+      onRefresh: context.read<CrewTaskDetailCubit>().load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+        children: [
         Row(
           children: [
             Expanded(
@@ -115,6 +122,13 @@ class _CrewTaskDetailBody extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         CrewIncidentPhoto(source: assignment.report.beforePhotoUrl),
+        if (assignment.report.description?.trim().isNotEmpty == true) ...[
+          const SizedBox(height: 8),
+          Text(
+            assignment.report.description!.trim(),
+            style: const TextStyle(color: AppColors.bodyText, fontSize: 13),
+          ),
+        ],
         const SizedBox(height: 12),
         CrewTaskLocationCard(
           assignment: assignment,
@@ -133,12 +147,14 @@ class _CrewTaskDetailBody extends StatelessWidget {
           onStart: context.read<CrewTaskDetailCubit>().startCleanup,
           onPick: context.read<CrewTaskDetailCubit>().pickPhoto,
           onRetake: context.read<CrewTaskDetailCubit>().retake,
+          onRetryUpload: context.read<CrewTaskDetailCubit>().retryUpload,
           onNotesChanged: context
               .read<CrewTaskDetailCubit>()
               .updateCompletionNotes,
           onSubmit: context.read<CrewTaskDetailCubit>().submitProof,
         ),
       ],
+      ),
     );
   }
 }

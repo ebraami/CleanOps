@@ -13,6 +13,14 @@ enum AssignmentStatus {
 
   final String wireValue;
 
+  String get displayLabel => switch (this) {
+    assigned => 'Assigned',
+    inProgress => 'In Progress',
+    pendingReview => 'Pending Review',
+    completed => 'Completed',
+    cancelled => 'Cancelled',
+  };
+
   static AssignmentStatus fromWireValue(String value) => values.firstWhere(
     (status) => status.wireValue == value,
     orElse: () =>
@@ -28,6 +36,12 @@ enum ProofReviewStatus {
   const ProofReviewStatus(this.wireValue);
 
   final String wireValue;
+
+  String get displayLabel => switch (this) {
+    pending => 'Pending',
+    approved => 'Approved',
+    rejected => 'Rejected',
+  };
 
   static ProofReviewStatus fromWireValue(String value) => values.firstWhere(
     (status) => status.wireValue == value,
@@ -51,6 +65,18 @@ enum ReportStatus {
 
   final String wireValue;
 
+  String get displayLabel => switch (this) {
+    submitted => 'Submitted',
+    analyzed => 'Analyzed',
+    pendingAi => 'Analyzing',
+    assigned => 'Assigned',
+    inProgress => 'In Progress',
+    pendingReview => 'Pending Review',
+    resolved => 'Resolved',
+    reopened => 'Reopened',
+    cancelled => 'Cancelled',
+  };
+
   static ReportStatus fromWireValue(String value) => values.firstWhere(
     (status) => status.wireValue == value,
     orElse: () =>
@@ -68,6 +94,13 @@ enum SeverityLevel {
 
   final String wireValue;
 
+  String get displayLabel => switch (this) {
+    low => 'Low',
+    medium => 'Medium',
+    high => 'High',
+    critical => 'Critical',
+  };
+
   static SeverityLevel fromWireValue(String value) => values.firstWhere(
     (level) => level.wireValue == value,
     orElse: () =>
@@ -84,6 +117,13 @@ enum Priority {
   const Priority(this.wireValue);
 
   final String wireValue;
+
+  String get displayLabel => switch (this) {
+    low => 'Low',
+    normal => 'Normal',
+    high => 'High',
+    urgent => 'Urgent',
+  };
 
   static Priority fromWireValue(String value) => values.firstWhere(
     (priority) => priority.wireValue == value,

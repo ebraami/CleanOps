@@ -8,6 +8,7 @@ import 'package:clean_ops/features/ops/dashboard/presentation/view/widgets/dashb
 import 'package:clean_ops/features/ops/shared/presentation/utils/report_address.dart';
 import 'package:clean_ops/shared/domain/models/shared_models.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class ReportOverview extends StatelessWidget {
   const ReportOverview({required this.report, required this.area, super.key});
@@ -66,10 +67,36 @@ class ReportOverview extends StatelessWidget {
             ),
           ],
         ),
+        if (report.description?.trim().isNotEmpty == true) ...[
+          const SizedBox(height: 10),
+          Text(
+            report.description!.trim(),
+            style: AppTextStyles.subtitle,
+          ),
+        ],
         const SizedBox(height: 12),
         DashboardOfflineMap(
           latitude: report.location.latitude,
           longitude: report.location.longitude,
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () async {
+              final url =
+                  'https://www.google.com/maps/search/?api=1&query=${report.location.latitude},${report.location.longitude}';
+              await Clipboard.setData(ClipboardData(text: url));
+              if (!context.mounted) return;
+              ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                const SnackBar(
+                  content: Text('Google Maps link copied.'),
+                ),
+              );
+            },
+            icon: const Icon(Icons.directions_outlined, size: 18),
+            label: const Text('Copy Google Maps Link'),
+          ),
         ),
         const SizedBox(height: 8),
         Row(

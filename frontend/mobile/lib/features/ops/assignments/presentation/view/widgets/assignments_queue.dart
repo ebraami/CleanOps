@@ -1,3 +1,4 @@
+import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/features/ops/assignments/presentation/cubit/ops_assignments_cubit.dart';
 import 'package:clean_ops/features/ops/assignments/presentation/cubit/ops_assignments_state.dart';
 import 'package:clean_ops/features/ops/assignments/presentation/view/assignment_detail_view.dart';
@@ -29,34 +30,40 @@ class AssignmentsQueue extends StatelessWidget {
           onSelected: cubit.selectFilter,
         ),
         Expanded(
-          child: state.visible.isEmpty
-              ? ListView(
-                  padding: EdgeInsets.zero,
-                  children: [AssignmentEmptyState(filter: state.filter)],
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-                  itemCount: state.visible.length,
-                  itemBuilder: (context, index) {
-                    final assignment = state.visible[index];
-                    return AssignmentCard(
-                      assignment: assignment,
-                      onTap: () {
-                        cubit.clearError();
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => BlocProvider.value(
-                              value: cubit,
-                              child: AssignmentDetailView(
-                                assignmentId: assignment.id,
+          child: RefreshIndicator(
+            color: AppColors.orange,
+            onRefresh: cubit.load,
+            child: state.visible.isEmpty
+                ? ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.zero,
+                    children: [AssignmentEmptyState(filter: state.filter)],
+                  )
+                : ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                    itemCount: state.visible.length,
+                    itemBuilder: (context, index) {
+                      final assignment = state.visible[index];
+                      return AssignmentCard(
+                        assignment: assignment,
+                        onTap: () {
+                          cubit.clearError();
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => BlocProvider.value(
+                                value: cubit,
+                                child: AssignmentDetailView(
+                                  assignmentId: assignment.id,
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+          ),
         ),
       ],
     );

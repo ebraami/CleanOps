@@ -22,7 +22,7 @@ class AssignmentsFilterBar extends StatelessWidget {
       children: [
         for (final filter in filters) ...[
           ChoiceChip(
-            label: Text(filter?.wireValue ?? 'All'),
+            label: Text(filter?.displayLabel ?? 'All'),
             selected: selected == filter,
             showCheckmark: false,
             onSelected: (_) => onSelected(filter),

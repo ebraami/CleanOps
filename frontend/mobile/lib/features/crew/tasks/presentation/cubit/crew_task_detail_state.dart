@@ -13,7 +13,7 @@ enum CrewDetailStatus {
   invalidTeamAccess,
 }
 
-enum CrewDetailAction { starting, pickingPhoto, submitting }
+enum CrewDetailAction { starting, pickingPhoto, uploading, submitting }
 
 enum CrewDetailPhase {
   loading,
@@ -40,6 +40,10 @@ class CrewTaskDetailState {
     this.area,
     this.proofs = const [],
     this.selectedPhotoPath,
+    this.uploadedPhotoUrl,
+    this.selectedPhotoBytes,
+    this.uploadProgress,
+    this.uploadError,
     this.completionNotes = '',
     this.action,
     this.message,
@@ -52,6 +56,10 @@ class CrewTaskDetailState {
   final SharedArea? area;
   final List<SharedProof> proofs;
   final String? selectedPhotoPath;
+  final String? uploadedPhotoUrl;
+  final int? selectedPhotoBytes;
+  final double? uploadProgress;
+  final String? uploadError;
   final String completionNotes;
   final CrewDetailAction? action;
   final String? message;
@@ -66,6 +74,11 @@ class CrewTaskDetailState {
 
   bool get isBusy => action != null;
 
+  bool get isUploading => action == CrewDetailAction.uploading;
+
+  bool get isUploadReady =>
+      uploadedPhotoUrl != null && uploadedPhotoUrl!.trim().isNotEmpty;
+
   CrewDetailPhase get phase {
     if (status == CrewDetailStatus.loading) return CrewDetailPhase.loading;
     if (status == CrewDetailStatus.error) return CrewDetailPhase.error;
@@ -79,6 +92,7 @@ class CrewTaskDetailState {
     return switch (action) {
       CrewDetailAction.starting => CrewDetailPhase.starting,
       CrewDetailAction.pickingPhoto => CrewDetailPhase.photoPicking,
+      CrewDetailAction.uploading => CrewDetailPhase.photoSelected,
       CrewDetailAction.submitting => CrewDetailPhase.submitting,
       null => _loadedPhase,
     };
@@ -106,6 +120,10 @@ class CrewTaskDetailState {
     Object? area = _unchanged,
     List<SharedProof>? proofs,
     Object? selectedPhotoPath = _unchanged,
+    Object? uploadedPhotoUrl = _unchanged,
+    Object? selectedPhotoBytes = _unchanged,
+    Object? uploadProgress = _unchanged,
+    Object? uploadError = _unchanged,
     String? completionNotes,
     Object? action = _unchanged,
     Object? message = _unchanged,
@@ -121,6 +139,18 @@ class CrewTaskDetailState {
     selectedPhotoPath: identical(selectedPhotoPath, _unchanged)
         ? this.selectedPhotoPath
         : selectedPhotoPath as String?,
+    uploadedPhotoUrl: identical(uploadedPhotoUrl, _unchanged)
+        ? this.uploadedPhotoUrl
+        : uploadedPhotoUrl as String?,
+    selectedPhotoBytes: identical(selectedPhotoBytes, _unchanged)
+        ? this.selectedPhotoBytes
+        : selectedPhotoBytes as int?,
+    uploadProgress: identical(uploadProgress, _unchanged)
+        ? this.uploadProgress
+        : uploadProgress as double?,
+    uploadError: identical(uploadError, _unchanged)
+        ? this.uploadError
+        : uploadError as String?,
     completionNotes: completionNotes ?? this.completionNotes,
     action: identical(action, _unchanged)
         ? this.action
