@@ -21,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'test_session_helper.dart';
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
@@ -320,6 +321,7 @@ void main() {
   testWidgets('Reports can be pushed from Home and popped back', (
     tester,
   ) async {
+    addTearDown(installTestSessionToken());
     await tester.pumpWidget(const CleanOpsApp());
     AppRouter.router.go('/citizen/home');
     await tester.pump();
@@ -341,6 +343,7 @@ void main() {
   testWidgets('app router retains the shared repository across tabs', (
     tester,
   ) async {
+    addTearDown(installTestSessionToken());
     await tester.pumpWidget(const CleanOpsApp());
     AppRouter.router.go('/citizen/home');
     await tester.pump();

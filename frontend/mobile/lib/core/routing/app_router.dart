@@ -10,7 +10,11 @@ import 'package:clean_ops/core/di/service_locator.dart';
 import 'package:clean_ops/core/network/api_consumer.dart';
 import 'package:clean_ops/core/network/dio_consumer.dart';
 import 'package:clean_ops/core/routing/auth_session_navigator.dart';
+import 'package:clean_ops/core/storage/app_preferences.dart';
 import 'package:clean_ops/core/storage/token_storage.dart';
+import 'package:clean_ops/features/auth/presentation/view/account_status_view.dart';
+import 'package:clean_ops/features/auth/presentation/view/not_found_view.dart';
+import 'package:clean_ops/features/auth/presentation/view/offline_retry_view.dart';
 import 'package:clean_ops/features/company/presentation/views/company_tickets_view.dart';
 import 'package:clean_ops/features/auth/data/services/google_identity_service.dart';
 import 'package:clean_ops/features/auth/domain/repositories/company_application_repository.dart';
@@ -100,7 +104,44 @@ abstract class AppRouter {
   static const kCrewTasksView = '/crew/tasks';
   static const kPendingCompanyView = '/onboarding/pending-company';
   static const kPendingStaffView = '/onboarding/pending-staff';
+  static const kAccountStatusView = '/account-status';
+  static const kOfflineView = '/offline';
   static const kLoginPendingView = kLoginView;
+
+  static final GlobalKey<NavigatorState> _rootNavigatorKey =
+      GlobalKey<NavigatorState>(debugLabel: 'cleanops_root_nav');
+  static const AppPreferences _prefs = AppPreferences();
+  static CitizenUserModel? _activeSessionUser;
+  static bool? _cachedHasToken;
+  static bool _sessionExpiredDialogOpen = false;
+
+  static void setActiveSessionUser(CitizenUserModel? user) {
+    _activeSessionUser = user;
+    if (user != null) {
+      _cachedHasToken = true;
+    }
+  }
+
+  /// Updates the cached token flag used for synchronous route-guard checks.
+  static void setCachedHasToken(bool? hasToken) {
+    _cachedHasToken = hasToken;
+  }
+
+  static bool _isProtectedPath(String path) =>
+      path.startsWith('/citizen/') ||
+      path.startsWith('/company/') ||
+      path.startsWith('/ops/') ||
+      path.startsWith('/crew/') ||
+      path == kPendingCompanyView ||
+      path == kPendingStaffView;
+
+  static String? _homeForRole(String role) => switch (role) {
+    'CITIZEN' => kCitizenHomeView,
+    'COMPANY_MANAGER' => kCompanyDashboardView,
+    'OPERATIONS_MANAGER' => kOpsDashboardView,
+    'TEAM_MEMBER' => kCrewTasksView,
+    _ => null,
+  };
 
   static String? _resolveUserRoute({
     required String role,
@@ -123,7 +164,45 @@ abstract class AppRouter {
 
   static GoRouter _createRouter() {
     final goRouter = GoRouter(
+      navigatorKey: _rootNavigatorKey,
       initialLocation: kSplashView,
+      errorBuilder: (context, state) => NotFoundView(path: state.uri.path),
+      redirect: (context, state) {
+        final path = state.uri.path;
+        if (!_isProtectedPath(path)) return null;
+
+        final user = _activeSessionUser;
+        if (user == null) {
+          if (_cachedHasToken == true) return null;
+          if (_cachedHasToken == false) return kLoginView;
+          if (getIt.isRegistered<TokenStorage>()) {
+            // Check token asynchronously only on cold start before Splash resolves.
+            return _redirectIfMissingToken(path);
+          }
+          return kLoginView;
+        }
+
+        if (user.accountStatus == 'PENDING_APPROVAL') {
+          final allowed = user.role == 'COMPANY_MANAGER'
+              ? kPendingCompanyView
+              : kPendingStaffView;
+          return path == allowed ? null : allowed;
+        }
+
+        if (user.accountStatus == 'ACTIVE') {
+          final allowedPrefix = switch (user.role) {
+            'CITIZEN' => '/citizen/',
+            'COMPANY_MANAGER' => '/company/',
+            'OPERATIONS_MANAGER' => '/ops/',
+            'TEAM_MEMBER' => '/crew/',
+            _ => null,
+          };
+          if (allowedPrefix != null && !path.startsWith(allowedPrefix)) {
+            return _homeForRole(user.role);
+          }
+        }
+        return null;
+      },
       routes: [
         GoRoute(path: '/', redirect: (context, state) => kSplashView),
         StatefulShellRoute.indexedStack(
@@ -185,7 +264,9 @@ abstract class AppRouter {
               if (!context.mounted) return;
 
               if (token == null || token.trim().isEmpty) {
-                context.go(kOnboardingView);
+                final seen = await _prefs.hasCompletedOnboarding();
+                if (!context.mounted) return;
+                context.go(seen ? kLoginView : kOnboardingView);
                 return;
               }
 
@@ -201,6 +282,7 @@ abstract class AppRouter {
                 );
 
                 if (destination.isAllowed && route != null) {
+                  _activeSessionUser = user;
                   context.go(route, extra: destination.extra);
                   return;
                 }
@@ -208,25 +290,54 @@ abstract class AppRouter {
                 await _clearSession();
 
                 if (context.mounted) {
-                  context.go(kLoginView);
+                  context.go(
+                    kAccountStatusView,
+                    extra: AccountStatusArgs(
+                      status: user.role == 'PLATFORM_ADMIN'
+                          ? 'WEB_ONLY'
+                          : user.accountStatus,
+                      title: destination.blockedTitle,
+                      message: destination.blockedMessage,
+                    ),
+                  );
                 }
               } on DioException catch (error) {
                 final code = error.response?.statusCode;
 
                 if (code == 401 || code == 403 || code == 404) {
                   await _clearSession();
+                  if (context.mounted) {
+                    context.go(
+                      kLoginView,
+                      extra: code == 401 ? LoginNotice.sessionExpired : null,
+                    );
+                  }
+                  return;
                 }
 
                 if (context.mounted) {
-                  context.go(kLoginView);
+                  context.go(kOfflineView);
                 }
               } catch (_) {
                 if (context.mounted) {
-                  context.go(kLoginView);
+                  context.go(kOfflineView);
                 }
               }
             },
           ),
+        ),
+        GoRoute(
+          path: kAccountStatusView,
+          builder: (context, state) {
+            final args = state.extra is AccountStatusArgs
+                ? state.extra as AccountStatusArgs
+                : const AccountStatusArgs(status: 'UNAVAILABLE');
+            return AccountStatusView(args: args);
+          },
+        ),
+        GoRoute(
+          path: kOfflineView,
+          builder: (context, state) => const OfflineRetryView(),
         ),
         GoRoute(
           path: kCrewTasksView,
@@ -255,8 +366,14 @@ abstract class AppRouter {
         ),
         GoRoute(
           path: kOnboardingView,
-          builder: (context, state) =>
-              OnboardingView(onComplete: () => context.go(kLoginView)),
+          builder: (context, state) => OnboardingView(
+            onComplete: () async {
+              await _prefs.setOnboardingCompleted();
+              if (context.mounted) {
+                context.go(kLoginView);
+              }
+            },
+          ),
         ),
         GoRoute(
           path: kLoginView,
@@ -266,70 +383,69 @@ abstract class AppRouter {
                 : null,
           ),
         ),
-        GoRoute(
-          path: kForgotPasswordView,
-          builder: (context, state) {
+        ShellRoute(
+          builder: (context, state, child) {
             final initialEmail = state.extra is String
                 ? state.extra as String
                 : (state.extra is PasswordResetArgs
                       ? (state.extra as PasswordResetArgs).email
                       : '');
+            final initialToken = state.extra is PasswordResetArgs
+                ? (state.extra as PasswordResetArgs).resetToken
+                : null;
+            final initialInfo = state.extra is PasswordResetArgs
+                ? (state.extra as PasswordResetArgs).serverMessage
+                : null;
             return BlocProvider(
               create: (_) => PasswordResetCubit(
                 repository: getIt<PasswordResetRepository>(),
                 initialEmail: initialEmail,
+                initialResetToken: initialToken,
+                initialInfoMessage: initialInfo,
               ),
-              child: ForgotPasswordView(initialEmail: initialEmail),
+              child: child,
             );
           },
-        ),
-        GoRoute(
-          path: kCheckEmailView,
-          builder: (context, state) {
-            final args = state.extra is PasswordResetArgs
-                ? state.extra as PasswordResetArgs
-                : const PasswordResetArgs();
-            return BlocProvider(
-              create: (_) => PasswordResetCubit(
-                repository: getIt<PasswordResetRepository>(),
-                initialEmail: args.email,
-                initialInfoMessage: args.serverMessage,
-              ),
-              child: CheckEmailView(args: args),
-            );
-          },
-        ),
-        GoRoute(
-          path: kVerifyResetCodeView,
-          builder: (context, state) {
-            final args = state.extra is PasswordResetArgs
-                ? state.extra as PasswordResetArgs
-                : const PasswordResetArgs();
-            return BlocProvider(
-              create: (_) => PasswordResetCubit(
-                repository: getIt<PasswordResetRepository>(),
-                initialEmail: args.email,
-                initialInfoMessage: args.serverMessage,
-              ),
-              child: VerifyResetCodeView(args: args),
-            );
-          },
-        ),
-        GoRoute(
-          path: kResetPasswordView,
-          builder: (context, state) {
-            final args = state.extra is PasswordResetArgs
-                ? state.extra as PasswordResetArgs
-                : const PasswordResetArgs();
-            return BlocProvider(
-              create: (_) => PasswordResetCubit(
-                repository: getIt<PasswordResetRepository>(),
-                initialEmail: args.email,
-                initialResetToken: args.resetToken,
-              ),
-              child: ResetPasswordView(args: args),
-            );
-          },
+          routes: [
+            GoRoute(
+              path: kForgotPasswordView,
+              builder: (context, state) {
+                final initialEmail = state.extra is String
+                    ? state.extra as String
+                    : (state.extra is PasswordResetArgs
+                          ? (state.extra as PasswordResetArgs).email
+                          : '');
+                return ForgotPasswordView(initialEmail: initialEmail);
+              },
+            ),
+            GoRoute(
+              path: kCheckEmailView,
+              builder: (context, state) {
+                final args = state.extra is PasswordResetArgs
+                    ? state.extra as PasswordResetArgs
+                    : const PasswordResetArgs();
+                return CheckEmailView(args: args);
+              },
+            ),
+            GoRoute(
+              path: kVerifyResetCodeView,
+              builder: (context, state) {
+                final args = state.extra is PasswordResetArgs
+                    ? state.extra as PasswordResetArgs
+                    : const PasswordResetArgs();
+                return VerifyResetCodeView(args: args);
+              },
+            ),
+            GoRoute(
+              path: kResetPasswordView,
+              builder: (context, state) {
+                final args = state.extra is PasswordResetArgs
+                    ? state.extra as PasswordResetArgs
+                    : const PasswordResetArgs();
+                return ResetPasswordView(args: args);
+              },
+            ),
+          ],
         ),
         GoRoute(
           path: kResetPasswordSuccessView,
@@ -477,9 +593,22 @@ abstract class AppRouter {
                   );
 
                   if (destination.isAllowed && route != null) {
+                    _activeSessionUser = user;
                     context.go(route, extra: destination.extra);
+                    return null;
                   }
 
+                  await _clearSession();
+                  if (context.mounted) {
+                    context.go(
+                      kAccountStatusView,
+                      extra: AccountStatusArgs(
+                        status: user.accountStatus,
+                        title: destination.blockedTitle,
+                        message: destination.blockedMessage,
+                      ),
+                    );
+                  }
                   return null;
                 }
 
@@ -536,6 +665,7 @@ abstract class AppRouter {
               );
 
               if (destination.isAllowed && route != null) {
+                _activeSessionUser = user;
                 context.go(route, extra: destination.extra);
                 return true;
               }
@@ -543,16 +673,14 @@ abstract class AppRouter {
               await _clearSession();
 
               if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      destination.blockedMessage ??
-                          'Your account status has changed. Please sign in again.',
-                    ),
+                context.go(
+                  kAccountStatusView,
+                  extra: AccountStatusArgs(
+                    status: user.accountStatus,
+                    title: destination.blockedTitle,
+                    message: destination.blockedMessage,
                   ),
                 );
-
-                context.go(kLoginView);
               }
 
               return true;
@@ -677,15 +805,52 @@ abstract class AppRouter {
       final consumer = getIt<ApiConsumer>();
 
       if (consumer is DioConsumer) {
-        consumer.onUnauthorized = () {
-          _clearCitizenCaches();
+        consumer.onUnauthorized = () async {
+          await _clearSession();
 
           final path = goRouter.routerDelegate.currentConfiguration.uri.path;
+          if (path == kSplashView ||
+              path == kOnboardingView ||
+              path == kLoginView) {
+            return;
+          }
 
-          if (path != kSplashView &&
-              path != kOnboardingView &&
-              path != kLoginView) {
-            goRouter.go(kLoginView);
+          final navContext = _rootNavigatorKey.currentContext;
+          if (navContext == null || !navContext.mounted) {
+            goRouter.go(kLoginView, extra: LoginNotice.sessionExpired);
+            return;
+          }
+
+          if (_sessionExpiredDialogOpen) return;
+          _sessionExpiredDialogOpen = true;
+          try {
+            await showDialog<void>(
+              context: navContext,
+              barrierDismissible: false,
+              builder: (dialogContext) => PopScope(
+                canPop: false,
+                child: AlertDialog(
+                  title: const Text('Session Expired'),
+                  content: const Text(
+                    'Your session has expired. Please sign in again to continue.',
+                  ),
+                  actions: [
+                    FilledButton(
+                      onPressed: () {
+                        Navigator.of(dialogContext).pop();
+                        goRouter.go(
+                          kLoginView,
+                          extra: LoginNotice.sessionExpired,
+                        );
+                      },
+                      child: const Text('Sign in again'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          } finally {
+            _sessionExpiredDialogOpen = false;
           }
         };
       }
@@ -694,7 +859,24 @@ abstract class AppRouter {
     return goRouter;
   }
 
-  static void _clearCitizenCaches() {
+  static Future<String?> _redirectIfMissingToken(String path) async {
+    try {
+      final token = await getIt<TokenStorage>().getAccessToken();
+      if (token == null || token.trim().isEmpty) {
+        _cachedHasToken = false;
+        return kLoginView;
+      }
+      _cachedHasToken = true;
+    } catch (_) {
+      _cachedHasToken = false;
+      return kLoginView;
+    }
+    return null;
+  }
+
+  static void clearAllCaches() {
+    _activeSessionUser = null;
+    _cachedHasToken = false;
     if (getIt.isRegistered<CitizenReportsRepository>()) {
       getIt<CitizenReportsRepository>().clear(notify: false);
     }
@@ -708,8 +890,10 @@ abstract class AppRouter {
     }
   }
 
+  static void _clearCitizenCaches() => clearAllCaches();
+
   static Future<void> _clearSession() async {
-    _clearCitizenCaches();
+    clearAllCaches();
     await getIt<TokenStorage>().deleteAccessToken();
     await getIt<GoogleIdentityService>().signOut();
   }

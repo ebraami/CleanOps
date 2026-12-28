@@ -38,6 +38,13 @@ class _PendingStaffViewState extends State<PendingStaffView> {
           ),
         );
       }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not check approval status. Please try again.'),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _isChecking = false);
     }

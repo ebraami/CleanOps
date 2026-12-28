@@ -16,10 +16,38 @@ class ProfileReadonlyCard extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ConstrainedBox(constraints: const BoxConstraints(minHeight: 38), child: ProfileReadonlyRow(label: 'Email', value: user.email, showLock: true)),
-        ConstrainedBox(constraints: const BoxConstraints(minHeight: 38), child: ProfileReadonlyRow(label: 'Role', value: user.role)),
-        ConstrainedBox(constraints: const BoxConstraints(minHeight: 38), child: ProfileReadonlyRow(label: 'Account status', value: user.accountStatus)),
-        ConstrainedBox(constraints: const BoxConstraints(minHeight: 38), child: ProfileReadonlyRow(label: 'Sign-in method', value: user.authProvider)),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 38),
+          child: ProfileReadonlyRow(label: 'Email', value: user.email, showLock: true),
+        ),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 38),
+          child: ProfileReadonlyRow(label: 'Role', value: ProfileDisplayData.formatRole(user.role)),
+        ),
+        if (user.companyName != null && user.companyName!.trim().isNotEmpty)
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 38),
+            child: ProfileReadonlyRow(label: 'Company', value: user.companyName!.trim()),
+          ),
+        if (user.teamName != null && user.teamName!.trim().isNotEmpty)
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 38),
+            child: ProfileReadonlyRow(label: 'Team', value: user.teamName!.trim()),
+          ),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 38),
+          child: ProfileReadonlyRow(
+            label: 'Account status',
+            value: ProfileDisplayData.formatStatus(user.accountStatus),
+          ),
+        ),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 38),
+          child: ProfileReadonlyRow(
+            label: 'Sign-in method',
+            value: ProfileDisplayData.formatProvider(user.authProvider),
+          ),
+        ),
       ],
     ),
   );

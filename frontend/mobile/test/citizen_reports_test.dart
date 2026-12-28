@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'test_session_helper.dart';
 
 CitizenReport _report(CitizenReportStatus status, int index) => CitizenReport(
   id: 'report-$index',
@@ -230,6 +231,7 @@ void main() {
   testWidgets('Reports routes push and return with the selected filter', (
     tester,
   ) async {
+    addTearDown(installTestSessionToken());
     await tester.pumpWidget(const CleanOpsApp());
     AppRouter.router.go('/citizen/reports');
     await tester.pumpAndSettle();

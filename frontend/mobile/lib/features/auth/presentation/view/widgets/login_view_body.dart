@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:clean_ops/core/errors/auth_banner_content.dart';
+import 'package:clean_ops/core/routing/app_router.dart';
 import 'package:clean_ops/core/routing/auth_session_navigator.dart';
+import 'package:clean_ops/core/storage/app_preferences.dart';
 import 'package:clean_ops/core/utils/responsive_spacing.dart';
 import 'package:clean_ops/features/auth/presentation/models/login/login_notice.dart';
 import 'package:clean_ops/features/auth/presentation/cubit/auth_login_cubit.dart';
 import 'package:clean_ops/features/auth/presentation/cubit/auth_login_state.dart';
 import 'package:clean_ops/features/auth/presentation/cubit/login_form_cubit.dart';
+import 'package:clean_ops/features/auth/presentation/cubit/login_form_state.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/auth_footer_link.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/auth_gradient_shell.dart';
 import 'package:clean_ops/features/auth/presentation/view/widgets/auth_page_heading.dart';
@@ -48,8 +53,25 @@ class _LoginViewBodyState extends State<LoginViewBody> {
   final _scrollController = ScrollController();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  static const _prefs = AppPreferences();
 
   bool _wasGoogleLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.notice == LoginNotice.sessionExpired) {
+      unawaited(_prefillLastEmail());
+    }
+  }
+
+  Future<void> _prefillLastEmail() async {
+    final saved = await _prefs.getLastEmail();
+    if (!mounted || saved == null || saved.isEmpty || _email.text.isNotEmpty) {
+      return;
+    }
+    _email.text = saved;
+  }
 
   @override
   void dispose() {
@@ -101,6 +123,10 @@ class _LoginViewBodyState extends State<LoginViewBody> {
     final response = state.loginResponse;
     if (response == null) return;
 
+    AppRouter.clearAllCaches();
+    AppRouter.setActiveSessionUser(response.user);
+    unawaited(_prefs.saveLastEmail(response.user.email));
+
     final destination = AuthSessionNavigator.resolve(response.user);
     if (!destination.isAllowed) return;
 
@@ -141,69 +167,84 @@ class _LoginViewBodyState extends State<LoginViewBody> {
         final isGoogleLoading = state.isGoogleLoading;
         final isEmailLoading = isLoading && !isGoogleLoading;
         final activeBanner = state.banner ?? widget.banner;
+        final effectiveRateLimited =
+            widget.isRateLimited || state.isRateLimited;
 
-        return AuthGradientShell(
-          scrollController: _scrollController,
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Column(
+        return BlocBuilder<LoginFormCubit, LoginFormState>(
+          builder: (context, formState) {
+            final mergedErrors = <String, String>{
+              ...formState.fieldErrors,
+              ...widget.fieldErrors,
+            };
+
+            return AuthGradientShell(
+              scrollController: _scrollController,
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SizedBox(height: context.gap(20)),
-                    const LoginBrandHeader(),
-                    SizedBox(height: context.gap(16)),
-                    AuthPageHeading(
-                      title: l10n.loginTitle,
-                      subtitle: l10n.loginSubtitle,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(height: context.gap(20)),
+                        const LoginBrandHeader(),
+                        SizedBox(height: context.gap(16)),
+                        AuthPageHeading(
+                          title: l10n.loginTitle,
+                          subtitle: l10n.loginSubtitle,
+                        ),
+                        LoginBannerSlot(
+                          stateBanner: activeBanner,
+                          initialNotice: widget.notice,
+                        ),
+                        SizedBox(height: context.gap(24)),
+                        LoginFormSection(
+                          emailController: _email,
+                          passwordController: _password,
+                          fieldErrors: mergedErrors,
+                          isLoading: isEmailLoading,
+                          isInteractionDisabled: isLoading,
+                          isRateLimited: effectiveRateLimited,
+                          rateLimitSecondsRemaining:
+                              state.rateLimitSecondsRemaining,
+                          onFieldChanged: (field) {
+                            context.read<LoginFormCubit>().fieldChanged(field);
+                          },
+                          onForgotPassword: () => context.push(
+                            '/auth/forgot-password',
+                            extra: _email.text.trim(),
+                          ),
+                          onSubmit: _submit,
+                        ),
+                        SizedBox(height: context.gap(26)),
+                        LoginGoogleSection(
+                          isLoading: isLoading,
+                          isGoogleLoading: isGoogleLoading,
+                          onGoogleSignIn:
+                              widget.onGoogleSignIn ??
+                              () => context
+                                  .read<AuthLoginCubit>()
+                                  .loginWithGoogle(),
+                        ),
+                      ],
                     ),
-                    LoginBannerSlot(
-                      stateBanner: activeBanner,
-                      initialNotice: widget.notice,
-                    ),
-                    SizedBox(height: context.gap(24)),
-                    LoginFormSection(
-                      emailController: _email,
-                      passwordController: _password,
-                      fieldErrors: widget.fieldErrors,
-                      isLoading: isEmailLoading,
-                      isInteractionDisabled: isLoading,
-                      isRateLimited: widget.isRateLimited,
-                      onFieldChanged: (field) {
-                        context.read<LoginFormCubit>().fieldChanged(field);
-                      },
-                      onForgotPassword: () => context.push(
-                        '/auth/forgot-password',
-                        extra: _email.text.trim(),
+                    Padding(
+                      padding: EdgeInsets.only(top: context.gap(24), bottom: 12),
+                      child: AuthFooterLink(
+                        prefix: l10n.noAccountPrefix,
+                        linkLabel: l10n.createAccountLink,
+                        onTap:
+                            widget.onCreateAccount ??
+                            () => context.push('/register-role'),
                       ),
-                      onSubmit: _submit,
-                    ),
-                    SizedBox(height: context.gap(26)),
-                    LoginGoogleSection(
-                      isLoading: isLoading,
-                      isGoogleLoading: isGoogleLoading,
-                      onGoogleSignIn:
-                          widget.onGoogleSignIn ??
-                          () => context.read<AuthLoginCubit>().loginWithGoogle(),
                     ),
                   ],
                 ),
-                Padding(
-                  padding: EdgeInsets.only(top: context.gap(24), bottom: 12),
-                  child: AuthFooterLink(
-                    prefix: l10n.noAccountPrefix,
-                    linkLabel: l10n.createAccountLink,
-                    onTap:
-                        widget.onCreateAccount ??
-                        () => context.push('/register-role'),
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         );
       },
     );

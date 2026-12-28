@@ -426,7 +426,7 @@ void main() {
 
     await cubit.submitApplication();
     expect(cubit.state.status, CompanyApplicationStatus.failure);
-    expect(cubit.state.errorMessage, contains('companyName: must not be blank'));
+    expect(cubit.state.errorMessage, contains('Company name: must not be blank'));
 
     await cubit.close();
   });

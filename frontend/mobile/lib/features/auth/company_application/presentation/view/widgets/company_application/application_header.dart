@@ -23,7 +23,7 @@ class ApplicationHeader extends StatelessWidget {
           'Register your company',
           style: TextStyle(
             fontFamily: 'Plus Jakarta Sans',
-            fontSize: 22,
+            fontSize: 26,
             fontWeight: FontWeight.w700,
             color: AppColors.navy,
           ),

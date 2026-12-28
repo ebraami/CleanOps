@@ -26,6 +26,7 @@ class CitizenSignupViewBody extends StatefulWidget {
 
 class _CitizenSignupViewBodyState extends State<CitizenSignupViewBody> {
   final _formKey = GlobalKey<FormState>();
+  final _confirmFieldKey = GlobalKey<FormFieldState<String>>();
   final _scrollController = ScrollController();
   final _name = TextEditingController();
   final _email = TextEditingController();
@@ -119,6 +120,7 @@ class _CitizenSignupViewBodyState extends State<CitizenSignupViewBody> {
         _wasGoogleLoading = state.isGoogleLoading;
 
         if (state.isSuccess && state.registerResponse != null) {
+          AppRouter.setActiveSessionUser(state.registerResponse!.user);
           final destination = AuthSessionNavigator.resolve(
             state.registerResponse!.user,
           );
@@ -172,6 +174,8 @@ class _CitizenSignupViewBodyState extends State<CitizenSignupViewBody> {
                       phoneController: _phone,
                       passwordController: _password,
                       confirmController: _confirm,
+                      confirmFieldKey: _confirmFieldKey,
+                      enabled: !state.isLoading,
                       fieldErrors: state.fieldErrors,
                       onFieldChanged: (field) => context
                           .read<CitizenSignupCubit>()
@@ -182,20 +186,53 @@ class _CitizenSignupViewBodyState extends State<CitizenSignupViewBody> {
                         );
 
                         if (_confirm.text.isNotEmpty) {
-                          _formKey.currentState?.validate();
+                          _confirmFieldKey.currentState?.validate();
                         }
                       },
                     ),
+                    if (state.fieldErrors['email'] ==
+                        'Email is already registered.') ...[
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 4,
+                        children: [
+                          TextButton(
+                            onPressed: () => context.go(AppRouter.kLoginView),
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: const Text('Log In'),
+                          ),
+                          TextButton(
+                            onPressed: () => context.push(
+                              AppRouter.kForgotPasswordView,
+                              extra: _email.text.trim(),
+                            ),
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: const Text('Forgot Password?'),
+                          ),
+                        ],
+                      ),
+                    ],
                     SizedBox(height: context.gap(16)),
                     AuthTermsAgreement(
                       value: _termsAccepted,
                       errorText: _termsError
                           ? CitizenSignupCubit.termsError
                           : null,
-                      onChanged: (value) => setState(() {
-                        _termsAccepted = value ?? false;
-                        if (_termsAccepted) _termsError = false;
-                      }),
+                      onChanged: state.isLoading
+                          ? (_) {}
+                          : (value) => setState(() {
+                              _termsAccepted = value ?? false;
+                              if (_termsAccepted) _termsError = false;
+                            }),
                     ),
                     SizedBox(height: context.gap(16)),
                     CitizenSignupActions(

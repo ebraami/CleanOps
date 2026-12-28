@@ -5,6 +5,8 @@ import 'package:clean_ops/features/auth/data/services/google_identity_service.da
 import 'package:clean_ops/features/profile/domain/repositories/user_repository.dart';
 import 'package:clean_ops/features/profile/presentation/models/profile_display_data.dart';
 import 'package:clean_ops/features/profile/presentation/view/citizen_profile_view.dart';
+import 'package:clean_ops/features/profile/presentation/view/widgets/profile_error_state.dart';
+import 'package:clean_ops/features/profile/presentation/view/widgets/profile_loading_view.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
@@ -33,13 +35,16 @@ class CitizenProfileRouteView extends StatefulWidget {
 
 class _CitizenProfileRouteViewState extends State<CitizenProfileRouteView> {
   late ProfileDisplayData _user;
+  bool _isInitialLoading = false;
   bool _isSaving = false;
+  String? _loadErrorMessage;
   String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
     _user = widget.initialUser;
+    _isInitialLoading = _user.email.isEmpty;
     _refreshFromServer();
   }
 
@@ -54,23 +59,33 @@ class _CitizenProfileRouteViewState extends State<CitizenProfileRouteView> {
   }
 
   Future<void> _refreshFromServer() async {
+    if (_user.email.isEmpty && mounted) {
+      setState(() {
+        _isInitialLoading = true;
+        _loadErrorMessage = null;
+      });
+    }
     try {
       final me = await widget.userRepository.getMe();
       if (!mounted) return;
       setState(() {
         _user = AuthSessionNavigator.toProfileDisplayData(me);
+        _isInitialLoading = false;
+        _loadErrorMessage = null;
         _errorMessage = null;
       });
     } on DioException catch (error) {
       if (!mounted || _user.email.isNotEmpty) return;
       final parsed = ProblemDetailParser.parse(error);
       setState(() {
-        _errorMessage = parsed?.detail ?? 'Could not load profile details.';
+        _isInitialLoading = false;
+        _loadErrorMessage = parsed?.detail ?? 'Could not load profile details.';
       });
     } catch (_) {
       if (!mounted || _user.email.isNotEmpty) return;
       setState(() {
-        _errorMessage = 'Could not load profile details.';
+        _isInitialLoading = false;
+        _loadErrorMessage = 'Could not load profile details.';
       });
     }
   }
@@ -124,6 +139,19 @@ class _CitizenProfileRouteViewState extends State<CitizenProfileRouteView> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isInitialLoading && _user.email.isEmpty) {
+      return const ProfileLoadingView();
+    }
+    if (_loadErrorMessage != null && _user.email.isEmpty) {
+      return Scaffold(
+        body: SafeArea(
+          child: ProfileErrorState(
+            message: _loadErrorMessage!,
+            onRetry: _refreshFromServer,
+          ),
+        ),
+      );
+    }
     return CitizenProfileView(
       user: _user,
       isSaving: _isSaving,

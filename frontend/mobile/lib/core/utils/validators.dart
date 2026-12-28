@@ -24,10 +24,13 @@ abstract final class Validators {
     final requiredError = notEmpty(value, 'Please enter your email address.');
     if (requiredError != null) return requiredError;
     final email = value!.trim();
+    if (email.length > 255) {
+      return 'Email must be 255 characters or less.';
+    }
     final isValid = RegExp(
       r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$",
     ).hasMatch(email);
-    return isValid ? null : 'Enter a valid email address';
+    return isValid ? null : 'Enter a valid email address.';
   }
 
   static String? optionalPhone(String? value) {
@@ -42,18 +45,19 @@ abstract final class Validators {
         : 'Enter a valid phone number.';
   }
 
-  /// Profile permits an optional phone in any format, up to 30 characters.
-  static String? profileOptionalPhone(String? value) {
-    if ((value?.trim().length ?? 0) > 30) {
-      return 'Phone must be at most 30 characters';
-    }
-    return null;
-  }
+  static String? profileOptionalPhone(String? value) => optionalPhone(value);
 
   static String? phone(String? value) {
     final requiredError = notEmpty(value, 'Please enter your phone number.');
     if (requiredError != null) return requiredError;
     return optionalPhone(value);
+  }
+
+  static String? maxLength(String? value, int max, String label) {
+    if ((value?.trim().length ?? 0) > max) {
+      return '$label must be $max characters or less.';
+    }
+    return null;
   }
 
   static String? password(String? value) {
@@ -65,9 +69,18 @@ abstract final class Validators {
     return null;
   }
 
+  static String? loginPassword(String? value) {
+    final requiredError = notEmpty(value, 'Please enter your password.');
+    if (requiredError != null) return requiredError;
+    if (value!.length > 128) {
+      return 'Password must be 128 characters or less.';
+    }
+    return null;
+  }
+
   static String? matchesPassword(String? value, String password) {
     final requiredError = notEmpty(value, 'Please confirm your password.');
     if (requiredError != null) return requiredError;
-    return value == password ? null : 'Passwords do not match';
+    return value == password ? null : 'Passwords do not match.';
   }
 }

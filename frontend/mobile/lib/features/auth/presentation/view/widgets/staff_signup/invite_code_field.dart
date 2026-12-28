@@ -1,6 +1,7 @@
 
 import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class InviteCodeField extends StatelessWidget {
   const InviteCodeField({
@@ -36,6 +37,10 @@ class InviteCodeField extends StatelessWidget {
           textCapitalization: TextCapitalization.characters,
           textInputAction: TextInputAction.next,
           maxLength: 32,
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9-]')),
+            LengthLimitingTextInputFormatter(32),
+          ],
           style: const TextStyle(
             color: AppColors.navy,
             fontSize: 15,

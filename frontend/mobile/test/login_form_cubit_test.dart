@@ -18,14 +18,15 @@ void main() {
   });
 
   test('reports field-specific errors and clears a corrected field', () {
-    expect(cubit.validate(email: 'not-an-email', password: 'short'), isFalse);
+    expect(cubit.validate(email: 'not-an-email', password: ''), isFalse);
     expect(cubit.state.fieldErrors.keys, containsAll(['email', 'password']));
 
     cubit.fieldChanged('email');
     expect(cubit.state.fieldErrors, isNot(contains('email')));
 
+    // Legacy <8-char passwords are allowed on Login (#115).
     expect(
-      cubit.validate(email: 'person@example.com', password: '12345678'),
+      cubit.validate(email: 'person@example.com', password: 'short'),
       isTrue,
     );
     expect(cubit.state.status, LoginFormStatus.valid);

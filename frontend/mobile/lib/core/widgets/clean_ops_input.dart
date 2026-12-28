@@ -13,6 +13,7 @@ class CleanOpsInput extends StatefulWidget {
     this.textInputAction,
     this.validator,
     this.onChanged,
+    this.onFieldSubmitted,
     this.fieldKey,
     this.isPassword = false,
     this.enabled = true,
@@ -31,6 +32,7 @@ class CleanOpsInput extends StatefulWidget {
   final TextInputAction? textInputAction;
   final String? Function(String?)? validator;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onFieldSubmitted;
   final GlobalKey<FormFieldState<String>>? fieldKey;
   final bool isPassword;
   final bool enabled;
@@ -46,6 +48,7 @@ class CleanOpsInput extends StatefulWidget {
 
 class _CleanOpsInputState extends State<CleanOpsInput> {
   bool _obscureText = true;
+  String? _validationError;
 
   OutlineInputBorder _outline(Color color, double width) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(18),
@@ -54,79 +57,130 @@ class _CleanOpsInputState extends State<CleanOpsInput> {
 
   @override
   Widget build(BuildContext context) {
+    final effectiveError = widget.errorText ?? _validationError;
+    final hasError = effectiveError != null && effectiveError.isNotEmpty;
+
     return AnimatedSize(
       duration: const Duration(milliseconds: 160),
       curve: Curves.easeOutCubic,
       alignment: Alignment.topCenter,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: const [
-            BoxShadow(
-              color: AppColors.shadow,
-              blurRadius: 6,
-              offset: Offset(0, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: const [
+                BoxShadow(
+                  color: AppColors.shadow,
+                  blurRadius: 6,
+                  offset: Offset(0, 4),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: TextFormField(
-          key: widget.fieldKey,
-          controller: widget.controller,
-          enabled: widget.enabled,
-          keyboardType: widget.keyboardType ?? TextInputType.text,
-          textInputAction: widget.textInputAction,
-          validator: (value) =>
-              widget.errorText ?? widget.validator?.call(value),
-          onChanged: widget.onChanged,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          maxLines: widget.isPassword ? 1 : widget.maxLines,
-          maxLength: widget.maxLength,
-          textAlignVertical: widget.maxLines > 1
-              ? TextAlignVertical.top
-              : TextAlignVertical.center,
-          obscureText: widget.isPassword && _obscureText,
-          style: AppTextStyles.inputText,
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: widget.enabled
-                ? AppColors.surface
-                : const Color(0xFFF3F4F6),
-            constraints: BoxConstraints(minHeight: widget.height),
-            isDense: true,
-            hintText: widget.hint,
-            counterText: '',
-            hintStyle: AppTextStyles.inputPlaceholder,
-            prefixIcon: CleanOpsInputPrefixIcon(
-              iconAsset: widget.iconAsset,
+            child: TextFormField(
+              key: widget.fieldKey,
+              controller: widget.controller,
               enabled: widget.enabled,
-              iconColor: widget.iconColor,
+              keyboardType: widget.keyboardType ?? TextInputType.text,
+              textInputAction: widget.textInputAction,
+              validator: (value) {
+                final err = widget.errorText ?? widget.validator?.call(value);
+                if (err != _validationError) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted && err != _validationError) {
+                      setState(() => _validationError = err);
+                    }
+                  });
+                }
+                return err;
+              },
+              errorBuilder: (_, _) => const SizedBox.shrink(),
+              onChanged: widget.onChanged,
+              onFieldSubmitted: widget.onFieldSubmitted,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              maxLines: widget.isPassword ? 1 : widget.maxLines,
+              maxLength: widget.maxLength,
+              textAlignVertical: widget.maxLines > 1
+                  ? TextAlignVertical.top
+                  : TextAlignVertical.center,
+              obscureText: widget.isPassword && _obscureText,
+              style: AppTextStyles.inputText,
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: widget.enabled
+                    ? AppColors.surface
+                    : const Color(0xFFF3F4F6),
+                constraints: BoxConstraints(minHeight: widget.height),
+                isDense: true,
+                hintText: widget.hint,
+                counterText: '',
+                hintStyle: AppTextStyles.inputPlaceholder,
+                prefixIcon: widget.maxLines > 1
+                    ? Align(
+                        alignment: Alignment.topCenter,
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 16),
+                          child: CleanOpsInputPrefixIcon(
+                            iconAsset: widget.iconAsset,
+                            enabled: widget.enabled,
+                            iconColor: widget.iconColor,
+                          ),
+                        ),
+                      )
+                    : CleanOpsInputPrefixIcon(
+                        iconAsset: widget.iconAsset,
+                        enabled: widget.enabled,
+                        iconColor: widget.iconColor,
+                      ),
+                prefixIconConstraints: const BoxConstraints(
+                  minWidth: 53,
+                  minHeight: 20,
+                ),
+                suffixIcon: widget.isPassword
+                    ? CleanOpsPasswordToggle(
+                        obscureText: _obscureText,
+                        enabled: widget.enabled,
+                        onToggle: () =>
+                            setState(() => _obscureText = !_obscureText),
+                      )
+                    : null,
+                border: _outline(AppColors.border, 1),
+                enabledBorder: _outline(
+                  hasError ? AppColors.error : AppColors.border,
+                  hasError ? 1.5 : 1,
+                ),
+                disabledBorder: _outline(AppColors.border, 1),
+                focusedBorder: _outline(
+                  hasError ? AppColors.error : AppColors.orange,
+                  2,
+                ),
+                errorBorder: _outline(AppColors.error, 1.5),
+                focusedErrorBorder: _outline(AppColors.error, 1.5),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 16,
+                ),
+                // Suppress internal error text so the pill shadow never wraps it.
+                errorStyle: const TextStyle(height: 0, fontSize: 0),
+                errorMaxLines: 1,
+              ),
             ),
-            prefixIconConstraints: const BoxConstraints(
-              minWidth: 53,
-              minHeight: 20,
-            ),
-            suffixIcon: widget.isPassword
-                ? CleanOpsPasswordToggle(
-                    obscureText: _obscureText,
-                    enabled: widget.enabled,
-                    onToggle: () =>
-                        setState(() => _obscureText = !_obscureText),
-                  )
-                : null,
-            border: _outline(AppColors.border, 1),
-            enabledBorder: _outline(AppColors.border, 1),
-            disabledBorder: _outline(AppColors.border, 1),
-            focusedBorder: _outline(AppColors.orange, 2),
-            errorBorder: _outline(AppColors.error, 1.5),
-            focusedErrorBorder: _outline(AppColors.error, 1.5),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 16,
-            ),
-            errorStyle: AppTextStyles.helperError,
-            errorMaxLines: 2,
           ),
-        ),
+          if (hasError)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+              child: Text(
+                effectiveError,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.helperError,
+              ),
+            ),
+        ],
       ),
     );
   }

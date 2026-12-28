@@ -9,7 +9,7 @@ class LoginFormCubit extends Cubit<LoginFormState> {
   bool validate({required String email, required String password}) {
     final errors = <String, String>{};
     final emailError = Validators.email(email);
-    final passwordError = Validators.password(password);
+    final passwordError = Validators.loginPassword(password);
 
     if (emailError != null) errors['email'] = emailError;
     if (passwordError != null) errors['password'] = passwordError;

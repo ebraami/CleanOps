@@ -40,10 +40,10 @@ class AuthRoleSelectionCard extends StatelessWidget {
         color: AppColors.white,
         elevation: 2,
         shadowColor: AppColors.authShadow,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(20),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(20),
           child: Container(
             constraints: BoxConstraints(minHeight: compact ? 112 : 126),
             padding: EdgeInsets.symmetric(
@@ -53,10 +53,10 @@ class AuthRoleSelectionCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: selected ? const Color(0xFFFFF8F1) : AppColors.white,
               border: Border.all(
-                color: selected ? AppColors.orange : AppColors.navy,
-                width: selected ? 1.6 : 1,
+                color: selected ? AppColors.orange : AppColors.border,
+                width: selected ? 1.8 : 1.2,
               ),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
               children: [

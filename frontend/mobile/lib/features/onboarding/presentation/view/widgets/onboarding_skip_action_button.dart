@@ -10,22 +10,24 @@ class CustomOnboardingSkipButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.white,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(24),
       elevation: 3,
       shadowColor: const Color(0x330B2447),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(24),
         onTap: onPressed,
-        child: const SizedBox(
-          width: 54,
-          height: 26,
-          child: Center(
-            child: Text(
-              'Skip',
-              style: TextStyle(
-                color: AppColors.navy,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 54, minHeight: 48),
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 14),
+            child: Center(
+              child: Text(
+                'Skip',
+                style: TextStyle(
+                  color: AppColors.navy,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),

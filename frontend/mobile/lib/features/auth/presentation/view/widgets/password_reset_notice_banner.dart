@@ -6,29 +6,39 @@ class PasswordResetNoticeBanner extends StatelessWidget {
     required this.message,
     this.isWarning = false,
     this.isInfo = false,
+    this.isSuccess = false,
     super.key,
   });
 
   final String message;
   final bool isWarning;
   final bool isInfo;
+  final bool isSuccess;
 
   @override
   Widget build(BuildContext context) {
-    final background = isInfo
-        ? AppColors.sky
-        : (isWarning ? AppColors.amberFill : AppColors.errorFill);
-    final border = isInfo
-        ? const Color(0xFF9ACCF2)
-        : (isWarning ? AppColors.amberStroke : AppColors.error);
-    final foreground = isInfo
-        ? AppColors.navy
-        : (isWarning ? AppColors.amberTitle : AppColors.errorTitle);
-    final icon = isInfo
-        ? Icons.mark_email_read_outlined
-        : (isWarning
-              ? Icons.timer_outlined
-              : Icons.error_outline_rounded);
+    final background = isSuccess
+        ? AppColors.successFill
+        : (isInfo
+              ? AppColors.sky
+              : (isWarning ? AppColors.amberFill : AppColors.errorFill));
+    final border = isSuccess
+        ? AppColors.success
+        : (isInfo
+              ? const Color(0xFF9ACCF2)
+              : (isWarning ? AppColors.amberStroke : AppColors.error));
+    final foreground = isSuccess
+        ? AppColors.successTitle
+        : (isInfo
+              ? AppColors.navy
+              : (isWarning ? AppColors.amberTitle : AppColors.errorTitle));
+    final icon = isSuccess
+        ? Icons.check_circle_outline_rounded
+        : (isInfo
+              ? Icons.mark_email_read_outlined
+              : (isWarning
+                    ? Icons.timer_outlined
+                    : Icons.error_outline_rounded));
 
     return Container(
       width: double.infinity,

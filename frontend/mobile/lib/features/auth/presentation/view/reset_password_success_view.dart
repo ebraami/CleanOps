@@ -18,11 +18,11 @@ class ResetPasswordSuccessView extends StatelessWidget {
         children: [
           Center(
             child: Container(
-              width: 84,
-              height: 84,
-              decoration: BoxDecoration(
+              width: 88,
+              height: 88,
+              decoration: const BoxDecoration(
                 color: AppColors.successFill,
-                borderRadius: BorderRadius.circular(26),
+                shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.check_circle_outline_rounded,
@@ -35,7 +35,7 @@ class ResetPasswordSuccessView extends StatelessWidget {
           const AuthPageHeading(
             title: 'Password Updated',
             subtitle:
-                'Your CleanOps password has been changed. Sign in with your new password to continue.',
+                "Your CleanOps password has been changed. You've been signed out of all devices.",
             compact: true,
           ),
           SizedBox(height: context.gap(32)),

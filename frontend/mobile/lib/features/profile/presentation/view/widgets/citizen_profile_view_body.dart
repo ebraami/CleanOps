@@ -143,8 +143,15 @@ class _CitizenProfileViewBodyState extends State<CitizenProfileViewBody> {
               ),
               onSave: _save,
               onLogout: widget.onLogout ?? () {},
-              onDeleteTap: () =>
-                  showProfileDeleteDialog(context, onConfirm: _deleteAccount),
+              onDeleteTap: () {
+                final deleteCubit = context.read<DeleteAccountCubit>();
+                deleteCubit.reset();
+                showProfileDeleteDialog(
+                  context,
+                  deleteCubit: deleteCubit,
+                  onConfirm: _deleteAccount,
+                );
+              },
             );
           },
         );

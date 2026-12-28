@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clean_ops/core/errors/auth_banner_content.dart';
 import 'package:clean_ops/core/errors/auth_notice_type.dart';
 import 'package:clean_ops/core/errors/problem_detail_parser.dart';
@@ -16,6 +18,7 @@ class AuthLoginCubit extends Cubit<AuthLoginState> {
   final LoginRepository repository;
   final TokenStorage tokenStorage;
   final GoogleIdentityService googleIdentityService;
+  Timer? _rateLimitTimer;
 
   AuthLoginCubit({
     required this.repository,
@@ -26,6 +29,7 @@ class AuthLoginCubit extends Cubit<AuthLoginState> {
        super(const AuthLoginState());
 
   Future<void> login({required String email, required String password}) async {
+    if (state.isLoading || state.isRateLimited) return;
     emit(const AuthLoginState(status: AuthLoginStatus.loading));
 
     try {
@@ -120,12 +124,15 @@ class AuthLoginCubit extends Cubit<AuthLoginState> {
     final parsed = ProblemDetailParser.parse(error);
 
     if (parsed == null) {
+      final status = error.response?.statusCode;
       emit(
-        const AuthLoginState(
+        AuthLoginState(
           status: AuthLoginStatus.failure,
           banner: AuthBannerContent(
-            title: 'Connection Error',
-            message: 'Unable to connect to the server. Please try again.',
+            title: status != null ? 'Server Error' : 'Connection Error',
+            message: status != null
+                ? 'Server returned an unexpected error ($status). Please try again shortly.'
+                : 'Unable to connect to the server. Please try again.',
             type: AuthNoticeType.error,
           ),
         ),
@@ -151,17 +158,13 @@ class AuthLoginCubit extends Cubit<AuthLoginState> {
     }
 
     if (code == 'RATE_LIMIT_EXCEEDED' || parsed.statusCode == 429) {
-      emit(
-        AuthLoginState(
-          status: AuthLoginStatus.failure,
-          banner: AuthBannerContent(
-            title: 'Too Many Attempts',
-            message:
-                detail ??
-                'Too many login attempts. Please wait a moment and try again.',
-            type: AuthNoticeType.warning,
-          ),
-        ),
+      final retryHeader = error.response?.headers.value('retry-after');
+      final retrySeconds = (int.tryParse(retryHeader ?? '') ?? 60).clamp(1, 900);
+      _startRateLimitTimer(
+        seconds: retrySeconds,
+        message:
+            detail ??
+            'Too many login attempts. Please wait before trying again.',
       );
       return;
     }
@@ -176,6 +179,39 @@ class AuthLoginCubit extends Cubit<AuthLoginState> {
             title: 'Application Withdrawn',
             message: 'You withdrew your company application.',
             type: AuthNoticeType.warning,
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (code == 'ACCOUNT_PENDING_APPROVAL' ||
+        (parsed.statusCode == 403 && normalizedDetail.contains('pending'))) {
+      emit(
+        const AuthLoginState(
+          status: AuthLoginStatus.failure,
+          banner: AuthBannerContent(
+            title: 'Awaiting Approval',
+            message:
+                'Your account is still pending approval. Please check back later.',
+            type: AuthNoticeType.warning,
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (code == 'ACCOUNT_DELETED' ||
+        ((parsed.statusCode == 403 || parsed.statusCode == 401) &&
+            normalizedDetail.contains('deleted'))) {
+      emit(
+        const AuthLoginState(
+          status: AuthLoginStatus.failure,
+          banner: AuthBannerContent(
+            title: 'Account Deleted',
+            message:
+                'This account has been deleted. Create a new account or contact support.',
+            type: AuthNoticeType.error,
           ),
         ),
       );
@@ -223,7 +259,53 @@ class AuthLoginCubit extends Cubit<AuthLoginState> {
     );
   }
 
+  void _startRateLimitTimer({required int seconds, required String message}) {
+    _rateLimitTimer?.cancel();
+    var remaining = seconds;
+    emit(
+      AuthLoginState(
+        status: AuthLoginStatus.failure,
+        rateLimitSecondsRemaining: remaining,
+        banner: AuthBannerContent(
+          title: 'Too Many Attempts',
+          message: message,
+          type: AuthNoticeType.warning,
+        ),
+      ),
+    );
+    _rateLimitTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (isClosed) {
+        timer.cancel();
+        return;
+      }
+      remaining -= 1;
+      if (remaining <= 0) {
+        timer.cancel();
+        emit(const AuthLoginState());
+      } else {
+        emit(
+          AuthLoginState(
+            status: AuthLoginStatus.failure,
+            rateLimitSecondsRemaining: remaining,
+            banner: AuthBannerContent(
+              title: 'Too Many Attempts',
+              message: message,
+              type: AuthNoticeType.warning,
+            ),
+          ),
+        );
+      }
+    });
+  }
+
   void reset() {
+    _rateLimitTimer?.cancel();
     emit(const AuthLoginState());
+  }
+
+  @override
+  Future<void> close() {
+    _rateLimitTimer?.cancel();
+    return super.close();
   }
 }

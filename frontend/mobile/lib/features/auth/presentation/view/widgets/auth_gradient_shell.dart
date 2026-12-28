@@ -29,23 +29,25 @@ class AuthGradientShell extends StatelessWidget {
           ),
         ),
         child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              controller: scrollController,
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.symmetric(
-                horizontal: (MediaQuery.sizeOf(context).width * .062)
-                    .clamp(16, 24)
-                    .toDouble(),
-                vertical: 16,
-              ),
-              child: MaxWidthBox(
-                maxWidth: 342,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: math.max(0, constraints.maxHeight - 32),
+          child: ClipRect(
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                controller: scrollController,
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: EdgeInsets.symmetric(
+                  horizontal: (MediaQuery.sizeOf(context).width * .062)
+                      .clamp(16, 24)
+                      .toDouble(),
+                  vertical: 16,
+                ),
+                child: MaxWidthBox(
+                  maxWidth: 342,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: math.max(0, constraints.maxHeight - 32),
+                    ),
+                    child: child,
                   ),
-                  child: child,
                 ),
               ),
             ),

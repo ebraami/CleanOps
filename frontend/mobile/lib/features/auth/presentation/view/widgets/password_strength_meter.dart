@@ -20,7 +20,7 @@ class PasswordStrengthMeter extends StatelessWidget {
   get _feedback => switch (PasswordStrengthEvaluator.evaluate(password)) {
     PasswordStrength.empty => (AppColors.helperMuted, 'Use 8–128 characters'),
     PasswordStrength.weak => (AppColors.error, 'Password strength: Weak'),
-    PasswordStrength.fair => (AppColors.amberStroke, 'Password strength: Fair'),
+    PasswordStrength.fair => (AppColors.amberStroke, 'Password strength: Medium'),
     PasswordStrength.strong => (AppColors.success, 'Password strength: Strong'),
   };
 

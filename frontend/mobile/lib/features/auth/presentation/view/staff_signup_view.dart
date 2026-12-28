@@ -67,6 +67,7 @@ class StaffSignupView extends StatefulWidget {
 
 class _StaffSignupViewState extends State<StaffSignupView> {
   final _formKey = GlobalKey<FormState>();
+  final _confirmFieldKey = GlobalKey<FormFieldState<String>>();
 
   final _inviteCodeController = TextEditingController();
   final _nameController = TextEditingController();
@@ -81,9 +82,13 @@ class _StaffSignupViewState extends State<StaffSignupView> {
 
   InviteCodeStatus _inviteStatus = InviteCodeStatus.idle;
   String? _inviteStatusMessage;
+  String? _validatedCompanyName;
+  int? _remainingOpsManagers;
+  int? _remainingTeamMembers;
 
   String? _errorMessage;
   bool _isWarning = false;
+  bool _showTryAnotherCode = false;
   bool _isLoading = false;
 
   bool get _isInviteCodeValid => _inviteStatus == InviteCodeStatus.valid;
@@ -120,12 +125,18 @@ class _StaffSignupViewState extends State<StaffSignupView> {
   }
 
   void _onInviteCodeChanged(String value) {
-    final normalized = value.replaceAll(RegExp(r'\s+'), '').toUpperCase();
+    final normalized = value
+        .replaceAll(RegExp(r'[^A-Za-z0-9-]'), '')
+        .toUpperCase();
 
     if (_inviteCodeController.text != normalized) {
+      final selOffset = _inviteCodeController.selection.baseOffset.clamp(
+        0,
+        normalized.length,
+      );
       _inviteCodeController.value = TextEditingValue(
         text: normalized,
-        selection: TextSelection.collapsed(offset: normalized.length),
+        selection: TextSelection.collapsed(offset: selOffset),
       );
     }
 
@@ -134,8 +145,12 @@ class _StaffSignupViewState extends State<StaffSignupView> {
     setState(() {
       _inviteStatus = InviteCodeStatus.idle;
       _inviteStatusMessage = null;
+      _validatedCompanyName = null;
+      _remainingOpsManagers = null;
+      _remainingTeamMembers = null;
       _errorMessage = null;
       _isWarning = false;
+      _showTryAnotherCode = false;
     });
 
     if (normalized.length < 4 || normalized.length > 32) {
@@ -168,12 +183,30 @@ class _StaffSignupViewState extends State<StaffSignupView> {
       final cubitState = widget.onValidateInviteCode == null
           ? context.read<StaffAuthCubit>().state
           : null;
+      final resp = cubitState?.inviteCodeResponse;
+      final opsLeft = result == InviteCodeStatus.valid ? resp?.remainingOpsManagers : null;
+      final teamLeft = result == InviteCodeStatus.valid ? resp?.remainingTeamMembers : null;
 
       setState(() {
         _inviteStatus = result;
+        _validatedCompanyName =
+            result == InviteCodeStatus.valid ? resp?.companyName : null;
+        _remainingOpsManagers = opsLeft;
+        _remainingTeamMembers = teamLeft;
         _inviteStatusMessage = result == InviteCodeStatus.valid
             ? null
             : cubitState?.errorMessage;
+        if (_selectedRole == 'OPERATIONS_MANAGER' &&
+            opsLeft != null &&
+            opsLeft <= 0 &&
+            (teamLeft == null || teamLeft > 0)) {
+          _selectedRole = 'TEAM_MEMBER';
+        } else if (_selectedRole == 'TEAM_MEMBER' &&
+            teamLeft != null &&
+            teamLeft <= 0 &&
+            (opsLeft == null || opsLeft > 0)) {
+          _selectedRole = 'OPERATIONS_MANAGER';
+        }
       });
     } catch (_) {
       if (!mounted || _inviteCodeController.text != code) {
@@ -357,16 +390,16 @@ class _StaffSignupViewState extends State<StaffSignupView> {
 
       switch (result.status) {
         case StaffSignupResultStatus.created:
+          AppRouter.setCachedHasToken(true);
           context.go(AppRouter.kPendingStaffView);
           return;
 
         case StaffSignupResultStatus.capacityExceeded:
           setState(() {
             _errorMessage =
-                result.message ??
-                'The selected role has reached its capacity. '
-                    'Try another invite code or role.';
-            _isWarning = true;
+                'Capacity exceeded — No free slot is left for this role. Your request was not added.';
+            _isWarning = false;
+            _showTryAnotherCode = true;
           });
           break;
 
@@ -375,6 +408,7 @@ class _StaffSignupViewState extends State<StaffSignupView> {
             _errorMessage =
                 result.message ?? 'Registration failed. Please try again.';
             _isWarning = false;
+            _showTryAnotherCode = false;
           });
           break;
       }
@@ -404,14 +438,19 @@ class _StaffSignupViewState extends State<StaffSignupView> {
     setState(() {
       _inviteCodeController.clear();
       _inviteStatus = InviteCodeStatus.idle;
+      _validatedCompanyName = null;
+      _remainingOpsManagers = null;
+      _remainingTeamMembers = null;
       _selectedRole = 'OPERATIONS_MANAGER';
       _errorMessage = null;
       _isWarning = false;
+      _showTryAnotherCode = false;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final controlsEnabled = _isInviteCodeValid && !_isLoading;
     return AuthScreenShell(
       child: Form(
         key: _formKey,
@@ -425,16 +464,19 @@ class _StaffSignupViewState extends State<StaffSignupView> {
                       ? context.pop()
                       : context.go(AppRouter.kRegisterRoleView),
                 ),
-                const Spacer(),
-                const Text(
-                  'Staff Registration',
-                  style: TextStyle(
-                    color: AppColors.navy,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
+                const Expanded(
+                  child: Text(
+                    'Staff Registration',
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppColors.navy,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-                const Spacer(),
                 const SizedBox(width: 48),
               ],
             ),
@@ -454,17 +496,24 @@ class _StaffSignupViewState extends State<StaffSignupView> {
             InviteCodeStatusView(
               status: _inviteStatus,
               message: _inviteStatusMessage,
+              companyName: _validatedCompanyName,
+              remainingOpsManagers: _remainingOpsManagers,
+              remainingTeamMembers: _remainingTeamMembers,
             ),
 
             const SizedBox(height: 25),
 
             StaffRoleSelector(
               selectedRole: _selectedRole,
-              enabled: _isInviteCodeValid,
+              enabled: controlsEnabled,
+              remainingOpsManagers: _remainingOpsManagers,
+              remainingTeamMembers: _remainingTeamMembers,
               onChanged: (role) {
                 setState(() {
                   _selectedRole = role;
                   _errorMessage = null;
+                  _isWarning = false;
+                  _showTryAnotherCode = false;
                 });
               },
             ),
@@ -475,7 +524,7 @@ class _StaffSignupViewState extends State<StaffSignupView> {
               nameController: _nameController,
               emailController: _emailController,
               phoneController: _phoneController,
-              enabled: _isInviteCodeValid,
+              enabled: controlsEnabled,
             ),
 
             const SizedBox(height: 25),
@@ -483,7 +532,8 @@ class _StaffSignupViewState extends State<StaffSignupView> {
             StaffPasswordFields(
               passwordController: _passwordController,
               confirmPasswordController: _confirmPasswordController,
-              enabled: _isInviteCodeValid,
+              confirmFieldKey: _confirmFieldKey,
+              enabled: controlsEnabled,
             ),
 
             const SizedBox(height: 20),
@@ -493,10 +543,10 @@ class _StaffSignupViewState extends State<StaffSignupView> {
               isWarning: _isWarning,
             ),
 
-            if (_isWarning) ...[
+            if (_showTryAnotherCode) ...[
               const SizedBox(height: 10),
               TextButton(
-                onPressed: _tryAnotherCode,
+                onPressed: _isLoading ? null : _tryAnotherCode,
                 child: const Text('Try another invite code'),
               ),
             ],

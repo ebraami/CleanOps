@@ -13,6 +13,7 @@ import 'package:clean_ops/shared/domain/models/shared_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'test_session_helper.dart';
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
@@ -254,6 +255,7 @@ void main() {
   ) async {
     final repo = repository();
     getIt.registerSingleton<SharedAssignmentRepository>(repo);
+    addTearDown(installTestSessionToken());
     addTearDown(() async => getIt.unregister<SharedAssignmentRepository>());
     final router = AppRouter.router..go('/ops/dashboard');
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
@@ -307,6 +309,7 @@ void main() {
     (tester) async {
       final repo = repository();
       getIt.registerSingleton<SharedAssignmentRepository>(repo);
+      addTearDown(installTestSessionToken());
       addTearDown(() async => getIt.unregister<SharedAssignmentRepository>());
       final router = AppRouter.router..go('/ops/dashboard');
       await tester.pumpWidget(MaterialApp.router(routerConfig: router));
@@ -446,6 +449,7 @@ void main() {
   ) async {
     final repo = repository();
     getIt.registerSingleton<SharedAssignmentRepository>(repo);
+    addTearDown(installTestSessionToken());
     addTearDown(() async => getIt.unregister<SharedAssignmentRepository>());
     final router = AppRouter.router
       ..go(

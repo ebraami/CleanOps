@@ -15,11 +15,11 @@ class InviteCodeValidationModel {
 
   factory InviteCodeValidationModel.fromJson(Map<String, dynamic> json) {
     return InviteCodeValidationModel(
-      valid: json['valid'] as bool,
+      valid: json['valid'] == true,
       companyId: json['companyId'] as String?,
       companyName: json['companyName'] as String?,
-      remainingOpsManagers: json['remainingOpsManagers'] as int?,
-      remainingTeamMembers: json['remainingTeamMembers'] as int?,
+      remainingOpsManagers: (json['remainingOpsManagers'] as num?)?.toInt(),
+      remainingTeamMembers: (json['remainingTeamMembers'] as num?)?.toInt(),
     );
   }
 }

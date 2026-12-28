@@ -15,12 +15,15 @@ import 'package:clean_ops/features/citizen/tickets/presentation/view/widgets/tic
 import 'package:clean_ops/features/citizen/tickets/presentation/view/widgets/ticket_badges.dart';
 import 'package:clean_ops/features/citizen/tickets/presentation/view/widgets/ticket_form_sheet.dart';
 import 'package:clean_ops/core/widgets/primary_button.dart';
+import 'package:clean_ops/features/auth/data/models/citizen_register_response_model.dart';
+import 'package:clean_ops/features/profile/domain/repositories/user_repository.dart';
 import 'package:clean_ops/features/profile/presentation/view/citizen_profile_view.dart';
 import 'package:clean_ops/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'test_session_helper.dart';
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
@@ -430,6 +433,11 @@ void main() {
       CitizenTicketsRepository(CitizenTicketsMockDataSource.seeded()),
     );
     configureDependencies();
+    if (getIt.isRegistered<UserRepository>()) {
+      getIt.unregister<UserRepository>();
+    }
+    getIt.registerSingleton<UserRepository>(_StubCitizenUserRepository());
+    addTearDown(installTestSessionToken());
     addTearDown(getIt.reset);
     await tester.pumpWidget(const CleanOpsApp());
     AppRouter.router.go('/citizen/tickets');
@@ -473,7 +481,13 @@ void main() {
     await tapTab('Reports', '/citizen/reports', CitizenReportsView);
     await tapTab('Tickets', '/citizen/tickets', CitizenTicketsView);
     await tapTab('Home', '/citizen/home', CitizenHomeView);
-    await tapTab('Profile', '/citizen/profile', CitizenProfileView);
+    await tester.tap(find.text('Profile').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(CitizenProfileView), findsOneWidget);
+    expect(
+      AppRouter.router.routerDelegate.currentConfiguration.uri.path,
+      '/citizen/profile',
+    );
     await tester.pump();
     expect(tester.takeException(), isNull);
   });
@@ -563,6 +577,24 @@ void main() {
       expect(find.text('CLOSED'), findsNWidgets(2));
     },
   );
+}
+
+class _StubCitizenUserRepository implements UserRepository {
+  @override
+  Future<CitizenUserModel> getMe() async => const CitizenUserModel(
+    id: 'cit-test-1',
+    fullName: 'Mariam Test',
+    email: 'mariam@cleanops.test',
+    role: 'CITIZEN',
+    accountStatus: 'ACTIVE',
+    authProvider: 'LOCAL',
+  );
+
+  @override
+  Future<CitizenUserModel> updateMe({
+    required String fullName,
+    String? phone,
+  }) => getMe();
 }
 
 class _FailOnceUiRepository extends CitizenTicketsRepository {

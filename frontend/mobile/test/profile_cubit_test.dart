@@ -30,15 +30,19 @@ void main() {
     expect(cubit.state.fieldErrors.keys, contains('fullName'));
 
     cubit.updateDraft(fullName: 'Mariyam Ayman', phone: 'alternate contact');
+    expect(cubit.validateDraft(), isFalse);
+    expect(cubit.state.fieldErrors.keys, contains('phone'));
+
+    cubit.updateDraft(fullName: 'Mariyam Ayman', phone: '+201112223333');
     expect(cubit.validateDraft(), isTrue);
   });
 
   test('synchronizes server values when the draft is clean', () {
     cubit.synchronizeUser(
-      profile(fullName: 'Updated Name', phone: 'new phone'),
+      profile(fullName: 'Updated Name', phone: '+201223334444'),
     );
     expect(cubit.state.fullName, 'Updated Name');
-    expect(cubit.state.phone, 'new phone');
+    expect(cubit.state.phone, '+201223334444');
     expect(cubit.state.hasEdits, isFalse);
   });
 

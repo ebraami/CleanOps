@@ -13,6 +13,7 @@ class CapacitySection extends StatelessWidget {
     return BlocBuilder<CompanyApplicationCubit, CompanyApplicationState>(
       builder: (context, state) {
         final cubit = context.read<CompanyApplicationCubit>();
+        final enabled = state.status != CompanyApplicationStatus.submitting;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,6 +34,7 @@ class CapacitySection extends StatelessWidget {
             _CapacityCounter(
               title: 'Max Operations Managers',
               value: state.maxOperationsManagers,
+              enabled: enabled,
               onChanged: cubit.updateMaxOperationsManagers,
             ),
 
@@ -41,6 +43,7 @@ class CapacitySection extends StatelessWidget {
             _CapacityCounter(
               title: 'Max Team Members',
               value: state.maxTeamMembers,
+              enabled: enabled,
               onChanged: cubit.updateMaxTeamMembers,
             ),
           ],
@@ -55,19 +58,21 @@ class _CapacityCounter extends StatelessWidget {
     required this.title,
     required this.value,
     required this.onChanged,
+    this.enabled = true,
   });
 
   final String title;
   final int value;
   final ValueChanged<int> onChanged;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
-    final canDecrease = value > 1;
+    final canDecrease = enabled && value > 1;
 
     return Container(
-      height: 68,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      constraints: const BoxConstraints(minHeight: 68),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
@@ -133,7 +138,7 @@ class _CapacityCounter extends StatelessWidget {
 
           _CounterButton(
             label: '+',
-            enabled: true,
+            enabled: enabled,
             onTap: () => onChanged(value + 1),
           ),
         ],

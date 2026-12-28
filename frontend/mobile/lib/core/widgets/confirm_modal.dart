@@ -46,53 +46,58 @@ class ConfirmModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: AppColors.surface,
-      elevation: 16,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 32),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: 326,
-          maxHeight: MediaQuery.sizeOf(context).height * .8,
-        ),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const ConfirmModalIcon(),
-                const SizedBox(height: 14),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.modalTitle,
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.modalBody,
-                ),
-                if (errorMessage != null) ...[
+    return PopScope(
+      canPop: !isLoading,
+      child: Dialog(
+        backgroundColor: AppColors.surface,
+        elevation: 16,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 32),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 326,
+            maxHeight: MediaQuery.sizeOf(context).height * .8,
+          ),
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const ConfirmModalIcon(),
+                  const SizedBox(height: 14),
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.modalTitle,
+                  ),
                   const SizedBox(height: 10),
                   Text(
-                    errorMessage!,
+                    message,
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.helperError,
+                    style: AppTextStyles.modalBody,
+                  ),
+                  if (errorMessage != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      errorMessage!,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.helperError,
+                    ),
+                  ],
+                  const SizedBox(height: 30),
+                  ConfirmModalActions(
+                    confirmLabel: confirmLabel,
+                    cancelLabel: cancelLabel,
+                    isLoading: isLoading,
+                    loadingLabel: loadingLabel,
+                    onConfirm: onConfirm,
+                    onCancel: isLoading
+                        ? () {}
+                        : () => Navigator.of(context).pop(false),
                   ),
                 ],
-                const SizedBox(height: 30),
-                ConfirmModalActions(
-                  confirmLabel: confirmLabel,
-                  cancelLabel: cancelLabel,
-                  isLoading: isLoading,
-                  loadingLabel: loadingLabel,
-                  onConfirm: onConfirm,
-                  onCancel: () => Navigator.of(context).pop(false),
-                ),
-              ],
+              ),
             ),
           ),
         ),

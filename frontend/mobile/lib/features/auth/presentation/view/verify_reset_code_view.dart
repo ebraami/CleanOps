@@ -24,22 +24,76 @@ class VerifyResetCodeView extends StatefulWidget {
 }
 
 class _VerifyResetCodeViewState extends State<VerifyResetCodeView> {
-  final _formKey = GlobalKey<FormState>();
-  final _codeController = TextEditingController();
+  static const _digitCount = 6;
+  late final List<TextEditingController> _controllers = List.generate(
+    _digitCount,
+    (_) => TextEditingController(),
+  );
+  late final List<FocusNode> _focusNodes = List.generate(
+    _digitCount,
+    (_) => FocusNode(),
+  );
+
+  String get _code => _controllers.map((c) => c.text).join();
+  bool get _isComplete => RegExp(r'^\d{6}$').hasMatch(_code);
 
   @override
   void dispose() {
-    _codeController.dispose();
+    for (final c in _controllers) {
+      c.dispose();
+    }
+    for (final f in _focusNodes) {
+      f.dispose();
+    }
     super.dispose();
+  }
+
+  String _formatCountdown(int seconds) {
+    final m = seconds ~/ 60;
+    final s = (seconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  void _onDigitChanged(int index, String value) {
+    context.read<PasswordResetCubit>().clearMessages();
+    final digits = value.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > 1) {
+      for (var i = 0; i < _digitCount; i++) {
+        _controllers[i].text = i < digits.length ? digits[i] : '';
+      }
+      final nextIndex = digits.length.clamp(0, _digitCount - 1);
+      _focusNodes[nextIndex].requestFocus();
+      setState(() {});
+      return;
+    }
+
+    _controllers[index].text = digits;
+    _controllers[index].selection = TextSelection.collapsed(
+      offset: digits.length,
+    );
+
+    if (digits.isNotEmpty && index < _digitCount - 1) {
+      _focusNodes[index + 1].requestFocus();
+    } else if (digits.isEmpty && index > 0) {
+      _focusNodes[index - 1].requestFocus();
+    }
+    setState(() {});
+  }
+
+  String _friendlyError(String raw) {
+    final cleaned = raw.replaceAll(RegExp(r'\s*or reset token\s*', caseSensitive: false), ' ');
+    final trimmed = cleaned.trim();
+    if (trimmed.isEmpty) return 'The verification code is invalid or expired.';
+    return trimmed.endsWith('.') ? trimmed : '$trimmed.';
   }
 
   Future<void> _verify(String email) async {
     FocusScope.of(context).unfocus();
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!_isComplete) return;
 
     final token = await context.read<PasswordResetCubit>().verifyCode(
       email: email,
-      code: _codeController.text,
+      code: _code,
     );
     if (!mounted || token == null) return;
 
@@ -49,164 +103,180 @@ class _VerifyResetCodeViewState extends State<VerifyResetCodeView> {
     );
   }
 
+  Future<void> _sendNewCode(String email) async {
+    final ok = await context.read<PasswordResetCubit>().requestResetCode(email);
+    if (!mounted || !ok) return;
+    for (final c in _controllers) {
+      c.clear();
+    }
+    _focusNodes.first.requestFocus();
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<PasswordResetCubit, PasswordResetState>(
       builder: (context, state) {
         final email = state.email.isNotEmpty ? state.email : widget.args.email;
+        final isExpired =
+            state.errorMessage?.toLowerCase().contains('expired') ?? false;
 
         return AuthGradientShell(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: AuthBackButton(
-                    onPressed: () => context.canPop()
-                        ? context.pop()
-                        : context.go('/auth/forgot-password', extra: email),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: AuthBackButton(
+                  onPressed: () => context.canPop()
+                      ? context.pop()
+                      : context.go('/auth/forgot-password', extra: email),
+                ),
+              ),
+              SizedBox(height: context.gap(16)),
+              Center(
+                child: Container(
+                  width: 88,
+                  height: 88,
+                  decoration: const BoxDecoration(
+                    color: AppColors.sky,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.pin_outlined,
+                    size: 40,
+                    color: AppColors.navy,
                   ),
                 ),
+              ),
+              SizedBox(height: context.gap(20)),
+              AuthPageHeading(
+                title: 'Verify Reset Code',
+                subtitle: email.isEmpty
+                    ? 'Enter the 6-digit code sent to your email.'
+                    : 'Enter the 6-digit code sent to $email.',
+                compact: true,
+              ),
+              if (state.errorMessage != null) ...[
                 SizedBox(height: context.gap(16)),
-                Center(
-                  child: Container(
-                    width: 68,
-                    height: 68,
-                    decoration: BoxDecoration(
-                      color: AppColors.sky,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Icon(
-                      Icons.pin_outlined,
-                      size: 34,
-                      color: AppColors.navy,
-                    ),
-                  ),
+                PasswordResetNoticeBanner(
+                  message: _friendlyError(state.errorMessage!),
+                  isWarning: state.isRateLimited || isExpired,
                 ),
-                SizedBox(height: context.gap(20)),
-                AuthPageHeading(
-                  title: 'Verify Reset Code',
-                  subtitle: email.isEmpty
-                      ? 'Enter the 6-digit code sent to your email.'
-                      : 'Enter the 6-digit code sent to $email.',
-                  compact: true,
-                ),
-                if (state.errorMessage != null) ...[
-                  SizedBox(height: context.gap(16)),
-                  PasswordResetNoticeBanner(
-                    message: state.errorMessage!,
-                    isWarning: state.isRateLimited,
-                  ),
-                ] else if (state.infoMessage != null &&
-                    state.infoMessage!.isNotEmpty) ...[
-                  SizedBox(height: context.gap(16)),
-                  PasswordResetNoticeBanner(
-                    message: state.infoMessage!,
-                    isInfo: true,
-                  ),
-                ],
-                SizedBox(height: context.gap(26)),
-                Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: AppColors.shadow,
-                        blurRadius: 6,
-                        offset: Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: TextFormField(
-                    controller: _codeController,
-                    keyboardType: TextInputType.number,
-                    textAlign: TextAlign.center,
-                    maxLength: 6,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                      LengthLimitingTextInputFormatter(6),
-                    ],
-                    style: const TextStyle(
-                      color: AppColors.navyDeep,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 12,
-                    ),
-                    validator: (value) {
-                      final code = value?.trim() ?? '';
-                      if (code.length != 6) {
-                        return 'Please enter all 6 digits.';
-                      }
-                      return null;
-                    },
-                    onChanged: (_) =>
-                        context.read<PasswordResetCubit>().clearMessages(),
-                    decoration: InputDecoration(
-                      counterText: '',
-                      hintText: '000000',
-                      hintStyle: TextStyle(
-                        color: AppColors.muted.withValues(alpha: 0.4),
-                        fontSize: 24,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 12,
-                      ),
-                      filled: true,
-                      fillColor: AppColors.white,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 18,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        borderSide: BorderSide(
-                          color: state.isInvalidCode
-                              ? AppColors.error
-                              : AppColors.border,
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        borderSide: const BorderSide(
-                          color: AppColors.orange,
-                          width: 1.5,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(height: context.gap(24)),
-                PrimaryButton(
-                  label: 'Verify Code',
-                  loadingLabel: 'Verifying...',
-                  isLoading: state.isLoading,
-                  onPressed: state.isLoading ? null : () => _verify(email),
-                ),
-                SizedBox(height: context.gap(14)),
-                TextButton(
-                  onPressed: state.canResend && email.isNotEmpty
-                      ? () => context
-                            .read<PasswordResetCubit>()
-                            .requestResetCode(email)
-                      : null,
-                  child: Text(
-                    state.resendCooldownSeconds > 0
-                        ? 'Resend code in ${state.resendCooldownSeconds}s'
-                        : 'Resend code',
-                    style: AppTextStyles.secondaryButton.copyWith(
-                      fontSize: 14,
-                      color: state.canResend ? AppColors.orange : AppColors.muted,
-                    ),
-                  ),
+              ] else if (state.infoMessage != null &&
+                  state.infoMessage!.isNotEmpty) ...[
+                SizedBox(height: context.gap(16)),
+                PasswordResetNoticeBanner(
+                  message: state.infoMessage!,
+                  isInfo: true,
                 ),
               ],
-            ),
+              SizedBox(height: context.gap(26)),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: List.generate(_digitCount, (index) {
+                  return SizedBox(
+                    width: 48,
+                    height: 58,
+                    child: TextFormField(
+                      controller: _controllers[index],
+                      focusNode: _focusNodes[index],
+                      enabled: !state.isLoading,
+                      keyboardType: TextInputType.number,
+                      textAlign: TextAlign.center,
+                      textInputAction: index == _digitCount - 1
+                          ? TextInputAction.done
+                          : TextInputAction.next,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(_digitCount),
+                      ],
+                      style: TextStyle(
+                        color: isExpired
+                            ? AppColors.muted
+                            : AppColors.navyDeep,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      onChanged: (value) => _onDigitChanged(index, value),
+                      onFieldSubmitted: (_) {
+                        if (index == _digitCount - 1 && _isComplete) {
+                          _verify(email);
+                        }
+                      },
+                      decoration: InputDecoration(
+                        counterText: '',
+                        filled: true,
+                        fillColor: AppColors.white,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(color: AppColors.border),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(
+                            color: state.isInvalidCode && !isExpired
+                                ? AppColors.error
+                                : (isExpired
+                                      ? AppColors.amberStroke
+                                      : AppColors.border),
+                            width: state.isInvalidCode || isExpired ? 1.5 : 1,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                            color: AppColors.orange,
+                            width: 2,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+              SizedBox(height: context.gap(24)),
+              PrimaryButton(
+                label: isExpired ? 'Send New Code' : 'Verify Code',
+                loadingLabel: isExpired ? 'Sending...' : 'Verifying...',
+                isLoading: state.isLoading,
+                onPressed: state.isLoading
+                    ? null
+                    : (isExpired
+                          ? (state.canResend && email.isNotEmpty
+                                ? () => _sendNewCode(email)
+                                : null)
+                          : (_isComplete ? () => _verify(email) : null)),
+              ),
+              SizedBox(height: context.gap(14)),
+              TextButton(
+                onPressed: state.canResend && email.isNotEmpty
+                    ? () => _sendNewCode(email)
+                    : null,
+                child: Text(
+                  state.resendCooldownSeconds > 0
+                      ? 'Resend code in ${_formatCountdown(state.resendCooldownSeconds)}'
+                      : 'Resend code',
+                  style: AppTextStyles.secondaryButton.copyWith(
+                    fontSize: 14,
+                    color: state.canResend ? AppColors.orange : AppColors.muted,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () =>
+                    context.go('/auth/forgot-password', extra: email),
+                child: const Text(
+                  'Use a different email',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
           ),
         );
       },
