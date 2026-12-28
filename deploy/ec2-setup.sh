@@ -153,6 +153,12 @@ lines = [
     "JWT_EXPIRATION_MINUTES=60",
     "CONF_THRESHOLD=0.25",
     "CONFIDENT_THRESHOLD=0.50",
+    "CLEANOPS_AI_INTERNAL_KEY=",
+    "CLEANOPS_MAIL_PROVIDER=resend",
+    "CLEANOPS_RESEND_API_KEY=",
+    "CLEANOPS_RESEND_FROM=",
+    "CLEANOPS_ADMIN_WEB_ORIGIN=",
+    "CLEANOPS_RATE_LIMITING_ENABLED=true",
     "FIREBASE_CREDENTIALS=",
     "LOG_LEVEL=INFO",
 ]
@@ -169,7 +175,7 @@ if [ -n "${PSQL_URL:-}" ]; then
       read -r -p "No tables found in Neon. Apply 01_schema.sql + 02_seed.sql now? [Y/n]: " RUN_SQL
       if [[ ! "$RUN_SQL" =~ ^[Nn]$ ]]; then
         docker run --rm -e PSQL_URL="$PSQL_URL" -v "${REPO_ROOT}/backend/migrations:/migrations:ro" postgres:16-alpine \
-          sh -c 'psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f /migrations/01_schema.sql -f /migrations/02_seed.sql -f /migrations/03_verify_schema.sql'
+          sh -c 'psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f /migrations/01_schema.sql -f /migrations/02_seed.sql -f /migrations/04_proof_ai_audit.sql -f /migrations/05_password_reset_tokens.sql -f /migrations/03_verify_schema.sql'
       fi
     fi
   else
@@ -202,5 +208,5 @@ done
 echo ""
 echo "Local backend health: $(curl -sS http://127.0.0.1:8080/health || echo 'starting...')"
 echo "Public HTTPS URL:     https://${API_HOST}/health"
-echo "Flutter dart-define:  --dart-define=API_BASE_URL=https://${API_HOST}"
+echo "Flutter dart-define:  --dart-define=CLEANOPS_API_URL=https://${API_HOST}"
 echo "Check logs anytime:   docker compose --env-file deploy/.env -f deploy/docker-compose.aws.yml logs -f --tail=100"

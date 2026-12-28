@@ -63,6 +63,10 @@ public class AdminService {
     public CompanyResponse setCompanyActive(UUID companyId, boolean active) {
         var company = companies.findByIdForUpdate(companyId).orElseThrow(() ->
                 new ApiException("NOT_FOUND", HttpStatus.NOT_FOUND, "Company not found"));
+        if (active && !isApprovedCompany(company)) {
+            throw new ApiException("STATE_CONFLICT", HttpStatus.CONFLICT,
+                    "Only approved companies can be activated");
+        }
         company.setActive(active);
         if (!active && areas != null) {
             for (CleaningTeam t : teams.findByCompany_Id(companyId)) {

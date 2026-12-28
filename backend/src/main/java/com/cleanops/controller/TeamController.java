@@ -49,6 +49,9 @@ public class TeamController {
     public TeamResponse create(Authentication authentication, @RequestBody CreateTeamRequest body) {
         User caller = requireManager(authentication);
         Company company = companyOf(caller);
+        if (Boolean.FALSE.equals(company.getActive())) {
+            throw conflict("Company account is deactivated");
+        }
         String name = requireText(body.name(), "name", 150);
         if (body.opsManagerId() == null) throw validation("opsManagerId is required");
         if (body.maxMembers() != null) {
@@ -140,7 +143,7 @@ public class TeamController {
     }
 
     private User freeOpsManager(UUID opsManagerId, UUID companyId, UUID ownTeamId) {
-        User opsManager = users.findById(opsManagerId)
+        User opsManager = users.findByIdForUpdate(opsManagerId)
                 .filter(u -> u.getCompany() != null && u.getCompany().getId().equals(companyId))
                 .orElseThrow(() -> notFound("Operations Manager not found"));
         if (opsManager.getRole() != Role.OPERATIONS_MANAGER) {

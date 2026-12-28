@@ -86,6 +86,17 @@ class TeamControllerTest {
         verify(teams).saveAndFlush(any(CleaningTeam.class));
     }
 
+    @Test void createRejectsInactiveCompany() throws Exception {
+        Company c = company();
+        c.setActive(false);
+        User manager = user(Role.COMPANY_MANAGER, c, AccountStatus.ACTIVE);
+        User om = user(Role.OPERATIONS_MANAGER, c, AccountStatus.ACTIVE);
+
+        mvc.perform(createReq(manager, om.getId()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("COMPANY_DEACTIVATED"));
+    }
+
     @Test void createRejectsOpsManagerAlreadyLeadingATeam() throws Exception {
         Company c = company();
         User manager = user(Role.COMPANY_MANAGER, c, AccountStatus.ACTIVE);
@@ -272,6 +283,7 @@ class TeamControllerTest {
         u.setAccountStatus(status);
         u.setCompany(company);
         when(users.findById(u.getId())).thenReturn(Optional.of(u));
+        when(users.findByIdForUpdate(u.getId())).thenReturn(Optional.of(u));
         return u;
     }
 

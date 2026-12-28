@@ -103,6 +103,8 @@ class AssignmentControllerTest {
     @Test void assignedTeamMemberStartsWorkAndReportMovesInProgress() throws Exception {
         UUID memberId=UUID.randomUUID(), assignmentId=UUID.randomUUID(); User member=stubUser(memberId,Role.TEAM_MEMBER);
         Assignment a=assignmentFixture(member); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.ASSIGNED);
+        when(assignments.findById(assignmentId)).thenReturn(Optional.of(a));
+        when(reports.findByIdForUpdate(a.getReport().getId())).thenReturn(Optional.of(a.getReport()));
         when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
         when(assignments.save(any(Assignment.class))).thenAnswer(i->i.getArgument(0));
         when(proofs.findByAssignment_IdOrderBySubmittedAtDesc(assignmentId)).thenReturn(List.of());
@@ -193,6 +195,8 @@ class AssignmentControllerTest {
         UUID ownerId=UUID.randomUUID(), otherId=UUID.randomUUID(), assignmentId=UUID.randomUUID();
         User owner=stubUser(ownerId,Role.TEAM_MEMBER); stubUser(otherId,Role.TEAM_MEMBER);
         Assignment a=assignmentFixture(owner); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.ASSIGNED);
+        when(assignments.findById(assignmentId)).thenReturn(Optional.of(a));
+        when(reports.findByIdForUpdate(a.getReport().getId())).thenReturn(Optional.of(a.getReport()));
         when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
         mvc.perform(post("/api/v1/assignments/"+assignmentId+"/start").header("Authorization",token(otherId,Role.TEAM_MEMBER)))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
@@ -227,12 +231,14 @@ class AssignmentControllerTest {
     @Test void teamMemberSubmitsSupabaseProofAndMovesReportToReview() throws Exception {
         UUID memberId=UUID.randomUUID(), assignmentId=UUID.randomUUID(); User member=stubUser(memberId,Role.TEAM_MEMBER);
         Assignment a=assignmentFixture(member); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.IN_PROGRESS);
+        when(assignments.findById(assignmentId)).thenReturn(Optional.of(a));
+        when(reports.findByIdForUpdate(a.getReport().getId())).thenReturn(Optional.of(a.getReport()));
         when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
         when(proofs.existsByAssignment_IdAndReviewStatus(assignmentId,ReviewStatus.PENDING)).thenReturn(false);
         when(proofs.save(any(Proof.class))).thenAnswer(i->{Proof p=i.getArgument(0);ReflectionTestUtils.setField(p,"id",UUID.randomUUID());return p;});
         when(assignments.save(any(Assignment.class))).thenAnswer(i->i.getArgument(0));
         mvc.perform(post("/api/v1/assignments/"+assignmentId+"/proofs").header("Authorization",token(memberId,Role.TEAM_MEMBER))
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"photoUrl\":\"https://abc.supabase.co/storage/v1/object/public/proofs/after.jpg\",\"completionNotes\":\"Done\"}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"photoUrl\":\"https://abc.supabase.co/storage/v1/object/public/proofs/cleanops/proofs/"+assignmentId+"/after.jpg\",\"completionNotes\":\"Done\"}"))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.reviewStatus").value("PENDING"));
         org.junit.jupiter.api.Assertions.assertEquals(AssignmentStatus.PENDING_REVIEW,a.getStatus());
         org.junit.jupiter.api.Assertions.assertEquals(ReportStatus.PENDING_REVIEW,a.getReport().getStatus());
@@ -242,7 +248,10 @@ class AssignmentControllerTest {
         UUID managerId=UUID.randomUUID(), assignmentId=UUID.randomUUID(), proofId=UUID.randomUUID(); User manager=stubUser(managerId,Role.OPERATIONS_MANAGER);
         Assignment a=assignmentFixture(manager); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.PENDING_REVIEW);
         Proof p=new Proof(); p.setAssignment(a); p.setReviewStatus(ReviewStatus.PENDING); ReflectionTestUtils.setField(p,"id",proofId);
-        when(proofs.findById(proofId)).thenReturn(Optional.of(p)); when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
+        when(proofs.findById(proofId)).thenReturn(Optional.of(p));
+        when(teams.findAll()).thenReturn(List.of(a.getTeam()));
+        when(reports.findByIdForUpdate(a.getReport().getId())).thenReturn(Optional.of(a.getReport()));
+        when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
         when(assignments.save(any(Assignment.class))).thenAnswer(i->i.getArgument(0)); when(proofs.save(any(Proof.class))).thenAnswer(i->i.getArgument(0));
         mvc.perform(post("/api/v1/proofs/"+proofId+"/review").header("Authorization",token(managerId,Role.OPERATIONS_MANAGER))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"approved\":true}"))
@@ -256,7 +265,10 @@ class AssignmentControllerTest {
         UUID managerId=UUID.randomUUID(), assignmentId=UUID.randomUUID(), proofId=UUID.randomUUID(); User manager=stubUser(managerId,Role.OPERATIONS_MANAGER);
         Assignment a=assignmentFixture(manager); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.PENDING_REVIEW);
         Proof p=new Proof(); p.setAssignment(a); p.setReviewStatus(ReviewStatus.PENDING); ReflectionTestUtils.setField(p,"id",proofId);
-        when(proofs.findById(proofId)).thenReturn(Optional.of(p)); when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
+        when(proofs.findById(proofId)).thenReturn(Optional.of(p));
+        when(teams.findAll()).thenReturn(List.of(a.getTeam()));
+        when(reports.findByIdForUpdate(a.getReport().getId())).thenReturn(Optional.of(a.getReport()));
+        when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
         when(assignments.save(any(Assignment.class))).thenAnswer(i->i.getArgument(0)); when(proofs.save(any(Proof.class))).thenAnswer(i->i.getArgument(0));
         mvc.perform(post("/api/v1/proofs/"+proofId+"/review").header("Authorization",token(managerId,Role.OPERATIONS_MANAGER))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"approved\":false,\"reviewNotes\":\"Please retake\"}"))
@@ -292,30 +304,39 @@ class AssignmentControllerTest {
     @Test void proofSubmissionRejectsDuplicatePendingProof() throws Exception {
         UUID memberId=UUID.randomUUID(), assignmentId=UUID.randomUUID(); User member=stubUser(memberId,Role.TEAM_MEMBER);
         Assignment a=assignmentFixture(member); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.IN_PROGRESS);
+        when(assignments.findById(assignmentId)).thenReturn(Optional.of(a));
+        when(reports.findByIdForUpdate(a.getReport().getId())).thenReturn(Optional.of(a.getReport()));
         when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a)); when(proofs.existsByAssignment_IdAndReviewStatus(assignmentId,ReviewStatus.PENDING)).thenReturn(true);
         mvc.perform(post("/api/v1/assignments/"+assignmentId+"/proofs").header("Authorization",token(memberId,Role.TEAM_MEMBER)).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"photoUrl\":\"https://abc.supabase.co/storage/v1/object/public/proofs/after.jpg\"}"))
+                .content("{\"photoUrl\":\"https://abc.supabase.co/storage/v1/object/public/proofs/cleanops/proofs/"+assignmentId+"/after.jpg\"}"))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("STATE_CONFLICT"));
     }
 
     @Test void proofSubmissionRejectsUrlOutsideConfiguredProjectAndBucket() throws Exception {
         UUID memberId=UUID.randomUUID(), assignmentId=UUID.randomUUID(); User member=stubUser(memberId,Role.TEAM_MEMBER);
         Assignment a=assignmentFixture(member); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.IN_PROGRESS);
+        when(assignments.findById(assignmentId)).thenReturn(Optional.of(a));
+        when(reports.findByIdForUpdate(a.getReport().getId())).thenReturn(Optional.of(a.getReport()));
         when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a)); when(proofs.existsByAssignment_IdAndReviewStatus(assignmentId,ReviewStatus.PENDING)).thenReturn(false);
         mvc.perform(post("/api/v1/assignments/"+assignmentId+"/proofs").header("Authorization",token(memberId,Role.TEAM_MEMBER)).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"photoUrl\":\"https://evil.supabase.co/storage/v1/object/public/proofs/after.jpg\"}"))
+                .content("{\"photoUrl\":\"https://evil.supabase.co/storage/v1/object/public/proofs/cleanops/proofs/"+assignmentId+"/after.jpg\"}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     }
 
     @Test void proofSubmissionRejectsPathTraversalUrls() throws Exception {
         UUID memberId=UUID.randomUUID(), assignmentId=UUID.randomUUID(); User member=stubUser(memberId,Role.TEAM_MEMBER);
         Assignment a=assignmentFixture(member); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.IN_PROGRESS);
+        when(assignments.findById(assignmentId)).thenReturn(Optional.of(a));
+        when(reports.findByIdForUpdate(a.getReport().getId())).thenReturn(Optional.of(a.getReport()));
         when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a)); when(proofs.existsByAssignment_IdAndReviewStatus(assignmentId,ReviewStatus.PENDING)).thenReturn(false);
         mvc.perform(post("/api/v1/assignments/"+assignmentId+"/proofs").header("Authorization",token(memberId,Role.TEAM_MEMBER)).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"photoUrl\":\"https://abc.supabase.co/storage/v1/object/public/proofs/../secret.jpg\"}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
         mvc.perform(post("/api/v1/assignments/"+assignmentId+"/proofs").header("Authorization",token(memberId,Role.TEAM_MEMBER)).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"photoUrl\":\"https://abc.supabase.co/storage/v1/object/public/proofs/%2e%2e/secret.jpg\"}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        mvc.perform(post("/api/v1/assignments/"+assignmentId+"/proofs").header("Authorization",token(memberId,Role.TEAM_MEMBER)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"photoUrl\":\"https://abc.supabase.co/storage/v1/object/public/proofs/cleanops/proofs/"+UUID.randomUUID()+"/after.jpg\"}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     }
 
@@ -340,9 +361,11 @@ class AssignmentControllerTest {
         UUID ownerId=UUID.randomUUID(), otherId=UUID.randomUUID(), assignmentId=UUID.randomUUID();
         User owner=stubUser(ownerId,Role.TEAM_MEMBER); stubUser(otherId,Role.TEAM_MEMBER);
         Assignment a=assignmentFixture(owner); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.IN_PROGRESS);
+        when(assignments.findById(assignmentId)).thenReturn(Optional.of(a));
+        when(reports.findByIdForUpdate(a.getReport().getId())).thenReturn(Optional.of(a.getReport()));
         when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
         mvc.perform(post("/api/v1/assignments/"+assignmentId+"/proofs").header("Authorization",token(otherId,Role.TEAM_MEMBER)).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"photoUrl\":\"https://abc.supabase.co/storage/v1/object/public/proofs/after.jpg\"}"))
+                .content("{\"photoUrl\":\"https://abc.supabase.co/storage/v1/object/public/proofs/cleanops/proofs/"+assignmentId+"/after.jpg\"}"))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
     }
 
@@ -351,8 +374,25 @@ class AssignmentControllerTest {
         User owner=stubUser(ownerId,Role.OPERATIONS_MANAGER); stubUser(otherId,Role.OPERATIONS_MANAGER);
         Assignment a=assignmentFixture(owner); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.PENDING_REVIEW);
         Proof proof=new Proof(); ReflectionTestUtils.setField(proof,"id",proofId); proof.setAssignment(a); proof.setReviewStatus(ReviewStatus.PENDING);
-        when(proofs.findById(proofId)).thenReturn(Optional.of(proof)); when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
+        when(proofs.findById(proofId)).thenReturn(Optional.of(proof));
+        when(teams.findAll()).thenReturn(List.of(a.getTeam()));
+        when(reports.findByIdForUpdate(a.getReport().getId())).thenReturn(Optional.of(a.getReport()));
+        when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
         mvc.perform(post("/api/v1/proofs/"+proofId+"/review").header("Authorization",token(otherId,Role.OPERATIONS_MANAGER)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"decision\":\"APPROVED\"}"))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
+
+    @Test void operationsManagerCannotReviewProofForInactiveTeam() throws Exception {
+        UUID ownerId=UUID.randomUUID(), assignmentId=UUID.randomUUID(), proofId=UUID.randomUUID();
+        User owner=stubUser(ownerId,Role.OPERATIONS_MANAGER);
+        Assignment a=assignmentFixture(owner); a.getTeam().setActive(false); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.PENDING_REVIEW);
+        Proof proof=new Proof(); ReflectionTestUtils.setField(proof,"id",proofId); proof.setAssignment(a); proof.setReviewStatus(ReviewStatus.PENDING);
+        when(proofs.findById(proofId)).thenReturn(Optional.of(proof));
+        when(teams.findAll()).thenReturn(List.of(a.getTeam()));
+        when(reports.findByIdForUpdate(a.getReport().getId())).thenReturn(Optional.of(a.getReport()));
+        when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
+        mvc.perform(post("/api/v1/proofs/"+proofId+"/review").header("Authorization",token(ownerId,Role.OPERATIONS_MANAGER)).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"decision\":\"APPROVED\"}"))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
     }
@@ -361,7 +401,10 @@ class AssignmentControllerTest {
         UUID managerId=UUID.randomUUID(), assignmentId=UUID.randomUUID(), proofId=UUID.randomUUID(); User manager=stubUser(managerId,Role.OPERATIONS_MANAGER);
         Assignment a=assignmentFixture(manager); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.PENDING_REVIEW);
         Proof p=new Proof(); p.setAssignment(a); p.setReviewStatus(ReviewStatus.PENDING); ReflectionTestUtils.setField(p,"id",proofId);
-        when(proofs.findById(proofId)).thenReturn(Optional.of(p)); when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
+        when(proofs.findById(proofId)).thenReturn(Optional.of(p));
+        when(teams.findAll()).thenReturn(List.of(a.getTeam()));
+        when(reports.findByIdForUpdate(a.getReport().getId())).thenReturn(Optional.of(a.getReport()));
+        when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
         mvc.perform(post("/api/v1/proofs/"+proofId+"/review").header("Authorization",token(managerId,Role.OPERATIONS_MANAGER)).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"decision\":\"REJECTED\",\"reviewNotes\":\" \"}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
@@ -370,7 +413,9 @@ class AssignmentControllerTest {
     @Test void proofSubmissionIncludesAiAuditWhenAvailable() throws Exception {
         UUID memberId=UUID.randomUUID(), assignmentId=UUID.randomUUID(); User member=stubUser(memberId,Role.TEAM_MEMBER);
         Assignment a=assignmentFixture(member); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.IN_PROGRESS);
-        String after="https://abc.supabase.co/storage/v1/object/public/proofs/after.jpg";
+        String after="https://abc.supabase.co/storage/v1/object/public/proofs/cleanops/proofs/"+assignmentId+"/after.jpg";
+        when(assignments.findById(assignmentId)).thenReturn(Optional.of(a));
+        when(reports.findByIdForUpdate(a.getReport().getId())).thenReturn(Optional.of(a.getReport()));
         when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
         when(proofs.save(any(Proof.class))).thenAnswer(i->i.getArgument(0));
         when(verifyCleanupClient.verify("https://example.test/before.jpg",after)).thenReturn(Optional.of(
@@ -387,7 +432,9 @@ class AssignmentControllerTest {
     @Test void proofSubmissionFailsOpenWhenAiAuditUnavailable() throws Exception {
         UUID memberId=UUID.randomUUID(), assignmentId=UUID.randomUUID(); User member=stubUser(memberId,Role.TEAM_MEMBER);
         Assignment a=assignmentFixture(member); ReflectionTestUtils.setField(a,"id",assignmentId); a.setStatus(AssignmentStatus.IN_PROGRESS);
-        String after="https://abc.supabase.co/storage/v1/object/public/proofs/after.jpg";
+        String after="https://abc.supabase.co/storage/v1/object/public/proofs/cleanops/proofs/"+assignmentId+"/after.jpg";
+        when(assignments.findById(assignmentId)).thenReturn(Optional.of(a));
+        when(reports.findByIdForUpdate(a.getReport().getId())).thenReturn(Optional.of(a.getReport()));
         when(assignments.findByIdForUpdate(assignmentId)).thenReturn(Optional.of(a));
         when(proofs.save(any(Proof.class))).thenAnswer(i->i.getArgument(0));
         when(verifyCleanupClient.verify("https://example.test/before.jpg",after)).thenReturn(Optional.empty());

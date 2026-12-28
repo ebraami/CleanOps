@@ -21,9 +21,11 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cleanops_dev_password}     # dev default only
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      # 01_schema.sql & 02_seed.sql run ONLY on first start of an empty volume. Re-apply: docker compose -f deploy/docker-compose.yml down -v
+      # 01-05 migrations run ONLY on first start of an empty volume. Re-apply: docker compose -f deploy/docker-compose.yml down -v
       - ${SCHEMA_SQL_PATH:-../backend/migrations/01_schema.sql}:/docker-entrypoint-initdb.d/01_schema.sql:ro
       - ${SEED_SQL_PATH:-../backend/migrations/02_seed.sql}:/docker-entrypoint-initdb.d/02_seed.sql:ro
+      - ../backend/migrations/04_proof_ai_audit.sql:/docker-entrypoint-initdb.d/04_proof_ai_audit.sql:ro
+      - ../backend/migrations/05_password_reset_tokens.sql:/docker-entrypoint-initdb.d/05_password_reset_tokens.sql:ro
     ports:
       - "127.0.0.1:5432:5432"
     healthcheck:
@@ -48,6 +50,7 @@ services:
       CONF_THRESHOLD: ${CONF_THRESHOLD:-0.25}
       # Detections below this are only flagged `low_det_conf` in the response; they are NOT removed.
       CONFIDENT_THRESHOLD: ${CONFIDENT_THRESHOLD:-0.50}
+      CLEANOPS_AI_INTERNAL_KEY: ${CLEANOPS_AI_INTERNAL_KEY:-}
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:
@@ -84,8 +87,13 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:-cleanops_dev_password}
       CLEANOPS_JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-before-deploy-0123456789abcdef}
       JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-before-deploy-0123456789abcdef}
-      CLEANOPS_AI_BASE_URL: http://ai:8000
       AI_SERVICE_URL: http://ai:8000
+      CLEANOPS_AI_INTERNAL_KEY: ${CLEANOPS_AI_INTERNAL_KEY:-}
+      CLEANOPS_MAIL_PROVIDER: ${CLEANOPS_MAIL_PROVIDER:-log}
+      CLEANOPS_RESEND_API_KEY: ${CLEANOPS_RESEND_API_KEY:-}
+      CLEANOPS_RESEND_FROM: ${CLEANOPS_RESEND_FROM:-}
+      CLEANOPS_ADMIN_WEB_ORIGIN: ${CLEANOPS_ADMIN_WEB_ORIGIN:-http://localhost:3000}
+      CLEANOPS_RATE_LIMITING_ENABLED: ${CLEANOPS_RATE_LIMITING_ENABLED:-true}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       SUPABASE_URL: ${SUPABASE_URL:-}
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
