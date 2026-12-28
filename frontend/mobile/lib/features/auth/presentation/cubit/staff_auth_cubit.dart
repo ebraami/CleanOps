@@ -9,11 +9,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class StaffAuthCubit extends Cubit<StaffAuthState> {
   final StaffAuthRepository repository;
   final TokenStorage tokenStorage;
+  int _validationVersion = 0;
 
   StaffAuthCubit({required this.repository, required this.tokenStorage})
     : super(const StaffAuthState());
 
   Future<void> validateInviteCode(String code) async {
+    final version = ++_validationVersion;
     emit(
       StaffAuthState(
         status: StaffAuthStatus.loading,
@@ -26,6 +28,7 @@ class StaffAuthCubit extends Cubit<StaffAuthState> {
 
     try {
       final response = await repository.validateInviteCode(code);
+      if (isClosed || version != _validationVersion) return;
 
       emit(
         StaffAuthState(
@@ -38,6 +41,7 @@ class StaffAuthCubit extends Cubit<StaffAuthState> {
         ),
       );
     } on DioException catch (error) {
+      if (isClosed || version != _validationVersion) return;
       final parsed = ProblemDetailParser.parse(error);
 
       emit(
@@ -54,6 +58,7 @@ class StaffAuthCubit extends Cubit<StaffAuthState> {
         ),
       );
     } catch (_) {
+      if (isClosed || version != _validationVersion) return;
       emit(
         StaffAuthState(
           status: StaffAuthStatus.failure,
@@ -83,6 +88,7 @@ class StaffAuthCubit extends Cubit<StaffAuthState> {
 
     try {
       final response = await repository.registerStaff(request);
+      if (isClosed) return;
 
       if (response.user.role != request.targetRole) {
         emit(
@@ -117,6 +123,7 @@ class StaffAuthCubit extends Cubit<StaffAuthState> {
       }
 
       await tokenStorage.saveAccessToken(response.accessToken);
+      if (isClosed) return;
 
       emit(
         StaffAuthState(
@@ -130,6 +137,7 @@ class StaffAuthCubit extends Cubit<StaffAuthState> {
         ),
       );
     } on DioException catch (error) {
+      if (isClosed) return;
       final parsed = ProblemDetailParser.parse(error);
       final fieldMsg = (parsed != null && parsed.fieldErrors.isNotEmpty)
           ? parsed.fieldErrors.entries
@@ -155,6 +163,7 @@ class StaffAuthCubit extends Cubit<StaffAuthState> {
         ),
       );
     } catch (_) {
+      if (isClosed) return;
       emit(
         StaffAuthState(
           status: state.status,

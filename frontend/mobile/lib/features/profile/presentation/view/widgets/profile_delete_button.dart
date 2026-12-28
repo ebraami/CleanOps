@@ -15,8 +15,8 @@ class ProfileDeleteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 40,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
       child: TextButton(
         onPressed: onPressed,
         child: Row(

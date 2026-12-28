@@ -12,6 +12,7 @@ class DeleteAccountCubit extends Cubit<DeleteAccountState> {
     : super(const DeleteAccountState());
 
   Future<void> deleteAccount() async {
+    if (isClosed || state.status == DeleteAccountStatus.loading) return;
     emit(const DeleteAccountState(status: DeleteAccountStatus.loading));
 
     try {
@@ -19,9 +20,11 @@ class DeleteAccountCubit extends Cubit<DeleteAccountState> {
 
       // Clear the saved JWT only after successful deletion.
       await tokenStorage.deleteAccessToken();
+      if (isClosed) return;
 
       emit(const DeleteAccountState(status: DeleteAccountStatus.success));
     } catch (_) {
+      if (isClosed) return;
       emit(
         const DeleteAccountState(
           status: DeleteAccountStatus.failure,

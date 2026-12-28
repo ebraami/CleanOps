@@ -26,13 +26,14 @@ class CitizenHomeRepository {
     final remote = _remoteDataSource;
     final userRepo = _userRepository;
     if (remote != null && userRepo != null) {
-      final userFuture = userRepo.getMe();
-      final reportsFuture = _reportsRepository.refreshFromRemote(notify: false);
-      final statsFuture = _fetchAreaStatsOrNull(remote);
-
-      final user = await userFuture;
-      final reports = await reportsFuture;
-      final stats = await statsFuture;
+      final results = await Future.wait<Object?>([
+        userRepo.getMe(),
+        _reportsRepository.refreshFromRemote(notify: false),
+        _fetchAreaStatsOrNull(remote),
+      ]);
+      final user = results[0]! as dynamic;
+      final reports = results[1]! as List<CitizenReport>;
+      final stats = results[2] as CitizenAreaStatsDto?;
 
       final nonCancelled = reports
           .where((r) => r.status != CitizenReportStatus.cancelled)

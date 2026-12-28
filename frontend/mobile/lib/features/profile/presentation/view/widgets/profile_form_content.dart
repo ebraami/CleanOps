@@ -31,7 +31,7 @@ class ProfileFormContent extends StatelessWidget {
         key: formKey,
         onChanged: onFormChanged,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SizedBox(height: context.gap(12)),
+          SizedBox(height: context.gap(8)),
           Row(
             children: [
               if (user.role != 'CITIZEN' && Navigator.of(context).canPop())
@@ -51,29 +51,29 @@ class ProfileFormContent extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: context.gap(25)),
+          SizedBox(height: context.gap(18)),
           ProfileIdentityHeader(fullName: user.fullName, role: user.role, accountStatus: user.accountStatus),
-          SizedBox(height: context.gap(22)),
+          SizedBox(height: context.gap(16)),
           ProfileEditSection(
             nameController: nameController,
             phoneController: phoneController,
             enabled: !isSaving && !isDeleting,
           ),
-          SizedBox(height: context.gap(18)),
+          SizedBox(height: context.gap(14)),
           ProfileSectionLabel(l10n.accountInfoSection),
           SizedBox(height: context.gap(8)),
           ProfileReadonlyCard(user: user),
           if (errorMessage != null) ...[
-            SizedBox(height: context.gap(14)),
+            SizedBox(height: context.gap(12)),
             ErrorBanner(title: 'Update failed', message: errorMessage!),
           ],
-          SizedBox(height: context.gap(16)),
+          SizedBox(height: context.gap(12)),
           ProfileActionsSection(
             canSave: hasEdits, isSaving: isSaving, isDeleting: isDeleting,
             canDeleteAccount: user.role == 'CITIZEN', onSave: onSave,
             onLogout: onLogout, onDeleteTap: onDeleteTap,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 28),
         ]),
       ),
     );

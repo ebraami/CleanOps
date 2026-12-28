@@ -26,13 +26,25 @@ class PasswordResetCubit extends Cubit<PasswordResetState> {
   Timer? _cooldownTimer;
 
   void clearMessages() {
-    if (state.errorMessage == null && !state.isRateLimited && !state.isInvalidCode) {
+    if (isClosed) return;
+    if (state.errorMessage == null && !state.isInvalidCode &&
+        (state.resendCooldownSeconds > 0 || !state.isRateLimited)) {
       return;
     }
-    emit(state.copyWith(clearError: true));
+    emit(
+      state.copyWith(
+        clearError: true,
+        isRateLimited: state.resendCooldownSeconds > 0
+            ? state.isRateLimited
+            : false,
+      ),
+    );
   }
 
   Future<bool> requestResetCode(String email) async {
+    if (isClosed || state.isLoading || state.resendCooldownSeconds > 0) {
+      return false;
+    }
     final normalized = email.trim();
     emit(
       state.copyWith(
@@ -40,6 +52,7 @@ class PasswordResetCubit extends Cubit<PasswordResetState> {
         email: normalized,
         clearError: true,
         clearInfo: true,
+        clearResetToken: true,
       ),
     );
 
@@ -171,12 +184,14 @@ class PasswordResetCubit extends Cubit<PasswordResetState> {
         newPassword: newPassword,
       );
       if (isClosed) return true;
+      _cooldownTimer?.cancel();
 
       emit(
         state.copyWith(
           status: PasswordResetStatus.success,
           clearError: true,
           clearResetToken: true,
+          resendCooldownSeconds: 0,
         ),
       );
       return true;

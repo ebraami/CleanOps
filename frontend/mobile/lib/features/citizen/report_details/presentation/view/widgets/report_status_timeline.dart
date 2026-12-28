@@ -56,7 +56,9 @@ class ReportStatusTimeline extends StatelessWidget {
                   ? MaterialLocalizations.of(
                       context,
                     ).formatMediumDate(createdAt)
-                  : null,
+                  : (index == 1 && status == CitizenReportStatus.reopened
+                        ? 'Reopened for review'
+                        : null),
             ),
         ],
       ),
@@ -151,7 +153,9 @@ class _TimelineStep extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(detail!, style: AppTextStyles.caption),
                   ],
-                  if (state == _StepState.current && label == 'Analyzed') ...[
+                  if (state == _StepState.current &&
+                      label == 'Analyzed' &&
+                      detail == null) ...[
                     const SizedBox(height: 3),
                     Text('AI assessment pending', style: AppTextStyles.caption),
                   ],

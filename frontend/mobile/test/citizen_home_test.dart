@@ -125,7 +125,7 @@ void main() {
     await pumpHome(tester, reportsRepository: reports);
     await finishLoading(tester);
     expect(tester.takeException(), isNull);
-    final emptyMessage = find.text('No waste reports in your area yet');
+    final emptyMessage = find.text('No waste reports yet');
     expect(emptyMessage, findsOneWidget);
     expect(
       find.byKey(const ValueKey('recent-reports-empty-icon')),

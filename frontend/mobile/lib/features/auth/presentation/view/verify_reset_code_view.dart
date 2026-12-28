@@ -57,24 +57,33 @@ class _VerifyResetCodeViewState extends State<VerifyResetCodeView> {
   void _onDigitChanged(int index, String value) {
     context.read<PasswordResetCubit>().clearMessages();
     final digits = value.replaceAll(RegExp(r'\D'), '');
-    if (digits.length > 1) {
+    if (digits.length >= _digitCount) {
+      // Full paste: distribute across all boxes.
+      for (var i = 0; i < _digitCount; i++) {
+        _controllers[i].text = digits[i];
+      }
+      _focusNodes.last.requestFocus();
+      setState(() {});
+      return;
+    }
+    if (digits.length > 1 && index == 0) {
       for (var i = 0; i < _digitCount; i++) {
         _controllers[i].text = i < digits.length ? digits[i] : '';
       }
-      final nextIndex = digits.length.clamp(0, _digitCount - 1);
-      _focusNodes[nextIndex].requestFocus();
+      _focusNodes[digits.length.clamp(0, _digitCount - 1)].requestFocus();
       setState(() {});
       return;
     }
 
-    _controllers[index].text = digits;
+    final single = digits.isEmpty ? '' : digits.substring(digits.length - 1);
+    _controllers[index].text = single;
     _controllers[index].selection = TextSelection.collapsed(
-      offset: digits.length,
+      offset: single.length,
     );
 
-    if (digits.isNotEmpty && index < _digitCount - 1) {
+    if (single.isNotEmpty && index < _digitCount - 1) {
       _focusNodes[index + 1].requestFocus();
-    } else if (digits.isEmpty && index > 0) {
+    } else if (single.isEmpty && index > 0) {
       _focusNodes[index - 1].requestFocus();
     }
     setState(() {});
@@ -260,7 +269,9 @@ class _VerifyResetCodeViewState extends State<VerifyResetCodeView> {
                       : 'Resend code',
                   style: AppTextStyles.secondaryButton.copyWith(
                     fontSize: 14,
-                    color: state.canResend ? AppColors.orange : AppColors.muted,
+                    color: state.canResend
+                        ? AppColors.orangeText
+                        : AppColors.muted,
                   ),
                 ),
               ),
