@@ -9,11 +9,12 @@ import 'package:clean_ops/features/citizen/tickets/data/models/citizen_ticket.da
 import 'package:clean_ops/features/citizen/tickets/data/repositories/citizen_tickets_repository.dart';
 import 'package:clean_ops/features/citizen/tickets/presentation/cubit/citizen_tickets_cubit.dart';
 import 'package:clean_ops/features/citizen/tickets/presentation/view/citizen_tickets_view.dart';
+import 'package:clean_ops/core/widgets/clean_ops_feedback.dart';
 import 'package:clean_ops/features/citizen/tickets/presentation/view/widgets/citizen_ticket_card.dart';
-import 'package:clean_ops/features/citizen/tickets/presentation/view/widgets/ticket_empty_state.dart';
-import 'package:clean_ops/features/citizen/tickets/presentation/view/widgets/ticket_loading_card.dart';
 import 'package:clean_ops/features/citizen/tickets/presentation/view/widgets/ticket_badges.dart';
 import 'package:clean_ops/features/citizen/tickets/presentation/view/widgets/ticket_form_sheet.dart';
+import 'package:clean_ops/shared/presentation/widgets/tickets/ticket_badges.dart';
+import 'package:clean_ops/shared/presentation/widgets/tickets/ticket_loading_list.dart';
 import 'package:clean_ops/core/widgets/primary_button.dart';
 import 'package:clean_ops/features/auth/data/models/citizen_register_response_model.dart';
 import 'package:clean_ops/features/profile/domain/repositories/user_repository.dart';
@@ -83,7 +84,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(app());
-    expect(find.byType(TicketLoadingCard), findsNWidgets(3));
+    expect(find.byType(SharedTicketLoadingList), findsOneWidget);
     await tester.pumpAndSettle();
 
     expect(find.text('Support & Tickets'), findsOneWidget);
@@ -95,7 +96,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pump();
-    expect(find.text('ESCALATED'), findsOneWidget);
+    expect(find.text('Escalated'), findsOneWidget);
     expect(find.byType(CitizenTicketCard), findsAtLeastNWidgets(1));
     expect(find.text('Tickets'), findsOneWidget);
     expect(
@@ -108,8 +109,8 @@ void main() {
       findsOneWidget,
     );
     final escalatedBadge = find.ancestor(
-      of: find.text('ESCALATED'),
-      matching: find.byType(TicketStatusBadge),
+      of: find.text('Escalated'),
+      matching: find.byType(SharedTicketStatusBadge),
     );
     expect(
       badgeBackground(tester, escalatedBadge.first),
@@ -169,7 +170,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No tickets yet'), findsOneWidget);
     final originatingCubit = tester
-        .element(find.byType(TicketEmptyState))
+        .element(find.byType(CleanOpsEmptyState))
         .read<CitizenTicketsCubit>();
 
     await tap(tester, 'New Ticket');
@@ -576,7 +577,7 @@ void main() {
       );
       expect(find.text('Support & Tickets'), findsOneWidget);
       expect(find.text('Confirm Resolution'), findsNothing);
-      expect(find.text('CLOSED'), findsNWidgets(2));
+      expect(find.text('Closed'), findsNWidgets(2));
     },
   );
 }

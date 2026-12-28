@@ -3,9 +3,13 @@ import 'package:clean_ops/core/di/service_locator.dart';
 import 'package:clean_ops/core/errors/problem_detail_parser.dart';
 import 'package:clean_ops/core/network/api_consumer.dart';
 import 'package:clean_ops/core/network/api_endpoints.dart';
-import 'package:clean_ops/core/theme/app_text_styles.dart';
-import 'package:clean_ops/core/widgets/status_badge.dart';
-import 'package:clean_ops/core/widgets/status_badge_tone.dart';
+import 'package:clean_ops/core/utils/format_utils.dart';
+import 'package:clean_ops/core/widgets/clean_ops_feedback.dart';
+import 'package:clean_ops/core/widgets/confirm_modal.dart';
+import 'package:clean_ops/shared/domain/models/ticket_enums.dart';
+import 'package:clean_ops/shared/presentation/widgets/tickets/ticket_card.dart';
+import 'package:clean_ops/shared/presentation/widgets/tickets/ticket_loading_list.dart';
+import 'package:clean_ops/shared/presentation/widgets/tickets/ticket_resolve_sheet.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
@@ -59,7 +63,11 @@ class _OpsAreaTicketsTabState extends State<OpsAreaTicketsTab> {
       final items = raw
           .whereType<Map>()
           .map((e) => Map<String, dynamic>.from(e))
-          .where((t) => (t['ticketType']?.toString().toUpperCase() ?? '') == 'REPORT_ISSUE')
+          .where(
+            (t) =>
+                TicketType.fromWireValue(t['ticketType']?.toString()) ==
+                TicketType.reportIssue,
+          )
           .toList();
       if (mounted) {
         setState(() {
@@ -81,7 +89,9 @@ class _OpsAreaTicketsTabState extends State<OpsAreaTicketsTab> {
   String _friendlyError(Object error, String fallback) {
     if (error is DioException) {
       final parsed = ProblemDetailParser.parse(error);
-      if (parsed?.detail?.trim().isNotEmpty == true) return parsed!.detail!.trim();
+      if (parsed?.detail?.trim().isNotEmpty == true) {
+        return parsed!.detail!.trim();
+      }
     }
     return fallback;
   }
@@ -94,117 +104,68 @@ class _OpsAreaTicketsTabState extends State<OpsAreaTicketsTab> {
     final api = _api;
     if (api == null || _busyId != null) return;
     setState(() => _busyId = id);
+    var succeeded = false;
     try {
       await call(api);
-      if (!mounted) return;
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(successMessage)),
-      );
-      await _load();
+      succeeded = true;
     } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(
-          backgroundColor: AppColors.error,
-          content: Text(_friendlyError(error, 'Ticket action failed.')),
-        ),
-      );
+      if (mounted) {
+        CleanOpsSnackBar.show(
+          context,
+          _friendlyError(error, 'Ticket action failed.'),
+          isError: true,
+        );
+      }
     } finally {
       if (mounted) setState(() => _busyId = null);
     }
+    if (succeeded && mounted) {
+      CleanOpsSnackBar.show(context, successMessage, isSuccess: true);
+      await _load();
+    }
   }
 
-  Future<void> _resolve(String id) async {
-    final controller = TextEditingController();
-    final note = await showModalBottomSheet<String>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            24,
-            20,
-            24,
-            24 + MediaQuery.viewInsetsOf(sheetContext).bottom,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('Resolve Ticket', style: AppTextStyles.modalTitle),
-              const SizedBox(height: 12),
-              TextField(
-                controller: controller,
-                maxLines: 4,
-                maxLength: 5000,
-                decoration: const InputDecoration(
-                  labelText: 'Resolution note (required)',
-                  hintText: 'Explain how the issue was resolved',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.orange,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size.fromHeight(50),
-                ),
-                onPressed: () {
-                  final text = controller.text.trim();
-                  if (text.isEmpty) return;
-                  Navigator.pop(sheetContext, text);
-                },
-                child: const Text('Resolve Ticket'),
-              ),
-            ],
-          ),
-        ),
+  Future<void> _resolve(Map<String, dynamic> ticket) async {
+    final api = _api;
+    final id = ticket['id']?.toString() ?? '';
+    if (api == null || _busyId != null) return;
+    final resolved = await showCleanOpsSheet<bool>(
+      context,
+      builder: (_) => SharedTicketResolveSheet(
+        subject: ticket['subject']?.toString() ?? 'Issue Ticket',
+        description: ticket['description']?.toString(),
+        subtitle: 'Explain how the area issue was resolved.',
+        infoText: 'The citizen will see this resolution note.',
+        onSubmit: (note) async {
+          try {
+            await api.post(
+              '${ApiEndpoint.tickets}/$id/resolve',
+              data: {'resolutionNote': note},
+            );
+            return null;
+          } catch (error) {
+            return _friendlyError(error, 'Could not resolve ticket.');
+          }
+        },
       ),
     );
-    controller.dispose();
-    if (note == null || note.isEmpty) return;
-    await _runAction(
-      id,
-      (api) => api.post(
-        '${ApiEndpoint.tickets}/$id/resolve',
-        data: {'resolutionNote': note},
-      ),
-      'Ticket resolved.',
-    );
+    if (resolved == true && mounted) {
+      CleanOpsSnackBar.show(context, 'Ticket resolved.', isSuccess: true);
+      await _load();
+    }
   }
 
   Future<void> _escalate(String id) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Escalate to Company Manager?'),
-        content: const Text(
+    final confirmed = await ConfirmModal.show(
+      context,
+      title: 'Escalate to Company Manager?',
+      message:
           'This ticket will move to your Company Manager queue for resolution.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.orange,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Escalate'),
-          ),
-        ],
-      ),
+      confirmLabel: 'Escalate',
+      cancelLabel: 'Cancel',
+      isDestructive: false,
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
     await _runAction(
       id,
       (api) => api.post('${ApiEndpoint.tickets}/$id/escalate'),
@@ -215,37 +176,16 @@ class _OpsAreaTicketsTabState extends State<OpsAreaTicketsTab> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          for (var i = 0; i < 3; i++)
-            Container(
-              height: 120,
-              margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE9EDF3),
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
-        ],
+      return const SharedTicketLoadingList(
+        padding: EdgeInsets.fromLTRB(24, 16, 24, 24),
       );
     }
-    if (_error != null) {
+    if (_error != null && _tickets.isEmpty) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(_error!, textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: _load,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
-              ),
-            ],
-          ),
+        child: CleanOpsErrorState(
+          title: 'Unable to load area tickets',
+          message: _error!,
+          onRetry: _load,
         ),
       );
     }
@@ -255,106 +195,120 @@ class _OpsAreaTicketsTabState extends State<OpsAreaTicketsTab> {
       child: _tickets.isEmpty
           ? ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(32),
               children: const [
-                SizedBox(height: 60),
-                Icon(Icons.confirmation_number_outlined, size: 42, color: AppColors.orange),
-                SizedBox(height: 12),
-                Text(
-                  'No area tickets yet',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-                ),
-                SizedBox(height: 6),
-                Text(
-                  'Report issue tickets for your area will appear here.',
-                  textAlign: TextAlign.center,
+                CleanOpsEmptyState(
+                  icon: Icons.confirmation_number_outlined,
+                  title: 'No area tickets yet',
+                  message:
+                      'Report issue tickets for your area will appear here.',
                 ),
               ],
             )
           : ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-              itemCount: _tickets.length,
+              itemCount: _tickets.length + (_error != null ? 1 : 0),
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
-                final ticket = _tickets[index];
+                if (_error != null && index == 0) {
+                  return CleanOpsErrorState(
+                    title: 'Refresh failed',
+                    message: _error!,
+                    onRetry: _load,
+                  );
+                }
+                final ticket = _tickets[_error != null ? index - 1 : index];
                 final id = ticket['id']?.toString() ?? '';
-                final status = ticket['status']?.toString().toUpperCase() ?? 'OPEN';
+                final status = TicketStatus.fromWireValue(
+                  ticket['status']?.toString(),
+                );
+                final reportId = ticket['reportId']?.toString();
+                final createdAt = DateTime.tryParse(
+                  ticket['createdAt']?.toString() ?? '',
+                )?.toLocal();
+                final resolvedAt = DateTime.tryParse(
+                  ticket['resolvedAt']?.toString() ?? '',
+                )?.toLocal();
                 final busy = _busyId == id;
-                final (label, tone) = switch (status) {
-                  'IN_REVIEW' => ('In Review', StatusBadgeTone.amber),
-                  'ESCALATED' => ('Escalated to Company Manager', StatusBadgeTone.amber),
-                  'RESOLVED' => ('Resolved', StatusBadgeTone.green),
-                  'CLOSED' => ('Closed', StatusBadgeTone.neutral),
-                  _ => ('Open', StatusBadgeTone.orange),
-                };
-                return Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        StatusBadge(label: label, tone: tone, preserveLabel: true),
-                        const SizedBox(height: 8),
-                        Text(
-                          ticket['subject']?.toString() ?? 'Issue Ticket',
-                          style: AppTextStyles.inputText.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          ticket['description']?.toString() ?? '',
-                          style: AppTextStyles.subtitle,
-                        ),
-                        if (ticket['resolutionNote']?.toString().trim().isNotEmpty == true) ...[
-                          const SizedBox(height: 10),
-                          Text(
-                            'Resolution: ${ticket['resolutionNote']}',
-                            style: AppTextStyles.caption,
-                          ),
-                        ],
-                        if (status == 'OPEN') ...[
-                          const SizedBox(height: 12),
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton(
-                              onPressed: busy
-                                  ? null
-                                  : () => _runAction(
-                                      id,
-                                      (api) => api.post('${ApiEndpoint.tickets}/$id/claim'),
-                                      'Ticket claimed.',
-                                    ),
-                              child: Text(busy ? 'Claiming…' : 'Claim Ticket'),
+
+                Widget? footer;
+                if (status == TicketStatus.open) {
+                  footer = SizedBox(
+                    width: double.infinity,
+                    height: 46,
+                    child: OutlinedButton(
+                      onPressed: busy || _busyId != null
+                          ? null
+                          : () => _runAction(
+                              id,
+                              (api) =>
+                                  api.post('${ApiEndpoint.tickets}/$id/claim'),
+                              'Ticket claimed.',
+                            ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.navy,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: Text(busy ? 'Claiming…' : 'Claim Ticket'),
+                    ),
+                  );
+                } else if (status == TicketStatus.inReview) {
+                  footer = Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 46,
+                          child: FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.orange,
+                              foregroundColor: AppColors.navyDeep,
+                              shape: const StadiumBorder(),
+                            ),
+                            onPressed: busy || _busyId != null
+                                ? null
+                                : () => _resolve(ticket),
+                            child: const Text(
+                              'Resolve Ticket',
+                              style: TextStyle(fontWeight: FontWeight.w700),
                             ),
                           ),
-                        ] else if (status == 'IN_REVIEW') ...[
-                          const SizedBox(height: 12),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: FilledButton(
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: AppColors.orange,
-                                    foregroundColor: Colors.white,
-                                  ),
-                                  onPressed: busy ? null : () => _resolve(id),
-                                  child: const Text('Resolve Ticket'),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: OutlinedButton(
-                                  onPressed: busy ? null : () => _escalate(id),
-                                  child: const Text('Escalate'),
-                                ),
-                              ),
-                            ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: SizedBox(
+                          height: 46,
+                          child: OutlinedButton(
+                            onPressed: busy || _busyId != null
+                                ? null
+                                : () => _escalate(id),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.navy,
+                              shape: const StadiumBorder(),
+                            ),
+                            child: const Text('Escalate'),
                           ),
-                        ],
-                      ],
-                    ),
-                  ),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+
+                return SharedTicketCard(
+                  type: TicketType.reportIssue,
+                  status: status,
+                  subject: ticket['subject']?.toString() ?? 'Issue Ticket',
+                  description: ticket['description']?.toString() ?? '',
+                  linkedReportTitle: reportId?.isNotEmpty == true
+                      ? 'Report #${reportId!.length > 8 ? reportId.substring(0, 8) : reportId}'
+                      : null,
+                  resolutionNote: ticket['resolutionNote']?.toString(),
+                  timestampLabel: resolvedAt != null
+                      ? formatRelativeTime(resolvedAt, prefix: 'Resolved')
+                      : (createdAt != null
+                            ? formatRelativeTime(createdAt, prefix: 'Created')
+                            : 'Recently'),
+                  footer: footer,
                 );
               },
             ),

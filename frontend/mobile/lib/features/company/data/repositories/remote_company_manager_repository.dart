@@ -519,10 +519,11 @@ class RemoteCompanyManagerRepository implements CompanyManagerRepository {
           ? CompanyTicketType.reportIssue
           : CompanyTicketType.generalAppFeedback,
       status: switch (statusRaw) {
-        'IN_PROGRESS' => CompanyTicketStatus.inProgress,
+        'IN_REVIEW' || 'IN_PROGRESS' => CompanyTicketStatus.inReview,
         'ESCALATED' => CompanyTicketStatus.escalated,
         'RESOLVED' => CompanyTicketStatus.resolved,
         'CLOSED' => CompanyTicketStatus.closed,
+        'CANCELLED' => CompanyTicketStatus.cancelled,
         _ => CompanyTicketStatus.open,
       },
       subject: json['subject']?.toString() ?? '',

@@ -45,7 +45,7 @@ abstract class AppTextStyles {
     fontSize: 11.5,
     fontWeight: FontWeight.w600,
     letterSpacing: 0.6,
-    color: AppColors.orange,
+    color: AppColors.orangeText,
   );
 
   static TextStyle get primaryButton => GoogleFonts.plusJakartaSans(
@@ -86,9 +86,9 @@ abstract class AppTextStyles {
   static TextStyle get footerLink => GoogleFonts.plusJakartaSans(
     fontSize: 14,
     fontWeight: FontWeight.w600,
-    color: AppColors.orange,
+    color: AppColors.orangeText,
     decoration: TextDecoration.underline,
-    decorationColor: AppColors.orange,
+    decorationColor: AppColors.orangeText,
   );
 
   static TextStyle get modalTitle => GoogleFonts.plusJakartaSans(

@@ -205,20 +205,32 @@ class CitizenTicketsRepository {
     return updated;
   }
 
-  CitizenTicket confirmResolution(String id) {
+  CitizenTicket confirmResolution(String id, {bool confirmed = true}) {
     final ticket = _requireTicket(id);
     if (!ticket.canConfirmResolution) {
       throw StateError('Only RESOLVED tickets can be confirmed.');
     }
-    final updated = ticket.copyWith(status: CitizenTicketStatus.closed);
+    final updated = confirmed
+        ? ticket.copyWith(status: CitizenTicketStatus.closed)
+        : ticket.copyWith(
+            status: CitizenTicketStatus.inReview,
+            clearResolutionNote: true,
+            clearResolvedAt: true,
+          );
     _source.save(updated);
     return updated;
   }
 
-  Future<CitizenTicket> confirmResolutionAsync(String id) async {
+  Future<CitizenTicket> confirmResolutionAsync(
+    String id, {
+    bool confirmed = true,
+  }) async {
     final remote = _remoteDataSource;
-    if (remote == null) return confirmResolution(id);
-    final updated = await remote.confirmTicketResolution(id, confirmed: true);
+    if (remote == null) return confirmResolution(id, confirmed: confirmed);
+    final updated = await remote.confirmTicketResolution(
+      id,
+      confirmed: confirmed,
+    );
     _source.save(updated);
     return updated;
   }

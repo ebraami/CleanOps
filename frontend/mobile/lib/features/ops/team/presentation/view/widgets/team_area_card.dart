@@ -3,13 +3,20 @@ import 'package:clean_ops/core/widgets/clean_ops_map_picker.dart';
 import 'package:clean_ops/core/widgets/status_badge.dart';
 import 'package:clean_ops/core/widgets/status_badge_tone.dart';
 import 'package:clean_ops/shared/domain/models/shared_models.dart';
-import 'package:clean_ops/features/ops/shared/presentation/widgets/ops_offline_tile_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 
-/// A local tile keeps the shared map preview offline in the mock flow.
+/// Area coverage preview card. Uses live OpenStreetMap tiles by default; tests
+/// or offline callers may supply an explicit [tileProvider].
 class TeamAreaCard extends StatelessWidget {
-  const TeamAreaCard({required this.area, super.key});
+  const TeamAreaCard({
+    required this.area,
+    this.tileProvider,
+    super.key,
+  });
+
   final SharedArea area;
+  final TileProvider? tileProvider;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -28,20 +35,21 @@ class TeamAreaCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text('Coverage radius · ${area.coverageRadiusKm} km'),
-          Text('GPS center · ${area.centerLatitude}, ${area.centerLongitude}'),
+          Text(
+            'GPS center · ${area.centerLatitude.toStringAsFixed(4)}, ${area.centerLongitude.toStringAsFixed(4)}',
+          ),
           const SizedBox(height: 12),
           Semantics(
-            label: 'Area coverage map, offline preview',
+            label: 'Area coverage map',
             child: ExcludeSemantics(
               child: CleanOpsMapPreview(
                 latitude: area.centerLatitude,
                 longitude: area.centerLongitude,
                 radiusKm: area.coverageRadiusKm,
-                tileProvider: OpsOfflineTileProvider(),
+                tileProvider: tileProvider,
               ),
             ),
           ),
-          Text('Offline map preview', style: AppTextStyles.caption),
         ],
       ),
     ),

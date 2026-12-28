@@ -404,6 +404,8 @@ class CitizenRemoteDataSourceImpl implements CitizenRemoteDataSource {
       createdAt: _asDateTime(json['createdAt']) ?? DateTime.now(),
       status: status,
       reportId: json['reportId']?.toString(),
+      resolutionNote: json['resolutionNote']?.toString(),
+      resolvedAt: _asDateTime(json['resolvedAt']),
     );
   }
 

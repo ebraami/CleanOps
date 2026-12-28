@@ -1,7 +1,5 @@
+import 'package:clean_ops/core/widgets/clean_ops_bottom_nav.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-
-import 'package:clean_ops/core/constants/app_colors.dart';
 
 class CompanyBottomNav extends StatelessWidget {
   const CompanyBottomNav({
@@ -13,130 +11,43 @@ class CompanyBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  static const double _height = 80;
-
-  static const List<_CompanyNavItem> _items = [
-    _CompanyNavItem(
+  static const List<CleanOpsBottomNavItem> _items = [
+    CleanOpsBottomNavItem(
       label: 'Dashboard',
-      activeAsset: 'company_nav_dashboard_active.svg',
-      inactiveAsset: 'company_nav_dashboard.svg',
+      iconAsset: 'assets/images/figma/company_nav_dashboard.svg',
+      activeIconAsset: 'assets/images/figma/company_nav_dashboard_active.svg',
+      tintSvg: false,
     ),
-    _CompanyNavItem(
+    CleanOpsBottomNavItem(
       label: 'Company',
-      activeAsset: 'company_nav_building.svg',
-      inactiveAsset: 'company_nav_building_inactive.svg',
+      iconAsset: 'assets/images/figma/company_nav_building_inactive.svg',
+      activeIconAsset: 'assets/images/figma/company_nav_building.svg',
+      tintSvg: false,
     ),
-    _CompanyNavItem(
+    CleanOpsBottomNavItem(
       label: 'Staff',
-      activeAsset: 'company_nav_staff_active.svg',
-      inactiveAsset: 'company_nav_staff.svg',
+      iconAsset: 'assets/images/figma/company_nav_staff.svg',
+      activeIconAsset: 'assets/images/figma/company_nav_staff_active.svg',
+      tintSvg: false,
     ),
-    _CompanyNavItem(
+    CleanOpsBottomNavItem(
       label: 'Teams',
-      activeAsset: 'company_nav_teams_active.svg',
-      inactiveAsset: 'company_nav_teams.svg',
+      iconAsset: 'assets/images/figma/company_nav_teams.svg',
+      activeIconAsset: 'assets/images/figma/company_nav_teams_active.svg',
+      tintSvg: false,
     ),
-    _CompanyNavItem(
+    CleanOpsBottomNavItem(
       label: 'Tickets',
-      activeAsset: 'company_nav_tickets_active.svg',
-      inactiveAsset: 'company_nav_tickets.svg',
+      iconAsset: 'assets/images/figma/company_nav_tickets.svg',
+      activeIconAsset: 'assets/images/figma/company_nav_tickets_active.svg',
+      tintSvg: false,
     ),
   ];
 
   @override
-  Widget build(BuildContext context) {
-    assert(currentIndex >= 0 && currentIndex < _items.length);
-
-    return SafeArea(
-      top: false,
-      child: Container(
-        height: _height,
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          border: Border(top: BorderSide(color: AppColors.border, width: 1)),
-        ),
-        child: Row(
-          children: List.generate(_items.length, (index) {
-            final item = _items[index];
-            final isSelected = index == currentIndex;
-
-            return Expanded(
-              child: _CompanyNavButton(
-                item: item,
-                isSelected: isSelected,
-                onTap: () => onTap(index),
-              ),
-            );
-          }),
-        ),
-      ),
-    );
-  }
-}
-
-class _CompanyNavButton extends StatelessWidget {
-  const _CompanyNavButton({
-    required this.item,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final _CompanyNavItem item;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isSelected ? AppColors.orange : const Color(0xFF8A93A6);
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Container(
-              width: 26,
-              height: 3,
-              decoration: BoxDecoration(
-                color: isSelected ? AppColors.orange : Colors.transparent,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 11),
-            SvgPicture.asset(
-              'assets/images/figma/${isSelected ? item.activeAsset : item.inactiveAsset}',
-              width: 24,
-              height: 24,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              item.label,
-              maxLines: 1,
-              overflow: TextOverflow.visible,
-              style: TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontSize: 11,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                color: color,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CompanyNavItem {
-  const _CompanyNavItem({
-    required this.label,
-    required this.activeAsset,
-    required this.inactiveAsset,
-  });
-
-  final String label;
-  final String activeAsset;
-  final String inactiveAsset;
+  Widget build(BuildContext context) => CleanOpsBottomNav(
+    items: _items,
+    currentIndex: currentIndex,
+    onTap: onTap,
+  );
 }

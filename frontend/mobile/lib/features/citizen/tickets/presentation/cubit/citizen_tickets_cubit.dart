@@ -140,11 +140,15 @@ class CitizenTicketsCubit extends Cubit<CitizenTicketsState> {
     'Ticket could not be cancelled. Please try again.',
   );
 
-  Future<bool> confirmResolution(String id) => _runAction(
-    id,
-    _repository.confirmResolutionAsync,
-    'Resolution could not be confirmed. Please try again.',
-  );
+  Future<bool> confirmResolution(String id, {bool confirmed = true}) =>
+      _runAction(
+        id,
+        (ticketId) =>
+            _repository.confirmResolutionAsync(ticketId, confirmed: confirmed),
+        confirmed
+            ? 'Resolution could not be confirmed. Please try again.'
+            : 'Ticket could not be reopened. Please try again.',
+      );
 
   Future<bool> _runAction(
     String id,

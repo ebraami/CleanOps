@@ -264,6 +264,8 @@ class _CleanOpsMapPickerState extends State<CleanOpsMapPicker> {
   void _onPick(LatLng point) {
     setState(() {
       _selected = point;
+      _areaName = null;
+      _address = null;
       _gpsError = null;
     });
     _scheduleReverseGeocode(point);

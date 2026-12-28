@@ -37,6 +37,10 @@ class ReportWasteButton extends StatelessWidget {
                   'assets/images/figma/citizen_plus.svg',
                   width: 24,
                   height: 24,
+                  colorFilter: const ColorFilter.mode(
+                    AppColors.navyDeep,
+                    BlendMode.srcIn,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Flexible(
@@ -44,7 +48,7 @@ class ReportWasteButton extends StatelessWidget {
                     'Report Street Waste',
                     textAlign: TextAlign.center,
                     style: AppTextStyles.primaryButton.copyWith(
-                      color: AppColors.surface,
+                      color: AppColors.navyDeep,
                     ),
                   ),
                 ),

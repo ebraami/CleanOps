@@ -29,6 +29,8 @@ class CitizenTicket {
     required this.createdAt,
     required this.status,
     this.reportId,
+    this.resolutionNote,
+    this.resolvedAt,
   });
 
   final String id;
@@ -38,6 +40,8 @@ class CitizenTicket {
   final DateTime createdAt;
   final CitizenTicketStatus status;
   final String? reportId;
+  final String? resolutionNote;
+  final DateTime? resolvedAt;
 
   bool get canEdit => status == CitizenTicketStatus.open;
   bool get canDelete => status == CitizenTicketStatus.open;
@@ -47,6 +51,10 @@ class CitizenTicket {
     String? subject,
     String? description,
     CitizenTicketStatus? status,
+    String? resolutionNote,
+    bool clearResolutionNote = false,
+    DateTime? resolvedAt,
+    bool clearResolvedAt = false,
   }) => CitizenTicket(
     id: id,
     ticketType: ticketType,
@@ -55,5 +63,9 @@ class CitizenTicket {
     createdAt: createdAt,
     status: status ?? this.status,
     reportId: reportId,
+    resolutionNote: clearResolutionNote
+        ? null
+        : (resolutionNote ?? this.resolutionNote),
+    resolvedAt: clearResolvedAt ? null : (resolvedAt ?? this.resolvedAt),
   );
 }
