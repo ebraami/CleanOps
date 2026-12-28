@@ -40,7 +40,7 @@ class DashboardContent extends StatelessWidget {
         OpsFilterBar<ReportStatus?>(
           values: filters,
           selected: state.filter,
-          labelFor: (filter) => filter?.wireValue ?? 'All',
+          labelFor: (filter) => filter?.displayLabel ?? 'All',
           onSelected: cubit.selectFilter,
         ),
         const SizedBox(height: 12),

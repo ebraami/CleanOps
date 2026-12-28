@@ -24,7 +24,7 @@ class CrewTaskFilterBar extends StatelessWidget {
         ),
         for (final status in AssignmentStatus.values)
           _FilterChip(
-            label: status.wireValue,
+            label: status.displayLabel,
             selected: selected == status,
             onTap: () => onSelected(status),
           ),

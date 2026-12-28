@@ -46,38 +46,32 @@ class OpsAssignmentsView extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Builder(
-                builder: (context) {
-                  final cubit = context.read<OpsAssignmentsCubit>();
-                  return AssignmentsHeader(
+          child: BlocBuilder<OpsAssignmentsCubit, OpsAssignmentsState>(
+            builder: (context, state) {
+              final cubit = context.read<OpsAssignmentsCubit>();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AssignmentsHeader(
                     team: cubit.managerTeam,
                     area: cubit.areaForTeam,
-                  );
-                },
-              ),
-              Expanded(
-                child: BlocBuilder<OpsAssignmentsCubit, OpsAssignmentsState>(
-                  builder: (context, state) {
-                    if (state is OpsAssignmentsLoading) {
-                      return const AssignmentLoadingState();
-                    }
-                    if (state is OpsAssignmentsFailure) {
-                      return OpsLoadFailure(
+                  ),
+                  Expanded(
+                    child: switch (state) {
+                      OpsAssignmentsLoading() => const AssignmentLoadingState(),
+                      OpsAssignmentsFailure() => OpsLoadFailure(
                         message: state.message,
-                        onRetry: context.read<OpsAssignmentsCubit>().load,
-                      );
-                    }
-                    return AssignmentsQueue(
-                      state: state as OpsAssignmentsReady,
-                      filters: filters,
-                    );
-                  },
-                ),
-              ),
-            ],
+                        onRetry: cubit.load,
+                      ),
+                      OpsAssignmentsReady() => AssignmentsQueue(
+                        state: state,
+                        filters: filters,
+                      ),
+                    },
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -121,7 +115,7 @@ class _AssignmentsNavigationState extends State<_AssignmentsNavigation> {
   void _scheduleRequest() {
     final request = widget.request;
     final filter = widget.initialFilter;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted ||
           !identical(request, widget.request) ||
           filter != widget.initialFilter) {
@@ -131,7 +125,10 @@ class _AssignmentsNavigationState extends State<_AssignmentsNavigation> {
       if (cubit.isClosed) {
         return;
       }
-      if (cubit.state is OpsAssignmentsLoading) cubit.load();
+      if (cubit.state is OpsAssignmentsLoading) {
+        await cubit.load();
+      }
+      if (!mounted || cubit.isClosed) return;
       final id = request?['assignmentId'];
       final reportId = request?['reportId'];
       if (id == null || reportId == null) {

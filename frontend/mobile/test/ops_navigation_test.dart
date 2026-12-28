@@ -29,7 +29,7 @@ void main() {
     await tester.tap(find.text('Assignments'));
     await tester.pumpAndSettle();
     expect(router.routeInformationProvider.value.uri.path, '/ops/assignments');
-    await tester.tap(find.widgetWithText(ChoiceChip, 'ASSIGNED'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Assigned'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Team'));
     await tester.pumpAndSettle();
@@ -37,9 +37,10 @@ void main() {
     await tester.tap(find.text('Assignments'));
     await tester.pumpAndSettle();
     final chip = tester.widget<ChoiceChip>(
-      find.widgetWithText(ChoiceChip, 'ASSIGNED'),
+      find.widgetWithText(ChoiceChip, 'Assigned'),
     );
     expect(chip.selected, isTrue);
+    expect(find.text('Profile'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

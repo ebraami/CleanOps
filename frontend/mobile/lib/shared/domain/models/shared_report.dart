@@ -6,6 +6,7 @@ const _unchangedCategory = Object();
 const _unchangedSeverityLevel = Object();
 const _unchangedSeverityScore = Object();
 const _unchangedPriority = Object();
+const _unchangedDescription = Object();
 
 /// Mirrors the backend `ReportView` plus `Report.createdAt`, both of which
 /// are needed by the Ops and Crew report cards.
@@ -16,6 +17,7 @@ class SharedReport extends Equatable {
     required this.beforePhotoUrl,
     required this.location,
     required this.createdAt,
+    this.description,
     this.category,
     this.severityLevel,
     this.severityScore,
@@ -27,6 +29,7 @@ class SharedReport extends Equatable {
   final String beforePhotoUrl;
   final SharedLocation location;
   final DateTime createdAt;
+  final String? description;
   final String? category;
   final SeverityLevel? severityLevel;
   final double? severityScore;
@@ -48,6 +51,7 @@ class SharedReport extends Equatable {
     Object? severityLevel = _unchangedSeverityLevel,
     Object? severityScore = _unchangedSeverityScore,
     Object? priority = _unchangedPriority,
+    Object? description = _unchangedDescription,
   }) {
     return SharedReport(
       id: id ?? this.id,
@@ -55,6 +59,9 @@ class SharedReport extends Equatable {
       beforePhotoUrl: beforePhotoUrl ?? this.beforePhotoUrl,
       location: location ?? this.location,
       createdAt: createdAt ?? this.createdAt,
+      description: identical(description, _unchangedDescription)
+          ? this.description
+          : description as String?,
       category: identical(category, _unchangedCategory)
           ? this.category
           : category as String?,
@@ -81,5 +88,6 @@ class SharedReport extends Equatable {
     severityLevel,
     severityScore,
     priority,
+    description,
   ];
 }

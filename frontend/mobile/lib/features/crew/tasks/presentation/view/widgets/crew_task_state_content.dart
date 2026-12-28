@@ -15,6 +15,7 @@ class CrewTaskStateContent extends StatelessWidget {
     required this.onRetake,
     required this.onNotesChanged,
     required this.onSubmit,
+    this.onRetryUpload,
     super.key,
   });
 
@@ -22,6 +23,7 @@ class CrewTaskStateContent extends StatelessWidget {
   final Future<bool> Function() onStart;
   final Future<bool> Function(PhotoSource source) onPick;
   final VoidCallback onRetake;
+  final Future<bool> Function()? onRetryUpload;
   final ValueChanged<String> onNotesChanged;
   final Future<bool> Function() onSubmit;
 
@@ -56,9 +58,15 @@ class CrewTaskStateContent extends StatelessWidget {
             busy: state.isBusy,
             submitting: state.phase == CrewDetailPhase.submitting,
             pickingPhoto: state.phase == CrewDetailPhase.photoPicking,
+            isUploading: state.isUploading,
+            uploadProgress: state.uploadProgress,
+            uploadError: state.uploadError,
+            isUploaded: state.isUploadReady,
+            fileSizeBytes: state.selectedPhotoBytes,
             pickerError: state.pickerError,
             onPick: onPick,
             onRetake: onRetake,
+            onRetryUpload: onRetryUpload,
             onNotesChanged: onNotesChanged,
             onSubmit: onSubmit,
           ),
@@ -78,7 +86,8 @@ class CrewTaskStateContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const CrewCancelledBanner(),
-          if (proof != null) ...[
+          if (proof != null &&
+              proof.reviewStatus != ProofReviewStatus.rejected) ...[
             const SizedBox(height: 12),
             CrewSubmittedProofCard(proof: proof, readOnly: true),
           ],

@@ -6,6 +6,7 @@ import 'package:clean_ops/shared/domain/models/field_enums.dart';
 import 'package:clean_ops/shared/domain/models/shared_assignment.dart';
 import 'package:clean_ops/shared/domain/models/shared_area.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -28,7 +29,7 @@ class CrewStatusPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        status.wireValue,
+        status.displayLabel,
         style: GoogleFonts.plusJakartaSans(
           color: color,
           fontSize: 10,
@@ -79,16 +80,33 @@ class CrewTaskLocationCard extends StatelessWidget {
             '${location.latitude.toStringAsFixed(5)}, ${location.longitude.toStringAsFixed(5)}',
             style: crewMutedStyle,
           ),
-          if (area != null) ...[
-            const SizedBox(height: 12),
-            CleanOpsMapPreview(
-              latitude: location.latitude,
-              longitude: location.longitude,
-              radiusKm: area!.coverageRadiusKm,
-              height: 92,
-              tileProvider: tileProvider,
+          const SizedBox(height: 10),
+          CleanOpsMapPreview(
+            latitude: location.latitude,
+            longitude: location.longitude,
+            radiusKm: (area?.coverageRadiusKm ?? 0) > 0
+                ? area!.coverageRadiusKm
+                : null,
+            height: 112,
+            tileProvider: tileProvider,
+          ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () async {
+                final url =
+                    'https://www.google.com/maps/search/?api=1&query=${location.latitude},${location.longitude}';
+                await Clipboard.setData(ClipboardData(text: url));
+                if (!context.mounted) return;
+                ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                  const SnackBar(content: Text('Google Maps link copied.')),
+                );
+              },
+              icon: const Icon(Icons.directions_outlined, size: 18),
+              label: const Text('Copy Google Maps Link'),
             ),
-          ],
+          ),
         ],
       ),
     );
@@ -109,9 +127,13 @@ class CrewTaskAiSummary extends StatelessWidget {
         children: [
           CrewInfoTag(label: report.category ?? 'Pending AI'),
           if (report.severityLevel != null)
-            CrewInfoTag(label: report.severityLevel!.wireValue),
+            CrewInfoTag(
+              label: report.severityScore != null
+                  ? '${report.severityLevel!.displayLabel} · ${report.severityScore!.toStringAsFixed(1)}'
+                  : report.severityLevel!.displayLabel,
+            ),
           if (report.priority != null)
-            CrewInfoTag(label: report.priority!.wireValue),
+            CrewInfoTag(label: report.priority!.displayLabel),
         ],
       ),
     );
@@ -122,13 +144,34 @@ class CrewTaskInstructionsCard extends StatelessWidget {
   const CrewTaskInstructionsCard({required this.instructions, super.key});
   final String? instructions;
   @override
-  Widget build(BuildContext context) => CrewSectionCard(
-    title: 'Instructions from Operations',
-    child: Text(
-      instructions?.trim().isNotEmpty == true
-          ? instructions!
-          : 'No operation instructions provided.',
-      style: crewBodyStyle,
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    margin: const EdgeInsets.only(bottom: 12),
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: AppColors.amberFill,
+      border: Border.all(color: AppColors.amberStroke),
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Instructions from Operations',
+          style: GoogleFonts.plusJakartaSans(
+            color: AppColors.amberTitle,
+            fontWeight: FontWeight.w700,
+            fontSize: 13.5,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          instructions?.trim().isNotEmpty == true
+              ? instructions!
+              : 'No operation instructions provided.',
+          style: crewBodyStyle,
+        ),
+      ],
     ),
   );
 }
@@ -170,7 +213,7 @@ class CrewReworkBanner extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Rework Required',
+          'Rework required',
           style: GoogleFonts.plusJakartaSans(
             color: AppColors.amberTitle,
             fontWeight: FontWeight.w700,

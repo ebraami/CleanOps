@@ -50,7 +50,12 @@ class OpsAssignmentsCubit extends Cubit<OpsAssignmentsState> {
         ? null
         : _repository
               .areas()
-              .where((area) => area.teamId == team.id)
+              .where(
+                (area) =>
+                    area.active &&
+                    area.teamId == team.id &&
+                    area.companyId == team.companyId,
+              )
               .firstOrNull;
   }
 

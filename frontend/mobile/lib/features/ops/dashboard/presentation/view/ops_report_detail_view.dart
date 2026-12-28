@@ -27,6 +27,7 @@ class OpsReportDetailView extends StatelessWidget {
     cubit.clearActionError();
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
@@ -68,9 +69,11 @@ class OpsReportDetailView extends StatelessWidget {
             )
             .firstOrNull;
         final busy = state.action != null;
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
+        return SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (report.status == ReportStatus.reopened) ...[
@@ -166,10 +169,11 @@ class OpsReportDetailView extends StatelessWidget {
                     shape: const StadiumBorder(),
                   ),
                   onPressed: busy ? null : () => _dispatch(context, report),
-                  child: const Text('Dispatch to Team'),
+                  child: const Text('Dispatch'),
                 ),
               ],
             ],
+          ),
           ),
         );
       },

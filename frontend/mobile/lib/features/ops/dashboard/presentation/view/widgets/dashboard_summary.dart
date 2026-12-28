@@ -28,14 +28,14 @@ class DashboardSummary extends StatelessWidget {
         () => onFilter(null),
       ),
       (
-        'PENDING_AI Queue',
+        'Analyzing Queue',
         state.count(ReportStatus.pendingAi),
         Icons.auto_awesome_outlined,
         false,
         () => onFilter(ReportStatus.pendingAi),
       ),
       (
-        'REOPENED Alerts',
+        'Reopened Alerts',
         state.count(ReportStatus.reopened),
         Icons.replay_outlined,
         true,

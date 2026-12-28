@@ -42,6 +42,7 @@ abstract class SharedAssignmentRemoteDataSource {
     Uint8List bytes, {
     required String assignmentId,
     required String contentType,
+    void Function(int sent, int total)? onSendProgress,
   });
 
   Future<SharedProof> submitProof({
@@ -149,7 +150,7 @@ class SharedAssignmentRemoteDataSourceImpl
             name: loc.areaName,
             centerLatitude: loc.latitude,
             centerLongitude: loc.longitude,
-            coverageRadiusKm: 3.0,
+            coverageRadiusKm: 0.0,
             active: true,
           ),
         );
@@ -340,6 +341,7 @@ class SharedAssignmentRemoteDataSourceImpl
     Uint8List bytes, {
     required String assignmentId,
     required String contentType,
+    void Function(int sent, int total)? onSendProgress,
   }) async {
     return _guard(() async {
       final grantResponse = await apiConsumer.post(
@@ -360,6 +362,7 @@ class SharedAssignmentRemoteDataSourceImpl
       await _uploadDio.put<void>(
         grant.signedUploadUrl,
         data: Stream.fromIterable(<List<int>>[bytes]),
+        onSendProgress: onSendProgress,
         options: Options(
           headers: {
             Headers.contentTypeHeader: contentType,
@@ -539,6 +542,7 @@ class SharedAssignmentRemoteDataSourceImpl
       id: json['id']?.toString() ?? '',
       status: _parseReportStatus(json['status']?.toString()),
       beforePhotoUrl: json['beforePhotoUrl']?.toString() ?? '',
+      description: _nullableString(json['description']),
       location: SharedLocation(
         areaId: locMap['areaId']?.toString() ?? '',
         areaName:

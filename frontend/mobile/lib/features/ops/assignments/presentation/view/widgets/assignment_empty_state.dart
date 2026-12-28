@@ -11,7 +11,7 @@ class AssignmentEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = filter?.wireValue;
+    final status = filter?.displayLabel;
     return Card(
       elevation: 3,
       shadowColor: assignmentCardShadow,

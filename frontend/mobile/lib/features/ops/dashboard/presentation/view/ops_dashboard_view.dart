@@ -21,6 +21,7 @@ class OpsDashboardView extends StatelessWidget {
 
   static const filters = <ReportStatus?>[
     null,
+    ReportStatus.submitted,
     ReportStatus.analyzed,
     ReportStatus.pendingAi,
     ReportStatus.reopened,

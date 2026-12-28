@@ -45,6 +45,11 @@ class AssignmentInformation extends StatelessWidget {
                   : format(assignment.startedAt!),
               muted: assignment.startedAt == null,
             ),
+            if (assignment.completedAt != null)
+              _InformationRow(
+                label: 'Completed at',
+                value: format(assignment.completedAt!),
+              ),
             const SizedBox(height: 8),
             Text('Instructions', style: AppTextStyles.caption),
             const SizedBox(height: 4),

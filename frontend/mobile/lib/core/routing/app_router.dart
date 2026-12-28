@@ -72,8 +72,10 @@ import 'package:clean_ops/features/profile/domain/repositories/user_repository.d
 import 'package:clean_ops/features/profile/presentation/models/profile_display_data.dart';
 import 'package:clean_ops/features/profile/presentation/view/citizen_profile_route_view.dart';
 import 'package:clean_ops/features/splash/presentation/view/splash_view.dart';
+import 'package:clean_ops/features/crew/shared/presentation/view/crew_navigation_shell.dart';
 import 'package:clean_ops/features/crew/tasks/presentation/view/crew_task_queue_view.dart';
 import 'package:clean_ops/features/crew/tasks/presentation/view/crew_task_detail_view.dart';
+import 'package:clean_ops/features/crew/tickets/presentation/view/crew_tickets_view.dart';
 
 abstract class AppRouter {
   static const kSplashView = '/splash';
@@ -254,6 +256,37 @@ abstract class AppRouter {
                 ),
               ],
             ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/ops/profile',
+                  builder: (context, state) {
+                    final extra = state.extra;
+                    return CitizenProfileRouteView(
+                      initialUser: extra is ProfileDisplayData
+                          ? extra
+                          : ProfileDisplayData(
+                              fullName: _activeSessionUser?.fullName ?? '',
+                              email: _activeSessionUser?.email ?? '',
+                              phone: _activeSessionUser?.phone,
+                              role: 'OPERATIONS_MANAGER',
+                              accountStatus:
+                                  _activeSessionUser?.accountStatus ?? 'ACTIVE',
+                              authProvider:
+                                  _activeSessionUser?.authProvider ?? 'LOCAL',
+                            ),
+                      userRepository: getIt<UserRepository>(),
+                      tokenStorage: getIt<TokenStorage>(),
+                      googleIdentityService: getIt<GoogleIdentityService>(),
+                      onSignedOut: () {
+                        _clearCitizenCaches();
+                        context.go(kLoginView);
+                      },
+                    );
+                  },
+                ),
+              ],
+            ),
           ],
         ),
         GoRoute(
@@ -339,28 +372,76 @@ abstract class AppRouter {
           path: kOfflineView,
           builder: (context, state) => const OfflineRetryView(),
         ),
-        GoRoute(
-          path: kCrewTasksView,
-          builder: (context, state) => CrewTaskQueueView(
-            repository: getIt<SharedAssignmentRepository>(),
-            user: state.extra is CitizenUserModel
-                ? state.extra as CitizenUserModel
-                : null,
-          ),
-          routes: [
-            GoRoute(
-              path: ':id',
-              builder: (context, state) {
-                final user = state.extra is CitizenUserModel
-                    ? state.extra as CitizenUserModel
-                    : null;
-                return CrewTaskDetailView(
-                  repository: getIt<SharedAssignmentRepository>(),
-                  photoPickerService: getIt<PhotoPickerService>(),
-                  user: user,
-                  assignmentId: state.pathParameters['id']!,
-                );
-              },
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, shell) => CrewNavigationShell(shell: shell),
+          branches: [
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: kCrewTasksView,
+                  builder: (context, state) => CrewTaskQueueView(
+                    repository: getIt<SharedAssignmentRepository>(),
+                    user: state.extra is CitizenUserModel
+                        ? state.extra as CitizenUserModel
+                        : _activeSessionUser,
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: ':id',
+                      builder: (context, state) {
+                        final user = state.extra is CitizenUserModel
+                            ? state.extra as CitizenUserModel
+                            : _activeSessionUser;
+                        return CrewTaskDetailView(
+                          repository: getIt<SharedAssignmentRepository>(),
+                          photoPickerService: getIt<PhotoPickerService>(),
+                          user: user,
+                          assignmentId: state.pathParameters['id']!,
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/crew/tickets',
+                  builder: (context, state) => const CrewTicketsView(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/crew/profile',
+                  builder: (context, state) {
+                    final extra = state.extra;
+                    return CitizenProfileRouteView(
+                      initialUser: extra is ProfileDisplayData
+                          ? extra
+                          : ProfileDisplayData(
+                              fullName: _activeSessionUser?.fullName ?? '',
+                              email: _activeSessionUser?.email ?? '',
+                              phone: _activeSessionUser?.phone,
+                              role: 'TEAM_MEMBER',
+                              accountStatus:
+                                  _activeSessionUser?.accountStatus ?? 'ACTIVE',
+                              authProvider:
+                                  _activeSessionUser?.authProvider ?? 'LOCAL',
+                            ),
+                      userRepository: getIt<UserRepository>(),
+                      tokenStorage: getIt<TokenStorage>(),
+                      googleIdentityService: getIt<GoogleIdentityService>(),
+                      onSignedOut: () {
+                        _clearCitizenCaches();
+                        context.go(kLoginView);
+                      },
+                    );
+                  },
+                ),
+              ],
             ),
           ],
         ),

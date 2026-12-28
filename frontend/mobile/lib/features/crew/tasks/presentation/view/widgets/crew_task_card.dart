@@ -22,18 +22,27 @@ class CrewTaskCard extends StatelessWidget {
     }
     if (assignment.status == AssignmentStatus.pendingReview &&
         assignment.proofs.isNotEmpty) {
-      return assignment.proofs.last.submittedAt;
+      // Proofs are sorted newest-first (#156).
+      return assignment.proofs.first.submittedAt;
     }
     return assignment.assignedAt;
   }
 
+  String _timePrefix() => switch (assignment.status) {
+    AssignmentStatus.pendingReview => 'Submitted',
+    AssignmentStatus.completed => 'Completed',
+    AssignmentStatus.cancelled => 'Cancelled',
+    _ => 'Assigned',
+  };
+
   String _timeLabel(DateTime value) {
+    final prefix = _timePrefix();
     final difference = DateTime.now().difference(value);
-    if (difference.isNegative) return 'Assigned recently';
-    if (difference.inDays > 0) return '${difference.inDays}d ago';
-    if (difference.inHours > 0) return '${difference.inHours}h ago';
-    if (difference.inMinutes > 0) return '${difference.inMinutes}m ago';
-    return 'Just now';
+    if (difference.isNegative) return '$prefix just now';
+    if (difference.inDays > 0) return '$prefix ${difference.inDays}d ago';
+    if (difference.inHours > 0) return '$prefix ${difference.inHours}h ago';
+    if (difference.inMinutes > 0) return '$prefix ${difference.inMinutes}m ago';
+    return '$prefix just now';
   }
 
   @override
@@ -42,8 +51,8 @@ class CrewTaskCard extends StatelessWidget {
     final location = report.location;
     final metadata = <String>[
       report.category ?? 'Pending AI',
-      if (report.severityLevel != null) report.severityLevel!.wireValue,
-      if (report.priority != null) report.priority!.wireValue,
+      if (report.severityLevel != null) report.severityLevel!.displayLabel,
+      if (report.priority != null) report.priority!.displayLabel,
     ];
 
     return Card(
@@ -97,15 +106,30 @@ class CrewTaskCard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 7),
-                    Text(
-                      metadata.join(' · '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.plusJakartaSans(
-                        color: AppColors.textSecondary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        for (final item in metadata)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEEF2F8),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              item,
+                              style: GoogleFonts.plusJakartaSans(
+                                color: AppColors.navy,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                     if (assignment.instructions?.trim().isNotEmpty == true) ...[
                       const SizedBox(height: 7),
@@ -159,10 +183,10 @@ class _StatusPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        status.wireValue,
+        status.displayLabel,
         style: GoogleFonts.plusJakartaSans(
           color: color,
-          fontSize: 8,
+          fontSize: 10,
           fontWeight: FontWeight.w700,
         ),
       ),

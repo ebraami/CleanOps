@@ -33,7 +33,7 @@ class CrewTaskQueueHeader extends StatelessWidget {
             if (router != null)
               IconButton(
                 tooltip: 'Profile',
-                onPressed: () => router.push('/citizen/profile'),
+                onPressed: () => router.go('/crew/profile'),
                 icon: const Icon(
                   Icons.person_outline_rounded,
                   color: AppColors.navy,

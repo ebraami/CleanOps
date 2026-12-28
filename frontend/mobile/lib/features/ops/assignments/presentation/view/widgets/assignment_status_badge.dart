@@ -44,7 +44,7 @@ class AssignmentStatusBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        status.wireValue,
+        status.displayLabel,
         style: AppTextStyles.badge.copyWith(color: foreground),
       ),
     );

@@ -42,7 +42,7 @@ class DashboardBadge extends StatelessWidget {
       ),
     };
     return DashboardBadge(
-      label: status.wireValue,
+      label: status.displayLabel,
       foreground: foreground,
       background: background,
       border: border,
@@ -56,7 +56,7 @@ class DashboardBadge extends StatelessWidget {
       SeverityLevel.high => _BadgeTone.orange,
       SeverityLevel.critical => _BadgeTone.red,
     };
-    return DashboardBadge._toned('${level.wireValue} · ${score.toStringAsFixed(1)}', tone, dot: true);
+    return DashboardBadge._toned('${level.displayLabel} · ${score.toStringAsFixed(1)}', tone, dot: true);
   }
 
   factory DashboardBadge.priority(Priority priority) {
@@ -66,7 +66,7 @@ class DashboardBadge extends StatelessWidget {
       Priority.high => _BadgeTone.orange,
       Priority.urgent => _BadgeTone.red,
     };
-    return DashboardBadge._toned(priority.wireValue, tone);
+    return DashboardBadge._toned(priority.displayLabel, tone);
   }
 
   factory DashboardBadge._toned(String label, _BadgeTone tone, {bool dot = false}) {

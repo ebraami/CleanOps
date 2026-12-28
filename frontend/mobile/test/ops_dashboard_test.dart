@@ -1,6 +1,7 @@
 import 'package:clean_ops/features/ops/dashboard/presentation/cubit/ops_dashboard_cubit.dart';
 import 'package:clean_ops/features/ops/dashboard/presentation/cubit/ops_dashboard_state.dart';
 import 'package:clean_ops/features/ops/dashboard/presentation/view/ops_dashboard_view.dart';
+import 'package:clean_ops/features/ops/shared/presentation/view/ops_navigation_shell.dart';
 import 'package:clean_ops/features/ops/dashboard/presentation/view/widgets/dashboard_badge.dart';
 import 'package:clean_ops/features/ops/dashboard/presentation/view/widgets/dashboard_time.dart';
 import 'package:clean_ops/features/ops/assignments/presentation/view/assignment_detail_view.dart';
@@ -143,7 +144,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Nasr City'), findsOneWidget);
     expect(find.text('Open Area Backlog'), findsOneWidget);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'PENDING_AI'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Analyzing'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Makram Ebeid St, Block 7'),
@@ -166,19 +167,19 @@ void main() {
       repo.reportById('report-dispatch-pending-ai')!.status,
       ReportStatus.analyzed,
     );
-    expect(find.text('Dispatch to Team'), findsOneWidget);
+    expect(find.text('Dispatch'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Dispatch to Team'),
+      find.text('Dispatch'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.ensureVisible(
-      find.widgetWithText(OutlinedButton, 'Dispatch to Team'),
+      find.widgetWithText(OutlinedButton, 'Dispatch'),
     );
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Dispatch to Team'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Dispatch'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Only your own paired Team can receive this dispatch'),
+      find.text('Only your own paired team can receive this dispatch'),
       findsOneWidget,
     );
     await tester.enterText(find.byType(TextField), 'Bring bags');
@@ -198,7 +199,7 @@ void main() {
           .instructions,
       'Bring bags',
     );
-    expect(find.text('Dispatch to Team'), findsNothing);
+    expect(find.text('Dispatch'), findsNothing);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('No reports for this filter.'), findsOneWidget);
@@ -210,7 +211,7 @@ void main() {
       MaterialApp(home: OpsDashboardView(repository: repo)),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'ANALYZED'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Analyzed'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Al-Nasr Rd, near school gate'),
@@ -220,15 +221,15 @@ void main() {
     await tester.tap(find.text('Al-Nasr Rd, near school gate'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('Dispatch to Team'),
+      find.text('Dispatch'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.ensureVisible(
-      find.widgetWithText(OutlinedButton, 'Dispatch to Team'),
+      find.widgetWithText(OutlinedButton, 'Dispatch'),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Dispatch to Team'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Dispatch'));
     await tester.pumpAndSettle();
     repo.dispatchReport(
       reportId: 'report-dispatch-analyzed',
@@ -262,8 +263,8 @@ void main() {
     await tester.pumpAndSettle();
 
     for (final entry in {
-      'PENDING_AI Queue': 'PENDING_AI',
-      'REOPENED Alerts': 'REOPENED',
+      'Analyzing Queue': 'Analyzing',
+      'Reopened Alerts': 'Reopened',
       'Open Area Backlog': 'All',
     }.entries) {
       await tester.ensureVisible(find.text(entry.key));
@@ -281,23 +282,29 @@ void main() {
     expect(router.routeInformationProvider.value.uri.path, '/ops/assignments');
     expect(
       tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'PENDING_REVIEW'))
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Pending Review'))
           .selected,
       isTrue,
     );
 
-    await tester.tap(find.byType(NavigationDestination).at(1));
+    Finder navTab(String label) => find.byWidgetPredicate(
+      (widget) =>
+          widget is Semantics &&
+          widget.properties.button == true &&
+          widget.properties.label == label,
+    );
+    await tester.tap(navTab('Assignments'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'ASSIGNED'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Assigned'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(NavigationDestination).at(0));
+    await tester.tap(navTab('Dashboard'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Pending Proof Reviews'));
     await tester.tap(find.text('Pending Proof Reviews'));
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'PENDING_REVIEW'))
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Pending Review'))
           .selected,
       isTrue,
     );
@@ -316,34 +323,40 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Pending Proof Reviews'));
       await tester.pumpAndSettle();
-      final cancelledFilter = find.widgetWithText(ChoiceChip, 'CANCELLED');
+      final cancelledFilter = find.widgetWithText(ChoiceChip, 'Cancelled');
       await tester.ensureVisible(cancelledFilter);
       await tester.pumpAndSettle();
       await tester.tap(cancelledFilter);
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(NavigationDestination).at(0));
+      Finder navTab(String label) => find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.button == true &&
+            widget.properties.label == label,
+      );
+      await tester.tap(navTab('Dashboard'));
       await tester.pumpAndSettle();
 
       final cases = <({String filter, String address, String assignmentId})>[
         (
-          filter: 'ASSIGNED',
+          filter: 'Assigned',
           address: 'Nasr City, Block 12',
           assignmentId: 'assignment-assigned',
         ),
         (
-          filter: 'IN_PROGRESS',
+          filter: 'In Progress',
           address: 'Makram Ebeid St, Block 3',
           assignmentId: 'assignment-in-progress',
         ),
         (
-          filter: 'PENDING_REVIEW',
+          filter: 'Pending Review',
           address: 'Al-Nasr Rd, near metro',
           assignmentId: 'assignment-pending-review',
         ),
       ];
       for (var index = 0; index < cases.length; index++) {
         if (index > 0) {
-          await tester.tap(find.byType(NavigationDestination).at(0));
+          await tester.tap(navTab('Dashboard'));
           await tester.pumpAndSettle();
           await tester.pageBack();
           await tester.pumpAndSettle();
@@ -391,7 +404,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           tester
-              .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'CANCELLED'))
+              .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Cancelled'))
               .selected,
           isTrue,
         );
@@ -427,8 +440,8 @@ void main() {
         MaterialApp(home: OpsDashboardView(repository: repo)),
       );
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'ASSIGNED'));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'ASSIGNED'));
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Assigned'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Assigned'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Nasr City, Block 12'),
@@ -489,13 +502,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.widgetWithText(ChoiceChip, 'ASSIGNED'),
+        find.widgetWithText(ChoiceChip, 'Assigned'),
         300,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'ASSIGNED'));
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Assigned'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'ASSIGNED'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Assigned'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Nasr City, Block 12'),
@@ -613,12 +626,12 @@ void main() {
         300,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'CANCELLED'));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'CANCELLED'));
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Cancelled'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Cancelled'));
       await tester.pumpAndSettle();
       expect(find.text('No reports for this filter.'), findsOneWidget);
-      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'ASSIGNED'));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'ASSIGNED'));
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Assigned'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Assigned'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Nasr City, Block 12'),
@@ -628,7 +641,7 @@ void main() {
       await tester.tap(find.text('Nasr City, Block 12'));
       await tester.pumpAndSettle();
       expect(find.text('Report Details'), findsOneWidget);
-      expect(find.text('Dispatch to Team'), findsNothing);
+      expect(find.text('Dispatch'), findsNothing);
       expect(find.text('Retry AI Analysis'), findsNothing);
       expect(tester.takeException(), isNull);
     },

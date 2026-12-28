@@ -729,10 +729,10 @@ void main() {
       expect(find.byType(CrewTaskLoading), findsOneWidget);
       await tester.pumpAndSettle();
 
-      expect(find.text('Assigned'), findsOneWidget);
+      expect(find.text('Assigned'), findsWidgets);
       expect(find.text('In Progress'), findsWidgets);
       expect(find.text('Pending Review'), findsWidgets);
-      expect(find.widgetWithText(ChoiceChip, 'ASSIGNED'), findsOneWidget);
+      expect(find.widgetWithText(ChoiceChip, 'Assigned'), findsOneWidget);
       final teamTasks = repository.assignments(teamId: 'team-a');
       expect(teamTasks, hasLength(6));
       for (final task in teamTasks) {
@@ -761,8 +761,8 @@ void main() {
         find.text('No cleanup assignments in your queue right now.'),
         findsOneWidget,
       );
-      await _revealQueueFilter(tester, 'CANCELLED');
-      await tester.tap(find.widgetWithText(ChoiceChip, 'CANCELLED'));
+      await _revealQueueFilter(tester, 'Cancelled');
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Cancelled'));
       await tester.pumpAndSettle();
       expect(
         find.text('No cleanup assignments in your queue right now.'),
@@ -873,7 +873,7 @@ void main() {
         user: _user(id: 'user-cleaner-3'),
       );
       await _scrollDetailTo(tester, find.text('Camera'));
-      expect(find.text('Rework Required'), findsOneWidget);
+      expect(find.text('Rework required'), findsOneWidget);
       expect(
         find.text('Please collect the litter left near the gate.'),
         findsOneWidget,
@@ -979,8 +979,7 @@ void main() {
 
       await tester.tap(find.text('Retake'));
       await tester.pumpAndSettle();
-      await _scrollDetailTo(tester, find.text('Gallery'));
-      await tester.tap(find.text('Gallery'));
+      await tester.tap(find.text('Choose from Gallery'));
       await tester.pumpAndSettle();
       expect(picker.requestedSources, [
         PhotoSource.camera,
@@ -1194,8 +1193,8 @@ void main() {
       await tester.pumpWidget(MaterialApp.router(routerConfig: router));
       await tester.pumpAndSettle();
 
-      await _revealQueueFilter(tester, 'CANCELLED');
-      await tester.tap(find.widgetWithText(ChoiceChip, 'CANCELLED'));
+      await _revealQueueFilter(tester, 'Cancelled');
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Cancelled'));
       await tester.pumpAndSettle();
       expect(find.text('El-Tahrir Side Street, Block 2'), findsOneWidget);
       await tester.tap(find.text('El-Tahrir Side Street, Block 2'));
@@ -1210,7 +1209,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(ChoiceChip, 'CANCELLED'), findsOneWidget);
+      expect(find.widgetWithText(ChoiceChip, 'Cancelled'), findsOneWidget);
       expect(find.text('El-Tahrir Side Street, Block 2'), findsOneWidget);
       expect(find.text('Nasr City, Block 12'), findsNothing);
     });

@@ -123,31 +123,20 @@ class AssignmentCard extends StatelessWidget {
                           ),
                         ),
                       const SizedBox(height: 5),
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final pending =
-                              assignment.status ==
-                              AssignmentStatus.pendingReview;
-                          if (pending && constraints.maxWidth < 220) {
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                _timestamp(prefix, timestamp),
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: _reviewButton(),
-                                ),
-                              ],
-                            );
-                          }
-                          return Row(
-                            children: [
-                              Expanded(child: _timestamp(prefix, timestamp)),
-                              if (pending) _reviewButton(),
-                            ],
-                          );
-                        },
-                      ),
+                      if (assignment.status == AssignmentStatus.pendingReview)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _timestamp(prefix, timestamp),
+                            const SizedBox(height: 8),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: _reviewButton(),
+                            ),
+                          ],
+                        )
+                      else
+                        _timestamp(prefix, timestamp),
                     ],
                   ),
                 ),

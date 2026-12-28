@@ -23,7 +23,7 @@ class DashboardHeader extends StatelessWidget {
             if (router != null)
               IconButton(
                 tooltip: 'Profile',
-                onPressed: () => router.push('/citizen/profile'),
+                onPressed: () => router.go('/ops/profile'),
                 icon: const Icon(
                   Icons.person_outline_rounded,
                   color: AppColors.navy,
@@ -70,7 +70,7 @@ class DashboardHeader extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  '${ready.area.name} — ${ready.team.name} · ${ready.team.activeCleanersCount} active cleaners',
+                  '${ready.team.name} · ${ready.team.activeCleanersCount} active ${ready.team.activeCleanersCount == 1 ? 'cleaner' : 'cleaners'}',
                   style: AppTextStyles.caption,
                 ),
               ),

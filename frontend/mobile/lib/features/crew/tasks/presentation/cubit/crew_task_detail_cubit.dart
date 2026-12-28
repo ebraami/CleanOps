@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:clean_ops/features/auth/data/models/citizen_register_response_model.dart';
@@ -62,6 +63,7 @@ class CrewTaskDetailCubit extends Cubit<CrewTaskDetailState> {
   final CitizenUserModel? _initialUser;
   final String _assignmentId;
   CrewContext? _context;
+  String? _lastRejectedProofId;
   StreamSubscription<Object?>? _subscription;
 
   Future<void> load() async {
@@ -166,14 +168,45 @@ class CrewTaskDetailCubit extends Cubit<CrewTaskDetailState> {
     try {
       final path = await _photoPickerService.pickPhoto(source);
       if (isClosed) return false;
+      if (path == null) {
+        emit(state.copyWith(action: null, pickerError: null));
+        return false;
+      }
+      int? fileSize;
+      if (_repository.hasRemote &&
+          !path.startsWith('assets/') &&
+          !path.startsWith('packages/')) {
+        try {
+          final f = File(path);
+          if (f.existsSync()) fileSize = f.lengthSync();
+        } catch (_) {}
+      }
+      if (!_repository.hasRemote) {
+        emit(
+          state.copyWith(
+            action: null,
+            selectedPhotoPath: path,
+            uploadedPhotoUrl: path,
+            selectedPhotoBytes: fileSize,
+            uploadProgress: 1.0,
+            uploadError: null,
+            pickerError: null,
+          ),
+        );
+        return true;
+      }
       emit(
         state.copyWith(
-          action: null,
-          selectedPhotoPath: path ?? state.selectedPhotoPath,
+          action: CrewDetailAction.uploading,
+          selectedPhotoPath: path,
+          uploadedPhotoUrl: null,
+          selectedPhotoBytes: fileSize,
+          uploadProgress: 0.0,
+          uploadError: null,
           pickerError: null,
         ),
       );
-      return path != null;
+      return await _uploadSelectedPhoto(path);
     } on PhotoPickerFailure catch (error) {
       if (!isClosed) {
         emit(state.copyWith(action: null, pickerError: error.message));
@@ -192,6 +225,56 @@ class CrewTaskDetailCubit extends Cubit<CrewTaskDetailState> {
     }
   }
 
+  Future<bool> retryUpload() async {
+    final path = state.selectedPhotoPath;
+    if (isClosed || !_canEditProof || path == null || state.action != null) {
+      return false;
+    }
+    emit(
+      state.copyWith(
+        action: CrewDetailAction.uploading,
+        uploadProgress: 0.0,
+        uploadError: null,
+      ),
+    );
+    return _uploadSelectedPhoto(path);
+  }
+
+  Future<bool> _uploadSelectedPhoto(String path) async {
+    try {
+      final remoteUrl = await _repository.uploadAfterPhotoAsync(
+        assignmentId: _assignmentId,
+        photoPathOrUrl: path,
+        onSendProgress: (sent, total) {
+          if (isClosed || total <= 0) return;
+          emit(state.copyWith(uploadProgress: (sent / total).clamp(0.0, 1.0)));
+        },
+      );
+      if (isClosed) return false;
+      emit(
+        state.copyWith(
+          action: null,
+          uploadedPhotoUrl: remoteUrl,
+          uploadProgress: 1.0,
+          uploadError: null,
+        ),
+      );
+      return true;
+    } catch (_) {
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            action: null,
+            uploadedPhotoUrl: null,
+            uploadProgress: null,
+            uploadError: 'Photo upload failed. Please check your connection and retry.',
+          ),
+        );
+      }
+      return false;
+    }
+  }
+
   void updateCompletionNotes(String value) {
     if (isClosed || !_canEditProof || state.action != null) return;
     emit(state.copyWith(completionNotes: value));
@@ -199,7 +282,16 @@ class CrewTaskDetailCubit extends Cubit<CrewTaskDetailState> {
 
   void retake() {
     if (isClosed || !_canEditProof || state.action != null) return;
-    emit(state.copyWith(selectedPhotoPath: null, pickerError: null));
+    emit(
+      state.copyWith(
+        selectedPhotoPath: null,
+        uploadedPhotoUrl: null,
+        selectedPhotoBytes: null,
+        uploadProgress: null,
+        uploadError: null,
+        pickerError: null,
+      ),
+    );
   }
 
   bool get _canEditProof {
@@ -212,13 +304,15 @@ class CrewTaskDetailCubit extends Cubit<CrewTaskDetailState> {
   Future<bool> submitProof() async {
     final assignment = state.assignment;
     final ctx = _context;
-    final path = state.selectedPhotoPath;
+    final photoRef = _repository.hasRemote
+        ? state.uploadedPhotoUrl
+        : (state.uploadedPhotoUrl ?? state.selectedPhotoPath);
     if (isClosed ||
         !_canEditProof ||
         ctx == null ||
         assignment == null ||
-        path == null ||
-        path.trim().isEmpty ||
+        photoRef == null ||
+        photoRef.trim().isEmpty ||
         state.action != null) {
       return false;
     }
@@ -235,18 +329,19 @@ class CrewTaskDetailCubit extends Cubit<CrewTaskDetailState> {
       if (_repository.hasRemote) {
         await _repository.submitProofAsync(
           assignmentId: _assignmentId,
-          photoPathOrUrl: path,
+          photoPathOrUrl: photoRef,
           submittedById: ctx.cleaner.id,
           completionNotes: state.completionNotes,
         );
       } else {
         _repository.submitProof(
           assignmentId: _assignmentId,
-          photoUrl: path,
+          photoUrl: photoRef,
           submittedById: ctx.cleaner.id,
           completionNotes: state.completionNotes,
         );
       }
+      emit(state.copyWith(action: null));
       _refresh();
       return true;
     } catch (_) {
@@ -300,13 +395,32 @@ class CrewTaskDetailCubit extends Cubit<CrewTaskDetailState> {
         );
         return;
       }
+      final proofs = _repository.proofs(assignmentId: assignment.id);
+      final latestProof = proofs.isEmpty
+          ? null
+          : proofs.reduce(
+              (a, b) => a.submittedAt.isAfter(b.submittedAt) ? a : b,
+            );
+      final enteredRework =
+          assignment.status == AssignmentStatus.inProgress &&
+          latestProof?.reviewStatus == ProofReviewStatus.rejected &&
+          latestProof?.id != _lastRejectedProofId;
+      if (enteredRework) {
+        _lastRejectedProofId = latestProof?.id;
+      }
+      // Preserve in-flight action guard during background broadcasts (#140).
       emit(
         state.copyWith(
           status: CrewDetailStatus.loaded,
           assignment: assignment,
           area: _repository.areaById(assignment.report.location.areaId),
-          proofs: _repository.proofs(assignmentId: assignment.id),
-          action: null,
+          proofs: proofs,
+          selectedPhotoPath: enteredRework ? null : state.selectedPhotoPath,
+          uploadedPhotoUrl: enteredRework ? null : state.uploadedPhotoUrl,
+          selectedPhotoBytes: enteredRework ? null : state.selectedPhotoBytes,
+          uploadProgress: enteredRework ? null : state.uploadProgress,
+          uploadError: enteredRework ? null : state.uploadError,
+          completionNotes: enteredRework ? '' : state.completionNotes,
           message: null,
         ),
       );

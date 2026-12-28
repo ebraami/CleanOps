@@ -23,44 +23,62 @@ class CrewPhotoViewer extends StatelessWidget {
     child: InkWell(
       onTap: () => showDialog<void>(
         context: context,
-        builder: (_) => Dialog.fullscreen(
+        builder: (dialogContext) => Dialog.fullscreen(
           backgroundColor: Colors.black,
           child: Stack(
             children: [
-              Center(
+              Positioned.fill(
                 child: InteractiveViewer(
-                  child: CitizenImage(
-                    source: source,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => const Icon(
-                      Icons.broken_image,
-                      color: Colors.white,
-                      size: 48,
+                  child: Center(
+                    child: CitizenImage(
+                      source: source,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => const Icon(
+                        Icons.broken_image,
+                        color: Colors.white,
+                        size: 48,
+                      ),
                     ),
                   ),
                 ),
               ),
               Positioned(
-                top: 12,
-                left: 12,
-                child: SafeArea(
-                  child: Text(
-                    label,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
+                top: 0,
+                left: 0,
+                right: 0,
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.72),
+                        Colors.transparent,
+                      ],
                     ),
                   ),
-                ),
-              ),
-              Positioned(
-                top: 4,
-                right: 4,
-                child: SafeArea(
-                  child: IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    tooltip: 'Close image',
-                    icon: const Icon(Icons.close, color: Colors.white),
+                  child: SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      child: Row(
+                        children: [
+                          Text(
+                            label,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            onPressed: () => Navigator.of(dialogContext).pop(),
+                            tooltip: 'Close image',
+                            icon: const Icon(Icons.close, color: Colors.white),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),

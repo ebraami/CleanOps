@@ -297,10 +297,26 @@ class SharedAssignmentRepository {
     return proofById(proofId) ?? reviewed;
   }
 
+  Future<String> uploadAfterPhotoAsync({
+    required String assignmentId,
+    required String photoPathOrUrl,
+    void Function(int sent, int total)? onSendProgress,
+  }) async {
+    final remote = _remoteDataSource;
+    if (remote == null) return photoPathOrUrl;
+    return _resolveAfterPhotoUrl(
+      remote,
+      assignmentId: assignmentId,
+      photoPathOrUrl: photoPathOrUrl,
+      onSendProgress: onSendProgress,
+    );
+  }
+
   Future<String> _resolveAfterPhotoUrl(
     SharedAssignmentRemoteDataSource remote, {
     required String assignmentId,
     required String photoPathOrUrl,
+    void Function(int sent, int total)? onSendProgress,
   }) async {
     final trimmed = photoPathOrUrl.trim();
     if (trimmed.isEmpty) {
@@ -323,6 +339,7 @@ class SharedAssignmentRepository {
       bytes,
       assignmentId: assignmentId,
       contentType: contentType,
+      onSendProgress: onSendProgress,
     );
   }
 

@@ -14,7 +14,7 @@ class AssignmentReworkNotice extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Text(
-          'Rework required · $notes',
+          'Rework required · ${notes?.trim().isNotEmpty == true ? notes! : 'See crew task instructions.'}',
           style: const TextStyle(color: AppColors.errorTitle),
         ),
       ),
