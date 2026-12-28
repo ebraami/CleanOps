@@ -2,6 +2,7 @@ import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/core/widgets/status_badge.dart';
 import 'package:clean_ops/core/widgets/status_badge_tone.dart';
 import 'package:clean_ops/core/utils/responsive_spacing.dart';
+import 'package:clean_ops/features/profile/presentation/models/profile_display_data.dart';
 import 'package:clean_ops/features/profile/presentation/view/widgets/profile_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -51,11 +52,15 @@ class ProfileIdentityHeader extends StatelessWidget {
                 runSpacing: 6,
                 children: [
                   StatusBadge(
-                    label: role,
+                    label: ProfileDisplayData.formatRole(role),
                     tone: StatusBadgeTone.orange,
                     preserveLabel: true,
                   ),
-                  StatusBadge(label: accountStatus, tone: _statusTone),
+                  StatusBadge(
+                    label: ProfileDisplayData.formatStatus(accountStatus),
+                    tone: _statusTone,
+                    preserveLabel: true,
+                  ),
                 ],
               ),
             ],

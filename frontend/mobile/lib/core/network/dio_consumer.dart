@@ -8,6 +8,7 @@ class DioConsumer implements ApiConsumer {
   final Dio dio;
   final TokenStorage tokenStorage;
   VoidCallback? onUnauthorized;
+  bool _handlingUnauthorized = false;
 
   DioConsumer({
     Dio? dio,
@@ -20,6 +21,7 @@ class DioConsumer implements ApiConsumer {
                baseUrl: ApiEndpoint.baseUrl,
                connectTimeout: ApiEndpoint.connectTimeout,
                receiveTimeout: ApiEndpoint.receiveTimeout,
+               sendTimeout: ApiEndpoint.connectTimeout,
                headers: {
                  'Accept': 'application/json',
                  'Content-Type': 'application/json',
@@ -51,9 +53,15 @@ class DioConsumer implements ApiConsumer {
         },
         onError: (error, handler) async {
           if (error.response?.statusCode == 401 &&
-              !_isPublicEndpoint(error.requestOptions.path)) {
-            await this.tokenStorage.deleteAccessToken();
-            onUnauthorized?.call();
+              !_isPublicEndpoint(error.requestOptions.path) &&
+              !_handlingUnauthorized) {
+            _handlingUnauthorized = true;
+            try {
+              await this.tokenStorage.deleteAccessToken();
+              onUnauthorized?.call();
+            } finally {
+              Future<void>.microtask(() => _handlingUnauthorized = false);
+            }
           }
 
           handler.next(error);

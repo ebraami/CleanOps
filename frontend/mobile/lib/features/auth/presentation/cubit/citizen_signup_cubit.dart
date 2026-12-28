@@ -30,6 +30,8 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
   static const termsError =
       'Please accept the Terms of Service and Privacy Policy.';
 
+  String? _lastDuplicateEmail;
+
   void updatePassword(String password) {
     final errors = Map<String, String>.of(state.fieldErrors);
 
@@ -43,12 +45,16 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
             ? CitizenSignupStatus.initial
             : CitizenSignupStatus.invalid,
         fieldErrors: Map.unmodifiable(errors),
+        generalError: state.generalError,
         passwordStrength: PasswordStrengthEvaluator.evaluate(password),
       ),
     );
   }
 
   void fieldChanged(String field) {
+    if (field == 'email') {
+      _lastDuplicateEmail = null;
+    }
     if (!state.fieldErrors.containsKey(field)) return;
 
     final errors = Map<String, String>.of(state.fieldErrors)..remove(field);
@@ -80,8 +86,15 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
     final passwordError = Validators.password(password);
     final confirmError = Validators.matchesPassword(confirmPassword, password);
 
-    if (nameError != null) errors['fullName'] = nameError;
-    if (emailError != null) errors['email'] = emailError;
+    if (nameError != null) {
+      errors['fullName'] = nameError;
+    }
+    if (emailError != null) {
+      errors['email'] = emailError;
+    } else if (_lastDuplicateEmail != null &&
+        email.trim().toLowerCase() == _lastDuplicateEmail) {
+      errors['email'] = 'Email is already registered.';
+    }
     if (phoneError != null) errors['phone'] = phoneError;
     if (passwordError != null) errors['password'] = passwordError;
     if (confirmError != null) {
@@ -108,6 +121,19 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
     required String password,
     String? phone,
   }) async {
+    if (state.status == CitizenSignupStatus.loading) return;
+    final normalizedEmail = email.trim().toLowerCase();
+    if (_lastDuplicateEmail != null && normalizedEmail == _lastDuplicateEmail) {
+      emit(
+        CitizenSignupState(
+          status: CitizenSignupStatus.failure,
+          fieldErrors: const {'email': 'Email is already registered.'},
+          passwordStrength: state.passwordStrength,
+        ),
+      );
+      return;
+    }
+
     emit(
       CitizenSignupState(
         status: CitizenSignupStatus.loading,
@@ -124,6 +150,7 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
       );
 
       final response = await repository.registerCitizen(request);
+      _lastDuplicateEmail = null;
       await tokenStorage?.saveAccessToken(response.accessToken);
 
       emit(
@@ -134,12 +161,14 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
         ),
       );
     } on DioException catch (error) {
-      _handleDioError(error);
+      _handleDioError(error, submittedEmail: normalizedEmail);
     } catch (error, stackTrace) {
-      debugPrint('========== CITIZEN SIGNUP ERROR ==========');
-      debugPrint('Error: $error');
-      debugPrint('StackTrace: $stackTrace');
-      debugPrint('==========================================');
+      if (kDebugMode) {
+        debugPrint('========== CITIZEN SIGNUP ERROR ==========');
+        debugPrint('Error: $error');
+        debugPrint('StackTrace: $stackTrace');
+        debugPrint('==========================================');
+      }
 
       emit(
         CitizenSignupState(
@@ -206,21 +235,26 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
     }
   }
 
-  void _handleDioError(DioException error) {
+  void _handleDioError(DioException error, {String? submittedEmail}) {
     final parsed = ProblemDetailParser.parse(error);
 
-    debugPrint('========== CITIZEN SIGNUP DIO ERROR ==========');
-    debugPrint('Dio Type: ${error.type}');
-    debugPrint('HTTP Status: ${error.response?.statusCode}');
-    debugPrint('Server Code: ${parsed?.code}');
-    debugPrint('Server Detail: ${parsed?.detail}');
-    debugPrint('==============================================');
+    if (kDebugMode) {
+      debugPrint('========== CITIZEN SIGNUP DIO ERROR ==========');
+      debugPrint('Dio Type: ${error.type}');
+      debugPrint('HTTP Status: ${error.response?.statusCode}');
+      debugPrint('Server Code: ${parsed?.code}');
+      debugPrint('Server Detail: ${parsed?.detail}');
+      debugPrint('==============================================');
+    }
 
     if (parsed == null) {
+      final status = error.response?.statusCode;
       emit(
         CitizenSignupState(
           status: CitizenSignupStatus.failure,
-          generalError: 'Unable to connect to the server. Please try again.',
+          generalError: status != null
+              ? 'Server error ($status). Please try again shortly.'
+              : 'Unable to connect to the server. Please try again.',
           passwordStrength: state.passwordStrength,
         ),
       );
@@ -228,6 +262,7 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
     }
 
     if (parsed.code == 'DUPLICATE_EMAIL') {
+      _lastDuplicateEmail = submittedEmail;
       emit(
         CitizenSignupState(
           status: CitizenSignupStatus.failure,
@@ -260,5 +295,8 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
     );
   }
 
-  void reset() => emit(const CitizenSignupState());
+  void reset() {
+    _lastDuplicateEmail = null;
+    emit(const CitizenSignupState());
+  }
 }

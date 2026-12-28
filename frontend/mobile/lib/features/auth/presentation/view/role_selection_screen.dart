@@ -36,7 +36,7 @@ class _AuthRoleSelectionViewState extends State<AuthRoleSelectionView> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: AppColors.navy,
-                    fontSize: 20 * context.widthScale,
+                    fontSize: 26 * context.widthScale,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -93,7 +93,7 @@ class _AuthRoleSelectionViewState extends State<AuthRoleSelectionView> {
             title: 'Cleaning Company',
             description: 'Register a new company & manager account',
             iconAsset: 'assets/images/figma/role_company.svg',
-            badgeLabel: 'Requires Approval',
+            badgeLabel: 'Requires approval',
             badgeIconAsset: 'assets/images/figma/icon_approval.svg',
             selected: _selectedRole == 'Cleaning Company',
             iconBackground: const Color(0xFFFFE8D6),

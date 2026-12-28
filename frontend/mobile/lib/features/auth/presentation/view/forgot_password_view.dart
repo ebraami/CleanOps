@@ -61,6 +61,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
   Widget build(BuildContext context) {
     return BlocBuilder<PasswordResetCubit, PasswordResetState>(
       builder: (context, state) {
+        final emailValid = Validators.email(_emailController.text) == null;
         return AuthGradientShell(
           child: Form(
             key: _formKey,
@@ -81,15 +82,15 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                     SizedBox(height: context.gap(16)),
                     Center(
                       child: Container(
-                        width: 68,
-                        height: 68,
-                        decoration: BoxDecoration(
+                        width: 88,
+                        height: 88,
+                        decoration: const BoxDecoration(
                           color: AppColors.sky,
-                          borderRadius: BorderRadius.circular(20),
+                          shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           Icons.lock_reset_rounded,
-                          size: 34,
+                          size: 40,
                           color: AppColors.navy,
                         ),
                       ),
@@ -98,7 +99,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                     const AuthPageHeading(
                       title: 'Forgot Password',
                       subtitle:
-                          'Enter the email linked to your CleanOps account and we will send a 6-digit verification code.',
+                          'Enter your email address and, if an eligible account exists, we will send a 6-digit verification code.',
                       compact: true,
                     ),
                     if (state.errorMessage != null) ...[
@@ -113,17 +114,22 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                       hint: 'Email address',
                       iconAsset: 'icon_mail.svg',
                       controller: _emailController,
+                      maxLength: 255,
                       keyboardType: TextInputType.emailAddress,
                       validator: Validators.email,
-                      onChanged: (_) =>
-                          context.read<PasswordResetCubit>().clearMessages(),
+                      onChanged: (_) {
+                        context.read<PasswordResetCubit>().clearMessages();
+                        setState(() {});
+                      },
                     ),
                     SizedBox(height: context.gap(24)),
                     PrimaryButton(
                       label: 'Send Reset Code',
                       loadingLabel: 'Sending code...',
                       isLoading: state.isLoading,
-                      onPressed: state.isLoading ? null : _submit,
+                      onPressed: state.isLoading || !emailValid || state.isRateLimited
+                          ? null
+                          : _submit,
                     ),
                   ],
                 ),

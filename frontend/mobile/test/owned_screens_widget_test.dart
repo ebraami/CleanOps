@@ -135,9 +135,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(submittedEmail, isNull);
-    expect(find.text('Enter a valid email address'), findsOneWidget);
+    expect(find.text('Enter a valid email address.'), findsOneWidget);
 
     await tester.enterText(fields.at(0), 'user@example.com');
+    await tester.pump();
     await tester.tap(find.text('Log In').first);
     await tester.pump();
 

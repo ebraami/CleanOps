@@ -294,6 +294,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextFormField).first, 'nadia@cleanops.io');
+      await tester.pump();
       await tester.tap(find.text('Send Reset Code'));
       await tester.pumpAndSettle();
 
@@ -302,7 +303,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Verify Reset Code'), findsOneWidget);
-      await tester.enterText(find.byType(TextFormField).first, '654321');
+      final otpFields = find.byType(TextFormField);
+      expect(otpFields, findsNWidgets(6));
+      await tester.enterText(otpFields.first, '654321');
+      await tester.pump();
       await tester.tap(find.text('Verify Code'));
       await tester.pumpAndSettle();
 

@@ -12,6 +12,8 @@ class CitizenSignupFields extends StatelessWidget {
     required this.passwordController,
     required this.confirmController,
     required this.onPasswordChanged,
+    this.confirmFieldKey,
+    this.enabled = true,
     this.onFieldChanged,
     this.fieldErrors = const {},
     super.key,
@@ -22,6 +24,8 @@ class CitizenSignupFields extends StatelessWidget {
       passwordController,
       confirmController;
   final VoidCallback onPasswordChanged;
+  final GlobalKey<FormFieldState<String>>? confirmFieldKey;
+  final bool enabled;
   final ValueChanged<String>? onFieldChanged;
   final Map<String, String> fieldErrors;
 
@@ -33,6 +37,7 @@ class CitizenSignupFields extends StatelessWidget {
         hint: 'Full Name',
         iconAsset: 'assets/images/figma/icon_person.svg',
         controller: nameController,
+        enabled: enabled,
         validator: Validators.fullName,
         errorText: fieldErrors['fullName'],
         maxLength: 150,
@@ -43,9 +48,11 @@ class CitizenSignupFields extends StatelessWidget {
         hint: 'Email',
         iconAsset: 'assets/images/figma/icon_mail.svg',
         controller: emailController,
+        enabled: enabled,
         keyboardType: TextInputType.emailAddress,
         validator: Validators.email,
         errorText: fieldErrors['email'],
+        maxLength: 255,
         onChanged: (_) => onFieldChanged?.call('email'),
       ),
       SizedBox(height: context.gap(10)),
@@ -53,6 +60,7 @@ class CitizenSignupFields extends StatelessWidget {
         hint: 'Phone (optional)',
         iconAsset: 'assets/images/figma/icon_phone.svg',
         controller: phoneController,
+        enabled: enabled,
         keyboardType: TextInputType.phone,
         validator: Validators.optionalPhone,
         errorText: fieldErrors['phone'],
@@ -64,6 +72,7 @@ class CitizenSignupFields extends StatelessWidget {
         hint: 'Password',
         iconAsset: 'assets/images/figma/icon_lock.svg',
         controller: passwordController,
+        enabled: enabled,
         keyboardType: TextInputType.visiblePassword,
         validator: Validators.password,
         errorText: fieldErrors['password'],
@@ -82,6 +91,8 @@ class CitizenSignupFields extends StatelessWidget {
         hint: 'Confirm Password',
         iconAsset: 'assets/images/figma/icon_lock.svg',
         controller: confirmController,
+        fieldKey: confirmFieldKey,
+        enabled: enabled,
         keyboardType: TextInputType.visiblePassword,
         textInputAction: TextInputAction.done,
         validator: (value) =>

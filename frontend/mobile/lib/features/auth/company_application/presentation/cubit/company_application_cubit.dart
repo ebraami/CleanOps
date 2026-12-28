@@ -91,12 +91,16 @@ class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
         Validators.matchesPassword(state.confirmPassword, state.password) ==
             null &&
         Validators.notEmpty(state.companyName) == null &&
+        Validators.maxLength(state.companyName, 180, 'Company name') == null &&
         Validators.notEmpty(state.regionName) == null &&
+        Validators.maxLength(state.regionName, 120, 'Region name') == null &&
         Validators.email(state.companyEmail) == null;
 
     final optionalFieldsAreValid =
         Validators.optionalPhone(state.phone) == null &&
-        Validators.optionalPhone(state.companyPhone) == null;
+        Validators.optionalPhone(state.companyPhone) == null &&
+        Validators.maxLength(state.headquartersAddress, 255, 'Headquarters address') == null &&
+        Validators.maxLength(state.registrationNumber, 100, 'Registration number') == null;
 
     return requiredFieldsAreValid &&
         optionalFieldsAreValid &&
@@ -151,6 +155,7 @@ class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
   // Submit Company Application
 
   Future<void> submitApplication() async {
+    if (state.status == CompanyApplicationStatus.submitting) return;
     if (!_validateForm(state)) {
       emit(state.copyWith(isFormValid: false));
       return;
@@ -210,10 +215,13 @@ class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
     final parsed = ProblemDetailParser.parse(error);
 
     if (parsed == null) {
+      final status = error.response?.statusCode;
       emit(
         state.copyWith(
           status: CompanyApplicationStatus.failure,
-          errorMessage: 'Unable to connect to the server. Please try again.',
+          errorMessage: status != null
+              ? 'Server error ($status). Please try again shortly.'
+              : 'Unable to connect to the server. Please try again.',
         ),
       );
       return;
@@ -232,7 +240,7 @@ class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
     if (parsed.code == 'VALIDATION_ERROR') {
       final validationMessage = parsed.fieldErrors.isNotEmpty
           ? parsed.fieldErrors.entries
-              .map((entry) => '${entry.key}: ${entry.value}')
+              .map((entry) => '${_friendlyField(entry.key)}: ${entry.value}')
               .join('\n')
           : null;
 
@@ -255,6 +263,23 @@ class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
       ),
     );
   }
+
+  static String _friendlyField(String raw) => switch (raw) {
+    'fullName' => 'Full name',
+    'email' => 'Email address',
+    'phone' => 'Phone number',
+    'password' => 'Password',
+    'companyName' => 'Company name',
+    'regionName' => 'Region name',
+    'headquartersAddress' => 'Headquarters address',
+    'registrationNo' => 'Registration number',
+    'description' => 'Description',
+    'contactEmail' => 'Company contact email',
+    'contactPhone' => 'Company contact phone',
+    'maxOpsManagers' => 'Max Operations Managers',
+    'maxTeamMembers' => 'Max Team Members',
+    _ => raw,
+  };
 
   void resetForm() {
     emit(const CompanyApplicationState());

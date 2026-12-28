@@ -13,17 +13,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-class CheckEmailView extends StatelessWidget {
+class CheckEmailView extends StatefulWidget {
   const CheckEmailView({required this.args, super.key});
 
   final PasswordResetArgs args;
 
   @override
+  State<CheckEmailView> createState() => _CheckEmailViewState();
+}
+
+class _CheckEmailViewState extends State<CheckEmailView> {
+  bool _resent = false;
+
+  String _formatCountdown(int seconds) {
+    final m = seconds ~/ 60;
+    final s = (seconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlocBuilder<PasswordResetCubit, PasswordResetState>(
       builder: (context, state) {
-        final email = state.email.isNotEmpty ? state.email : args.email;
-        final info = state.infoMessage ?? args.serverMessage;
+        final email = state.email.isNotEmpty ? state.email : widget.args.email;
+        final info = _resent
+            ? 'New code sent. Check your inbox and spam folder.'
+            : (state.infoMessage ?? widget.args.serverMessage);
 
         return AuthGradientShell(
           child: Column(
@@ -44,15 +59,15 @@ class CheckEmailView extends StatelessWidget {
                   SizedBox(height: context.gap(18)),
                   Center(
                     child: Container(
-                      width: 76,
-                      height: 76,
-                      decoration: BoxDecoration(
+                      width: 88,
+                      height: 88,
+                      decoration: const BoxDecoration(
                         color: AppColors.orangeBadgeFill,
-                        borderRadius: BorderRadius.circular(24),
+                        shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.mark_email_unread_outlined,
-                        size: 38,
+                        size: 40,
                         color: AppColors.orange,
                       ),
                     ),
@@ -61,13 +76,17 @@ class CheckEmailView extends StatelessWidget {
                   AuthPageHeading(
                     title: 'Check Your Email',
                     subtitle: email.isEmpty
-                        ? 'Use the 6-digit verification code we sent to your inbox.'
-                        : 'We sent a 6-digit code to $email. It expires in 10 minutes.',
+                        ? 'If an eligible account exists, a 6-digit verification code has been requested. Codes expire in 10 minutes.'
+                        : 'If an eligible account exists for $email, a 6-digit code has been requested. It expires in 10 minutes.',
                     compact: true,
                   ),
                   if (info != null && info.isNotEmpty) ...[
                     SizedBox(height: context.gap(16)),
-                    PasswordResetNoticeBanner(message: info, isInfo: true),
+                    PasswordResetNoticeBanner(
+                      message: info,
+                      isInfo: !_resent,
+                      isSuccess: _resent,
+                    ),
                   ],
                   if (state.errorMessage != null) ...[
                     SizedBox(height: context.gap(12)),
@@ -89,13 +108,18 @@ class CheckEmailView extends StatelessWidget {
                   SizedBox(height: context.gap(14)),
                   TextButton(
                     onPressed: state.canResend && email.isNotEmpty
-                        ? () => context
-                              .read<PasswordResetCubit>()
-                              .requestResetCode(email)
+                        ? () async {
+                            final ok = await context
+                                .read<PasswordResetCubit>()
+                                .requestResetCode(email);
+                            if (mounted && ok) {
+                              setState(() => _resent = true);
+                            }
+                          }
                         : null,
                     child: Text(
                       state.resendCooldownSeconds > 0
-                          ? 'Resend code in ${state.resendCooldownSeconds}s'
+                          ? 'Resend code in ${_formatCountdown(state.resendCooldownSeconds)}'
                           : 'Resend verification code',
                       style: AppTextStyles.secondaryButton.copyWith(
                         fontSize: 14,
@@ -114,7 +138,7 @@ class CheckEmailView extends StatelessWidget {
                       ? context.pop()
                       : context.go('/auth/forgot-password', extra: email),
                   child: const Text(
-                    'Wrong email? Change address',
+                    'Use a different email',
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 13.5,

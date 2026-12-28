@@ -41,9 +41,8 @@ class PrimaryButton extends StatelessWidget {
                 ]
               : null,
         ),
-        child: SizedBox(
-          width: double.infinity,
-          height: height,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: height, minWidth: double.infinity),
           child: OutlinedButton(
             onPressed: isLoading ? null : onPressed,
             style: OutlinedButton.styleFrom(
@@ -52,14 +51,20 @@ class PrimaryButton extends StatelessWidget {
               disabledForegroundColor: AppColors.navyDeep,
               side: const BorderSide(color: AppColors.orange, width: 2),
               shape: RoundedRectangleBorder(borderRadius: borderRadius),
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             ),
             child: isLoading
                 ? PrimaryButtonLoadingContent(
                     label: loadingLabel,
                     indicator: loadingIndicator,
                   )
-                : Text(label, style: AppTextStyles.primaryButton),
+                : Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.primaryButton,
+                  ),
           ),
         ),
       ),

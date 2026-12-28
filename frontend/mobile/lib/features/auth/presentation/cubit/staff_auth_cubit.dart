@@ -68,6 +68,8 @@ class StaffAuthCubit extends Cubit<StaffAuthState> {
   }
 
   Future<void> registerStaff(StaffRegisterRequestModel request) async {
+    if (state.registerStatus == StaffAuthStatus.loading) return;
+
     emit(
       StaffAuthState(
         status: state.status,
@@ -81,6 +83,38 @@ class StaffAuthCubit extends Cubit<StaffAuthState> {
 
     try {
       final response = await repository.registerStaff(request);
+
+      if (response.user.role != request.targetRole) {
+        emit(
+          StaffAuthState(
+            status: state.status,
+            inviteCodeResponse: state.inviteCodeResponse,
+            errorMessage: state.errorMessage,
+            inviteErrorCode: state.inviteErrorCode,
+            inviteStatusCode: state.inviteStatusCode,
+            registerStatus: StaffAuthStatus.failure,
+            registerErrorMessage:
+                'The registered account role does not match your selection.',
+          ),
+        );
+        return;
+      }
+
+      if (response.user.accountStatus != 'PENDING_APPROVAL') {
+        emit(
+          StaffAuthState(
+            status: state.status,
+            inviteCodeResponse: state.inviteCodeResponse,
+            errorMessage: state.errorMessage,
+            inviteErrorCode: state.inviteErrorCode,
+            inviteStatusCode: state.inviteStatusCode,
+            registerStatus: StaffAuthStatus.failure,
+            registerErrorMessage:
+                'Unexpected account status. Please contact support.',
+          ),
+        );
+        return;
+      }
 
       await tokenStorage.saveAccessToken(response.accessToken);
 
@@ -97,6 +131,16 @@ class StaffAuthCubit extends Cubit<StaffAuthState> {
       );
     } on DioException catch (error) {
       final parsed = ProblemDetailParser.parse(error);
+      final fieldMsg = (parsed != null && parsed.fieldErrors.isNotEmpty)
+          ? parsed.fieldErrors.entries
+                .map((e) => '${_friendlyField(e.key)}: ${e.value}')
+                .join('\n')
+          : null;
+      final serverMessage = error.response != null
+          ? (fieldMsg ??
+                parsed?.detail ??
+                'Server error (${error.response?.statusCode}). Please try again.')
+          : 'Unable to connect to the server. Please try again.';
 
       emit(
         StaffAuthState(
@@ -107,8 +151,7 @@ class StaffAuthCubit extends Cubit<StaffAuthState> {
           inviteStatusCode: state.inviteStatusCode,
           registerStatus: StaffAuthStatus.failure,
           registerErrorCode: parsed?.code,
-          registerErrorMessage:
-              parsed?.detail ?? 'Unable to register. Please try again.',
+          registerErrorMessage: serverMessage,
         ),
       );
     } catch (_) {
@@ -125,6 +168,16 @@ class StaffAuthCubit extends Cubit<StaffAuthState> {
       );
     }
   }
+
+  static String _friendlyField(String raw) => switch (raw) {
+    'inviteCode' => 'Invite code',
+    'targetRole' => 'Role',
+    'fullName' => 'Full name',
+    'email' => 'Email address',
+    'phone' => 'Phone number',
+    'password' => 'Password',
+    _ => raw,
+  };
 
   void reset() {
     emit(const StaffAuthState());

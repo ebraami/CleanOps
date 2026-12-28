@@ -11,10 +11,10 @@ class CustomOnboardingBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return OnboardingHeaderButton(
       onPressed: onPressed,
-      size: 30,
+      size: 48,
       child: const Icon(
         Icons.arrow_back_ios_new_rounded,
-        size: 15,
+        size: 16,
         color: AppColors.navy,
       ),
     );

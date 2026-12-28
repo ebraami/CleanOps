@@ -30,8 +30,8 @@ class LoginBrandHeader extends StatelessWidget {
                   l10n.brandTagline,
                   style: const TextStyle(
                     color: AppColors.navyDeep,
-                    fontSize: 7,
-                    fontWeight: FontWeight.w400,
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],

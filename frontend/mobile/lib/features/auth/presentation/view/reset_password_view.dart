@@ -26,6 +26,7 @@ class ResetPasswordView extends StatefulWidget {
 
 class _ResetPasswordViewState extends State<ResetPasswordView> {
   final _formKey = GlobalKey<FormState>();
+  final _confirmFieldKey = GlobalKey<FormFieldState<String>>();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
 
@@ -61,6 +62,13 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
     return BlocBuilder<PasswordResetCubit, PasswordResetState>(
       builder: (context, state) {
         final resetToken = state.resetToken ?? widget.args.resetToken;
+        final pw = _passwordController.text;
+        final confirm = _confirmController.text;
+        final passwordsMatch = pw.isNotEmpty && confirm.isNotEmpty && pw == confirm;
+        final canSubmit =
+            !state.isLoading &&
+            Validators.password(pw) == null &&
+            passwordsMatch;
 
         return AuthGradientShell(
           child: Form(
@@ -78,15 +86,15 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                 SizedBox(height: context.gap(14)),
                 Center(
                   child: Container(
-                    width: 68,
-                    height: 68,
-                    decoration: BoxDecoration(
+                    width: 88,
+                    height: 88,
+                    decoration: const BoxDecoration(
                       color: AppColors.sky,
-                      borderRadius: BorderRadius.circular(20),
+                      shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.verified_user_outlined,
-                      size: 34,
+                      size: 40,
                       color: AppColors.navy,
                     ),
                   ),
@@ -115,31 +123,64 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                   validator: Validators.password,
                   onChanged: (_) {
                     context.read<PasswordResetCubit>().clearMessages();
+                    if (_confirmController.text.isNotEmpty) {
+                      _confirmFieldKey.currentState?.validate();
+                    }
                     setState(() {});
                   },
                 ),
                 const SizedBox(height: 12),
-                PasswordStrengthMeter(password: _passwordController.text),
+                PasswordStrengthMeter(password: pw),
                 SizedBox(height: context.gap(16)),
                 AuthFormField(
                   hint: 'Confirm new password',
                   iconAsset: 'icon_lock.svg',
                   controller: _confirmController,
+                  fieldKey: _confirmFieldKey,
                   isPassword: true,
                   maxLength: 128,
-                  validator: (value) => Validators.matchesPassword(
-                    value,
-                    _passwordController.text,
-                  ),
-                  onChanged: (_) =>
-                      context.read<PasswordResetCubit>().clearMessages(),
+                  validator: (value) =>
+                      Validators.matchesPassword(value, _passwordController.text),
+                  onChanged: (_) {
+                    context.read<PasswordResetCubit>().clearMessages();
+                    setState(() {});
+                  },
                 ),
+                if (confirm.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Icon(
+                        passwordsMatch
+                            ? Icons.check_circle_outline
+                            : Icons.error_outline,
+                        size: 16,
+                        color: passwordsMatch
+                            ? AppColors.success
+                            : AppColors.error,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        passwordsMatch
+                            ? 'Passwords match'
+                            : "Passwords don't match",
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: passwordsMatch
+                              ? AppColors.success
+                              : AppColors.error,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
                 SizedBox(height: context.gap(26)),
                 PrimaryButton(
                   label: 'Update Password',
                   loadingLabel: 'Updating...',
                   isLoading: state.isLoading,
-                  onPressed: state.isLoading ? null : () => _submit(resetToken),
+                  onPressed: canSubmit ? () => _submit(resetToken) : null,
                 ),
               ],
             ),

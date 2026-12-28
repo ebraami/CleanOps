@@ -127,15 +127,15 @@ class _PendingCompanyViewState extends State<PendingCompanyView> {
         }
       }
 
-      if (!mounted) return;
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             _isRejected
-                ? 'Application status is REJECTED.'
+                ? 'Your application was rejected.'
                 : _isWithdrawn
-                ? 'Application status is WITHDRAWN.'
+                ? 'Your application was withdrawn.'
                 : 'Application is still pending admin review.',
           ),
         ),
@@ -156,8 +156,10 @@ class _PendingCompanyViewState extends State<PendingCompanyView> {
   }
 
   Future<void> _handleWithdrawTap() async {
+    if (_isRefreshing) return;
     final confirmed = await showDialog<bool>(
       context: context,
+      barrierDismissible: false,
       barrierColor: AppColors.modalOverlay,
       builder: (_) => _WithdrawApplicationModal(onWithdraw: widget.onWithdraw),
     );
@@ -213,19 +215,17 @@ class _PendingCompanyViewState extends State<PendingCompanyView> {
               if (_isPending) ...[
                 const SizedBox(height: 16),
                 const ApprovalProgressCard(),
-              ],
-              const SizedBox(height: 24),
-              AuthPrimaryButton(
-                label: 'Refresh Status',
-                isLoading: _isRefreshing,
-                onPressed: _isRefreshing ? null : _handleRefresh,
-              ),
-              if (_isPending) ...[
+                const SizedBox(height: 24),
+                AuthPrimaryButton(
+                  label: 'Refresh Status',
+                  isLoading: _isRefreshing,
+                  onPressed: _isRefreshing ? null : _handleRefresh,
+                ),
                 const SizedBox(height: 12),
                 SizedBox(
                   height: 52,
                   child: OutlinedButton(
-                    onPressed: _handleWithdrawTap,
+                    onPressed: _isRefreshing ? null : _handleWithdrawTap,
                     style: OutlinedButton.styleFrom(
                       backgroundColor: AppColors.white,
                       foregroundColor: AppColors.error,
@@ -242,7 +242,8 @@ class _PendingCompanyViewState extends State<PendingCompanyView> {
                     child: const Text('Withdraw Application'),
                   ),
                 ),
-              ],
+              ] else
+                const SizedBox(height: 24),
               const SizedBox(height: 10),
               Center(
                 child: TextButton(
@@ -273,10 +274,18 @@ class _ApplicationSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isRejected = data.status.toUpperCase() == 'REJECTED';
-    final badgeBg = isRejected ? AppColors.errorFill : AppColors.amberFill;
-    final badgeFg = isRejected ? AppColors.errorTitle : AppColors.amberTitle;
-    final badgeBorder = isRejected ? AppColors.error : AppColors.amberStroke;
+    final statusUpper = data.status.toUpperCase();
+    final isRejected = statusUpper == 'REJECTED';
+    final isWithdrawn = statusUpper == 'WITHDRAWN';
+    final badgeBg = isRejected
+        ? AppColors.errorFill
+        : (isWithdrawn ? const Color(0xFFE7EDF5) : AppColors.amberFill);
+    final badgeFg = isRejected
+        ? AppColors.errorTitle
+        : (isWithdrawn ? AppColors.navy : AppColors.amberTitle);
+    final badgeBorder = isRejected
+        ? AppColors.error
+        : (isWithdrawn ? AppColors.border : AppColors.amberStroke);
 
     return Container(
       padding: const EdgeInsets.all(16),

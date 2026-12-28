@@ -6,15 +6,22 @@ class StaffRoleSelector extends StatelessWidget {
     required this.selectedRole,
     required this.onChanged,
     this.enabled = true,
+    this.remainingOpsManagers,
+    this.remainingTeamMembers,
     super.key,
   });
 
   final String selectedRole;
   final ValueChanged<String> onChanged;
   final bool enabled;
+  final int? remainingOpsManagers;
+  final int? remainingTeamMembers;
 
   @override
   Widget build(BuildContext context) {
+    final opsFull = remainingOpsManagers != null && remainingOpsManagers! <= 0;
+    final teamFull = remainingTeamMembers != null && remainingTeamMembers! <= 0;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -30,30 +37,41 @@ class StaffRoleSelector extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: _RoleCard(
-                title: 'Operations Manager',
-                subtitle: 'Manage operations',
-                icon: Icons.manage_accounts_outlined,
-                selected: selectedRole == 'OPERATIONS_MANAGER',
-                enabled: enabled,
-                onTap: () => onChanged('OPERATIONS_MANAGER'),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _RoleCard(
+                  title: 'Operations Manager',
+                  subtitle: opsFull
+                      ? 'Full capacity (0 left)'
+                      : (remainingOpsManagers != null
+                            ? '$remainingOpsManagers slot${remainingOpsManagers == 1 ? '' : 's'} left'
+                            : 'Manage operations'),
+                  icon: Icons.manage_accounts_outlined,
+                  selected: selectedRole == 'OPERATIONS_MANAGER',
+                  enabled: enabled && !opsFull,
+                  onTap: () => onChanged('OPERATIONS_MANAGER'),
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _RoleCard(
-                title: 'Team Member',
-                subtitle: 'Field team staff',
-                icon: Icons.groups_outlined,
-                selected: selectedRole == 'TEAM_MEMBER',
-                enabled: enabled,
-                onTap: () => onChanged('TEAM_MEMBER'),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _RoleCard(
+                  title: 'Team Member',
+                  subtitle: teamFull
+                      ? 'Full capacity (0 left)'
+                      : (remainingTeamMembers != null
+                            ? '$remainingTeamMembers slot${remainingTeamMembers == 1 ? '' : 's'} left'
+                            : 'Field team staff'),
+                  icon: Icons.groups_outlined,
+                  selected: selectedRole == 'TEAM_MEMBER',
+                  enabled: enabled && !teamFull,
+                  onTap: () => onChanged('TEAM_MEMBER'),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );
@@ -108,6 +126,7 @@ class _RoleCard extends StatelessWidget {
               ),
             ),
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
                   icon,
@@ -137,14 +156,17 @@ class _RoleCard extends StatelessWidget {
                     fontSize: 10,
                   ),
                 ),
-                if (selected && enabled) ...[
-                  const SizedBox(height: 8),
-                  const Icon(
-                    Icons.check_circle,
-                    color: AppColors.orange,
-                    size: 17,
-                  ),
-                ],
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 17,
+                  child: selected && enabled
+                      ? const Icon(
+                          Icons.check_circle,
+                          color: AppColors.orange,
+                          size: 17,
+                        )
+                      : null,
+                ),
               ],
             ),
           ),

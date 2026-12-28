@@ -80,9 +80,12 @@ class GoogleAuthCoordinator {
     } on DioException catch (error) {
       final parsed = ProblemDetailParser.parse(error);
       if (parsed == null) {
-        return const GoogleAuthOutcome.failure(
-          title: 'Connection Error',
-          message: 'Unable to connect to the server. Please try again.',
+        final status = error.response?.statusCode;
+        return GoogleAuthOutcome.failure(
+          title: status != null ? 'Server Error' : 'Connection Error',
+          message: status != null
+              ? 'Server returned an unexpected error ($status). Please try again shortly.'
+              : 'Unable to connect to the server. Please try again.',
         );
       }
 

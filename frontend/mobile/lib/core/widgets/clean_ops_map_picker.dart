@@ -209,7 +209,7 @@ class CleanOpsMapPicker extends StatefulWidget {
     CurrentPositionFetcher? fetchCurrentPosition,
     TileProvider? tileProvider,
     String? title,
-  }) => Navigator.of(context).push<CleanOpsMapSelection>(
+  }) => Navigator.of(context, rootNavigator: true).push<CleanOpsMapSelection>(
     MaterialPageRoute(
       fullscreenDialog: true,
       builder: (_) => CleanOpsMapPicker(
@@ -297,6 +297,7 @@ class _CleanOpsMapPickerState extends State<CleanOpsMapPicker> {
   Future<void> _recenterOnGps() async {
     final fetcher = widget.fetchCurrentPosition;
     if (fetcher == null || _locating) return;
+    _debounce?.cancel();
     setState(() {
       _locating = true;
       _gpsError = null;
@@ -311,17 +312,21 @@ class _CleanOpsMapPickerState extends State<CleanOpsMapPicker> {
         _address = pos.address;
         _locating = false;
       });
+      if ((pos.areaName == null || pos.areaName!.isEmpty) &&
+          (pos.address == null || pos.address!.isEmpty)) {
+        _scheduleReverseGeocode(point);
+      }
       _mapController.move(
         point,
         widget.mode == CleanOpsMapMode.circle
             ? _zoomForRadius(_radiusKm)
             : 16.0,
       );
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
         _locating = false;
-        _gpsError = error.toString();
+        _gpsError = 'Could not get your current location. Try again or tap the map.';
       });
     }
   }
@@ -532,7 +537,10 @@ class _CleanOpsMapPickerState extends State<CleanOpsMapPicker> {
                       min: widget.minRadiusKm,
                       max: widget.maxRadiusKm,
                       activeColor: AppColors.orange,
-                      onChanged: (value) => setState(() => _radiusKm = value),
+                      onChanged: (value) {
+                        setState(() => _radiusKm = value);
+                        _mapController.move(_selected, _zoomForRadius(value));
+                      },
                     ),
                   ],
                   const SizedBox(height: 12),
@@ -541,6 +549,7 @@ class _CleanOpsMapPickerState extends State<CleanOpsMapPicker> {
                     child: FilledButton(
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.orange,
+                        foregroundColor: AppColors.navyDeep,
                         shape: const StadiumBorder(),
                       ),
                       onPressed: _confirm,
@@ -548,7 +557,7 @@ class _CleanOpsMapPickerState extends State<CleanOpsMapPicker> {
                         isCircle ? 'Confirm Coverage Area' : 'Confirm Pin',
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: AppColors.navyDeep,
                         ),
                       ),
                     ),

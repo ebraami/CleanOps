@@ -37,6 +37,11 @@ class LoginBannerSlot extends StatelessWidget {
       message: 'This account cannot access the application. Contact support.',
       type: AuthNoticeType.error,
     ),
+    LoginNotice.sessionExpired => const AuthBannerContent(
+      title: 'Session Expired',
+      message: 'Please sign in again to continue.',
+      type: AuthNoticeType.warning,
+    ),
     null => null,
   };
 

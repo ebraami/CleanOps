@@ -12,7 +12,7 @@ class AuthFormField extends StatefulWidget {
     this.onChanged,
     this.fieldKey,
     this.isPassword = false,
-    this.height = 48,
+    this.height = 54,
     this.errorText,
     this.maxLength,
     super.key,

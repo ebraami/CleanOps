@@ -16,11 +16,17 @@ class InviteCodeStatusView extends StatelessWidget {
   const InviteCodeStatusView({
     required this.status,
     this.message,
+    this.companyName,
+    this.remainingOpsManagers,
+    this.remainingTeamMembers,
     super.key,
   });
 
   final InviteCodeStatus status;
   final String? message;
+  final String? companyName;
+  final int? remainingOpsManagers;
+  final int? remainingTeamMembers;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +48,18 @@ class InviteCodeStatusView extends StatelessWidget {
       case InviteCodeStatus.valid:
         color = AppColors.success;
         icon = Icons.check_circle_outline;
-        text = 'Invite code is valid';
+        final parts = <String>[];
+        if (companyName != null && companyName!.trim().isNotEmpty) {
+          parts.add(companyName!.trim());
+        } else {
+          parts.add('Invite code is valid');
+        }
+        if (remainingOpsManagers != null || remainingTeamMembers != null) {
+          parts.add(
+            'Ops slots: ${remainingOpsManagers ?? '—'} · Team slots: ${remainingTeamMembers ?? '—'}',
+          );
+        }
+        text = parts.join(' — ');
         break;
 
       case InviteCodeStatus.invalid:

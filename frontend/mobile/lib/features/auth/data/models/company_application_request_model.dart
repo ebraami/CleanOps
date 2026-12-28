@@ -36,15 +36,17 @@ class CompanyApplicationRequestModel {
       'fullName': fullName,
       'email': email,
       'password': password,
-      if (phone != null && phone!.isNotEmpty) 'phone': phone,
+      if (phone != null && phone!.trim().isNotEmpty) 'phone': phone!.trim(),
       'companyName': companyName,
       'regionName': regionName,
-      'headquartersAddress': headquartersAddress,
-      'description': description,
-      'registrationNo': registrationNo,
+      if (headquartersAddress.trim().isNotEmpty)
+        'headquartersAddress': headquartersAddress.trim(),
+      if (description.trim().isNotEmpty) 'description': description.trim(),
+      if (registrationNo.trim().isNotEmpty)
+        'registrationNo': registrationNo.trim(),
       'contactEmail': contactEmail,
-      if (contactPhone != null && contactPhone!.isNotEmpty)
-        'contactPhone': contactPhone,
+      if (contactPhone != null && contactPhone!.trim().isNotEmpty)
+        'contactPhone': contactPhone!.trim(),
       'maxOpsManagers': maxOpsManagers,
       'maxTeamMembers': maxTeamMembers,
     };

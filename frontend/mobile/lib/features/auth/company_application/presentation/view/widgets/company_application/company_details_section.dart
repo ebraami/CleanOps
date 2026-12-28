@@ -17,6 +17,7 @@ class CompanyDetailsSection extends StatelessWidget {
     return BlocBuilder<CompanyApplicationCubit, CompanyApplicationState>(
       builder: (context, state) {
         final cubit = context.read<CompanyApplicationCubit>();
+        final enabled = state.status != CompanyApplicationStatus.submitting;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,8 +30,11 @@ class CompanyDetailsSection extends StatelessWidget {
               hint: 'Company name',
               iconAsset: 'assets/images/figma/role_company.svg',
               iconColor: _iconColor,
+              enabled: enabled,
+              maxLength: 180,
               validator: (value) =>
-                  Validators.notEmpty(value, 'Please enter your company name.'),
+                  Validators.notEmpty(value, 'Please enter your company name.') ??
+                  Validators.maxLength(value, 180, 'Company name'),
               textInputAction: TextInputAction.next,
               onChanged: cubit.updateCompanyName,
             ),
@@ -39,9 +43,13 @@ class CompanyDetailsSection extends StatelessWidget {
 
             CleanOpsInput(
               hint: 'Region name',
-              iconAsset: 'assets/images/figma/icon_person.svg',
+              iconAsset: 'assets/images/figma/citizen_pin.svg',
+              iconColor: _iconColor,
+              enabled: enabled,
+              maxLength: 120,
               validator: (value) =>
-                  Validators.notEmpty(value, 'Please enter your region name.'),
+                  Validators.notEmpty(value, 'Please enter your region name.') ??
+                  Validators.maxLength(value, 120, 'Region name'),
               textInputAction: TextInputAction.next,
               onChanged: cubit.updateRegionName,
             ),
@@ -51,6 +59,8 @@ class CompanyDetailsSection extends StatelessWidget {
             CleanOpsInput(
               hint: 'Company contact email',
               iconAsset: 'assets/images/figma/icon_mail.svg',
+              enabled: enabled,
+              maxLength: 255,
               keyboardType: TextInputType.emailAddress,
               validator: Validators.email,
               textInputAction: TextInputAction.next,
@@ -62,6 +72,8 @@ class CompanyDetailsSection extends StatelessWidget {
             CleanOpsInput(
               hint: 'Company contact phone (optional)',
               iconAsset: 'assets/images/figma/icon_phone.svg',
+              enabled: enabled,
+              maxLength: 30,
               keyboardType: TextInputType.phone,
               validator: Validators.optionalPhone,
               textInputAction: TextInputAction.next,
@@ -72,8 +84,12 @@ class CompanyDetailsSection extends StatelessWidget {
 
             CleanOpsInput(
               hint: 'Headquarters address (optional)',
-              iconAsset: 'assets/images/figma/icon_person.svg',
-              validator: null,
+              iconAsset: 'assets/images/figma/company_icon_building.svg',
+              iconColor: _iconColor,
+              enabled: enabled,
+              maxLength: 255,
+              validator: (v) =>
+                  Validators.maxLength(v, 255, 'Headquarters address'),
               textInputAction: TextInputAction.next,
               onChanged: cubit.updateHeadquartersAddress,
             ),
@@ -82,8 +98,12 @@ class CompanyDetailsSection extends StatelessWidget {
 
             CleanOpsInput(
               hint: 'Registration number (optional)',
-              iconAsset: 'assets/images/figma/icon_key.svg',
-              validator: null,
+              iconAsset: 'assets/images/figma/icon_approval.svg',
+              iconColor: _iconColor,
+              enabled: enabled,
+              maxLength: 100,
+              validator: (v) =>
+                  Validators.maxLength(v, 100, 'Registration number'),
               textInputAction: TextInputAction.next,
               onChanged: cubit.updateRegistrationNumber,
             ),
@@ -92,10 +112,12 @@ class CompanyDetailsSection extends StatelessWidget {
 
             CleanOpsInput(
               hint: 'Description (optional)',
-              iconAsset: 'assets/images/figma/icon_approval.svg',
+              iconAsset: 'assets/images/figma/company_nav_tickets.svg',
               iconColor: _iconColor,
+              enabled: enabled,
               height: 110,
               maxLines: 4,
+              maxLength: 2000,
               validator: null,
               textInputAction: TextInputAction.done,
               onChanged: cubit.updateDescription,

@@ -13,13 +13,15 @@ class AuthStatusBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final pending = notice == LoginNotice.pending;
     final withdrawn = notice == LoginNotice.withdrawn;
-    final warning = pending || withdrawn;
+    final sessionExpired = notice == LoginNotice.sessionExpired;
+    final warning = pending || withdrawn || sessionExpired;
     final title = switch (notice) {
       LoginNotice.pending => 'Account Pending Approval',
       LoginNotice.withdrawn => 'Application Withdrawn',
       LoginNotice.rejected => 'Application Rejected',
       LoginNotice.suspended => 'Account Suspended',
       LoginNotice.restricted => 'Account Access Restricted',
+      LoginNotice.sessionExpired => 'Session Expired',
     };
     final message = switch (notice) {
       LoginNotice.pending =>
@@ -31,6 +33,7 @@ class AuthStatusBanner extends StatelessWidget {
         'This account is suspended. Contact CleanOps support for help.',
       LoginNotice.restricted =>
         'This account cannot access the application. Contact support.',
+      LoginNotice.sessionExpired => 'Please sign in again to continue.',
     };
     final background = warning
         ? const Color(0xFFFFF4DF)

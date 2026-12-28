@@ -25,6 +25,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
+import 'test_session_helper.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -1091,6 +1092,7 @@ void main() {
         final destination = AuthSessionNavigator.resolve(user);
         expect(destination.route, AppRouter.kCrewTasksView);
 
+        addTearDown(installTestSessionToken());
         final router = AppRouter.router
           ..go(AppRouter.kCrewTasksView, extra: user);
         await tester.pumpWidget(MaterialApp.router(routerConfig: router));
@@ -1147,6 +1149,7 @@ void main() {
         });
 
         final user = _user(id: 'unmapped-team-member');
+        addTearDown(installTestSessionToken());
         final router = AppRouter.router
           ..go(AppRouter.kCrewTasksView, extra: user);
         await tester.pumpWidget(MaterialApp.router(routerConfig: router));

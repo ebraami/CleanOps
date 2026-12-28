@@ -9,11 +9,13 @@ class ProfileEditSection extends StatelessWidget {
   const ProfileEditSection({
     required this.nameController,
     required this.phoneController,
+    this.enabled = true,
     super.key,
   });
 
   final TextEditingController nameController;
   final TextEditingController phoneController;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +30,8 @@ class ProfileEditSection extends StatelessWidget {
           hint: 'Full Name',
           iconAsset: 'assets/images/figma/icon_person.svg',
           controller: nameController,
+          enabled: enabled,
+          maxLength: 150,
           validator: Validators.fullName,
         ),
         SizedBox(height: context.gap(10)),
@@ -35,6 +39,8 @@ class ProfileEditSection extends StatelessWidget {
           hint: 'Phone (optional)',
           iconAsset: 'assets/images/figma/icon_phone.svg',
           controller: phoneController,
+          enabled: enabled,
+          maxLength: 30,
           keyboardType: TextInputType.phone,
           textInputAction: TextInputAction.done,
           validator: Validators.profileOptionalPhone,
