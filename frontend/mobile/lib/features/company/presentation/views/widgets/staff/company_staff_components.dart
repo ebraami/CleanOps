@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:clean_ops/features/company/presentation/company_ui_tokens.dart';
 import 'package:clean_ops/features/company/presentation/cubit/company_staff_cubit.dart';
 import 'package:clean_ops/features/company/presentation/cubit/company_staff_state.dart';
@@ -40,18 +41,26 @@ class CompanyStaffHeader extends StatelessWidget {
               ],
             ),
           ),
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: CompanyUiTokens.border),
-            ),
-            child: const Icon(
-              Icons.business_outlined,
-              color: CompanyUiTokens.navy,
-              size: 21,
+          Semantics(
+            button: true,
+            label: 'My Account',
+            child: InkWell(
+              onTap: () => context.push('/company/account'),
+              borderRadius: BorderRadius.circular(22),
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: CompanyUiTokens.border),
+                ),
+                child: const Icon(
+                  Icons.person_outline_rounded,
+                  color: CompanyUiTokens.navy,
+                  size: 21,
+                ),
+              ),
             ),
           ),
         ],
@@ -77,7 +86,7 @@ class CompanyStaffTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tabs = [
-      'Pending ($pendingCount)',
+      'Pending Approval ($pendingCount)',
       'Ops Managers ($operationsManagersCount)',
       'Team Members ($teamMembersCount)',
       'Rejected ($rejectedCount)',
@@ -131,22 +140,56 @@ class CompanyStaffList extends StatelessWidget {
 
   void _showReviewSheet(BuildContext context, CompanyStaff member) {
     final staffCubit = context.read<CompanyStaffCubit>();
+    staffCubit
+      ..clearMessages()
+      ..selectTeam(null);
 
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useRootNavigator: true,
       backgroundColor: Colors.transparent,
       builder: (_) => BlocProvider.value(
         value: staffCubit,
         child: CompanyStaffReviewSheet(member: member, teams: teams),
       ),
-    );
+    ).whenComplete(() {
+      if (!staffCubit.isClosed) {
+        staffCubit.selectTeam(null);
+      }
+    });
+  }
+
+  void _showManageSheet(BuildContext context, CompanyStaff member) {
+    final staffCubit = context.read<CompanyStaffCubit>();
+    staffCubit
+      ..clearMessages()
+      ..selectTeam(member.teamId);
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useRootNavigator: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => BlocProvider.value(
+        value: staffCubit,
+        child: CompanyStaffManageSheet(member: member, teams: teams),
+      ),
+    ).whenComplete(() {
+      if (!staffCubit.isClosed) {
+        staffCubit.selectTeam(null);
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     if (staff.isEmpty) {
-      return CompanyStaffEmptyState(pending: pending);
+      return RefreshIndicator(
+        color: CompanyUiTokens.orange,
+        onRefresh: () => context.read<CompanyStaffCubit>().refresh(),
+        child: CompanyStaffEmptyState(pending: pending),
+      );
     }
 
     return RefreshIndicator(
@@ -165,6 +208,9 @@ class CompanyStaffList extends StatelessWidget {
             pending: pending,
             rejected: rejected,
             onReview: () => _showReviewSheet(context, member),
+            onManage: !pending && !rejected
+                ? () => _showManageSheet(context, member)
+                : null,
           );
         },
       ),
@@ -178,6 +224,7 @@ class CompanyStaffCard extends StatelessWidget {
     required this.pending,
     required this.rejected,
     required this.onReview,
+    this.onManage,
     super.key,
   });
 
@@ -185,12 +232,27 @@ class CompanyStaffCard extends StatelessWidget {
   final bool pending;
   final bool rejected;
   final VoidCallback onReview;
+  final VoidCallback? onManage;
 
   @override
   Widget build(BuildContext context) {
     final role = member.role == CompanyStaffRole.operationsManager
         ? 'Operations Manager'
         : 'Team Member';
+    final statusDate = switch (member.status) {
+      CompanyStaffStatus.active =>
+        member.approvedAt != null
+            ? 'Approved ${_formatDate(member.approvedAt!)}'
+            : null,
+      CompanyStaffStatus.rejected =>
+        member.rejectedAt != null
+            ? 'Rejected ${_formatDate(member.rejectedAt!)}'
+            : null,
+      _ =>
+        member.appliedAt != null
+            ? 'Applied ${_formatDate(member.appliedAt!)}'
+            : null,
+    };
 
     return Container(
       width: double.infinity,
@@ -246,33 +308,12 @@ class CompanyStaffCard extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               CompanyStaffStatusBadge(
-                label: rejected ? 'REJECTED' : member.status.value,
-                rejected: rejected,
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              const Icon(
-                Icons.work_outline_rounded,
-                size: 15,
-                color: CompanyUiTokens.secondaryText,
-              ),
-              const SizedBox(width: 7),
-              Text(
-                role,
-                style: const TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  color: CompanyUiTokens.navy,
-                ),
+                status: rejected ? CompanyStaffStatus.rejected : member.status,
               ),
             ],
           ),
           if ((member.phone ?? '').isNotEmpty) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             Row(
               children: [
                 const Icon(
@@ -287,6 +328,27 @@ class CompanyStaffCard extends StatelessWidget {
                     fontFamily: 'Plus Jakarta Sans',
                     fontSize: 11,
                     color: CompanyUiTokens.navy,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (statusDate != null) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Icon(
+                  Icons.schedule_rounded,
+                  size: 14,
+                  color: CompanyUiTokens.secondaryText,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  statusDate,
+                  style: const TextStyle(
+                    fontFamily: 'Plus Jakarta Sans',
+                    fontSize: 10.5,
+                    color: CompanyUiTokens.secondaryText,
                   ),
                 ),
               ],
@@ -310,7 +372,7 @@ class CompanyStaffCard extends StatelessWidget {
                     ),
                   ),
                 )
-              else if (pending && member.role == CompanyStaffRole.teamMember)
+              else if (member.role == CompanyStaffRole.teamMember)
                 const Expanded(
                   child: Text(
                     'No team assigned',
@@ -326,7 +388,7 @@ class CompanyStaffCard extends StatelessWidget {
           if (pending) ...[
             const SizedBox(height: 13),
             SizedBox(
-              height: 34,
+              height: 36,
               width: double.infinity,
               child: OutlinedButton(
                 onPressed: onReview,
@@ -346,7 +408,40 @@ class CompanyStaffCard extends StatelessWidget {
                   'Review Application',
                   style: TextStyle(
                     fontFamily: 'Plus Jakarta Sans',
-                    fontSize: 11,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ] else if (onManage != null) ...[
+            const SizedBox(height: 13),
+            SizedBox(
+              height: 36,
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: onManage,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: CompanyUiTokens.navy,
+                  backgroundColor: Colors.white,
+                  side: const BorderSide(
+                    color: CompanyUiTokens.border,
+                    width: 1.2,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                ),
+                child: Text(
+                  member.status == CompanyStaffStatus.suspended
+                      ? 'Reactivate'
+                      : (member.role == CompanyStaffRole.teamMember
+                            ? 'Manage Team / Status'
+                            : 'Manage Status'),
+                  style: const TextStyle(
+                    fontFamily: 'Plus Jakarta Sans',
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -357,34 +452,61 @@ class CompanyStaffCard extends StatelessWidget {
       ),
     );
   }
+
+  String _formatDate(DateTime date) {
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    return '${months[date.month - 1]} ${date.day}, ${date.year}';
+  }
 }
 
 class CompanyStaffStatusBadge extends StatelessWidget {
   const CompanyStaffStatusBadge({
-    required this.label,
-    required this.rejected,
+    required this.status,
     super.key,
   });
 
-  final String label;
-  final bool rejected;
+  final CompanyStaffStatus status;
 
   @override
   Widget build(BuildContext context) {
-    final color = rejected ? CompanyUiTokens.error : CompanyUiTokens.success;
+    final (label, color, bg) = switch (status) {
+      CompanyStaffStatus.active => (
+        'Active',
+        CompanyUiTokens.success,
+        CompanyUiTokens.activeBackground,
+      ),
+      CompanyStaffStatus.pendingApproval => (
+        'Pending Approval',
+        const Color(0xFFB46A00),
+        const Color(0xFFFFF4E0),
+      ),
+      CompanyStaffStatus.suspended => (
+        'Suspended',
+        const Color(0xFF4B5563),
+        const Color(0xFFF0F2F5),
+      ),
+      CompanyStaffStatus.rejected => (
+        'Rejected',
+        CompanyUiTokens.error,
+        CompanyUiTokens.rejectedBackground,
+      ),
+    };
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
+        color: bg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        label.replaceAll('_', ' '),
+        label,
         maxLines: 1,
         style: TextStyle(
           fontFamily: 'Plus Jakarta Sans',
-          fontSize: 8,
+          fontSize: 10,
           fontWeight: FontWeight.w700,
           color: color,
         ),
@@ -606,17 +728,17 @@ class CompanyStaffReviewSheet extends StatelessWidget {
                     children: [
                       _DecisionBadge(
                         label: isTeamMember
-                            ? 'TEAM_MEMBER'
-                            : 'OPERATIONS_MANAGER',
+                            ? 'Team Member'
+                            : 'Operations Manager',
                         backgroundColor: const Color(0xFFE8F1FD),
                         borderColor: const Color(0xFF3B82F6),
                         textColor: const Color(0xFF1D4E9E),
                       ),
-                      _DecisionBadge(
-                        label: member.status.value,
-                        backgroundColor: const Color(0xFFFFF4E0),
-                        borderColor: const Color(0xFFF5A623),
-                        textColor: const Color(0xFF7A4A00),
+                      const _DecisionBadge(
+                        label: 'Pending Approval',
+                        backgroundColor: Color(0xFFFFF4E0),
+                        borderColor: Color(0xFFF5A623),
+                        textColor: Color(0xFF7A4A00),
                       ),
                     ],
                   ),
@@ -695,10 +817,13 @@ class CompanyStaffReviewSheet extends StatelessWidget {
                           ),
                         ),
                         items: teams.map((team) {
+                          final statusTag = team.isActive
+                              ? ''
+                              : ' · Inactive (Setup)';
                           return DropdownMenuItem<String>(
                             value: team.id,
                             child: Text(
-                              team.name,
+                              '${team.name} (${team.activeMembersCount}/${team.maxMembers})$statusTag',
                               overflow: TextOverflow.ellipsis,
                             ),
                           );
@@ -710,8 +835,7 @@ class CompanyStaffReviewSheet extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     const Text(
-                      'Teams come from the company teams list. '
-                      'A Team Member must be assigned to a team to be approved.',
+                      'A Team Member must be assigned to a team to be approved. Inactive setup teams are included so you can add your first team member before activating the team.',
                       style: TextStyle(
                         fontFamily: 'Plus Jakarta Sans',
                         fontSize: 12,
@@ -722,7 +846,7 @@ class CompanyStaffReviewSheet extends StatelessWidget {
                     if (teams.isEmpty) ...[
                       const SizedBox(height: 8),
                       const Text(
-                        'There are no active teams available.',
+                        'Create a team in Teams & Areas first.',
                         style: TextStyle(
                           fontFamily: 'Plus Jakarta Sans',
                           fontSize: 12,
@@ -730,6 +854,42 @@ class CompanyStaffReviewSheet extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ],
+
+                  if (state.errorMessage != null) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: CompanyUiTokens.rejectedBackground,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: CompanyUiTokens.error.withValues(alpha: 0.4),
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.error_outline_rounded,
+                            color: CompanyUiTokens.error,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              state.errorMessage!,
+                              style: const TextStyle(
+                                fontFamily: 'Plus Jakarta Sans',
+                                fontSize: 12,
+                                color: Color(0xFF8A1F17),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
 
                   const SizedBox(height: 28),
@@ -746,8 +906,12 @@ class CompanyStaffReviewSheet extends StatelessWidget {
                       style: OutlinedButton.styleFrom(
                         backgroundColor: Colors.white,
                         foregroundColor: const Color(0xFF0B1F44),
-                        side: const BorderSide(
-                          color: CompanyUiTokens.orange,
+                        disabledForegroundColor: CompanyUiTokens.secondaryText,
+                        side: BorderSide(
+                          color: state.isProcessing ||
+                                  (isTeamMember && selectedTeam == null)
+                              ? CompanyUiTokens.border
+                              : CompanyUiTokens.orange,
                           width: 2,
                         ),
                         elevation: 0,
@@ -764,9 +928,9 @@ class CompanyStaffReviewSheet extends StatelessWidget {
                                 color: CompanyUiTokens.orange,
                               ),
                             )
-                          : const Text(
-                              'Approve & Assign',
-                              style: TextStyle(
+                          : Text(
+                              isTeamMember ? 'Approve & Assign' : 'Approve',
+                              style: const TextStyle(
                                 fontFamily: 'Plus Jakarta Sans',
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
@@ -1018,6 +1182,232 @@ class _DecisionBadge extends StatelessWidget {
           color: textColor,
         ),
       ),
+    );
+  }
+}
+
+class CompanyStaffManageSheet extends StatelessWidget {
+  const CompanyStaffManageSheet({
+    required this.member,
+    required this.teams,
+    super.key,
+  });
+
+  final CompanyStaff member;
+  final List<CompanyTeam> teams;
+
+  @override
+  Widget build(BuildContext context) {
+    final isTeamMember = member.role == CompanyStaffRole.teamMember;
+    final isSuspended = member.status == CompanyStaffStatus.suspended;
+
+    return BlocBuilder<CompanyStaffCubit, CompanyStaffState>(
+      builder: (context, state) {
+        final cubit = context.read<CompanyStaffCubit>();
+        final selectedTeam =
+            teams.any((team) => team.id == state.selectedTeamId)
+            ? state.selectedTeamId
+            : member.teamId;
+
+        return Container(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.82,
+          ),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                24,
+                12,
+                24,
+                MediaQuery.viewInsetsOf(context).bottom + 24,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 60,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE3E7EE),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Manage Staff Member',
+                          style: TextStyle(
+                            fontFamily: 'Plus Jakarta Sans',
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                            color: CompanyUiTokens.navy,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Close',
+                        onPressed: state.isProcessing
+                            ? null
+                            : () => Navigator.pop(context),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    member.fullName,
+                    style: const TextStyle(
+                      fontFamily: 'Plus Jakarta Sans',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: CompanyUiTokens.navy,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    member.email,
+                    style: const TextStyle(
+                      fontFamily: 'Plus Jakarta Sans',
+                      fontSize: 12,
+                      color: CompanyUiTokens.secondaryText,
+                    ),
+                  ),
+                  if (isTeamMember && !isSuspended && teams.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    const Text(
+                      'Reassign Team',
+                      style: TextStyle(
+                        fontFamily: 'Plus Jakarta Sans',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: CompanyUiTokens.navy,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<String>(
+                      initialValue: teams.any((t) => t.id == selectedTeam)
+                          ? selectedTeam
+                          : null,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                      ),
+                      items: teams.map((team) {
+                        final tag = team.isActive ? '' : ' · Inactive (Setup)';
+                        return DropdownMenuItem<String>(
+                          value: team.id,
+                          child: Text(
+                            '${team.name} (${team.activeMembersCount}/${team.maxMembers})$tag',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: state.isProcessing ? null : cubit.selectTeam,
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: OutlinedButton(
+                        onPressed:
+                            state.isProcessing ||
+                                selectedTeam == null ||
+                                selectedTeam == member.teamId
+                            ? null
+                            : () async {
+                                final ok = await cubit.updateStaff(
+                                  staffId: member.id,
+                                  teamId: selectedTeam,
+                                  successMessage: 'Team reassigned.',
+                                );
+                                if (ok && context.mounted) {
+                                  Navigator.pop(context);
+                                }
+                              },
+                        style: OutlinedButton.styleFrom(
+                          shape: const StadiumBorder(),
+                        ),
+                        child: const Text('Save Team Assignment'),
+                      ),
+                    ),
+                  ],
+                  if (state.errorMessage != null) ...[
+                    const SizedBox(height: 14),
+                    Text(
+                      state.errorMessage!,
+                      style: const TextStyle(
+                        fontFamily: 'Plus Jakarta Sans',
+                        fontSize: 12,
+                        color: CompanyUiTokens.error,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: FilledButton(
+                      onPressed: state.isProcessing
+                          ? null
+                          : () async {
+                              final ok = await cubit.updateStaff(
+                                staffId: member.id,
+                                status: isSuspended
+                                    ? CompanyStaffStatus.active
+                                    : CompanyStaffStatus.suspended,
+                                successMessage: isSuspended
+                                    ? 'Staff member reactivated.'
+                                    : 'Staff member suspended.',
+                              );
+                              if (ok && context.mounted) {
+                                Navigator.pop(context);
+                              }
+                            },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: isSuspended
+                            ? CompanyUiTokens.orange
+                            : CompanyUiTokens.error,
+                        foregroundColor: Colors.white,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: state.isProcessing
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(
+                              isSuspended
+                                  ? 'Reactivate Account'
+                                  : 'Suspend Account',
+                            ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

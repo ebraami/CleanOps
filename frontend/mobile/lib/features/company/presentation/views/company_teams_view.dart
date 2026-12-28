@@ -1,8 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:clean_ops/core/di/service_locator.dart';
 import 'package:clean_ops/core/widgets/clean_ops_map_picker.dart';
+import 'package:clean_ops/features/citizen/new_report/data/services/location_service.dart';
 import 'package:clean_ops/features/company/data/models/company_area.dart';
 import 'package:clean_ops/features/company/data/models/company_team.dart';
 import 'package:clean_ops/features/company/presentation/company_ui_tokens.dart';
@@ -27,25 +31,30 @@ class CompanyTeamsView extends StatelessWidget {
             ),
           );
           context.read<CompanyTeamsCubit>().clearMessages();
-        } else if (state.errorMessage != null && !state.hasStateConflict) {
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text(state.errorMessage!),
-              backgroundColor: CompanyUiTokens.error,
-            ),
-          );
-          context.read<CompanyTeamsCubit>().clearMessages();
+        } else if (state.errorMessage != null) {
+          messenger
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                behavior: SnackBarBehavior.floating,
+                content: Text(state.errorMessage!),
+                backgroundColor: CompanyUiTokens.error,
+              ),
+            );
+          if (!state.hasStateConflict) {
+            context.read<CompanyTeamsCubit>().clearMessages();
+          }
         }
       },
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF2F5FA),
+          backgroundColor: const Color(0xFFFAF8F5),
           body: Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Colors.white, Color(0xFFF2F5FA)],
+                colors: [Colors.white, Color(0xFFFAF8F5)],
               ),
             ),
             child: SafeArea(child: _buildBody(context, state)),
@@ -104,6 +113,7 @@ class CompanyTeamsView extends StatelessWidget {
               message:
                   state.errorMessage ??
                   'Team cannot be activated. Complete the required setup first.',
+              onDismiss: () => context.read<CompanyTeamsCubit>().clearMessages(),
             ),
             const SizedBox(height: 16),
           ],
@@ -124,6 +134,7 @@ class CompanyTeamsView extends StatelessWidget {
                   onEditTeam: () => _showTeamForm(context, state, team: team),
                   onEditArea: () => _showAreaForm(context, team),
                   onActivate: () => _activateTeam(context, team),
+                  onDeactivate: () => _deactivateTeam(context, team),
                 ),
               ),
             ),
@@ -143,7 +154,10 @@ class CompanyTeamsView extends StatelessWidget {
   }) async {
     final nameController = TextEditingController(text: team?.name ?? '');
 
-    var maxMembers = team?.maxMembers ?? 8;
+    final companyLimit = state.maxCompanyTeamMembers;
+    var maxMembers =
+        team?.maxMembers ??
+        (companyLimit != null ? math.min(8, companyLimit) : 8);
     String? selectedManagerId = team?.operationsManager?.id;
     String? validationError;
     var isSaving = false;
@@ -277,6 +291,7 @@ class CompanyTeamsView extends StatelessWidget {
 
                         _MembersStepper(
                           value: maxMembers,
+                          maxAllowed: companyLimit,
                           onChanged: (value) {
                             setModalState(() {
                               maxMembers = value;
@@ -354,7 +369,8 @@ class CompanyTeamsView extends StatelessWidget {
 
                                   if (!sheetContext.mounted) return;
 
-                                  if (cubit.state.errorCode == null) {
+                                  if (cubit.state.errorCode == null &&
+                                      cubit.state.errorMessage == null) {
                                     Navigator.pop(sheetContext);
                                   } else {
                                     setModalState(() {
@@ -422,6 +438,9 @@ class CompanyTeamsView extends StatelessWidget {
         return StatefulBuilder(
           builder: (context, setModalState) {
             Future<void> openMapPicker() async {
+              final locationService = getIt.isRegistered<LocationService>()
+                  ? getIt<LocationService>()
+                  : null;
               final selection = await CleanOpsMapPicker.show(
                 sheetContext,
                 mode: CleanOpsMapMode.circle,
@@ -433,6 +452,20 @@ class CompanyTeamsView extends StatelessWidget {
                 initialRadiusKm: radiusKm,
                 minRadiusKm: 0.5,
                 maxRadiusKm: 15,
+                fetchCurrentPosition: locationService == null
+                    ? null
+                    : () async {
+                        final res = await locationService.getCurrentLocation();
+                        return (
+                          latitude: res.latitude,
+                          longitude: res.longitude,
+                          areaName: null,
+                          address: null,
+                        );
+                      },
+                reverseGeocode: locationService == null
+                    ? null
+                    : locationService.reverseGeocode,
               );
 
               if (selection == null || !sheetContext.mounted) return;
@@ -521,6 +554,11 @@ class CompanyTeamsView extends StatelessWidget {
 
                               TextField(
                                 controller: nameController,
+                                onChanged: (_) {
+                                  if (validationError != null) {
+                                    setModalState(() => validationError = null);
+                                  }
+                                },
                                 decoration: _teamInputDecoration(
                                   hint: 'e.g. Nasr City Zone 1',
                                 ),
@@ -541,7 +579,7 @@ class CompanyTeamsView extends StatelessWidget {
                               const SizedBox(height: 22),
 
                               const Text(
-                                'GPS CENTER — DRAG THE PIN',
+                                'COVERAGE AREA — TAP MAP TO ADJUST',
                                 style: TextStyle(
                                   fontFamily: 'Plus Jakarta Sans',
                                   fontSize: 11.5,
@@ -672,7 +710,9 @@ class CompanyTeamsView extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(24, 10, 24, 18),
                         child: _OutlinedPrimaryButton(
-                          label: 'Save Changes',
+                          label: existingArea == null
+                              ? 'Save Area'
+                              : 'Save Changes',
                           isLoading: isSaving,
                           onPressed: isSaving
                               ? null
@@ -720,7 +760,8 @@ class CompanyTeamsView extends StatelessWidget {
 
                                   if (!sheetContext.mounted) return;
 
-                                  if (cubit.state.errorCode == null) {
+                                  if (cubit.state.errorCode == null &&
+                                      cubit.state.errorMessage == null) {
                                     Navigator.pop(sheetContext);
                                   } else {
                                     setModalState(() {
@@ -802,6 +843,50 @@ class CompanyTeamsView extends StatelessWidget {
     // STATE_CONFLICT is displayed as the Figma inline banner.
     await context.read<CompanyTeamsCubit>().activateTeam(team.id);
   }
+
+  Future<void> _deactivateTeam(BuildContext context, CompanyTeam team) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Deactivate Team?',
+          style: TextStyle(
+            fontFamily: 'Plus Jakarta Sans',
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF0B1F3B),
+          ),
+        ),
+        content: Text(
+          'Deactivating ${team.name} will pause routing for its paired service area until reactivated.',
+          style: const TextStyle(
+            fontFamily: 'Plus Jakarta Sans',
+            fontSize: 13,
+            color: Color(0xFF4B5563),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: CompanyUiTokens.error,
+              foregroundColor: Colors.white,
+              elevation: 0,
+            ),
+            child: const Text('Deactivate'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    await context.read<CompanyTeamsCubit>().deactivateTeam(team.id);
+  }
 }
 
 // =============================================================================
@@ -840,25 +925,33 @@ class _TeamsHeader extends StatelessWidget {
             ],
           ),
         ),
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-            border: Border.all(color: const Color(0xFFE3E7EE)),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x1A1A264D),
-                blurRadius: 6,
-                offset: Offset(0, 4),
+        Semantics(
+          button: true,
+          label: 'My Account',
+          child: InkWell(
+            onTap: () => context.push('/company/account'),
+            borderRadius: BorderRadius.circular(22),
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFFE3E7EE)),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x1A1A264D),
+                    blurRadius: 6,
+                    offset: Offset(0, 4),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: const Icon(
-            Icons.person_outline_rounded,
-            color: Color(0xFF0B1F3B),
-            size: 23,
+              child: const Icon(
+                Icons.person_outline_rounded,
+                color: Color(0xFF0B1F3B),
+                size: 23,
+              ),
+            ),
           ),
         ),
       ],
@@ -913,6 +1006,7 @@ class _TeamCard extends StatelessWidget {
     required this.onEditTeam,
     required this.onEditArea,
     required this.onActivate,
+    required this.onDeactivate,
   });
 
   final CompanyTeam team;
@@ -920,6 +1014,7 @@ class _TeamCard extends StatelessWidget {
   final VoidCallback onEditTeam;
   final VoidCallback onEditArea;
   final VoidCallback onActivate;
+  final VoidCallback onDeactivate;
 
   @override
   Widget build(BuildContext context) {
@@ -932,7 +1027,6 @@ class _TeamCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      height: hasArea ? 340 : 262,
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -947,6 +1041,7 @@ class _TeamCard extends StatelessWidget {
         ],
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Team name + status
@@ -1147,13 +1242,13 @@ class _TeamCard extends StatelessWidget {
             const SizedBox(height: 7),
 
             _AreaMapPreview(
-              height: 62,
+              height: 82,
               latitude: team.area!.latitude,
               longitude: team.area!.longitude,
               radiusKm: team.area!.radiusKm,
             ),
 
-            const Spacer(),
+            const SizedBox(height: 12),
 
             Row(
               children: [
@@ -1173,8 +1268,12 @@ class _TeamCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _TeamCardButton(
-                    label: isProcessing ? '...' : 'Activate',
-                    onPressed: isActive || isProcessing ? null : onActivate,
+                    label: isProcessing
+                        ? '...'
+                        : (isActive ? 'Deactivate' : 'Activate'),
+                    onPressed: isProcessing
+                        ? null
+                        : (isActive ? onDeactivate : onActivate),
                     activate: true,
                     active: isActive,
                   ),
@@ -1222,7 +1321,7 @@ class _TeamCard extends StatelessWidget {
               ),
             ),
 
-            const Spacer(),
+            const SizedBox(height: 12),
 
             Row(
               children: [
@@ -1380,31 +1479,16 @@ class _AreaMapPreview extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Positioned(
-            left: -10,
-            right: -10,
-            top: height * 0.55,
-            child: Container(height: 10, color: Colors.white),
-          ),
-          Positioned(
-            top: -10,
-            bottom: -10,
-            left: MediaQuery.sizeOf(context).width * 0.31,
-            child: Container(width: 10, color: Colors.white),
-          ),
-          Container(
-            width: height * 0.68,
-            height: height * 0.68,
-            decoration: BoxDecoration(
-              color: const Color(0x26F58220),
-              shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xCCF58220), width: 1.5),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CleanOpsMapPreview(
+                key: ValueKey((latitude, longitude, radiusKm)),
+                latitude: latitude,
+                longitude: longitude,
+                radiusKm: radiusKm,
+                height: height,
+              ),
             ),
-          ),
-          const Icon(
-            Icons.location_on_rounded,
-            size: 20,
-            color: Color(0xFFF58220),
           ),
           if (interactive)
             Positioned(
@@ -1449,16 +1533,22 @@ class _AreaMapPreview extends StatelessWidget {
 // =============================================================================
 
 class _MembersStepper extends StatelessWidget {
-  const _MembersStepper({required this.value, required this.onChanged});
+  const _MembersStepper({
+    required this.value,
+    required this.onChanged,
+    this.maxAllowed,
+  });
 
   final int value;
   final ValueChanged<int> onChanged;
+  final int? maxAllowed;
 
   @override
   Widget build(BuildContext context) {
+    final canIncrement = maxAllowed == null || value < maxAllowed!;
     return Container(
-      height: 68,
-      padding: const EdgeInsets.symmetric(horizontal: 15),
+      constraints: const BoxConstraints(minHeight: 68),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: const Color(0xFFE3E7EE)),
@@ -1466,12 +1556,12 @@ class _MembersStepper extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'Max members',
                   style: TextStyle(
                     fontFamily: 'Plus Jakarta Sans',
@@ -1480,10 +1570,12 @@ class _MembersStepper extends StatelessWidget {
                     color: Color(0xFF0B1F3B),
                   ),
                 ),
-                SizedBox(height: 3),
+                const SizedBox(height: 3),
                 Text(
-                  'min 1 · optional · maxMembers',
-                  style: TextStyle(
+                  maxAllowed != null
+                      ? 'Up to $maxAllowed allowed by company capacity'
+                      : 'Minimum 1 team member',
+                  style: const TextStyle(
                     fontFamily: 'Plus Jakarta Sans',
                     fontSize: 11,
                     color: Color(0xFF4B5563),
@@ -1515,7 +1607,10 @@ class _MembersStepper extends StatelessWidget {
           _StepperButton(
             icon: Icons.add,
             primary: true,
-            onTap: () => onChanged(value + 1),
+            enabled: canIncrement,
+            onTap: () {
+              if (canIncrement) onChanged(value + 1);
+            },
           ),
         ],
       ),
@@ -1903,9 +1998,10 @@ class _OutlinedSecondaryButton extends StatelessWidget {
 // =============================================================================
 
 class _StateConflictBanner extends StatelessWidget {
-  const _StateConflictBanner({required this.message});
+  const _StateConflictBanner({required this.message, required this.onDismiss});
 
   final String message;
+  final VoidCallback onDismiss;
 
   @override
   Widget build(BuildContext context) {
@@ -1939,12 +2035,11 @@ class _StateConflictBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'STATE_CONFLICT',
+                  'Cannot activate team yet',
                   style: TextStyle(
                     fontFamily: 'Plus Jakarta Sans',
-                    fontSize: 11.5,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 0.4,
                     color: Color(0xFFE5484D),
                   ),
                 ),
@@ -1960,6 +2055,15 @@ class _StateConflictBanner extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Dismiss',
+            onPressed: onDismiss,
+            icon: const Icon(
+              Icons.close_rounded,
+              size: 18,
+              color: Color(0xFF8A1F17),
             ),
           ),
         ],

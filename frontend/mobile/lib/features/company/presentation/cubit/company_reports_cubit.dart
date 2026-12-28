@@ -65,24 +65,45 @@ class CompanyReportsCubit extends Cubit<CompanyReportsState> {
   }
 
   Future<CompanyReport?> loadReportById(String reportId) async {
+    if (!isClosed) {
+      emit(
+        state.copyWith(
+          status: CompanyReportsStatus.loading,
+          clearSelectedReport: true,
+          clearError: true,
+        ),
+      );
+    }
     try {
       final report = await _repository.getReportById(reportId);
 
       if (isClosed) return report;
 
-      emit(state.copyWith(selectedReport: report, clearError: true));
+      emit(
+        state.copyWith(
+          status: CompanyReportsStatus.success,
+          selectedReport: report,
+          clearError: true,
+        ),
+      );
 
       return report;
     } on CompanyManagerException catch (error) {
       if (isClosed) return null;
 
-      emit(state.copyWith(errorMessage: error.message));
+      emit(
+        state.copyWith(
+          status: CompanyReportsStatus.failure,
+          errorMessage: error.message,
+        ),
+      );
       return null;
     } catch (_) {
       if (isClosed) return null;
 
       emit(
         state.copyWith(
+          status: CompanyReportsStatus.failure,
           errorMessage: 'Could not load report details. Please try again.',
         ),
       );

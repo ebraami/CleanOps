@@ -145,11 +145,12 @@ void main() {
     );
   });
 
-  test('rejects assigning a Team Member to an inactive team', () async {
-    await expectLater(
-      repository.approveStaff(staffId: 'staff-006', teamId: 'team-002'),
-      throwsA(companyError('STATE_CONFLICT')),
-    );
+  test('allows assigning a Team Member to an inactive setup team (#130)', () async {
+    await repository.approveStaff(staffId: 'staff-006', teamId: 'team-002');
+    final staff = await repository.getStaff();
+    final approved = staff.firstWhere((item) => item.id == 'staff-006');
+    expect(approved.status, CompanyStaffStatus.active);
+    expect(approved.teamId, 'team-002');
   });
 
   test('approves a Team Member and refreshes team counts', () async {

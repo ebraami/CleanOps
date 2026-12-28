@@ -24,6 +24,12 @@ abstract class CompanyManagerRepository {
 
   Future<void> rejectStaff(String staffId);
 
+  Future<void> updateStaff({
+    required String staffId,
+    String? teamId,
+    CompanyStaffStatus? status,
+  });
+
   // Teams Management
 
   Future<List<CompanyTeam>> getTeams();
@@ -42,6 +48,8 @@ abstract class CompanyManagerRepository {
   });
 
   Future<void> activateTeam(String teamId);
+
+  Future<void> deactivateTeam(String teamId);
 
   // Areas Management
 

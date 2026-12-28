@@ -8,6 +8,7 @@ class CompanyTeamsState {
     this.status = CompanyTeamsStatus.initial,
     this.teams = const [],
     this.staff = const [],
+    this.maxCompanyTeamMembers,
     this.selectedTeamId,
     this.isSaving = false,
     this.isActivating = false,
@@ -20,6 +21,7 @@ class CompanyTeamsState {
   final CompanyTeamsStatus status;
   final List<CompanyTeam> teams;
   final List<CompanyStaff> staff;
+  final int? maxCompanyTeamMembers;
   final String? selectedTeamId;
 
   final bool isSaving;
@@ -67,6 +69,7 @@ class CompanyTeamsState {
     CompanyTeamsStatus? status,
     List<CompanyTeam>? teams,
     List<CompanyStaff>? staff,
+    int? maxCompanyTeamMembers,
     String? selectedTeamId,
     bool clearSelectedTeam = false,
     bool? isSaving,
@@ -83,6 +86,8 @@ class CompanyTeamsState {
       status: status ?? this.status,
       teams: teams ?? this.teams,
       staff: staff ?? this.staff,
+      maxCompanyTeamMembers:
+          maxCompanyTeamMembers ?? this.maxCompanyTeamMembers,
       selectedTeamId: clearSelectedTeam
           ? null
           : selectedTeamId ?? this.selectedTeamId,

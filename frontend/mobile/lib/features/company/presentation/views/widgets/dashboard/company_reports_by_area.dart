@@ -5,9 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:clean_ops/core/theme/app_text_styles.dart';
 
 class CompanyReportsByArea extends StatelessWidget {
-  const CompanyReportsByArea({super.key, required this.reports});
+  const CompanyReportsByArea({
+    super.key,
+    required this.reports,
+    this.onAreaTap,
+  });
 
   final List<CompanyReport> reports;
+  final ValueChanged<String>? onAreaTap;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +37,12 @@ class CompanyReportsByArea extends StatelessWidget {
               : Column(
                   children: [
                     for (var i = 0; i < areas.length; i++) ...[
-                      _AreaRow(summary: areas[i]),
+                      _AreaRow(
+                        summary: areas[i],
+                        onTap: onAreaTap == null
+                            ? null
+                            : () => onAreaTap!(areas[i].name),
+                      ),
                       if (i != areas.length - 1)
                         Divider(height: 1, color: CompanyUiTokens.border),
                     ],
@@ -82,56 +92,68 @@ class _AreaSummary {
 }
 
 class _AreaRow extends StatelessWidget {
-  const _AreaRow({required this.summary});
+  const _AreaRow({required this.summary, this.onTap});
 
   final _AreaSummary summary;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final percentage = (summary.resolutionRate * 100).round();
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    summary.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.inputText.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    '${summary.total} total · ${summary.resolved} resolved',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.helperMuted,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  summary.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  '$percentage%',
                   style: AppTextStyles.inputText.copyWith(
+                    color: CompanyUiTokens.success,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 5),
-                Text(
-                  '${summary.total} total · ${summary.resolved} resolved',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.helperMuted,
-                ),
+                Text('${summary.open} open', style: AppTextStyles.helperMuted),
               ],
             ),
-          ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '$percentage%',
-                style: AppTextStyles.inputText.copyWith(
-                  color: CompanyUiTokens.success,
-                  fontWeight: FontWeight.w700,
-                ),
+            if (onTap != null) ...[
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: CompanyUiTokens.secondaryText,
               ),
-              const SizedBox(height: 5),
-              Text('${summary.open} open', style: AppTextStyles.helperMuted),
             ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

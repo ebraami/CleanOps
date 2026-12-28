@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:clean_ops/core/utils/validators.dart';
 import 'package:clean_ops/features/company/data/models/company_profile.dart';
 import 'package:clean_ops/features/company/presentation/cubit/company_profile_cubit.dart';
 import 'package:clean_ops/features/company/presentation/cubit/company_profile_state.dart';
 import 'package:clean_ops/features/company/presentation/company_ui_tokens.dart';
-import 'package:clean_ops/features/company/presentation/views/widgets/navigation/company_bottom_nav.dart';
 
 class CompanyProfileEditView extends StatefulWidget {
   const CompanyProfileEditView({super.key});
@@ -79,176 +79,214 @@ class _CompanyProfileEditViewState extends State<CompanyProfileEditView> {
 
             if (!state.hasProfile) {
               return Center(
-                child: Text(state.errorMessage ?? 'Profile is unavailable.'),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        state.errorMessage ?? 'Profile is unavailable.',
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        spacing: 12,
+                        children: [
+                          OutlinedButton(
+                            onPressed: () => context.pop(),
+                            child: const Text('Back'),
+                          ),
+                          FilledButton(
+                            onPressed: () => context
+                                .read<CompanyProfileCubit>()
+                                .loadProfile(),
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               );
             }
 
             final profile = state.profile!;
             _initialize(profile);
 
-            return Column(
-              children: [
-                Expanded(
-                  child: Form(
-                    key: _formKey,
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-                      children: [
-                        Row(
-                          children: [
-                            IconButton(
-                              onPressed: () => context.pop(),
-                              icon: const Icon(
-                                Icons.arrow_back_rounded,
-                                color: CompanyUiTokens.navy,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            const Text(
-                              'Company Profile',
-                              style: TextStyle(
-                                fontFamily: 'Plus Jakarta Sans',
-                                fontSize: 19,
-                                fontWeight: FontWeight.w700,
-                                color: CompanyUiTokens.navy,
-                              ),
-                            ),
-                          ],
+            return Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+                children: [
+                  Row(
+                    children: [
+                      IconButton(
+                        tooltip: 'Back',
+                        onPressed: state.isSaving ? null : () => context.pop(),
+                        icon: const Icon(
+                          Icons.arrow_back_rounded,
+                          color: CompanyUiTokens.navy,
                         ),
-                        const SizedBox(height: 24),
-                        _ProfileField(
-                          label: 'Company name',
-                          controller: _nameController,
-                          requiredField: true,
-                        ),
-                        _ProfileField(
-                          label: 'Region name',
-                          controller: _regionController,
-                          requiredField: true,
-                        ),
-                        _ProfileField(
-                          label: 'Contact email',
-                          controller: _emailController,
-                          requiredField: true,
-                          keyboardType: TextInputType.emailAddress,
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return 'This field is required.';
-                            }
-                            if (!value.contains('@')) {
-                              return 'Enter a valid email address.';
-                            }
-                            return null;
-                          },
-                        ),
-                        _ProfileField(
-                          label: 'Contact phone (optional)',
-                          controller: _phoneController,
-                          keyboardType: TextInputType.phone,
-                        ),
-                        _ProfileField(
-                          label: 'Headquarters address (optional)',
-                          controller: _addressController,
-                        ),
-                        _ProfileField(
-                          label: 'Registration no. (optional)',
-                          controller: _registrationController,
-                        ),
-                        _ProfileField(
-                          label: 'Description (optional)',
-                          controller: _descriptionController,
-                          maxLines: 4,
-                        ),
-                        const SizedBox(height: 18),
-                        const _EditSectionLabel('CAPACITY'),
-                        const SizedBox(height: 12),
-                        _CapacityStepper(
-                          title: 'Max Operations Managers',
-                          subtitle: 'Company-wide limit',
-                          value: _maxOpsManagers,
-                          onChanged: (value) =>
-                              setState(() => _maxOpsManagers = value),
-                        ),
-                        const SizedBox(height: 14),
-                        _CapacityStepper(
-                          title: 'Max Team Members',
-                          subtitle: 'Company-wide limit',
-                          value: _maxTeamMembers,
-                          onChanged: (value) =>
-                              setState(() => _maxTeamMembers = value),
-                        ),
-                        const SizedBox(height: 20),
-                        const Text(
-                          'Company status',
+                      ),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        child: Text(
+                          'Company Profile',
                           style: TextStyle(
                             fontFamily: 'Plus Jakarta Sans',
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: CompanyUiTokens.secondaryText,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                            color: CompanyUiTokens.navy,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: _EditStatusBadge(status: profile.status),
-                        ),
-                        if (state.hasCapacityError) ...[
-                          const SizedBox(height: 16),
-                          _CapacityErrorBanner(
-                            message:
-                                state.errorMessage ??
-                                'Capacity cannot be lower than the current occupied slots.',
-                          ),
-                        ],
-                        if (state.errorMessage != null &&
-                            !state.hasCapacityError) ...[
-                          const SizedBox(height: 12),
-                          Text(
-                            state.errorMessage!,
-                            style: const TextStyle(
-                              color: CompanyUiTokens.error,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          height: 58,
-                          child: OutlinedButton(
-                            onPressed: state.isSaving
-                                ? null
-                                : () => _save(profile),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: CompanyUiTokens.navy,
-                              side: const BorderSide(
-                                color: CompanyUiTokens.orange,
-                                width: 2,
-                              ),
-                              shape: const StadiumBorder(),
-                            ),
-                            child: state.isSaving
-                                ? const CircularProgressIndicator()
-                                : const Text(
-                                    'Save Changes',
-                                    style: TextStyle(
-                                      fontFamily: 'Plus Jakarta Sans',
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                          ),
-                        ),
-                      ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  _ProfileField(
+                    label: 'Company name',
+                    controller: _nameController,
+                    requiredField: true,
+                    maxLength: 150,
+                    enabled: !state.isSaving,
+                  ),
+                  _ProfileField(
+                    label: 'Region name',
+                    controller: _regionController,
+                    requiredField: true,
+                    maxLength: 150,
+                    enabled: !state.isSaving,
+                  ),
+                  _ProfileField(
+                    label: 'Contact email',
+                    controller: _emailController,
+                    requiredField: true,
+                    maxLength: 255,
+                    enabled: !state.isSaving,
+                    keyboardType: TextInputType.emailAddress,
+                    validator: Validators.email,
+                  ),
+                  _ProfileField(
+                    label: 'Contact phone (optional)',
+                    controller: _phoneController,
+                    maxLength: 30,
+                    enabled: !state.isSaving,
+                    keyboardType: TextInputType.phone,
+                    validator: Validators.optionalPhone,
+                  ),
+                  _ProfileField(
+                    label: 'Headquarters address (optional)',
+                    controller: _addressController,
+                    maxLength: 255,
+                    enabled: !state.isSaving,
+                  ),
+                  _ProfileField(
+                    label: 'Registration no. (optional)',
+                    controller: _registrationController,
+                    maxLength: 100,
+                    enabled: !state.isSaving,
+                  ),
+                  _ProfileField(
+                    label: 'Description (optional)',
+                    controller: _descriptionController,
+                    maxLines: 4,
+                    maxLength: 2000,
+                    enabled: !state.isSaving,
+                  ),
+                  const SizedBox(height: 18),
+                  const _EditSectionLabel('CAPACITY'),
+                  const SizedBox(height: 12),
+                  _CapacityStepper(
+                    title: 'Max Operations Managers',
+                    subtitle:
+                        'Occupied (active + pending): ${profile.occupiedOpsManagers}',
+                    value: _maxOpsManagers,
+                    enabled: !state.isSaving,
+                    hasError: state.hasCapacityError &&
+                        _maxOpsManagers < profile.occupiedOpsManagers,
+                    onChanged: (value) =>
+                        setState(() => _maxOpsManagers = value),
+                  ),
+                  const SizedBox(height: 14),
+                  _CapacityStepper(
+                    title: 'Max Team Members',
+                    subtitle:
+                        'Occupied (active + pending): ${profile.occupiedTeamMembers}',
+                    value: _maxTeamMembers,
+                    enabled: !state.isSaving,
+                    hasError: state.hasCapacityError &&
+                        _maxTeamMembers < profile.occupiedTeamMembers,
+                    onChanged: (value) =>
+                        setState(() => _maxTeamMembers = value),
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Company status',
+                    style: TextStyle(
+                      fontFamily: 'Plus Jakarta Sans',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: CompanyUiTokens.secondaryText,
                     ),
                   ),
-                ),
-                CompanyBottomNav(
-                  currentIndex: 1,
-                  onTap: (index) {
-                    if (index == 0) context.go('/company/dashboard');
-                  },
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: _EditStatusBadge(status: profile.status),
+                  ),
+                  if (state.hasCapacityError) ...[
+                    const SizedBox(height: 16),
+                    _CapacityErrorBanner(
+                      message:
+                          state.errorMessage ??
+                          'Capacity cannot be lower than the current occupied slots.',
+                    ),
+                  ],
+                  if (state.errorMessage != null &&
+                      !state.hasCapacityError) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      state.errorMessage!,
+                      style: const TextStyle(
+                        color: CompanyUiTokens.error,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    height: 58,
+                    child: OutlinedButton(
+                      onPressed: state.isSaving ? null : () => _save(profile),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: CompanyUiTokens.navy,
+                        side: const BorderSide(
+                          color: CompanyUiTokens.orange,
+                          width: 2,
+                        ),
+                        shape: const StadiumBorder(),
+                      ),
+                      child: state.isSaving
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: CompanyUiTokens.orange,
+                              ),
+                            )
+                          : const Text(
+                              'Save Changes',
+                              style: TextStyle(
+                                fontFamily: 'Plus Jakarta Sans',
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                    ),
+                  ),
+                ],
+              ),
             );
           },
         ),
@@ -292,6 +330,8 @@ class _ProfileField extends StatelessWidget {
     required this.label,
     required this.controller,
     this.requiredField = false,
+    this.enabled = true,
+    this.maxLength,
     this.keyboardType,
     this.maxLines = 1,
     this.validator,
@@ -300,6 +340,8 @@ class _ProfileField extends StatelessWidget {
   final String label;
   final TextEditingController controller;
   final bool requiredField;
+  final bool enabled;
+  final int? maxLength;
   final TextInputType? keyboardType;
   final int maxLines;
   final String? Function(String?)? validator;
@@ -323,14 +365,21 @@ class _ProfileField extends StatelessWidget {
           const SizedBox(height: 8),
           TextFormField(
             controller: controller,
+            enabled: enabled,
+            maxLength: maxLength,
             keyboardType: keyboardType,
             maxLines: maxLines,
             validator:
                 validator ??
                 (requiredField
-                    ? (value) => value == null || value.trim().isEmpty
-                          ? 'This field is required.'
-                          : null
+                    ? (value) {
+                        final trimmed = value?.trim() ?? '';
+                        if (trimmed.isEmpty) return 'This field is required.';
+                        if (trimmed.length < 2) {
+                          return 'Enter at least 2 characters.';
+                        }
+                        return null;
+                      }
                     : null),
             style: const TextStyle(
               fontFamily: 'Plus Jakarta Sans',
@@ -397,21 +446,28 @@ class _CapacityStepper extends StatelessWidget {
     required this.subtitle,
     required this.value,
     required this.onChanged,
+    this.enabled = true,
+    this.hasError = false,
   });
 
   final String title;
   final String subtitle;
   final int value;
   final ValueChanged<int> onChanged;
+  final bool enabled;
+  final bool hasError;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 68,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      constraints: const BoxConstraints(minHeight: 68),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: CompanyUiTokens.border),
+        color: hasError ? const Color(0xFFFFF5F5) : Colors.white,
+        border: Border.all(
+          color: hasError ? CompanyUiTokens.error : CompanyUiTokens.border,
+          width: hasError ? 1.5 : 1,
+        ),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
@@ -441,9 +497,13 @@ class _CapacityStepper extends StatelessWidget {
               ],
             ),
           ),
-          _StepperButton(
-            icon: Icons.remove,
-            onTap: value > 1 ? () => onChanged(value - 1) : null,
+          Semantics(
+            button: true,
+            label: 'Decrease $title',
+            child: _StepperButton(
+              icon: Icons.remove,
+              onTap: enabled && value > 1 ? () => onChanged(value - 1) : null,
+            ),
           ),
           SizedBox(
             width: 44,
@@ -458,10 +518,14 @@ class _CapacityStepper extends StatelessWidget {
               ),
             ),
           ),
-          _StepperButton(
-            icon: Icons.add,
-            isPrimary: true,
-            onTap: () => onChanged(value + 1),
+          Semantics(
+            button: true,
+            label: 'Increase $title',
+            child: _StepperButton(
+              icon: Icons.add,
+              isPrimary: true,
+              onTap: enabled ? () => onChanged(value + 1) : null,
+            ),
           ),
         ],
       ),
@@ -561,14 +625,29 @@ class _CapacityErrorBanner extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              message,
-              style: const TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontSize: 12,
-                height: 1.4,
-                color: CompanyUiTokens.error,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Capacity limit exceeded',
+                  style: TextStyle(
+                    fontFamily: 'Plus Jakarta Sans',
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: CompanyUiTokens.error,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  message,
+                  style: const TextStyle(
+                    fontFamily: 'Plus Jakarta Sans',
+                    fontSize: 12,
+                    height: 1.4,
+                    color: CompanyUiTokens.error,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

@@ -495,6 +495,33 @@ abstract class AppRouter {
           },
         ),
 
+        // Company Manager Personal Account (Screen 20)
+        GoRoute(
+          path: '/company/account',
+          builder: (context, state) {
+            final extra = state.extra;
+            return CitizenProfileRouteView(
+              initialUser: extra is ProfileDisplayData
+                  ? extra
+                  : ProfileDisplayData(
+                      fullName: _activeSessionUser?.fullName ?? '',
+                      email: _activeSessionUser?.email ?? '',
+                      phone: _activeSessionUser?.phone,
+                      role: 'COMPANY_MANAGER',
+                      accountStatus: _activeSessionUser?.accountStatus ?? 'ACTIVE',
+                      authProvider: _activeSessionUser?.authProvider ?? 'LOCAL',
+                    ),
+              userRepository: getIt<UserRepository>(),
+              tokenStorage: getIt<TokenStorage>(),
+              googleIdentityService: getIt<GoogleIdentityService>(),
+              onSignedOut: () {
+                _clearCitizenCaches();
+                context.go(kLoginView);
+              },
+            );
+          },
+        ),
+
         // Company Manager Edit Profile
         GoRoute(
           path: kCompanyProfileEditView,

@@ -34,6 +34,7 @@ class CompanyStaffCubit extends Cubit<CompanyStaffState> {
         _repository.getStaff(),
         _repository.getTeams(),
       ]);
+      if (isClosed) return;
 
       final staff = results[0] as List<CompanyStaff>;
       final teams = results[1] as List<CompanyTeam>;
@@ -47,6 +48,7 @@ class CompanyStaffCubit extends Cubit<CompanyStaffState> {
         ),
       );
     } catch (error) {
+      if (isClosed) return;
       _emitFailure(error);
     }
   }
@@ -104,6 +106,7 @@ class CompanyStaffCubit extends Cubit<CompanyStaffState> {
       await _repository.approveStaff(staffId: staffId, teamId: teamId);
 
       await _loadData();
+      if (isClosed) return;
 
       emit(
         state.copyWith(
@@ -115,6 +118,7 @@ class CompanyStaffCubit extends Cubit<CompanyStaffState> {
         ),
       );
     } catch (error) {
+      if (isClosed) return;
       _emitFailure(error);
     }
   }
@@ -133,6 +137,7 @@ class CompanyStaffCubit extends Cubit<CompanyStaffState> {
       await _repository.rejectStaff(staffId);
 
       await _loadData();
+      if (isClosed) return;
 
       emit(
         state.copyWith(
@@ -144,7 +149,47 @@ class CompanyStaffCubit extends Cubit<CompanyStaffState> {
         ),
       );
     } catch (error) {
+      if (isClosed) return;
       _emitFailure(error);
+    }
+  }
+
+  Future<bool> updateStaff({
+    required String staffId,
+    String? teamId,
+    CompanyStaffStatus? status,
+    required String successMessage,
+  }) async {
+    if (isClosed || state.isProcessing) return false;
+    emit(
+      state.copyWith(
+        isProcessing: true,
+        processingStaffId: staffId,
+        clearError: true,
+        clearSuccessMessage: true,
+      ),
+    );
+    try {
+      await _repository.updateStaff(
+        staffId: staffId,
+        teamId: teamId,
+        status: status,
+      );
+      await _loadData();
+      if (isClosed) return true;
+      emit(
+        state.copyWith(
+          isProcessing: false,
+          clearProcessingStaffId: true,
+          clearSelectedTeam: true,
+          successMessage: successMessage,
+          clearError: true,
+        ),
+      );
+      return true;
+    } catch (error) {
+      if (!isClosed) _emitFailure(error);
+      return false;
     }
   }
 
@@ -170,6 +215,7 @@ class CompanyStaffCubit extends Cubit<CompanyStaffState> {
   }
 
   void _emitFailure(Object error) {
+    if (isClosed) return;
     final code = error is CompanyManagerException ? error.code : 'UNKNOWN';
 
     final message = error is CompanyManagerException

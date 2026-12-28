@@ -41,7 +41,8 @@ class CompanyStaffState extends Equatable {
       .where(
         (member) =>
             member.role == CompanyStaffRole.operationsManager &&
-            member.status == CompanyStaffStatus.active,
+            (member.status == CompanyStaffStatus.active ||
+                member.status == CompanyStaffStatus.suspended),
       )
       .toList();
 
@@ -49,13 +50,18 @@ class CompanyStaffState extends Equatable {
       .where(
         (member) =>
             member.role == CompanyStaffRole.teamMember &&
-            member.status == CompanyStaffStatus.active,
+            (member.status == CompanyStaffStatus.active ||
+                member.status == CompanyStaffStatus.suspended),
       )
       .toList();
 
   List<CompanyStaff> get rejectedStaff => staff
       .where((member) => member.status == CompanyStaffStatus.rejected)
       .toList();
+
+  /// All company teams (active and inactive setup teams) available for
+  /// onboarding/assignment, matching backend CompanyStaffController.
+  List<CompanyTeam> get assignableTeams => List<CompanyTeam>.unmodifiable(teams);
 
   List<CompanyTeam> get activeTeams =>
       teams.where((team) => team.isActive).toList();

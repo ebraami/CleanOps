@@ -23,21 +23,29 @@ class CompanyTicketsView extends StatelessWidget {
       body: SafeArea(
         child: BlocConsumer<CompanyTicketsCubit, CompanyTicketsState>(
           listener: (context, state) {
-            final message = state.successMessage ?? state.errorMessage;
-
-            if (message != null) {
+            if (state.successMessage != null) {
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
                 ..showSnackBar(
                   SnackBar(
-                    content: Text(message),
+                    content: Text(state.successMessage!),
                     behavior: SnackBarBehavior.floating,
-                    backgroundColor: state.errorMessage != null
-                        ? CompanyUiTokens.error
-                        : CompanyUiTokens.success,
+                    backgroundColor: CompanyUiTokens.success,
                   ),
                 );
-
+              context.read<CompanyTicketsCubit>().clearMessages();
+            } else if (state.errorMessage != null &&
+                state.selectedTicket == null) {
+              // Sheet errors show inline inside CompanyResolveTicketSheet (#158).
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text(state.errorMessage!),
+                    behavior: SnackBarBehavior.floating,
+                    backgroundColor: CompanyUiTokens.error,
+                  ),
+                );
               context.read<CompanyTicketsCubit>().clearMessages();
             }
           },

@@ -36,6 +36,7 @@ class CompanyDashboardCubit extends Cubit<CompanyDashboardState> {
         _repository.getReports(),
         _repository.getEscalatedTickets(),
       ]);
+      if (isClosed) return;
 
       final profile = results[0] as CompanyProfile;
       final teams = results[1] as List<CompanyTeam>;
@@ -54,6 +55,7 @@ class CompanyDashboardCubit extends Cubit<CompanyDashboardState> {
         ),
       );
     } catch (error) {
+      if (isClosed) return;
       emit(
         state.copyWith(
           status: CompanyDashboardStatus.failure,
@@ -69,6 +71,7 @@ class CompanyDashboardCubit extends Cubit<CompanyDashboardState> {
     _changesSubscription = _repository.watchChanges().listen(
       (_) => _refreshDashboard(),
       onError: (Object error) {
+        if (isClosed) return;
         emit(
           state.copyWith(
             status: CompanyDashboardStatus.failure,
