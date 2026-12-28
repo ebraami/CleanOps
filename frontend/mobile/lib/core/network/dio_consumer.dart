@@ -55,9 +55,29 @@ class DioConsumer implements ApiConsumer {
           if (error.response?.statusCode == 401 &&
               !_isPublicEndpoint(error.requestOptions.path) &&
               !_handlingUnauthorized) {
+            final reqAuth = error.requestOptions.headers['Authorization']
+                ?.toString();
+            String? currentToken;
+            try {
+              currentToken = await this.tokenStorage.getAccessToken();
+            } catch (_) {
+              currentToken = null;
+            }
+            final expectedAuth = (currentToken != null && currentToken.isNotEmpty)
+                ? 'Bearer $currentToken'
+                : null;
+            // Ignore stale 401s from a token that was already replaced or cleared.
+            if (reqAuth != null &&
+                expectedAuth != null &&
+                reqAuth != expectedAuth) {
+              handler.next(error);
+              return;
+            }
             _handlingUnauthorized = true;
             try {
-              await this.tokenStorage.deleteAccessToken();
+              try {
+                await this.tokenStorage.deleteAccessToken();
+              } catch (_) {}
               onUnauthorized?.call();
             } finally {
               Future<void>.microtask(() => _handlingUnauthorized = false);
@@ -70,7 +90,8 @@ class DioConsumer implements ApiConsumer {
     );
   }
 
-  static bool _isPublicEndpoint(String path) {
+  static bool _isPublicEndpoint(String rawPath) {
+    final path = rawPath.split('?').first.replaceAll(RegExp(r'/+$'), '');
     return path == ApiEndpoint.login ||
         path == ApiEndpoint.googleAuth ||
         path == ApiEndpoint.forgotPassword ||

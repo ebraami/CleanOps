@@ -349,7 +349,9 @@ class _ApplicationSummaryCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Submitted: ${data.submittedAt}',
+            data.submittedAt.trim().toLowerCase().startsWith('submitted')
+                ? data.submittedAt.trim()
+                : 'Submitted: ${data.submittedAt}',
             style: const TextStyle(color: AppColors.helperMuted, fontSize: 12),
           ),
           if (isRejected &&

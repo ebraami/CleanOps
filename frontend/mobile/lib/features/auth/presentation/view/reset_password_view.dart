@@ -103,7 +103,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                 const AuthPageHeading(
                   title: 'Set New Password',
                   subtitle:
-                      'Create a strong password with 8 to 128 characters for your CleanOps account.',
+                      'Create a strong password (8 characters up to 72 bytes) for your CleanOps account.',
                   compact: true,
                 ),
                 if (state.errorMessage != null) ...[
@@ -119,7 +119,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                   iconAsset: 'icon_lock.svg',
                   controller: _passwordController,
                   isPassword: true,
-                  maxLength: 128,
+                  maxLength: 72,
                   validator: Validators.password,
                   onChanged: (_) {
                     context.read<PasswordResetCubit>().clearMessages();
@@ -138,7 +138,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                   controller: _confirmController,
                   fieldKey: _confirmFieldKey,
                   isPassword: true,
-                  maxLength: 128,
+                  maxLength: 72,
                   validator: (value) =>
                       Validators.matchesPassword(value, _passwordController.text),
                   onChanged: (_) {

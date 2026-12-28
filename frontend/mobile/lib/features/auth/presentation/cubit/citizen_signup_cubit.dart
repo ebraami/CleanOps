@@ -152,6 +152,7 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
       final response = await repository.registerCitizen(request);
       _lastDuplicateEmail = null;
       await tokenStorage?.saveAccessToken(response.accessToken);
+      if (isClosed) return;
 
       emit(
         CitizenSignupState(
@@ -161,8 +162,10 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
         ),
       );
     } on DioException catch (error) {
+      if (isClosed) return;
       _handleDioError(error, submittedEmail: normalizedEmail);
     } catch (error, stackTrace) {
+      if (isClosed) return;
       if (kDebugMode) {
         debugPrint('========== CITIZEN SIGNUP ERROR ==========');
         debugPrint('Error: $error');
@@ -181,6 +184,7 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
   }
 
   Future<void> signUpWithGoogle() async {
+    if (state.status == CitizenSignupStatus.loading) return;
     final googleLoginRepo = loginRepository;
     final storage = tokenStorage;
     if (googleLoginRepo == null || storage == null) {
@@ -207,6 +211,7 @@ class CitizenSignupCubit extends Cubit<CitizenSignupState> {
       loginRepository: googleLoginRepo,
       tokenStorage: storage,
     ).execute();
+    if (isClosed) return;
 
     switch (outcome.status) {
       case GoogleAuthOutcomeStatus.canceled:

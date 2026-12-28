@@ -76,9 +76,11 @@ class HomeNotificationIndicator extends StatelessWidget {
   final int unreadCount;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: unreadCount > 0 ? '$unreadCount notifications' : 'Notifications',
-    child: Opacity(
+  Widget build(BuildContext context) => Tooltip(
+    message: unreadCount > 0 ? '$unreadCount notifications' : 'Notifications coming soon',
+    child: Semantics(
+      label: unreadCount > 0 ? '$unreadCount notifications' : 'Notifications coming soon',
+      child: Opacity(
       opacity: unreadCount > 0 ? 1 : 0.6,
       child: Container(
         width: 44,
@@ -121,6 +123,7 @@ class HomeNotificationIndicator extends StatelessWidget {
           ],
         ),
       ),
+    ),
     ),
   );
 }

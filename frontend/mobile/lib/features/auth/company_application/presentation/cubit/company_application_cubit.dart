@@ -90,17 +90,16 @@ class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
         Validators.password(state.password) == null &&
         Validators.matchesPassword(state.confirmPassword, state.password) ==
             null &&
-        Validators.notEmpty(state.companyName) == null &&
-        Validators.maxLength(state.companyName, 180, 'Company name') == null &&
-        Validators.notEmpty(state.regionName) == null &&
-        Validators.maxLength(state.regionName, 120, 'Region name') == null &&
+        Validators.companyName(state.companyName) == null &&
+        Validators.regionName(state.regionName) == null &&
         Validators.email(state.companyEmail) == null;
 
     final optionalFieldsAreValid =
         Validators.optionalPhone(state.phone) == null &&
         Validators.optionalPhone(state.companyPhone) == null &&
         Validators.maxLength(state.headquartersAddress, 255, 'Headquarters address') == null &&
-        Validators.maxLength(state.registrationNumber, 100, 'Registration number') == null;
+        Validators.maxLength(state.registrationNumber, 100, 'Registration number') == null &&
+        Validators.maxLength(state.description, 2000, 'Description') == null;
 
     return requiredFieldsAreValid &&
         optionalFieldsAreValid &&
@@ -130,6 +129,7 @@ class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
     int? maxOperationsManagers,
     int? maxTeamMembers,
   }) {
+    if (isClosed || state.status == CompanyApplicationStatus.submitting) return;
     final updatedState = state.copyWith(
       status: CompanyApplicationStatus.initial,
       fullName: fullName,
@@ -190,6 +190,7 @@ class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
       final response = await repository.submitApplication(request);
 
       await tokenStorage.saveAccessToken(response.accessToken);
+      if (isClosed) return;
 
       emit(
         state.copyWith(
@@ -198,8 +199,10 @@ class CompanyApplicationCubit extends Cubit<CompanyApplicationState> {
         ),
       );
     } on DioException catch (error) {
+      if (isClosed) return;
       _handleDioError(error);
     } catch (_) {
+      if (isClosed) return;
       emit(
         state.copyWith(
           status: CompanyApplicationStatus.failure,

@@ -67,6 +67,7 @@ class NewReportCubit extends Cubit<NewReportState> {
   final PhotoPickerService? _photoPickerService;
   final Future<void> Function() _pause;
   bool _addressEditedManually = false;
+  int _locationRequestVersion = 0;
 
   bool get hasPhotoPicker => _photoPickerService != null;
   bool get hasLocationService => _locationService != null;
@@ -184,6 +185,7 @@ class NewReportCubit extends Cubit<NewReportState> {
   Future<void> detectLocation({bool overwriteAddress = false}) async {
     final service = _locationService;
     if (!_editable || service == null || state.locating) return;
+    final version = ++_locationRequestVersion;
     emit(
       state.copyWith(
         locating: true,
@@ -193,7 +195,7 @@ class NewReportCubit extends Cubit<NewReportState> {
     );
     try {
       final loc = await service.getCurrentLocation();
-      if (isClosed) return;
+      if (isClosed || version != _locationRequestVersion) return;
       final shouldFillAddress =
           overwriteAddress ||
           (!_addressEditedManually && state.address.trim().isEmpty);
@@ -215,7 +217,7 @@ class NewReportCubit extends Cubit<NewReportState> {
         ),
       );
     } on LocationFailure catch (failure) {
-      if (!isClosed) {
+      if (!isClosed && version == _locationRequestVersion) {
         emit(
           state.copyWith(
             locating: false,
@@ -225,7 +227,7 @@ class NewReportCubit extends Cubit<NewReportState> {
         );
       }
     } catch (_) {
-      if (!isClosed) {
+      if (!isClosed && version == _locationRequestVersion) {
         emit(
           state.copyWith(
             locating: false,
@@ -254,6 +256,7 @@ class NewReportCubit extends Cubit<NewReportState> {
     if (!_editable || !NewReportState.validCoordinates(latitude, longitude)) {
       return false;
     }
+    _locationRequestVersion++;
     final unchanged =
         latitude == state.latitude && longitude == state.longitude;
     if (!unchanged) {
@@ -343,7 +346,7 @@ class NewReportCubit extends Cubit<NewReportState> {
           ? await _repository.updateReportAsync(
               form.reportId!,
               address: form.address.trim(),
-              description: description.isEmpty ? null : description,
+              description: description,
               beforePhotoAsset: form.photo,
               latitude: form.latitude,
               longitude: form.longitude,
@@ -357,8 +360,10 @@ class NewReportCubit extends Cubit<NewReportState> {
               longitude: form.longitude!,
               areaName: form.areaName,
             );
+      if (isClosed) return;
       emit(form.copyWith(phase: NewReportPhase.success, result: result));
     } on AreaNotServedException catch (error) {
+      if (isClosed) return;
       emit(
         form.copyWith(
           phase: NewReportPhase.areaNotServed,
@@ -366,6 +371,7 @@ class NewReportCubit extends Cubit<NewReportState> {
         ),
       );
     } on DioException catch (error) {
+      if (isClosed) return;
       final parsed = ProblemDetailParser.parse(error);
       emit(
         form.copyWith(
@@ -374,6 +380,7 @@ class NewReportCubit extends Cubit<NewReportState> {
         ),
       );
     } catch (_) {
+      if (isClosed) return;
       emit(
         form.copyWith(
           phase: NewReportPhase.failure,

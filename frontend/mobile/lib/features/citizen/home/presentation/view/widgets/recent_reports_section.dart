@@ -41,7 +41,7 @@ class RecentReportsSection extends StatelessWidget {
             TextButton(
               onPressed: onViewAll,
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.orange,
+                foregroundColor: AppColors.orangeText,
                 padding: EdgeInsets.zero,
                 minimumSize: const Size(44, 28),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -49,7 +49,7 @@ class RecentReportsSection extends StatelessWidget {
               child: Text(
                 'View All →',
                 style: AppTextStyles.caption.copyWith(
-                  color: AppColors.orange,
+                  color: AppColors.orangeText,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -109,14 +109,14 @@ class RecentReportsSection extends StatelessWidget {
                       width: 32,
                       height: 32,
                       colorFilter: const ColorFilter.mode(
-                        AppColors.orange,
+                        AppColors.orangeText,
                         BlendMode.srcIn,
                       ),
                     ),
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'No waste reports in your area yet',
+                    'No waste reports yet',
                     textAlign: TextAlign.center,
                     style: AppTextStyles.badge.copyWith(
                       color: AppColors.navy,

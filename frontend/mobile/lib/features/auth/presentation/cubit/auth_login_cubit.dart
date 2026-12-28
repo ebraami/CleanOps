@@ -39,10 +39,12 @@ class AuthLoginCubit extends Cubit<AuthLoginState> {
       );
 
       final response = await repository.login(request);
+      if (isClosed) return;
       final destination = AuthSessionNavigator.resolve(response.user);
 
       if (!destination.isAllowed) {
         await tokenStorage.deleteAccessToken();
+        if (isClosed) return;
         emit(
           AuthLoginState(
             status: AuthLoginStatus.failure,
@@ -59,6 +61,7 @@ class AuthLoginCubit extends Cubit<AuthLoginState> {
       }
 
       await tokenStorage.saveAccessToken(response.accessToken);
+      if (isClosed) return;
 
       emit(
         AuthLoginState(
@@ -67,8 +70,10 @@ class AuthLoginCubit extends Cubit<AuthLoginState> {
         ),
       );
     } on DioException catch (error) {
+      if (isClosed) return;
       _handleDioError(error);
     } catch (_) {
+      if (isClosed) return;
       emit(
         const AuthLoginState(
           status: AuthLoginStatus.failure,
@@ -83,6 +88,7 @@ class AuthLoginCubit extends Cubit<AuthLoginState> {
   }
 
   Future<void> loginWithGoogle() async {
+    if (state.isLoading || state.isRateLimited) return;
     emit(
       const AuthLoginState(
         status: AuthLoginStatus.loading,
@@ -95,6 +101,7 @@ class AuthLoginCubit extends Cubit<AuthLoginState> {
       loginRepository: repository,
       tokenStorage: tokenStorage,
     ).execute();
+    if (isClosed) return;
 
     switch (outcome.status) {
       case GoogleAuthOutcomeStatus.canceled:
