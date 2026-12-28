@@ -120,9 +120,11 @@ public class AssignmentController {
     @Transactional
     public AssignmentView start(Authentication auth, @PathVariable UUID assignmentId) {
         User member = current(auth); requireRole(member, Role.TEAM_MEMBER);
+        // Lock Report -> Assignment to match cancel/dispatch lock order (prevents AB-BA deadlocks).
+        Assignment initial = assignments.findById(assignmentId).orElseThrow(() -> notFound("Assignment not found"));
+        reports.findByIdForUpdate(initial.getReport().getId()).orElseThrow(() -> notFound("Report not found"));
         Assignment a = assignments.findByIdForUpdate(assignmentId).orElseThrow(() -> notFound("Assignment not found"));
         requireTeam(member, a);
-        reports.findByIdForUpdate(a.getReport().getId());
         if (a.getStatus() != AssignmentStatus.ASSIGNED) throw conflict("Only ASSIGNED work can be started");
         Instant now = Instant.now(); a.setStatus(AssignmentStatus.IN_PROGRESS); a.setStartedAt(now);
         a.getReport().setStatus(ReportStatus.IN_PROGRESS);
@@ -202,12 +204,14 @@ public class AssignmentController {
         record SavedProofCtx(Proof proof, String beforeUrl) {}
         SavedProofCtx ctx = txRun(() -> {
             User member = current(auth); requireRole(member, Role.TEAM_MEMBER);
+            // Lock Report -> Assignment to match cancel/dispatch lock order.
+            Assignment initial = assignments.findById(assignmentId).orElseThrow(() -> notFound("Assignment not found"));
+            reports.findByIdForUpdate(initial.getReport().getId()).orElseThrow(() -> notFound("Report not found"));
             Assignment a = assignments.findByIdForUpdate(assignmentId).orElseThrow(() -> notFound("Assignment not found"));
             requireTeam(member, a);
-            reports.findByIdForUpdate(a.getReport().getId());
             if (a.getStatus() != AssignmentStatus.IN_PROGRESS) throw conflict("Proofs can only be submitted for IN_PROGRESS assignments");
             if (proofs.existsByAssignment_IdAndReviewStatus(a.getId(), ReviewStatus.PENDING)) throw conflict("A proof is already awaiting review");
-            if (!validSupabaseUrl(body.photoUrl())) throw badRequest("photoUrl must be an HTTPS Supabase Storage object URL");
+            if (!validSupabaseUrl(body.photoUrl(), a.getId())) throw badRequest("photoUrl must be a scoped HTTPS Supabase Storage object URL for this assignment");
             Proof proof = new Proof(); proof.setAssignment(a); proof.setReport(a.getReport()); proof.setSubmittedBy(member);
             proof.setPhotoUrl(body.photoUrl().trim()); proof.setCompletionNotes(trimToNull(body.completionNotes()));
             proof.setReviewStatus(ReviewStatus.PENDING); a.setStatus(AssignmentStatus.PENDING_REVIEW);
@@ -249,15 +253,14 @@ public class AssignmentController {
     public ProofView review(Authentication auth, @PathVariable UUID proofId, @Valid @RequestBody ReviewProofRequest body) {
         User manager = current(auth); requireRole(manager, Role.OPERATIONS_MANAGER);
         Proof proof = proofs.findById(proofId).orElseThrow(() -> notFound("Proof not found"));
-        Assignment a = assignments.findByIdForUpdate(proof.getAssignment().getId()).orElseThrow(() -> notFound("Assignment not found"));
-        reports.findByIdForUpdate(a.getReport().getId());
+        // Lock Report -> Assignment to match cancel/dispatch lock order.
+        Assignment initial = proof.getAssignment();
+        reports.findByIdForUpdate(initial.getReport().getId()).orElseThrow(() -> notFound("Report not found"));
+        Assignment a = assignments.findByIdForUpdate(initial.getId()).orElseThrow(() -> notFound("Assignment not found"));
         boolean liveOwner = pairedTeam(manager)
                 .map(t -> a.getTeam() != null && t.getId().equals(a.getTeam().getId()))
                 .orElse(false);
-        boolean legacyOwner = a.getOperationsManager() != null
-                && a.getOperationsManager().getId().equals(manager.getId())
-                && pairedTeam(manager).isEmpty();
-        if (!liveOwner && !legacyOwner) throw forbidden("Proof is outside your area");
+        if (!liveOwner) throw forbidden("Proof is outside your active paired team");
         if (proof.getReviewStatus() != ReviewStatus.PENDING || a.getStatus() != AssignmentStatus.PENDING_REVIEW)
             throw conflict("Only pending proofs can be reviewed");
         boolean approved = body.isApproved();
@@ -284,13 +287,16 @@ public class AssignmentController {
         return new AssignmentView(a.getId(), a.getTeam().getId(), a.getTeam().getName(), a.getStatus(), a.getInstructions(), a.getAssignedAt(), a.getStartedAt(), a.getCompletedAt(),
                 new ReportView(r.getId(), r.getStatus(), r.getImage().getPhotoUrl(), l.getAddressText(), area.getName(), l.getLatitude(), l.getLongitude(),
                         r.getCategory() == null ? null : r.getCategory().getName(), r.getCategory() == null ? null : r.getCategory().getName(),
-                        r.getSeverityLevel(), r.getSeverityScore(), r.getPriority(), new LocationView(area.getId(), area.getName(),
+                        r.getSeverityLevel(), r.getSeverityScore(), r.getPriority(), r.getDescription(), r.getCreatedAt(), new LocationView(area.getId(), area.getName(),
                         l.getLatitude(), l.getLongitude(), l.getAddressText())),
                 new TeamView(a.getTeam().getId(), a.getTeam().getName()),
                 new UserView(a.getOperationsManager().getId(), a.getOperationsManager().getFullName()), latestProof, proofViews);
     }
-    private static ProofView proofView(Proof p) { return new ProofView(p.getId(), p.getPhotoUrl(), p.getCompletionNotes(), p.getReviewStatus(), p.getReviewNotes(), p.getSubmittedAt(), p.getReviewedAt(), p.getAiCleared(), p.getAiDuplicateSuspect(), p.getAiAfterScore(), p.getAiAuditSummary(), p.getAiBlurWarning()); }
-    private boolean validSupabaseUrl(String value) {
+    private static ProofView proofView(Proof p) {
+        UserView submittedBy = p.getSubmittedBy() == null ? null : new UserView(p.getSubmittedBy().getId(), p.getSubmittedBy().getFullName());
+        return new ProofView(p.getId(), p.getPhotoUrl(), p.getCompletionNotes(), p.getReviewStatus(), p.getReviewNotes(), p.getSubmittedAt(), p.getReviewedAt(), submittedBy, p.getAiCleared(), p.getAiDuplicateSuspect(), p.getAiAfterScore(), p.getAiAuditSummary(), p.getAiBlurWarning());
+    }
+    private boolean validSupabaseUrl(String value, UUID assignmentId) {
         try {
             String base = supabaseUrl == null ? "" : supabaseUrl.trim().replaceAll("/+$", "");
             if (base.isEmpty()) {
@@ -313,7 +319,7 @@ public class AssignmentController {
                 return false;
             }
             String normalizedPath = u.normalize().getRawPath();
-            String expectedPrefix = configured.getRawPath();
+            String expectedPrefix = configured.getRawPath() + "cleanops/proofs/" + assignmentId + "/";
             return normalizedPath != null
                     && normalizedPath.startsWith(expectedPrefix)
                     && normalizedPath.length() > expectedPrefix.length();
@@ -366,9 +372,9 @@ public class AssignmentController {
         public boolean isApproved() { return decision != null ? "APPROVED".equals(decision) : Boolean.TRUE.equals(approved); }
     }
     public record AssignmentView(UUID id, UUID teamId, String teamName, AssignmentStatus status, String instructions, Instant assignedAt, Instant startedAt, Instant completedAt, ReportView report, TeamView team, UserView operationsManager, ProofView proof, List<ProofView> proofs) {}
-    public record ReportView(UUID id, ReportStatus status, String beforePhotoUrl, String addressText, String areaName, Double latitude, Double longitude, String category, String categoryName, SeverityLevel severityLevel, BigDecimal severityScore, Priority priority, LocationView location) {}
+    public record ReportView(UUID id, ReportStatus status, String beforePhotoUrl, String addressText, String areaName, Double latitude, Double longitude, String category, String categoryName, SeverityLevel severityLevel, BigDecimal severityScore, Priority priority, String description, Instant createdAt, LocationView location) {}
     public record LocationView(UUID areaId, String areaName, Double latitude, Double longitude, String addressText) {}
     public record TeamView(UUID id, String name) {}
     public record UserView(UUID id, String fullName) {}
-    public record ProofView(UUID id, String photoUrl, String completionNotes, ReviewStatus reviewStatus, String reviewNotes, Instant submittedAt, Instant reviewedAt, Boolean aiCleared, Boolean aiDuplicateSuspect, BigDecimal aiAfterScore, String aiAuditSummary, Boolean aiBlurWarning) {}
+    public record ProofView(UUID id, String photoUrl, String completionNotes, ReviewStatus reviewStatus, String reviewNotes, Instant submittedAt, Instant reviewedAt, UserView submittedBy, Boolean aiCleared, Boolean aiDuplicateSuspect, BigDecimal aiAfterScore, String aiAuditSummary, Boolean aiBlurWarning) {}
 }

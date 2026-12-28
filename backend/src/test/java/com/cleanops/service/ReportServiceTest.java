@@ -21,7 +21,7 @@ import org.springframework.transaction.support.SimpleTransactionStatus;
 class ReportServiceTest {
     private static final UUID CITIZEN_ID = UUID.randomUUID();
     private static final UUID REPORT_ID = UUID.randomUUID();
-    private static final String PHOTO = "https://cleanops.supabase.co/storage/v1/object/public/cleanops-media/cleanops/reports/citizen/photo.jpg";
+    private static final String PHOTO = "https://cleanops.supabase.co/storage/v1/object/public/cleanops-media/cleanops/reports/" + CITIZEN_ID + "/photo.jpg";
 
     @Test
     void persistsBeforeAiAndReturnsAnalyzedReportOnSuccess() {
@@ -77,6 +77,20 @@ class ReportServiceTest {
     void rejectsPhotoFromAnotherHostBeforeRoutingOrDatabaseWrites() {
         Fixture f = fixture();
         var badRequest = new CreateReportRequest(30.0, 31.0, "Cairo", "https://attacker.test/storage/v1/object/public/cleanops-media/x.jpg", null);
+
+        ApiException error = assertThrows(ApiException.class, () -> f.service.create(CITIZEN_ID, badRequest));
+
+        assertEquals("INVALID_PHOTO_URL", error.getCode());
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatus());
+        verifyNoInteractions(f.routing, f.images, f.locations);
+        verify(f.reports, never()).save(any());
+    }
+
+    @Test
+    void rejectsPhotoOwnedByAnotherCitizen() {
+        Fixture f = fixture();
+        String otherUrl = "https://cleanops.supabase.co/storage/v1/object/public/cleanops-media/cleanops/reports/" + UUID.randomUUID() + "/photo.jpg";
+        var badRequest = new CreateReportRequest(30.0, 31.0, "Cairo", otherUrl, null);
 
         ApiException error = assertThrows(ApiException.class, () -> f.service.create(CITIZEN_ID, badRequest));
 

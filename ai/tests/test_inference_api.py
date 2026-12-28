@@ -306,7 +306,12 @@ def test_openapi_documents_all_endpoints():
 # --------------------------------------------------------------------------- #
 # /api/v1/detect-url
 # --------------------------------------------------------------------------- #
-def test_detect_url_returns_same_contract_and_severity():
+def test_detect_url_returns_same_contract_and_severity(monkeypatch):
+    monkeypatch.setattr(
+        inference_app.socket,
+        "getaddrinfo",
+        lambda *a, **k: [(inference_app.socket.AF_INET, 1, 6, "", ("93.184.216.34", 443))],
+    )
     img = png_bytes(640, 480)
     with make_client(TWO_BOXES, url_fetcher=lambda url, limit, timeout: img) as client:
         r = client.post("/api/v1/detect-url", json={"image_url": "https://storage.example.com/report.png"})

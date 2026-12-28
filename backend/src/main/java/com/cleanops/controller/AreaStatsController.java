@@ -34,14 +34,16 @@ public class AreaStatsController {
     @Transactional(readOnly = true)
     public AreaStats stats(Authentication authentication, @RequestParam(required = false) UUID areaId) {
         List<Report> all = reports.findAll();
+        UUID callerId = UUID.fromString(authentication.getName());
         Area area = areaId != null
                 ? areas.findById(areaId)
                         .filter(a -> Boolean.TRUE.equals(a.getActive()))
                         .orElseThrow(AreaStatsController::notFound)
-                : defaultArea(UUID.fromString(authentication.getName()), all);
+                : defaultArea(callerId, all);
 
         List<Report> counted = all.stream()
-                .filter(r -> r.getLocation().getArea().getId().equals(area.getId()))
+                .filter(r -> r.getLocation() != null && r.getLocation().getArea() != null
+                        && r.getLocation().getArea().getId().equals(area.getId()))
                 .filter(r -> r.getStatus() != ReportStatus.CANCELLED)
                 .toList();
         long total = counted.size();
@@ -68,17 +70,15 @@ public class AreaStatsController {
                 percent(resolved.size(), total), round(avgHours), topCategories);
     }
 
-    /** Area of the caller's latest report, otherwise the first active area by name. */
+    /** Area of the caller's latest non-cancelled report; 404 when caller has no reports yet (#120). */
     private Area defaultArea(UUID callerId, List<Report> all) {
         return all.stream()
+                .filter(r -> r.getStatus() != ReportStatus.CANCELLED)
                 .filter(r -> r.getCitizen() != null && r.getCitizen().getId().equals(callerId))
                 .filter(r -> r.getLocation() != null && r.getLocation().getArea() != null
                         && Boolean.TRUE.equals(r.getLocation().getArea().getActive()))
                 .max(Comparator.comparing(Report::getCreatedAt))
                 .map(r -> r.getLocation().getArea())
-                .or(() -> areas.findAll().stream()
-                        .filter(a -> Boolean.TRUE.equals(a.getActive()))
-                        .min(Comparator.comparing(Area::getName).thenComparing(Area::getId)))
                 .orElseThrow(AreaStatsController::notFound);
     }
 

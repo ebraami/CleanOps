@@ -89,10 +89,10 @@ paths:
             schema:
               $ref: "#/components/schemas/DetectUrlRequest"
             example:
-              image_url: https://firebasestorage.googleapis.com/v0/b/cleanops.appspot.com/o/reports%2Fbefore_1.jpg
+              image_url: https://your-project.supabase.co/storage/v1/object/public/cleanops-media/cleanops/reports/sample/before_1.jpg
       responses:
         "200":
-          description: Detection & severity calculation succeeded (includes empty detection no_waste_detected edge case)
+          description: Detection & severity calculation succeeded (includes empty detection no_waste_detected edge case; TAU_DET = 0.40)
           content:
             application/json:
               schema:
@@ -103,6 +103,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing X-CleanOps-Internal-Key when key auth is enabled
+        "403":
+          description: Invalid X-CleanOps-Internal-Key
         "413":
           description: Remote image exceeds 10 MB or 50,000,000 pixels (Non-retryable -> PENDING_AI)
           content:
@@ -124,7 +128,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "502":
-          description: Failed or timed out downloading remote Firebase URL (Retryable once -> PENDING_AI)
+          description: Failed or timed out downloading remote Supabase Storage URL (Retryable once -> PENDING_AI)
           content:
             application/json:
               schema:

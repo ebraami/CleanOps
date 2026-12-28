@@ -175,7 +175,7 @@ class TicketControllerTest {
     @Test void operationsManagerSeesOnlyReportsInTheirAreas() throws Exception {
         UUID opsId = UUID.randomUUID(); UUID citizenId = UUID.randomUUID();
         User ops = stubUser(opsId, Role.OPERATIONS_MANAGER);
-        CleaningTeam team = new CleaningTeam(); team.setOperationsManager(ops);
+        CleaningTeam team = new CleaningTeam(); team.setOperationsManager(ops); team.setActive(true);
         Area area = new Area(); ReflectionTestUtils.setField(area, "id", UUID.randomUUID()); area.setTeam(team); area.setActive(true);
         Report inArea = reportIn(area, citizenId);
         Area otherArea = new Area(); ReflectionTestUtils.setField(otherArea, "id", UUID.randomUUID());

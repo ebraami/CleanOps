@@ -91,15 +91,14 @@ class AreaStatsControllerTest {
                 .andExpect(jsonPath("$.areaName").value("Latest"));
     }
 
-    @Test void fallsBackToFirstActiveArea() throws Exception {
+    @Test void returns404WhenCallerHasNoReports() throws Exception {
         Area inactive = area("A inactive");
         inactive.setActive(false);
         Area active = area("B active");
         when(areas.findAll()).thenReturn(List.of(inactive, active));
 
         mvc.perform(get("/api/v1/stats/area").header("Authorization", token(citizen())))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.areaName").value("B active"));
+                .andExpect(status().isNotFound());
     }
 
     private User citizen() {

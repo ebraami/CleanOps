@@ -239,7 +239,7 @@ public class ReportService {
             URI b = URI.create(storageUrl.trim().replaceAll("/+$", "") + "/storage/v1/object/public/" + bucket + "/");
             String rawPath = u.getRawPath();
             String normalizedPath = u.normalize().getRawPath();
-            String expectedPrefix = b.getRawPath();
+            String expectedPrefix = b.getRawPath() + "cleanops/reports/" + ownerUid + "/";
             if (!"https".equalsIgnoreCase(u.getScheme())
                     || !"https".equalsIgnoreCase(b.getScheme())
                     || u.getHost() == null

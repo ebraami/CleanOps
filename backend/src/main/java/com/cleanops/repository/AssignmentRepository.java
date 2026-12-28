@@ -22,7 +22,7 @@ public interface AssignmentRepository extends JpaRepository<Assignment, UUID> {
     boolean existsByReport_IdAndStatusIn(UUID reportId, Collection<AssignmentStatus> statuses);
     List<Assignment> findByReport_IdAndStatus(UUID reportId, AssignmentStatus status);
 
-    @Query("select a from Assignment a where a.id = :assignmentId and a.status <> :cancelled and a.team.id = (select u.team.id from User u where u.id = :memberId)")
+    @Query("select a from Assignment a join fetch a.team t left join fetch t.company where a.id = :assignmentId and a.status <> :cancelled and t.id = (select u.team.id from User u where u.id = :memberId)")
     Optional<Assignment> findActiveAssignmentForMember(@Param("assignmentId") UUID assignmentId,
             @Param("memberId") UUID memberId, @Param("cancelled") AssignmentStatus cancelled);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
