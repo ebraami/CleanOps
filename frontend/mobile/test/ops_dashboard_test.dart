@@ -1,7 +1,6 @@
 import 'package:clean_ops/features/ops/dashboard/presentation/cubit/ops_dashboard_cubit.dart';
 import 'package:clean_ops/features/ops/dashboard/presentation/cubit/ops_dashboard_state.dart';
 import 'package:clean_ops/features/ops/dashboard/presentation/view/ops_dashboard_view.dart';
-import 'package:clean_ops/features/ops/shared/presentation/view/ops_navigation_shell.dart';
 import 'package:clean_ops/features/ops/dashboard/presentation/view/widgets/dashboard_badge.dart';
 import 'package:clean_ops/features/ops/dashboard/presentation/view/widgets/dashboard_time.dart';
 import 'package:clean_ops/features/ops/assignments/presentation/view/assignment_detail_view.dart';
