@@ -305,9 +305,11 @@ paths:
     post:
       summary: Email & Password JWT login across all 5 roles
       responses:
-        "200": { description: Authenticated, content: { application/json: { schema: { $ref: "#/components/schemas/AuthResponse" } } } }
+        "200":
+          description: Authenticated. Active accounts receive full role-scoped JWTs; PENDING_APPROVAL Company Manager and Staff accounts receive a restricted JWT isolated strictly to status/profile/withdrawal endpoints (/users/me, /applications/me, /applications/me/withdraw) and rejected with 403 on all operational routes (per ADR decision resolving #103).
+          content: { application/json: { schema: { $ref: "#/components/schemas/AuthResponse" } } }
         "401": { description: Invalid credentials, content: { application/problem+json: { schema: { $ref: "#/components/schemas/ProblemDetail" } } } }
-        "403": { description: Account DELETED/REJECTED/SUSPENDED or staff PENDING_APPROVAL }
+        "403": { description: Account DELETED, REJECTED, or SUSPENDED }
   /auth/forgot-password:
     post:
       summary: Request a password recovery code without revealing account eligibility
@@ -398,7 +400,7 @@ paths:
       summary: Atomic capacity-locked Ops Manager / Team Member signup via InviteCode
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/StaffRegisterRequest" } } } }
       responses:
-        "201": { description: Registered as PENDING_APPROVAL }
+        "201": { description: Registered as PENDING_APPROVAL with a restricted JWT scoped strictly to /users/me (operational endpoints return 403 until Company Manager approval; per ADR decision resolving #103). }
         "409": { description: InviteCode capacity full (MaxOpsManagers/MaxTeamMembers reached) }
   /auth/register/company-application:
     post:
