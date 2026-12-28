@@ -36,9 +36,12 @@ class CompanyTicketsHeader extends StatelessWidget {
             ],
           ),
         ),
-        InkWell(
-          onTap: () => context.go('/company/profile'),
-          borderRadius: BorderRadius.circular(30),
+        Semantics(
+          button: true,
+          label: 'My Account',
+          child: InkWell(
+            onTap: () => context.push('/company/account'),
+            borderRadius: BorderRadius.circular(30),
           child: Container(
             width: 44,
             height: 44,
@@ -55,6 +58,7 @@ class CompanyTicketsHeader extends StatelessWidget {
               size: 23,
             ),
           ),
+        ),
         ),
       ],
     );

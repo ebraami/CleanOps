@@ -153,6 +153,27 @@ class RemoteCompanyManagerRepository implements CompanyManagerRepository {
   }
 
   @override
+  Future<void> updateStaff({
+    required String staffId,
+    String? teamId,
+    CompanyStaffStatus? status,
+  }) async {
+    await _guard(() async {
+      final statusString = switch (status) {
+        CompanyStaffStatus.active => 'ACTIVE',
+        CompanyStaffStatus.suspended => 'SUSPENDED',
+        _ => null,
+      };
+      await remoteDataSource.updateStaff(
+        staffId: staffId,
+        teamId: teamId,
+        accountStatus: statusString,
+      );
+      _notifyChanges();
+    });
+  }
+
+  @override
   Future<List<CompanyTeam>> getTeams() async {
     return _guard(() async {
       final results = await Future.wait<List<Map<String, dynamic>>>([
@@ -245,6 +266,14 @@ class RemoteCompanyManagerRepository implements CompanyManagerRepository {
   Future<void> activateTeam(String teamId) async {
     await _guard(() async {
       await remoteDataSource.activateTeam(teamId);
+      _notifyChanges();
+    });
+  }
+
+  @override
+  Future<void> deactivateTeam(String teamId) async {
+    await _guard(() async {
+      await remoteDataSource.deactivateTeam(teamId);
       _notifyChanges();
     });
   }

@@ -25,6 +25,7 @@ class CompanyProfileCubit extends Cubit<CompanyProfileState> {
 
     try {
       final profile = await _repository.getCompanyProfile();
+      if (isClosed) return;
 
       emit(
         state.copyWith(
@@ -36,6 +37,7 @@ class CompanyProfileCubit extends Cubit<CompanyProfileState> {
 
       _listenToChanges();
     } catch (error) {
+      if (isClosed) return;
       _emitFailure(error);
     }
   }
@@ -53,6 +55,7 @@ class CompanyProfileCubit extends Cubit<CompanyProfileState> {
       await _repository.updateCompanyProfile(profile);
 
       final updatedProfile = await _repository.getCompanyProfile();
+      if (isClosed) return;
 
       emit(
         state.copyWith(
@@ -64,6 +67,7 @@ class CompanyProfileCubit extends Cubit<CompanyProfileState> {
         ),
       );
     } catch (error) {
+      if (isClosed) return;
       _emitFailure(error, isSaving: false);
     }
   }
@@ -79,10 +83,12 @@ class CompanyProfileCubit extends Cubit<CompanyProfileState> {
 
     try {
       final inviteCode = await _repository.regenerateInviteCode();
+      if (isClosed) return;
       final currentProfile = state.profile;
 
       if (currentProfile == null) {
         final profile = await _repository.getCompanyProfile();
+        if (isClosed) return;
 
         emit(
           state.copyWith(
@@ -106,6 +112,7 @@ class CompanyProfileCubit extends Cubit<CompanyProfileState> {
         ),
       );
     } catch (error) {
+      if (isClosed) return;
       _emitFailure(error, isRegeneratingInviteCode: false);
     }
   }
@@ -126,6 +133,7 @@ class CompanyProfileCubit extends Cubit<CompanyProfileState> {
   Future<void> _refreshProfile() async {
     try {
       final profile = await _repository.getCompanyProfile();
+      if (isClosed) return;
 
       emit(
         state.copyWith(
@@ -135,6 +143,7 @@ class CompanyProfileCubit extends Cubit<CompanyProfileState> {
         ),
       );
     } catch (error) {
+      if (isClosed) return;
       _emitFailure(error);
     }
   }
@@ -144,6 +153,7 @@ class CompanyProfileCubit extends Cubit<CompanyProfileState> {
     bool? isSaving,
     bool? isRegeneratingInviteCode,
   }) {
+    if (isClosed) return;
     final code = error is CompanyManagerException ? error.code : 'UNKNOWN';
 
     final message = error is CompanyManagerException

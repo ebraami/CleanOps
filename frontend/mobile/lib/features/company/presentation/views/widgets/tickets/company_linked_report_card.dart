@@ -1,4 +1,6 @@
+import 'package:clean_ops/features/citizen/shared/presentation/widgets/citizen_image.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:clean_ops/features/company/data/models/company_ticket.dart';
@@ -14,8 +16,11 @@ class CompanyLinkedReportCard extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return Container(
-      padding: const EdgeInsets.all(8),
+    return InkWell(
+      onTap: () => context.push('/company/reports/${ticket.reportId}'),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: const Color(0xFFF7F8FA),
         borderRadius: BorderRadius.circular(12),
@@ -67,6 +72,7 @@ class CompanyLinkedReportCard extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -75,20 +81,19 @@ class CompanyLinkedReportCard extends StatelessWidget {
 
     if (status == null) return 'Status unavailable';
 
-    final value = status.name;
-
-    switch (value) {
-      case 'inProgress':
-        return 'In Progress';
-      case 'resolved':
-        return 'Resolved';
-      case 'pending':
-        return 'Pending';
-      case 'assigned':
-        return 'Assigned';
-      default:
-        return value;
-    }
+    return switch (status.name) {
+      'submitted' => 'Submitted',
+      'pendingAi' => 'Analyzing',
+      'analyzed' => 'Analyzed',
+      'assigned' => 'Assigned',
+      'inProgress' => 'In Progress',
+      'pendingReview' => 'Pending Review',
+      'resolved' => 'Resolved',
+      'reopened' => 'Reopened',
+      'cancelled' => 'Cancelled',
+      'pending' => 'Pending',
+      _ => status.name,
+    };
   }
 }
 
@@ -118,22 +123,17 @@ class _ReportImage extends StatelessWidget {
       );
     }
 
-    final image = imagePath!.startsWith('http')
-        ? Image.network(
-            imagePath!,
-            width: 44,
-            height: 44,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => fallback(),
-          )
-        : Image.asset(
-            imagePath!,
-            width: 44,
-            height: 44,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => fallback(),
-          );
-
-    return ClipRRect(borderRadius: BorderRadius.circular(8), child: image);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: CitizenImage(
+          source: imagePath!,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => fallback(),
+        ),
+      ),
+    );
   }
 }

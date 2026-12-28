@@ -16,32 +16,66 @@ class CompanyProfileView extends StatelessWidget {
   const CompanyProfileView({super.key});
 
   static const _editRoute = '/company/profile/edit';
-  static const _dashboardRoute = '/company/dashboard';
+
+  void _navigateTab(BuildContext context, int index) {
+    switch (index) {
+      case 0:
+        context.go('/company/dashboard');
+        break;
+      case 1:
+        break;
+      case 2:
+        context.go('/company/staff');
+        break;
+      case 3:
+        context.go('/company/teams-areas');
+        break;
+      case 4:
+        context.go('/company/tickets');
+        break;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: CompanyUiTokens.background,
+      bottomNavigationBar: CompanyBottomNav(
+        currentIndex: 1,
+        onTap: (index) => _navigateTab(context, index),
+      ),
       body: SafeArea(
         child: BlocConsumer<CompanyProfileCubit, CompanyProfileState>(
           listener: (context, state) {
             if (state.successMessage != null) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(state.successMessage!)));
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    behavior: SnackBarBehavior.floating,
+                    content: Text(state.successMessage!),
+                  ),
+                );
               context.read<CompanyProfileCubit>().clearMessages();
             }
 
             if (state.errorMessage != null && !state.hasCapacityError) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    behavior: SnackBarBehavior.floating,
+                    content: Text(state.errorMessage!),
+                  ),
+                );
               context.read<CompanyProfileCubit>().clearMessages();
             }
           },
           builder: (context, state) {
             if (state.isLoading && !state.hasProfile) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(
+                child: CircularProgressIndicator(color: CompanyUiTokens.orange),
+              );
             }
 
             if (!state.hasProfile) {
@@ -55,55 +89,51 @@ class CompanyProfileView extends StatelessWidget {
 
             final profile = state.profile!;
 
-            return Column(
-              children: [
-                Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: () =>
-                        context.read<CompanyProfileCubit>().loadProfile(),
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(24, 2, 24, 24),
-                      children: [
-                        CompanyProfileHeader(onProfileTap: () {}),
-                        const SizedBox(height: 14),
-                        const _SectionLabel('INVITE CODE'),
-                        const SizedBox(height: 10),
-                        CompanyInviteCodeCard(
-                          inviteCode: profile.inviteCode,
-                          onCopy: () async {
-                            await Clipboard.setData(
-                              ClipboardData(text: profile.inviteCode),
-                            );
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Invite code copied.'),
-                              ),
-                            );
-                          },
-                          onRegenerate: () => _showRegenerateDialog(
-                            context,
-                            profile.inviteCode,
+            return RefreshIndicator(
+              color: CompanyUiTokens.orange,
+              onRefresh: () =>
+                  context.read<CompanyProfileCubit>().loadProfile(),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(24, 2, 24, 24),
+                children: [
+                  CompanyProfileHeader(
+                    onProfileTap: () => context.push('/company/account'),
+                  ),
+                  const SizedBox(height: 14),
+                  const _SectionLabel('INVITE CODE'),
+                  const SizedBox(height: 10),
+                  CompanyInviteCodeCard(
+                    inviteCode: profile.inviteCode,
+                    isRegenerating: state.isRegeneratingInviteCode,
+                    onCopy: () async {
+                      await Clipboard.setData(
+                        ClipboardData(text: profile.inviteCode),
+                      );
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          const SnackBar(
+                            behavior: SnackBarBehavior.floating,
+                            content: Text('Invite code copied.'),
                           ),
-                        ),
-                        const SizedBox(height: 20),
-                        const _SectionLabel('COMPANY PROFILE'),
-                        const SizedBox(height: 10),
-                        _CompanyDetailsCard(
-                          profile: profile,
-                          onEdit: () => context.push(_editRoute),
-                        ),
-                      ],
+                        );
+                    },
+                    onRegenerate: () => _showRegenerateDialog(
+                      context,
+                      profile.inviteCode,
                     ),
                   ),
-                ),
-                CompanyBottomNav(
-                  currentIndex: 1,
-                  onTap: (index) {
-                    if (index == 0) context.go(_dashboardRoute);
-                  },
-                ),
-              ],
+                  const SizedBox(height: 20),
+                  const _SectionLabel('COMPANY PROFILE'),
+                  const SizedBox(height: 10),
+                  _CompanyDetailsCard(
+                    profile: profile,
+                    onEdit: () => context.push(_editRoute),
+                  ),
+                ],
+              ),
             );
           },
         ),

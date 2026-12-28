@@ -153,6 +153,38 @@ class _CompanyResolveTicketSheetState extends State<CompanyResolveTicketSheet> {
                       return null;
                     },
                   ),
+                  if (state.errorMessage != null) ...[
+                    const SizedBox(height: 14),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFDECEC),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFE9A4A4)),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.error_outline_rounded,
+                            color: Color(0xFFE5484D),
+                            size: 18,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              state.errorMessage!,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12,
+                                color: const Color(0xFF8A1F17),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 10),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,7 +197,7 @@ class _CompanyResolveTicketSheetState extends State<CompanyResolveTicketSheet> {
                       const SizedBox(width: 7),
                       Expanded(
                         child: Text(
-                          'The citizen will be able to see this resolution note.',
+                          'The citizen will see this resolution note.',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 11,
                             height: 1.5,

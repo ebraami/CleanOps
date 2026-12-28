@@ -322,13 +322,6 @@ class MockCompanyManagerRepository implements CompanyManagerRepository {
 
       selectedTeam = _requireTeam(teamId);
 
-      if (selectedTeam.status != CompanyTeamStatus.active) {
-        _throwError(
-          'STATE_CONFLICT',
-          'Team Members can only be assigned to an active team.',
-        );
-      }
-
       if (selectedTeam.occupiedMembersCount >= selectedTeam.maxMembers) {
         _throwError(
           'CAPACITY_EXCEEDED',
@@ -385,6 +378,39 @@ class MockCompanyManagerRepository implements CompanyManagerRepository {
       ),
     );
 
+    _refreshProfileCounts();
+    _notifyChanges();
+  }
+
+  @override
+  Future<void> updateStaff({
+    required String staffId,
+    String? teamId,
+    CompanyStaffStatus? status,
+  }) async {
+    final staff = _requireStaff(staffId);
+    final oldTeamId = staff.teamId;
+    final nextStatus = status ?? staff.status;
+    CompanyTeam? nextTeam = oldTeamId == null ? null : _dataSource.findTeam(oldTeamId);
+
+    if (teamId != null && teamId.isNotEmpty) {
+      nextTeam = _requireTeam(teamId);
+    }
+
+    _dataSource.saveStaff(
+      _copyStaff(
+        staff,
+        status: nextStatus,
+        teamId: nextTeam?.id,
+        teamName: nextTeam?.name,
+        clearTeam: nextTeam == null,
+      ),
+    );
+
+    if (oldTeamId != null) _refreshTeamCounts(oldTeamId);
+    if (nextTeam != null && nextTeam.id != oldTeamId) {
+      _refreshTeamCounts(nextTeam.id);
+    }
     _refreshProfileCounts();
     _notifyChanges();
   }
@@ -587,6 +613,25 @@ class MockCompanyManagerRepository implements CompanyManagerRepository {
       ),
     );
 
+    _refreshProfileCounts();
+    _notifyChanges();
+  }
+
+  @override
+  Future<void> deactivateTeam(String teamId) async {
+    final team = _requireTeam(teamId);
+    _dataSource.saveTeam(
+      CompanyTeam(
+        id: team.id,
+        name: team.name,
+        status: CompanyTeamStatus.inactive,
+        maxMembers: team.maxMembers,
+        activeMembersCount: team.activeMembersCount,
+        pendingMembersCount: team.pendingMembersCount,
+        operationsManager: team.operationsManager,
+        area: team.area,
+      ),
+    );
     _refreshProfileCounts();
     _notifyChanges();
   }

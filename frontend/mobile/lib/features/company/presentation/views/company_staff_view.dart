@@ -12,28 +12,67 @@ import 'widgets/staff/company_staff_components.dart';
 class CompanyStaffView extends StatelessWidget {
   const CompanyStaffView({super.key});
 
+  void _navigateTab(BuildContext context, int index) {
+    switch (index) {
+      case 0:
+        context.go('/company/dashboard');
+        break;
+      case 1:
+        context.go('/company/profile');
+        break;
+      case 2:
+        break;
+      case 3:
+        context.go('/company/teams-areas');
+        break;
+      case 4:
+        context.go('/company/tickets');
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 4,
       child: Scaffold(
         backgroundColor: CompanyUiTokens.background,
+        bottomNavigationBar: CompanyBottomNav(
+          currentIndex: 2,
+          onTap: (index) => _navigateTab(context, index),
+        ),
         body: SafeArea(
           child: BlocConsumer<CompanyStaffCubit, CompanyStaffState>(
+            listenWhen: (previous, current) =>
+                previous.successMessage != current.successMessage ||
+                previous.errorMessage != current.errorMessage,
             listener: (context, state) {
-              final message = state.successMessage ?? state.errorMessage;
-
-              if (message != null) {
+              if (state.successMessage != null) {
                 ScaffoldMessenger.of(context)
                   ..hideCurrentSnackBar()
                   ..showSnackBar(
                     SnackBar(
-                      content: Text(message),
+                      content: Text(state.successMessage!),
                       behavior: SnackBarBehavior.floating,
                     ),
                   );
-
                 context.read<CompanyStaffCubit>().clearMessages();
+              } else if (state.errorMessage != null &&
+                  state.processingStaffId == null &&
+                  !state.isProcessing) {
+                // Sheet-level errors render inline inside review/manage sheets (#158).
+                final isModalRoute = ModalRoute.of(context)?.isCurrent == false;
+                if (!isModalRoute) {
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(
+                        content: Text(state.errorMessage!),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  context.read<CompanyStaffCubit>().clearMessages();
+                }
               }
             },
             builder: (context, state) {
@@ -56,64 +95,36 @@ class CompanyStaffView extends StatelessWidget {
 
               return Column(
                 children: [
+                  const CompanyStaffHeader(),
+                  CompanyStaffTabs(
+                    pendingCount: state.pendingCount,
+                    operationsManagersCount: state.operationsManagersCount,
+                    teamMembersCount: state.teamMembersCount,
+                    rejectedCount: state.rejectedCount,
+                  ),
                   Expanded(
-                    child: Column(
+                    child: TabBarView(
                       children: [
-                        const CompanyStaffHeader(),
-                        CompanyStaffTabs(
-                          pendingCount: state.pendingCount,
-                          operationsManagersCount:
-                              state.operationsManagersCount,
-                          teamMembersCount: state.teamMembersCount,
-                          rejectedCount: state.rejectedCount,
+                        CompanyStaffList(
+                          staff: state.pendingStaff,
+                          teams: state.assignableTeams,
+                          pending: true,
                         ),
-                        Expanded(
-                          child: TabBarView(
-                            children: [
-                              CompanyStaffList(
-                                staff: state.pendingStaff,
-                                teams: state.activeTeams,
-                                pending: true,
-                              ),
-                              CompanyStaffList(
-                                staff: state.operationsManagers,
-                                teams: state.activeTeams,
-                              ),
-                              CompanyStaffList(
-                                staff: state.teamMembers,
-                                teams: state.activeTeams,
-                              ),
-                              CompanyStaffList(
-                                staff: state.rejectedStaff,
-                                teams: state.activeTeams,
-                                rejected: true,
-                              ),
-                            ],
-                          ),
+                        CompanyStaffList(
+                          staff: state.operationsManagers,
+                          teams: state.assignableTeams,
+                        ),
+                        CompanyStaffList(
+                          staff: state.teamMembers,
+                          teams: state.assignableTeams,
+                        ),
+                        CompanyStaffList(
+                          staff: state.rejectedStaff,
+                          teams: state.assignableTeams,
+                          rejected: true,
                         ),
                       ],
                     ),
-                  ),
-                  CompanyBottomNav(
-                    currentIndex: 2,
-                    onTap: (index) {
-                      switch (index) {
-                        case 0:
-                          context.go('/company/dashboard');
-                          break;
-                        case 1:
-                          context.go('/company/profile');
-                          break;
-                        case 2:
-                          break;
-                        case 3:
-                          context.go('/company/teams-areas');
-                          break;
-                        case 4:
-                          context.go('/company/tickets');
-                          break;
-                      }
-                    },
                   ),
                 ],
               );

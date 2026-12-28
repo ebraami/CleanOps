@@ -113,15 +113,18 @@ class CompanyTicketCard extends StatelessWidget {
     final difference = DateTime.now().difference(date);
 
     if (difference.inDays >= 1) {
-      return 'Escalated ${difference.inDays} days ago';
+      final days = difference.inDays;
+      return 'Escalated $days ${days == 1 ? 'day' : 'days'} ago';
     }
 
     if (difference.inHours >= 1) {
-      return 'Escalated ${difference.inHours} hours ago';
+      final hours = difference.inHours;
+      return 'Escalated $hours ${hours == 1 ? 'hour' : 'hours'} ago';
     }
 
     if (difference.inMinutes >= 1) {
-      return 'Escalated ${difference.inMinutes} minutes ago';
+      final minutes = difference.inMinutes;
+      return 'Escalated $minutes ${minutes == 1 ? 'minute' : 'minutes'} ago';
     }
 
     return 'Escalated just now';

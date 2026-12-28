@@ -108,12 +108,13 @@ class _DashboardContent extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 CompanyDashboardHeader(
+                  title: state.profile?.name ?? 'Dashboard',
                   onProfileTap: () {
-                    context.push('/citizen/profile');
+                    context.push('/company/account');
                   },
-                  subtitle:
-                      state.profile?.name ??
-                      "Here's what's happening with your company.",
+                  subtitle: state.profile?.regionName.isNotEmpty == true
+                      ? state.profile!.regionName
+                      : "Here's what's happening with your company.",
                 ),
 
                 const SizedBox(height: 28),
@@ -183,13 +184,16 @@ class _DashboardContent extends StatelessWidget {
                   totalReports: state.totalReportsCount,
                   resolvedReports: state.resolvedReportsCount,
                   onTap: () {
-                    context.go('/company/reports');
+                    context.push('/company/reports');
                   },
                 ),
 
                 const SizedBox(height: 24),
 
-                CompanyReportsByArea(reports: state.reports),
+                CompanyReportsByArea(
+                  reports: state.reports,
+                  onAreaTap: (_) => context.push('/company/reports'),
+                ),
               ],
             ),
           ),

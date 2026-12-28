@@ -22,7 +22,7 @@ class CompanyKpiCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: CompanyUiTokens.kpiCardHeight,
+      constraints: const BoxConstraints(minHeight: CompanyUiTokens.kpiCardHeight),
       padding: const EdgeInsets.all(CompanyUiTokens.cardPadding),
       decoration: CompanyUiTokens.cardDecoration(),
       child: Column(

@@ -7,18 +7,19 @@ class CompanyInviteCodeCard extends StatelessWidget {
     required this.inviteCode,
     required this.onCopy,
     required this.onRegenerate,
+    this.isRegenerating = false,
     super.key,
   });
 
   final String inviteCode;
   final VoidCallback onCopy;
   final VoidCallback onRegenerate;
+  final bool isRegenerating;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 152,
-      padding: const EdgeInsets.fromLTRB(15, 15, 15, 11),
+      padding: const EdgeInsets.fromLTRB(15, 15, 15, 14),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
@@ -82,11 +83,12 @@ class CompanyInviteCodeCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: _InviteActionButton(
-                  label: 'Regenerate',
+                  label: isRegenerating ? 'Regenerating…' : 'Regenerate',
                   icon: Icons.refresh_rounded,
                   borderColor: const Color(0xFFF0705A),
                   textColor: const Color(0xFFA63A27),
-                  onPressed: onRegenerate,
+                  isLoading: isRegenerating,
+                  onPressed: isRegenerating ? null : onRegenerate,
                 ),
               ),
             ],
@@ -104,13 +106,15 @@ class _InviteActionButton extends StatelessWidget {
     required this.borderColor,
     required this.textColor,
     required this.onPressed,
+    this.isLoading = false,
   });
 
   final String label;
   final IconData icon;
   final Color borderColor;
   final Color textColor;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +122,16 @@ class _InviteActionButton extends StatelessWidget {
       height: 40,
       child: OutlinedButton.icon(
         onPressed: onPressed,
-        icon: Icon(icon, size: 17),
+        icon: isLoading
+            ? SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: textColor,
+                ),
+              )
+            : Icon(icon, size: 17),
         label: Text(
           label,
           maxLines: 1,

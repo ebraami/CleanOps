@@ -18,6 +18,12 @@ abstract class CompanyManagerRemoteDataSource {
     String? teamId,
   });
 
+  Future<Map<String, dynamic>> updateStaff({
+    required String staffId,
+    String? teamId,
+    String? accountStatus,
+  });
+
   Future<List<Map<String, dynamic>>> fetchTeams();
 
   Future<Map<String, dynamic>> createTeam({
@@ -34,6 +40,8 @@ abstract class CompanyManagerRemoteDataSource {
   });
 
   Future<Map<String, dynamic>> activateTeam(String teamId);
+
+  Future<Map<String, dynamic>> deactivateTeam(String teamId);
 
   Future<List<Map<String, dynamic>>> fetchAreas();
 
@@ -113,6 +121,23 @@ class CompanyManagerRemoteDataSourceImpl
   }
 
   @override
+  Future<Map<String, dynamic>> updateStaff({
+    required String staffId,
+    String? teamId,
+    String? accountStatus,
+  }) async {
+    final response = await apiConsumer.patch(
+      '${ApiEndpoint.companyStaff}/$staffId',
+      data: {
+        if (teamId != null && teamId.trim().isNotEmpty) 'teamId': teamId.trim(),
+        if (accountStatus != null && accountStatus.trim().isNotEmpty)
+          'accountStatus': accountStatus.trim(),
+      },
+    );
+    return _asMap(response.data);
+  }
+
+  @override
   Future<List<Map<String, dynamic>>> fetchTeams() async {
     final response = await apiConsumer.get(ApiEndpoint.teams);
     return _asMapList(response.data);
@@ -157,6 +182,15 @@ class CompanyManagerRemoteDataSourceImpl
   Future<Map<String, dynamic>> activateTeam(String teamId) async {
     final response = await apiConsumer.post(
       '${ApiEndpoint.teams}/$teamId/activate',
+    );
+    return _asMap(response.data);
+  }
+
+  @override
+  Future<Map<String, dynamic>> deactivateTeam(String teamId) async {
+    final response = await apiConsumer.patch(
+      '${ApiEndpoint.teams}/$teamId',
+      data: {'active': false},
     );
     return _asMap(response.data);
   }

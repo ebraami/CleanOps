@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:clean_ops/features/company/data/models/company_area.dart';
+import 'package:clean_ops/features/company/data/models/company_profile.dart';
 import 'package:clean_ops/features/company/data/models/company_staff.dart';
 import 'package:clean_ops/features/company/data/models/company_team.dart';
 import 'package:clean_ops/features/company/data/repositories/company_manager_repository.dart';
@@ -35,20 +36,25 @@ class CompanyTeamsCubit extends Cubit<CompanyTeamsState> {
       final results = await Future.wait<Object>([
         _repository.getTeams(),
         _repository.getStaff(),
+        _repository.getCompanyProfile(),
       ]);
+      if (isClosed) return;
 
       final teams = results[0] as List<CompanyTeam>;
       final staff = results[1] as List<CompanyStaff>;
+      final profile = results[2] as CompanyProfile;
 
       emit(
         state.copyWith(
           status: CompanyTeamsStatus.success,
           teams: teams,
           staff: staff,
+          maxCompanyTeamMembers: profile.maxTeamMembers,
           clearError: true,
         ),
       );
     } catch (error) {
+      if (isClosed) return;
       _emitFailure(error);
     }
   }
@@ -87,6 +93,7 @@ class CompanyTeamsCubit extends Cubit<CompanyTeamsState> {
       );
 
       await _loadData();
+      if (isClosed) return;
 
       emit(
         state.copyWith(
@@ -97,6 +104,7 @@ class CompanyTeamsCubit extends Cubit<CompanyTeamsState> {
         ),
       );
     } catch (error) {
+      if (isClosed) return;
       _emitFailure(error, isSaving: false);
     }
   }
@@ -127,6 +135,7 @@ class CompanyTeamsCubit extends Cubit<CompanyTeamsState> {
       );
 
       await _loadData();
+      if (isClosed) return;
 
       emit(
         state.copyWith(
@@ -137,6 +146,7 @@ class CompanyTeamsCubit extends Cubit<CompanyTeamsState> {
         ),
       );
     } catch (error) {
+      if (isClosed) return;
       _emitFailure(error, isSaving: false, clearProcessingTeamId: true);
     }
   }
@@ -160,6 +170,7 @@ class CompanyTeamsCubit extends Cubit<CompanyTeamsState> {
       await _repository.saveTeamArea(teamId: teamId, area: area);
 
       await _loadData();
+      if (isClosed) return;
 
       emit(
         state.copyWith(
@@ -170,6 +181,7 @@ class CompanyTeamsCubit extends Cubit<CompanyTeamsState> {
         ),
       );
     } catch (error) {
+      if (isClosed) return;
       _emitFailure(error, isSaving: false, clearProcessingTeamId: true);
     }
   }
@@ -190,6 +202,7 @@ class CompanyTeamsCubit extends Cubit<CompanyTeamsState> {
       await _repository.activateTeam(teamId);
 
       await _loadData();
+      if (isClosed) return;
 
       emit(
         state.copyWith(
@@ -200,6 +213,39 @@ class CompanyTeamsCubit extends Cubit<CompanyTeamsState> {
         ),
       );
     } catch (error) {
+      if (isClosed) return;
+      _emitFailure(error, isActivating: false, clearProcessingTeamId: true);
+    }
+  }
+
+  Future<void> deactivateTeam(String teamId) async {
+    if (state.isActivating) return;
+
+    emit(
+      state.copyWith(
+        isActivating: true,
+        processingTeamId: teamId,
+        clearError: true,
+        clearSuccessMessage: true,
+      ),
+    );
+
+    try {
+      await _repository.deactivateTeam(teamId);
+
+      await _loadData();
+      if (isClosed) return;
+
+      emit(
+        state.copyWith(
+          isActivating: false,
+          clearProcessingTeamId: true,
+          successMessage: 'Team deactivated successfully.',
+          clearError: true,
+        ),
+      );
+    } catch (error) {
+      if (isClosed) return;
       _emitFailure(error, isActivating: false, clearProcessingTeamId: true);
     }
   }
@@ -229,6 +275,7 @@ class CompanyTeamsCubit extends Cubit<CompanyTeamsState> {
     bool? isActivating,
     bool clearProcessingTeamId = false,
   }) {
+    if (isClosed) return;
     final isRepositoryError = error is CompanyManagerException;
 
     emit(

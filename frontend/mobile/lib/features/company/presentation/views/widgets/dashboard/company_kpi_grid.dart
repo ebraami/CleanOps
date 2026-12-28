@@ -22,7 +22,7 @@ class CompanyKpiGrid extends StatelessWidget {
             crossAxisCount: columns,
             crossAxisSpacing: spacing,
             mainAxisSpacing: spacing,
-            mainAxisExtent: 104,
+            mainAxisExtent: 120,
           ),
           itemBuilder: (context, index) {
             final item = items[index];

@@ -235,7 +235,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Approvals & team assignment'), findsOneWidget);
-      expect(find.textContaining('Pending ('), findsOneWidget);
+      expect(find.textContaining('Pending Approval ('), findsOneWidget);
       expect(find.textContaining('Ops Managers ('), findsOneWidget);
       expect(find.textContaining('Team Members ('), findsOneWidget);
       expect(find.text('Review Application'), findsAtLeastNWidgets(1));

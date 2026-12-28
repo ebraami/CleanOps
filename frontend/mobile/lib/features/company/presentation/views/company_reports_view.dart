@@ -390,7 +390,7 @@ class _ReportsHeader extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '$totalReports reports · $resolvedReports resolved (read-only)',
+                '$totalReports reports · $resolvedReports resolved',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.helperMuted.copyWith(fontSize: 12.5),
@@ -994,28 +994,35 @@ class _ReportsEmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
+    return RefreshIndicator(
+      color: CompanyUiTokens.orange,
+      onRefresh: onRefresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.assessment_outlined,
-              size: 40,
-              color: CompanyUiTokens.secondaryText,
+        children: [
+          const SizedBox(height: 80),
+          const Icon(
+            Icons.assessment_outlined,
+            size: 40,
+            color: CompanyUiTokens.secondaryText,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'No reports yet',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.inputText.copyWith(
+              fontWeight: FontWeight.w700,
             ),
-            const SizedBox(height: 12),
-            Text(
-              'No reports yet',
-              style: AppTextStyles.inputText.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          ),
+          const SizedBox(height: 12),
+          Center(
+            child: OutlinedButton(
+              onPressed: onRefresh,
+              child: const Text('Refresh'),
             ),
-            const SizedBox(height: 12),
-            OutlinedButton(onPressed: onRefresh, child: const Text('Refresh')),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
