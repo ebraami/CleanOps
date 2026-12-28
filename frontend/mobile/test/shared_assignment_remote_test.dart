@@ -383,4 +383,94 @@ void main() {
       });
     },
   );
+
+  test(
+    'crew snapshot preserves real team active state and fails closed when inactive',
+    () async {
+      var returnActive = true;
+      var returnAssignments = true;
+      final api = _FakeApiConsumer()
+        ..handler = (method, path, _) {
+          if (path == ApiEndpoint.assignments && method == 'GET') {
+          return _ok(
+            path,
+            returnAssignments
+                ? [
+                    {
+                      'id': 'assign-crew-2',
+                      'teamId': 'team-1',
+                      'teamName': 'Nasr Alpha',
+                      'status': 'IN_PROGRESS',
+                      'assignedAt': '2026-12-20T10:00:00Z',
+                      'report': {
+                        'id': 'rep-2',
+                        'status': 'IN_PROGRESS',
+                        'beforePhotoUrl': 'https://cdn.example.com/before.jpg',
+                        'location': {
+                          'areaId': 'area-1',
+                          'areaName': 'Nasr City',
+                          'latitude': 30.05,
+                          'longitude': 31.33,
+                        },
+                      },
+                      'team': {
+                        'id': 'team-1',
+                        'name': 'Nasr Alpha',
+                        'active': returnActive,
+                      },
+                      'operationsManager': {'id': 'ops-1', 'fullName': 'Omar'},
+                      'proofs': const [],
+                    },
+                  ]
+                : const [],
+          );
+        }
+          return _ok(path, {});
+        };
+
+      final repo = SharedAssignmentRepository(
+        SharedAssignmentMockDataSource.empty(),
+        remoteDataSource: SharedAssignmentRemoteDataSourceImpl(apiConsumer: api),
+      );
+      addTearDown(repo.dispose);
+
+      const activeCrew = CitizenUserModel(
+        id: 'tm-1',
+        fullName: 'Ahmed Ali',
+        email: 'ahmed@gc.io',
+        role: 'TEAM_MEMBER',
+        accountStatus: 'ACTIVE',
+        authProvider: 'LOCAL',
+        companyId: 'comp-1',
+        teamId: 'team-1',
+        teamName: 'Nasr Alpha',
+        teamActive: true,
+      );
+
+      await repo.refreshFromRemote(currentUser: activeCrew);
+      expect(repo.teamById('team-1')?.active, isTrue);
+
+      returnAssignments = false;
+      await repo.refreshFromRemote(currentUser: activeCrew);
+      expect(repo.teamById('team-1')?.active, isTrue);
+      expect(repo.teamById('team-1')?.name, 'Nasr Alpha');
+
+      returnAssignments = true;
+      returnActive = false;
+      const inactiveCrew = CitizenUserModel(
+        id: 'tm-1',
+        fullName: 'Ahmed Ali',
+        email: 'ahmed@gc.io',
+        role: 'TEAM_MEMBER',
+        accountStatus: 'ACTIVE',
+        authProvider: 'LOCAL',
+        companyId: 'comp-1',
+        teamId: 'team-1',
+        teamName: 'Nasr Alpha',
+        teamActive: false,
+      );
+      await repo.refreshFromRemote(currentUser: inactiveCrew);
+      expect(repo.teamById('team-1')?.active, isFalse);
+    },
+  );
 }

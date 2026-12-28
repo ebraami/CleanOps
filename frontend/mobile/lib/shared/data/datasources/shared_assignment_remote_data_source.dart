@@ -131,6 +131,8 @@ class SharedAssignmentRemoteDataSourceImpl
         companyId: companyId,
         teamsById: teamMap,
         reportCreatedAtById: reportCreatedAtById,
+        userTeamId: user.teamId,
+        userTeamActive: user.teamActive == true,
       );
       assignments.add(parsed.assignment);
       reportMap[parsed.assignment.report.id] = parsed.assignment.report;
@@ -164,8 +166,8 @@ class SharedAssignmentRemoteDataSourceImpl
         id: user.teamId!,
         companyId: companyId,
         opsManagerId: '',
-        name: 'Field Team',
-        active: false,
+        name: user.teamName ?? 'Field Team',
+        active: user.teamActive == true,
         activeCleanersCount: 1,
         createdAt: DateTime.now(),
       );
@@ -580,6 +582,8 @@ class SharedAssignmentRemoteDataSourceImpl
     String companyId = '',
     Map<String, SharedTeam>? teamsById,
     Map<String, DateTime>? reportCreatedAtById,
+    String? userTeamId,
+    bool userTeamActive = false,
   }) {
     final id = json['id']?.toString() ?? '';
     final assignedAt = _parseDateTime(json['assignedAt']) ?? DateTime.now();
@@ -607,6 +611,8 @@ class SharedAssignmentRemoteDataSourceImpl
       fullName: managerJson['fullName']?.toString() ?? 'Operations Manager',
     );
 
+    final bool? parsedTeamActive =
+        teamJson['active'] is bool ? teamJson['active'] as bool : null;
     final resolvedTeam =
         teamsById?[teamId] ??
         SharedTeam(
@@ -617,7 +623,9 @@ class SharedAssignmentRemoteDataSourceImpl
               _nullableString(json['teamName']) ??
               _nullableString(teamJson['name']) ??
               'Assigned Team',
-          active: false,
+          active:
+              parsedTeamActive ??
+              (userTeamId != null && userTeamId == teamId && userTeamActive),
           activeCleanersCount: 1,
           createdAt: assignedAt,
         );

@@ -15,6 +15,7 @@ public record UserProfile(
         UUID companyId,
         UUID teamId,
         String teamName,
+        Boolean teamActive,
         Instant approvedAt) {
 
     public static UserProfile from(User user) {
@@ -29,6 +30,7 @@ public record UserProfile(
                 user.getCompany() == null ? null : user.getCompany().getId(),
                 user.getTeam() == null ? null : user.getTeam().getId(),
                 user.getTeam() == null ? null : user.getTeam().getName(),
+                user.getTeam() == null ? null : Boolean.TRUE.equals(user.getTeam().getActive()),
                 user.getApprovedAt());
     }
 }
