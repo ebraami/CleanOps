@@ -242,7 +242,7 @@ class _NavRail extends StatelessWidget {
                   ),
                   child: const Icon(
                     Icons.eco_outlined,
-                    color: Colors.white,
+                    color: AdminColors.navy,
                     size: 20,
                   ),
                 ),
@@ -392,7 +392,7 @@ class _NavItem extends StatelessWidget {
                     child: Text(
                       badgeCount.toString(),
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AdminColors.navy,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),

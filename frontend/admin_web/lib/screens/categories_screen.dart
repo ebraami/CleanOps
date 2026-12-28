@@ -69,7 +69,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     await _load();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Category updated')),
+      SnackBar(
+        content: Text(
+          existing == null ? 'Category created' : 'Category updated',
+        ),
+      ),
     );
   }
 
@@ -262,7 +266,7 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
           : await widget.session.api.updateCategory(
               widget.existing!.id,
               name: name,
-              description: desc.isEmpty ? null : desc,
+              description: desc,
               active: _active,
             );
       if (mounted) Navigator.pop(context, result);
