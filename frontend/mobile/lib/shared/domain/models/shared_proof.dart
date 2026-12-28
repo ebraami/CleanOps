@@ -27,6 +27,12 @@ class SharedProof extends Equatable {
     this.rejectionReason,
     this.reviewedAt,
     this.reviewedById,
+    this.submittedByName,
+    this.aiCleared,
+    this.aiDuplicateSuspect,
+    this.aiAfterScore,
+    this.aiAuditSummary,
+    this.aiBlurWarning,
   });
 
   final String id;
@@ -37,11 +43,24 @@ class SharedProof extends Equatable {
   final ProofReviewStatus reviewStatus;
   final DateTime submittedAt;
   final String submittedById;
+  final String? submittedByName;
   final String? completionNotes;
   final String? reviewNotes;
   final String? rejectionReason;
   final DateTime? reviewedAt;
   final String? reviewedById;
+  final bool? aiCleared;
+  final bool? aiDuplicateSuspect;
+  final double? aiAfterScore;
+  final String? aiAuditSummary;
+  final bool? aiBlurWarning;
+
+  bool get hasAiAudit =>
+      aiCleared != null ||
+      aiDuplicateSuspect != null ||
+      aiAfterScore != null ||
+      (aiAuditSummary?.trim().isNotEmpty ?? false) ||
+      aiBlurWarning != null;
 
   String get afterPhotoUrl => photoUrl;
 
@@ -84,6 +103,12 @@ class SharedProof extends Equatable {
       reviewedById: identical(reviewedById, _unchangedReviewedBy)
           ? this.reviewedById
           : reviewedById as String?,
+      submittedByName: submittedByName,
+      aiCleared: aiCleared,
+      aiDuplicateSuspect: aiDuplicateSuspect,
+      aiAfterScore: aiAfterScore,
+      aiAuditSummary: aiAuditSummary,
+      aiBlurWarning: aiBlurWarning,
     );
   }
 
@@ -97,10 +122,16 @@ class SharedProof extends Equatable {
     reviewStatus,
     submittedAt,
     submittedById,
+    submittedByName,
     completionNotes,
     reviewNotes,
     rejectionReason,
     reviewedAt,
     reviewedById,
+    aiCleared,
+    aiDuplicateSuspect,
+    aiAfterScore,
+    aiAuditSummary,
+    aiBlurWarning,
   ];
 }

@@ -28,7 +28,7 @@ class CancelRerouteDialog extends StatelessWidget {
             Text('Cancel & Re-route?', style: AppTextStyles.modalTitle),
             const SizedBox(height: 8),
             Text(
-              'Cancelling closes this assignment and atomically re-routes the report to the next best active team and service area covering this location.',
+              'Cancelling closes this assignment and re-routes the report to the next eligible active service area covering this location for dispatch.',
               textAlign: TextAlign.center,
               style: AppTextStyles.modalBody,
             ),

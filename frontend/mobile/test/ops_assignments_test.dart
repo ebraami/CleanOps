@@ -914,7 +914,7 @@ void main() {
     await tester.tap(find.text('Cancel & Re-route'));
     await tester.pumpAndSettle();
     expect(find.text('Cancel & Re-route?'), findsOneWidget);
-    expect(find.textContaining('atomically re-routes the report'), findsOneWidget);
+    expect(find.textContaining('re-routes the report to the next eligible'), findsOneWidget);
     await tester.tap(find.text('Keep Assignment'));
     await tester.pumpAndSettle();
     expect(
@@ -931,7 +931,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text(noSecondTeamMessage), findsOneWidget);
-    expect(find.text('STATE_CONFLICT'), findsOneWidget);
+    expect(find.text('Update Conflict'), findsOneWidget);
     expect(
       repo.assignmentById('assignment-assigned')!.status,
       AssignmentStatus.assigned,
