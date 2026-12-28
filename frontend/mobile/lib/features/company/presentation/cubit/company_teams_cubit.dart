@@ -70,12 +70,12 @@ class CompanyTeamsCubit extends Cubit<CompanyTeamsState> {
     );
   }
 
-  Future<void> createTeam({
+  Future<bool> createTeam({
     required String name,
     required String operationsManagerId,
     required int maxMembers,
   }) async {
-    if (state.isSaving) return;
+    if (state.isSaving) return false;
 
     emit(
       state.copyWith(
@@ -93,7 +93,7 @@ class CompanyTeamsCubit extends Cubit<CompanyTeamsState> {
       );
 
       await _loadData();
-      if (isClosed) return;
+      if (isClosed) return false;
 
       emit(
         state.copyWith(
@@ -103,19 +103,21 @@ class CompanyTeamsCubit extends Cubit<CompanyTeamsState> {
           clearError: true,
         ),
       );
+      return true;
     } catch (error) {
-      if (isClosed) return;
+      if (isClosed) return false;
       _emitFailure(error, isSaving: false);
+      return false;
     }
   }
 
-  Future<void> updateTeam({
+  Future<bool> updateTeam({
     required String teamId,
     required String name,
     required String operationsManagerId,
     required int maxMembers,
   }) async {
-    if (state.isSaving) return;
+    if (state.isSaving) return false;
 
     emit(
       state.copyWith(
@@ -135,7 +137,7 @@ class CompanyTeamsCubit extends Cubit<CompanyTeamsState> {
       );
 
       await _loadData();
-      if (isClosed) return;
+      if (isClosed) return false;
 
       emit(
         state.copyWith(
@@ -145,17 +147,19 @@ class CompanyTeamsCubit extends Cubit<CompanyTeamsState> {
           clearError: true,
         ),
       );
+      return true;
     } catch (error) {
-      if (isClosed) return;
+      if (isClosed) return false;
       _emitFailure(error, isSaving: false, clearProcessingTeamId: true);
+      return false;
     }
   }
 
-  Future<void> saveTeamArea({
+  Future<bool> saveTeamArea({
     required String teamId,
     required CompanyArea area,
   }) async {
-    if (state.isSaving) return;
+    if (state.isSaving) return false;
 
     emit(
       state.copyWith(
@@ -170,7 +174,7 @@ class CompanyTeamsCubit extends Cubit<CompanyTeamsState> {
       await _repository.saveTeamArea(teamId: teamId, area: area);
 
       await _loadData();
-      if (isClosed) return;
+      if (isClosed) return false;
 
       emit(
         state.copyWith(
@@ -180,9 +184,11 @@ class CompanyTeamsCubit extends Cubit<CompanyTeamsState> {
           clearError: true,
         ),
       );
+      return true;
     } catch (error) {
-      if (isClosed) return;
+      if (isClosed) return false;
       _emitFailure(error, isSaving: false, clearProcessingTeamId: true);
+      return false;
     }
   }
 

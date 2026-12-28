@@ -855,17 +855,26 @@ class _StatusPill extends StatelessWidget {
     required this.foregroundColor,
   });
 
+  static String _humanize(String raw) {
+    if (raw.toUpperCase() == 'PENDING_AI') return 'Pending AI';
+    return raw
+        .split('_')
+        .where((p) => p.isNotEmpty)
+        .map((p) => '${p[0].toUpperCase()}${p.substring(1).toLowerCase()}')
+        .join(' ');
+  }
+
   factory _StatusPill.fromReportStatus(CompanyReportStatus status) {
     switch (status) {
       case CompanyReportStatus.resolved:
         return _StatusPill(
-          label: status.value,
+          label: _humanize(status.value),
           backgroundColor: CompanyUiTokens.activeBackground,
           foregroundColor: CompanyUiTokens.activeForeground,
         );
       case CompanyReportStatus.cancelled:
         return _StatusPill(
-          label: status.value,
+          label: _humanize(status.value),
           backgroundColor: CompanyUiTokens.rejectedBackground,
           foregroundColor: CompanyUiTokens.rejectedForeground,
         );
@@ -877,7 +886,7 @@ class _StatusPill extends StatelessWidget {
       case CompanyReportStatus.pendingReview:
       case CompanyReportStatus.reopened:
         return _StatusPill(
-          label: status.value,
+          label: _humanize(status.value),
           backgroundColor: CompanyUiTokens.pendingBackground,
           foregroundColor: CompanyUiTokens.pendingForeground,
         );
@@ -889,19 +898,19 @@ class _StatusPill extends StatelessWidget {
       case CompanySeverityLevel.critical:
       case CompanySeverityLevel.high:
         return _StatusPill(
-          label: level.value,
+          label: _humanize(level.value),
           backgroundColor: CompanyUiTokens.rejectedBackground,
           foregroundColor: CompanyUiTokens.rejectedForeground,
         );
       case CompanySeverityLevel.medium:
         return _StatusPill(
-          label: level.value,
+          label: _humanize(level.value),
           backgroundColor: CompanyUiTokens.pendingBackground,
           foregroundColor: CompanyUiTokens.pendingForeground,
         );
       case CompanySeverityLevel.low:
         return _StatusPill(
-          label: level.value,
+          label: _humanize(level.value),
           backgroundColor: CompanyUiTokens.activeBackground,
           foregroundColor: CompanyUiTokens.activeForeground,
         );
@@ -910,7 +919,7 @@ class _StatusPill extends StatelessWidget {
 
   factory _StatusPill.fromPriority(CompanyReportPriority priority) {
     return _StatusPill(
-      label: priority.value,
+      label: _humanize(priority.value),
       backgroundColor: CompanyUiTokens.inactiveBackground,
       foregroundColor: CompanyUiTokens.inactiveForeground,
     );
@@ -920,19 +929,19 @@ class _StatusPill extends StatelessWidget {
     switch (status) {
       case CompanyProofStatus.approved:
         return _StatusPill(
-          label: status.value,
+          label: _humanize(status.value),
           backgroundColor: CompanyUiTokens.activeBackground,
           foregroundColor: CompanyUiTokens.activeForeground,
         );
       case CompanyProofStatus.rejected:
         return _StatusPill(
-          label: status.value,
+          label: _humanize(status.value),
           backgroundColor: CompanyUiTokens.rejectedBackground,
           foregroundColor: CompanyUiTokens.rejectedForeground,
         );
       case CompanyProofStatus.pending:
         return _StatusPill(
-          label: status.value,
+          label: _humanize(status.value),
           backgroundColor: CompanyUiTokens.pendingBackground,
           foregroundColor: CompanyUiTokens.pendingForeground,
         );

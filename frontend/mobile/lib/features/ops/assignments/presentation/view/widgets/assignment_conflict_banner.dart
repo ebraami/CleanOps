@@ -24,7 +24,7 @@ class AssignmentConflictBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'STATE_CONFLICT',
+                    'Update Conflict',
                     style: AppTextStyles.badge.copyWith(
                       color: AppColors.errorTitle,
                     ),

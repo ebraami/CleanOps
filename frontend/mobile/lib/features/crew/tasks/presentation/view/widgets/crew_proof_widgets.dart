@@ -254,12 +254,7 @@ class _CrewProofUploaderState extends State<CrewProofUploader> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton.icon(
-                    onPressed: widget.busy
-                        ? null
-                        : () {
-                            widget.onRetake();
-                            _showSourceSheet();
-                          },
+                    onPressed: widget.busy ? null : _showSourceSheet,
                     icon: const Icon(Icons.refresh),
                     label: const Text('Retake'),
                   ),
@@ -290,7 +285,7 @@ class _CrewProofUploaderState extends State<CrewProofUploader> {
           const SizedBox(height: 10),
           TextFormField(
             controller: _notesController,
-            enabled: !widget.busy,
+            enabled: !widget.busy || widget.isUploading,
             maxLength: 5000,
             minLines: 2,
             maxLines: 4,

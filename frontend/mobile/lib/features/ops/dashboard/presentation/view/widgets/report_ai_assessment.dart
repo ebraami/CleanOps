@@ -32,9 +32,10 @@ class ReportAiAssessment extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'AI analysis unavailable — category, severity & priority are null',
+                    'AI analysis unavailable',
                     style: AppTextStyles.inputText.copyWith(
                       color: AppColors.amberTitle,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -49,6 +50,11 @@ class ReportAiAssessment extends StatelessWidget {
         ),
       );
     }
+    String humanize(String raw) => raw
+        .split('_')
+        .where((p) => p.isNotEmpty)
+        .map((p) => '${p[0].toUpperCase()}${p.substring(1).toLowerCase()}')
+        .join(' ');
     return DashboardSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -60,9 +66,12 @@ class ReportAiAssessment extends StatelessWidget {
             'Severity',
             report.severityLevel == null
                 ? null
-                : '${report.severityLevel!.wireValue}${report.severityScore == null ? '' : ' · ${report.severityScore!.toStringAsFixed(1)}'}',
+                : '${humanize(report.severityLevel!.wireValue)}${report.severityScore == null ? '' : ' · ${report.severityScore!.toStringAsFixed(1)}'}',
           ),
-          _row('Priority', report.priority?.wireValue),
+          _row(
+            'Priority',
+            report.priority == null ? null : humanize(report.priority!.wireValue),
+          ),
         ],
       ),
     );

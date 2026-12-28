@@ -276,7 +276,11 @@ class CrewTaskDetailCubit extends Cubit<CrewTaskDetailState> {
   }
 
   void updateCompletionNotes(String value) {
-    if (isClosed || !_canEditProof || state.action != null) return;
+    if (isClosed ||
+        !_canEditProof ||
+        (state.action != null && state.action != CrewDetailAction.uploading)) {
+      return;
+    }
     emit(state.copyWith(completionNotes: value));
   }
 

@@ -352,31 +352,31 @@ class CompanyTeamsView extends StatelessWidget {
                                     isSaving = true;
                                   });
 
-                                  if (team == null) {
-                                    await cubit.createTeam(
-                                      name: name,
-                                      operationsManagerId: selectedManagerId!,
-                                      maxMembers: maxMembers,
-                                    );
-                                  } else {
-                                    await cubit.updateTeam(
-                                      teamId: team.id,
-                                      name: name,
-                                      operationsManagerId: selectedManagerId!,
-                                      maxMembers: maxMembers,
-                                    );
-                                  }
+                                  final ok = team == null
+                                      ? await cubit.createTeam(
+                                          name: name,
+                                          operationsManagerId:
+                                              selectedManagerId!,
+                                          maxMembers: maxMembers,
+                                        )
+                                      : await cubit.updateTeam(
+                                          teamId: team.id,
+                                          name: name,
+                                          operationsManagerId:
+                                              selectedManagerId!,
+                                          maxMembers: maxMembers,
+                                        );
 
                                   if (!sheetContext.mounted) return;
 
-                                  if (cubit.state.errorCode == null &&
-                                      cubit.state.errorMessage == null) {
+                                  if (ok) {
                                     Navigator.pop(sheetContext);
                                   } else {
                                     setModalState(() {
                                       isSaving = false;
                                       validationError =
-                                          cubit.state.errorMessage;
+                                          cubit.state.errorMessage ??
+                                          'Could not save team. Please try again.';
                                     });
                                   }
                                 },
@@ -753,21 +753,21 @@ class CompanyTeamsView extends StatelessWidget {
                                     address: address,
                                   );
 
-                                  await cubit.saveTeamArea(
+                                  final ok = await cubit.saveTeamArea(
                                     teamId: team.id,
                                     area: area,
                                   );
 
                                   if (!sheetContext.mounted) return;
 
-                                  if (cubit.state.errorCode == null &&
-                                      cubit.state.errorMessage == null) {
+                                  if (ok) {
                                     Navigator.pop(sheetContext);
                                   } else {
                                     setModalState(() {
                                       isSaving = false;
                                       validationError =
-                                          cubit.state.errorMessage;
+                                          cubit.state.errorMessage ??
+                                          'Could not save service area. Please try again.';
                                     });
                                   }
                                 },

@@ -162,7 +162,9 @@ class CitizenReportsRepository {
             : areaName as String?,
         description: identical(description, _unchangedDescription)
             ? report.description
-            : description as String?,
+            : ((description as String?)?.trim().isEmpty ?? true)
+                  ? null
+                  : (description as String).trim(),
         beforePhotoAsset: beforePhotoAsset,
         latitude: latitude,
         longitude: longitude,

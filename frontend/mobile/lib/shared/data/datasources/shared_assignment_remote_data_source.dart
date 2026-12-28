@@ -165,7 +165,7 @@ class SharedAssignmentRemoteDataSourceImpl
         companyId: companyId,
         opsManagerId: '',
         name: 'Field Team',
-        active: true,
+        active: false,
         activeCleanersCount: 1,
         createdAt: DateTime.now(),
       );
@@ -617,7 +617,7 @@ class SharedAssignmentRemoteDataSourceImpl
               _nullableString(json['teamName']) ??
               _nullableString(teamJson['name']) ??
               'Assigned Team',
-          active: true,
+          active: false,
           activeCleanersCount: 1,
           createdAt: assignedAt,
         );
@@ -684,6 +684,13 @@ class SharedAssignmentRemoteDataSourceImpl
     final reviewNotes = _nullableString(json['reviewNotes']);
     final isRejected = reviewStatus == ProofReviewStatus.rejected;
 
+    final submittedByMap = json['submittedBy'] is Map
+        ? Map<String, dynamic>.from(json['submittedBy'] as Map)
+        : null;
+    final rawScore = json['aiAfterScore'];
+    final double? aiAfterScore = rawScore is num
+        ? rawScore.toDouble()
+        : double.tryParse(rawScore?.toString() ?? '');
     return SharedProof(
       id: json['id']?.toString() ?? '',
       assignmentId: _nullableString(json['assignmentId']) ?? assignmentId,
@@ -695,10 +702,9 @@ class SharedAssignmentRemoteDataSourceImpl
       submittedAt: _parseDateTime(json['submittedAt']) ?? fallbackSubmittedAt,
       submittedById:
           _nullableString(json['submittedById']) ??
-          (json['submittedBy'] is Map
-              ? json['submittedBy']['id']?.toString()
-              : null) ??
+          submittedByMap?['id']?.toString() ??
           '',
+      submittedByName: _nullableString(submittedByMap?['fullName']),
       completionNotes: _nullableString(json['completionNotes']),
       reviewNotes: isRejected ? null : reviewNotes,
       rejectionReason:
@@ -706,6 +712,15 @@ class SharedAssignmentRemoteDataSourceImpl
           (isRejected ? reviewNotes : null),
       reviewedAt: _parseDateTime(json['reviewedAt']),
       reviewedById: _nullableString(json['reviewedById']),
+      aiCleared: json['aiCleared'] is bool ? json['aiCleared'] as bool : null,
+      aiDuplicateSuspect: json['aiDuplicateSuspect'] is bool
+          ? json['aiDuplicateSuspect'] as bool
+          : null,
+      aiAfterScore: aiAfterScore,
+      aiAuditSummary: _nullableString(json['aiAuditSummary']),
+      aiBlurWarning: json['aiBlurWarning'] is bool
+          ? json['aiBlurWarning'] as bool
+          : null,
     );
   }
 

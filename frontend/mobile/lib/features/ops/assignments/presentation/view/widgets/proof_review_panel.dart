@@ -78,12 +78,11 @@ class _ProofReviewPanelState extends State<ProofReviewPanel> {
     );
     if (!succeeded || !context.mounted) return;
 
-    // The existing list route shares this Cubit. Reset its filter before
-    // returning so the completed assignment is visible in All Assignments.
-    cubit.selectFilter(null);
+    final messenger = ScaffoldMessenger.maybeOf(context);
     final navigator = Navigator.of(context);
+    cubit.selectFilter(null);
     if (navigator.canPop()) navigator.pop();
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+    messenger?.showSnackBar(
       const SnackBar(content: Text('Cleanup approved and report resolved.')),
     );
   }
@@ -123,7 +122,9 @@ class _ProofReviewPanelState extends State<ProofReviewPanel> {
     final cleaner = cubit.cleanerById(proof.submittedById);
     final submitterName = cleaner?.fullName.trim().isNotEmpty == true
         ? cleaner!.fullName
-        : _unavailableSubmitter;
+        : (proof.submittedByName?.trim().isNotEmpty == true
+              ? proof.submittedByName!.trim()
+              : _unavailableSubmitter);
     final submittedAt = _submittedAt(context, proof.submittedAt);
     final completionNotes = proof.completionNotes?.trim();
     final isLivePhoto =
@@ -200,10 +201,15 @@ class _ProofReviewPanelState extends State<ProofReviewPanel> {
             ),
           ),
         ),
+        if (proof.hasAiAudit) ...[
+          const SizedBox(height: 12),
+          _AiCleanupAuditCard(proof: proof),
+        ],
         const SizedBox(height: 12),
         TextField(
           controller: _reviewNotes,
           enabled: !busy,
+          maxLength: 5000,
           minLines: 2,
           maxLines: 4,
           textCapitalization: TextCapitalization.sentences,
@@ -300,4 +306,87 @@ class _SubmittedByCard extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _AiCleanupAuditCard extends StatelessWidget {
+  const _AiCleanupAuditCard({required this.proof});
+
+  final SharedProof proof;
+
+  @override
+  Widget build(BuildContext context) {
+    final cleared = proof.aiCleared;
+    final duplicate = proof.aiDuplicateSuspect == true;
+    final blurry = proof.aiBlurWarning == true;
+    final bg = duplicate || cleared == false
+        ? AppColors.amberFill
+        : AppColors.successFill;
+    final fg = duplicate || cleared == false
+        ? AppColors.amberTitle
+        : AppColors.successTitle;
+    return Card(
+      color: bg,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  duplicate || cleared == false
+                      ? Icons.warning_amber_rounded
+                      : Icons.verified_outlined,
+                  size: 18,
+                  color: fg,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    cleared == true
+                        ? 'AI Cleanup Check: Appears Cleared'
+                        : (cleared == false
+                              ? 'AI Cleanup Check: Needs Manual Review'
+                              : 'AI Cleanup Check'),
+                    style: AppTextStyles.badge.copyWith(color: fg, fontSize: 12.5),
+                  ),
+                ),
+              ],
+            ),
+            if (proof.aiAuditSummary?.trim().isNotEmpty == true) ...[
+              const SizedBox(height: 6),
+              Text(
+                proof.aiAuditSummary!.trim(),
+                style: AppTextStyles.caption.copyWith(color: fg),
+              ),
+            ],
+            if (proof.aiAfterScore != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Residual waste score: ${proof.aiAfterScore!.toStringAsFixed(2)}',
+                style: AppTextStyles.caption.copyWith(color: fg),
+              ),
+            ],
+            if (duplicate) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Warning: After photo looks very similar to before photo.',
+                style: AppTextStyles.caption.copyWith(
+                  color: AppColors.errorTitle,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+            if (blurry) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Note: Photo may be blurry — inspect carefully.',
+                style: AppTextStyles.caption.copyWith(color: fg),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }

@@ -29,7 +29,7 @@ class DashboardTimeline extends StatelessWidget {
         if (proof.reviewedAt != null) {
           events.add((
             proof.reviewedAt!,
-            'Proof ${proof.reviewStatus.wireValue.toLowerCase()}',
+            'Proof ${_humanize(proof.reviewStatus.wireValue).toLowerCase()}',
           ));
         }
       }
@@ -44,8 +44,18 @@ class DashboardTimeline extends StatelessWidget {
           Text(
             '${event.$2} · ${localizations.formatMediumDate(event.$1)} · ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(event.$1))}',
           ),
-        Text('Current status · ${report.status.wireValue}'),
+        Text(
+          report.status == ReportStatus.cancelled
+              ? 'Current status · Cancelled'
+              : 'Current status · ${_humanize(report.status.wireValue)}',
+        ),
       ],
     );
   }
+
+  static String _humanize(String raw) => raw
+      .split('_')
+      .where((p) => p.isNotEmpty)
+      .map((p) => '${p[0].toUpperCase()}${p.substring(1).toLowerCase()}')
+      .join(' ');
 }

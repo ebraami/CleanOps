@@ -45,11 +45,18 @@ class CompanyTeamsState {
   List<CompanyTeam> get inactiveTeams =>
       teams.where((team) => team.status == CompanyTeamStatus.inactive).toList();
 
-  List<CompanyStaff> get availableOperationsManagers => staff.where((member) {
-    return member.role == CompanyStaffRole.operationsManager &&
-        member.status == CompanyStaffStatus.active &&
-        member.teamId == null;
-  }).toList();
+  List<CompanyStaff> get availableOperationsManagers {
+    final assignedOmIds = teams
+        .map((team) => team.operationsManager?.id)
+        .whereType<String>()
+        .toSet();
+    return staff.where((member) {
+      return member.role == CompanyStaffRole.operationsManager &&
+          member.status == CompanyStaffStatus.active &&
+          member.teamId == null &&
+          !assignedOmIds.contains(member.id);
+    }).toList();
+  }
 
   CompanyTeam? get selectedTeam {
     if (selectedTeamId == null) return null;
