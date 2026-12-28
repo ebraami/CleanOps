@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:clean_ops/core/utils/format_utils.dart';
+
 abstract final class Validators {
   static String? notEmpty(
     String? value, [
@@ -60,11 +64,34 @@ abstract final class Validators {
     return null;
   }
 
+  static String? companyName(String? value) {
+    final requiredError = notEmpty(value, 'Please enter your company name.');
+    if (requiredError != null) return requiredError;
+    final length = value!.trim().length;
+    if (length < FieldLimits.companyNameMin ||
+        length > FieldLimits.companyNameMax) {
+      return 'Company name must be ${FieldLimits.companyNameMin}–${FieldLimits.companyNameMax} characters.';
+    }
+    return null;
+  }
+
+  static String? regionName(String? value) {
+    final requiredError = notEmpty(value, 'Please enter your region name.');
+    if (requiredError != null) return requiredError;
+    final length = value!.trim().length;
+    if (length < FieldLimits.regionNameMin ||
+        length > FieldLimits.regionNameMax) {
+      return 'Region name must be ${FieldLimits.regionNameMin}–${FieldLimits.regionNameMax} characters.';
+    }
+    return null;
+  }
+
   static String? password(String? value) {
     final requiredError = notEmpty(value, 'Please enter a password.');
     if (requiredError != null) return requiredError;
-    if (value!.length < 8 || value.length > 128) {
-      return 'Password must be 8–128 characters.';
+    final bytes = utf8.encode(value!).length;
+    if (value.length < 8 || bytes > FieldLimits.passwordMaxUtf8Bytes) {
+      return 'Password must be 8 characters to ${FieldLimits.passwordMaxUtf8Bytes} bytes.';
     }
     return null;
   }
@@ -72,8 +99,8 @@ abstract final class Validators {
   static String? loginPassword(String? value) {
     final requiredError = notEmpty(value, 'Please enter your password.');
     if (requiredError != null) return requiredError;
-    if (value!.length > 128) {
-      return 'Password must be 128 characters or less.';
+    if (utf8.encode(value!).length > FieldLimits.passwordMaxUtf8Bytes) {
+      return 'Password must be ${FieldLimits.passwordMaxUtf8Bytes} bytes or less.';
     }
     return null;
   }

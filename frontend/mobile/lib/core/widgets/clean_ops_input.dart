@@ -7,7 +7,8 @@ import 'package:flutter/material.dart';
 class CleanOpsInput extends StatefulWidget {
   const CleanOpsInput({
     required this.hint,
-    required this.iconAsset,
+    this.iconAsset = '',
+    this.prefixIconData,
     this.controller,
     this.keyboardType,
     this.textInputAction,
@@ -27,6 +28,7 @@ class CleanOpsInput extends StatefulWidget {
 
   final String hint;
   final String iconAsset;
+  final IconData? prefixIconData;
   final TextEditingController? controller;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -118,24 +120,51 @@ class _CleanOpsInputState extends State<CleanOpsInput> {
                 counterText: '',
                 hintStyle: AppTextStyles.inputPlaceholder,
                 prefixIcon: widget.maxLines > 1
-                    ? Align(
-                        alignment: Alignment.topCenter,
-                        widthFactor: 1,
-                        heightFactor: 1,
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 16),
-                          child: CleanOpsInputPrefixIcon(
-                            iconAsset: widget.iconAsset,
-                            enabled: widget.enabled,
-                            iconColor: widget.iconColor,
-                          ),
-                        ),
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 15, bottom: 52),
+                        child: widget.prefixIconData != null
+                            ? Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 17,
+                                  right: 16,
+                                ),
+                                child: Icon(
+                                  widget.prefixIconData,
+                                  size: 20,
+                                  color: widget.enabled
+                                      ? (widget.iconColor ?? AppColors.muted)
+                                      : AppColors.textSecondary.withValues(
+                                          alpha: 0.35,
+                                        ),
+                                ),
+                              )
+                            : CleanOpsInputPrefixIcon(
+                                iconAsset: widget.iconAsset,
+                                enabled: widget.enabled,
+                                iconColor: widget.iconColor,
+                              ),
                       )
-                    : CleanOpsInputPrefixIcon(
-                        iconAsset: widget.iconAsset,
-                        enabled: widget.enabled,
-                        iconColor: widget.iconColor,
-                      ),
+                    : (widget.prefixIconData != null
+                          ? Padding(
+                              padding: const EdgeInsets.only(
+                                left: 17,
+                                right: 16,
+                              ),
+                              child: Icon(
+                                widget.prefixIconData,
+                                size: 20,
+                                color: widget.enabled
+                                    ? (widget.iconColor ?? AppColors.muted)
+                                    : AppColors.textSecondary.withValues(
+                                        alpha: 0.35,
+                                      ),
+                              ),
+                            )
+                          : CleanOpsInputPrefixIcon(
+                              iconAsset: widget.iconAsset,
+                              enabled: widget.enabled,
+                              iconColor: widget.iconColor,
+                            )),
                 prefixIconConstraints: const BoxConstraints(
                   minWidth: 53,
                   minHeight: 20,

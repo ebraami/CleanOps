@@ -4,6 +4,7 @@ abstract class AppColors {
   static const Color navy = Color(0xFF0B1F3B);
   static const Color navyDeep = Color(0xFF0B1F44);
   static const Color orange = Color(0xFFF58220);
+  static const Color orangeText = Color(0xFFA24B05);
   static const Color green = Color(0xFF22A447);
   static const Color sky = Color(0xFFEAF7FF);
   static const Color splashTop = Color(0xFFD4E5F5);
@@ -24,15 +25,16 @@ abstract class AppColors {
   static const Color textSecondary = Color(0xFF4B5563);
   static const Color authMuted = textSecondary;
   static const Color placeholder = Color(0xFF374151);
-  static const Color muted = Color(0xFF647789);
-  static const Color helperMuted = Color(0xFF6B7280);
+  static const Color muted = Color(0xFF526071);
+  static const Color navInactive = Color(0xFF526071);
+  static const Color helperMuted = Color(0xFF5B6472);
 
-  static const Color error = Color(0xFFE5484D);
+  static const Color error = Color(0xFFC62828);
   static const Color errorFill = Color(0xFFFDECEC);
   static const Color errorIconBg = Color(0xFFFFCACA);
   static const Color errorTitle = Color(0xFF8A1F17);
 
-  static const Color success = Color(0xFF2E9B3E);
+  static const Color success = Color(0xFF1E6B2B);
   static const Color successFill = Color(0xFFE8F5EA);
   static const Color successTitle = Color(0xFF1E6B2B);
 
@@ -42,7 +44,7 @@ abstract class AppColors {
   static const Color amberIconBg = Color(0xFFFFE2AC);
 
   static const Color orangeBadgeFill = Color(0xFFFFF4E8);
-  static const Color orangeBadgeText = Color(0xFFB85A0C);
+  static const Color orangeBadgeText = Color(0xFFA24B05);
 
   static const Color shadow = Color(0x1A1A264D);
   static const Color authShadow = Color(0x1410234D);

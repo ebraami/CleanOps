@@ -24,6 +24,11 @@ class ConfirmModalActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = isDestructive ? AppColors.error : AppColors.orange;
+    final foreground = isDestructive ? AppColors.white : AppColors.navyDeep;
+    final cancelColor = isLoading
+        ? AppColors.muted.withValues(alpha: 0.55)
+        : AppColors.navy;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -31,9 +36,10 @@ class ConfirmModalActions extends StatelessWidget {
           height: 50,
           child: FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor:
-                  isDestructive ? AppColors.error : AppColors.orange,
-              foregroundColor: AppColors.white,
+              backgroundColor: accent,
+              foregroundColor: foreground,
+              disabledBackgroundColor: accent.withValues(alpha: 0.78),
+              disabledForegroundColor: foreground,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(25),
               ),
@@ -43,19 +49,19 @@ class ConfirmModalActions extends StatelessWidget {
                 ? Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const SizedBox(
+                      SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: AppColors.white,
+                          color: foreground,
                         ),
                       ),
                       const SizedBox(width: 8),
                       Text(
                         loadingLabel,
                         style: AppTextStyles.secondaryButton.copyWith(
-                          color: AppColors.white,
+                          color: foreground,
                           fontSize: 14,
                         ),
                       ),
@@ -64,7 +70,7 @@ class ConfirmModalActions extends StatelessWidget {
                 : Text(
                     confirmLabel,
                     style: AppTextStyles.secondaryButton.copyWith(
-                      color: AppColors.white,
+                      color: foreground,
                     ),
                   ),
           ),
@@ -74,14 +80,23 @@ class ConfirmModalActions extends StatelessWidget {
           height: 50,
           child: OutlinedButton(
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.navy,
-              side: const BorderSide(color: AppColors.border, width: 1.5),
+              foregroundColor: cancelColor,
+              disabledForegroundColor: cancelColor,
+              side: BorderSide(
+                color: isLoading
+                    ? AppColors.border.withValues(alpha: 0.6)
+                    : AppColors.border,
+                width: 1.5,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(25),
               ),
             ),
             onPressed: isLoading ? null : onCancel,
-            child: Text(cancelLabel, style: AppTextStyles.secondaryButton),
+            child: Text(
+              cancelLabel,
+              style: AppTextStyles.secondaryButton.copyWith(color: cancelColor),
+            ),
           ),
         ),
       ],

@@ -124,7 +124,9 @@ class _TicketFormSheetState extends State<TicketFormSheet> {
           .where((report) => report.status != CitizenReportStatus.cancelled)
           .toList(growable: false);
       final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-      return AnimatedPadding(
+      return PopScope(
+        canPop: !_submitting,
+        child: AnimatedPadding(
         duration: const Duration(milliseconds: 180),
         padding: EdgeInsets.only(bottom: bottomInset),
         child: SafeArea(
@@ -254,7 +256,10 @@ class _TicketFormSheetState extends State<TicketFormSheet> {
                                 InkWell(
                                   onTap: _submitting || activeReports.isEmpty
                                       ? null
-                                      : () => _chooseReport(activeReports),
+                                      : () async {
+                                          await _chooseReport(activeReports);
+                                          field.didChange(_reportId);
+                                        },
                                   borderRadius: BorderRadius.circular(18),
                                   child: _ReadOnlyValue(
                                     text: activeReports.isEmpty
@@ -361,6 +366,7 @@ class _TicketFormSheetState extends State<TicketFormSheet> {
             ),
           ),
         ),
+      ),
       );
     },
   );

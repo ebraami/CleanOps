@@ -286,7 +286,7 @@ void main() {
 
       await tester.tap(find.text('Resolve Ticket').last);
       await tester.pumpAndSettle();
-      expect(find.text('Resolution note is required'), findsOneWidget);
+      expect(find.text('Resolution note is required.'), findsOneWidget);
 
       await tester.enterText(
         find.byType(TextFormField),

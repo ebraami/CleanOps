@@ -58,14 +58,9 @@ class _ReportTextFieldsState extends State<ReportTextFields> {
         hintText: hint,
         hintStyle: AppTextStyles.inputPlaceholder,
         prefixIcon: multiline
-            ? Align(
-                alignment: Alignment.topCenter,
-                widthFactor: 1,
-                heightFactor: 1,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 14),
-                  child: Icon(icon, color: AppColors.muted),
-                ),
+            ? Padding(
+                padding: const EdgeInsets.only(top: 14, bottom: 40),
+                child: Icon(icon, color: AppColors.muted),
               )
             : Icon(icon, color: AppColors.muted),
         filled: true,

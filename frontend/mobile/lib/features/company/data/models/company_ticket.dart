@@ -11,10 +11,11 @@ enum CompanyTicketType {
 
 enum CompanyTicketStatus {
   open('OPEN'),
-  inProgress('IN_PROGRESS'),
+  inReview('IN_REVIEW'),
   escalated('ESCALATED'),
   resolved('RESOLVED'),
-  closed('CLOSED');
+  closed('CLOSED'),
+  cancelled('CANCELLED');
 
   const CompanyTicketStatus(this.value);
 

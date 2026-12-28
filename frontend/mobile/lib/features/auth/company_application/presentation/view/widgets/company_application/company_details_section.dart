@@ -112,14 +112,15 @@ class CompanyDetailsSection extends StatelessWidget {
 
             CleanOpsInput(
               hint: 'Description (optional)',
-              iconAsset: 'assets/images/figma/company_nav_tickets.svg',
+              prefixIconData: Icons.notes_outlined,
               iconColor: _iconColor,
               enabled: enabled,
               height: 110,
               maxLines: 4,
               maxLength: 2000,
-              validator: null,
-              textInputAction: TextInputAction.done,
+              keyboardType: TextInputType.multiline,
+              validator: (v) => Validators.maxLength(v, 2000, 'Description'),
+              textInputAction: TextInputAction.newline,
               onChanged: cubit.updateDescription,
             ),
           ],
@@ -139,7 +140,7 @@ class _SectionTitle extends StatelessWidget {
     return Text(
       title,
       style: const TextStyle(
-        color: AppColors.orange,
+        color: AppColors.orangeText,
         fontSize: 11,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.5,

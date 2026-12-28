@@ -72,7 +72,7 @@ void main() {
     expect(map.latitude, 30.0567);
     expect(map.longitude, 31.3308);
     expect(map.radiusKm, 2.5);
-    expect(map.tileProvider, isNotNull);
+    expect(map.tileProvider, isNull);
     expect(find.text('Team A · Cleaners 3 / 5'), findsOneWidget);
     await tester.drag(find.byType(ListView), const Offset(0, -600));
     await tester.pumpAndSettle();

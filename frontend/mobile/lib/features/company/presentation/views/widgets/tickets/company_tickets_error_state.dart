@@ -57,7 +57,7 @@ class CompanyTicketsErrorState extends StatelessWidget {
               onPressed: onRetry,
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFF58220),
-                foregroundColor: Colors.white,
+                foregroundColor: const Color(0xFF0B1F44),
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 28,
@@ -72,6 +72,7 @@ class CompanyTicketsErrorState extends StatelessWidget {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
+                  color: const Color(0xFF0B1F44),
                 ),
               ),
             ),
