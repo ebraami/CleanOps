@@ -52,6 +52,9 @@ class _ReportDetailsContent extends StatelessWidget {
       onConfirm: cubit.deleteReport,
     );
     if (deleted == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Report deleted.')),
+      );
       final matches = GoRouter.of(
         context,
       ).routerDelegate.currentConfiguration.matches;
@@ -93,41 +96,48 @@ class _ReportDetailsContent extends StatelessWidget {
     String? supportingText,
     required ReportDetailsAction action,
     required Future<bool> Function() onConfirm,
-  }) => showDialog<bool>(
-    context: context,
-    barrierColor: AppColors.modalOverlay,
-    builder: (dialogContext) => BlocProvider.value(
-      value: cubit,
-      child: BlocBuilder<ReportDetailsCubit, ReportDetailsState>(
-        builder: (context, state) => ReportDetailsConfirmationDialog(
-          title: title,
-          message: message,
-          supportingText: supportingText,
-          confirmLabel: confirmLabel,
-          cancelLabel: cancelLabel,
-          isDestructive: action == ReportDetailsAction.deleting,
-          isLoading: state.action == action,
-          loadingLabel: action == ReportDetailsAction.deleting
-              ? 'Deleting…'
-              : 'Reopening…',
-          errorMessage: state.actionError,
-          onConfirm: state.isActionBusy
-              ? null
-              : () async {
-                  final succeeded = await onConfirm();
-                  if (succeeded && dialogContext.mounted) {
-                    Navigator.of(dialogContext).pop(true);
-                  } else if (cubit.state.status ==
-                          ReportDetailsStatus.notFound &&
-                      dialogContext.mounted) {
-                    Navigator.of(dialogContext).pop(false);
-                  }
-                },
-          onCancel: () => Navigator.of(dialogContext).pop(false),
+  }) async {
+    cubit.clearActionError();
+    final result = await showDialog<bool>(
+      context: context,
+      barrierColor: AppColors.modalOverlay,
+      builder: (dialogContext) => BlocProvider.value(
+        value: cubit,
+        child: BlocBuilder<ReportDetailsCubit, ReportDetailsState>(
+          builder: (context, state) => ReportDetailsConfirmationDialog(
+            title: title,
+            message: message,
+            supportingText: supportingText,
+            confirmLabel: confirmLabel,
+            cancelLabel: cancelLabel,
+            isDestructive: action == ReportDetailsAction.deleting,
+            isLoading: state.action == action,
+            loadingLabel: action == ReportDetailsAction.deleting
+                ? 'Deleting…'
+                : 'Reopening…',
+            errorMessage: state.actionError,
+            onConfirm: state.isActionBusy
+                ? null
+                : () async {
+                    final succeeded = await onConfirm();
+                    if (succeeded && dialogContext.mounted) {
+                      Navigator.of(dialogContext).pop(true);
+                    } else if (cubit.state.status ==
+                            ReportDetailsStatus.notFound &&
+                        dialogContext.mounted) {
+                      Navigator.of(dialogContext).pop(false);
+                    }
+                  },
+            onCancel: () => Navigator.of(dialogContext).pop(false),
+          ),
         ),
       ),
-    ),
-  );
+    );
+    if (result != true && !cubit.isClosed) {
+      cubit.clearActionError();
+    }
+    return result;
+  }
 
   @override
   Widget build(BuildContext context) =>
@@ -214,8 +224,12 @@ class _ReportDetailsContent extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final horizontal = constraints.maxWidth < 360 ? 16.0 : 24.0;
-            return SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(horizontal, 16, horizontal, 30),
+            return RefreshIndicator(
+              color: AppColors.orange,
+              onRefresh: cubit.retry,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(horizontal, 16, horizontal, 30),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 600),
@@ -301,6 +315,7 @@ class _ReportDetailsContent extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
             );
           },
         ),

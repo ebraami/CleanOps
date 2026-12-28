@@ -73,7 +73,7 @@ class ReportStatusTimeline extends StatelessWidget {
     CitizenReportStatus.inProgress => (completed: 3, current: 3),
     CitizenReportStatus.pendingReview => (completed: 4, current: 4),
     CitizenReportStatus.resolved => (completed: 5, current: -1),
-    CitizenReportStatus.reopened => (completed: 2, current: 2),
+    CitizenReportStatus.reopened => (completed: 1, current: 1),
     CitizenReportStatus.cancelled || CitizenReportStatus.unknown => null,
   };
 }

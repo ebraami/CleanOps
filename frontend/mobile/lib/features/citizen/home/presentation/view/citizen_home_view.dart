@@ -77,7 +77,9 @@ class _CitizenHomeContent extends StatelessWidget {
                           RecentReportsSection(
                             reports: state.data?.recentReports ?? const [],
                             isLoading: loading,
-                            onViewAll: () => context.push('/citizen/reports'),
+                            onViewAll: () => context.go('/citizen/reports'),
+                            onCreateReport: () =>
+                                context.push('/citizen/report/new'),
                             onReportTap: (report) =>
                                 context.push('/citizen/reports/${report.id}'),
                           ),

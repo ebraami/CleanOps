@@ -52,6 +52,7 @@ class _CitizenTicketsContentState extends State<_CitizenTicketsContent> {
 
   void _showForm({CitizenTicket? ticket}) {
     final cubit = context.read<CitizenTicketsCubit>();
+    cubit.clearError();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -68,7 +69,14 @@ class _CitizenTicketsContentState extends State<_CitizenTicketsContent> {
     final confirmed = await TicketDeleteDialog.show(context);
     if (confirmed != true || !mounted) return;
     final success = await context.read<CitizenTicketsCubit>().cancelTicket(id);
-    if (!success && mounted) _showActionError();
+    if (!mounted) return;
+    if (success) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Ticket deleted.')));
+    } else {
+      _showActionError();
+    }
   }
 
   Future<void> _confirmResolution(String id) async {
@@ -78,12 +86,20 @@ class _CitizenTicketsContentState extends State<_CitizenTicketsContent> {
       message: 'This ticket will be marked as closed.',
       confirmLabel: 'Confirm Resolution',
       cancelLabel: 'Keep Open',
+      isDestructive: false,
     );
     if (confirmed != true || !mounted) return;
     final success = await context.read<CitizenTicketsCubit>().confirmResolution(
       id,
     );
-    if (!success && mounted) _showActionError();
+    if (!mounted) return;
+    if (success) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Resolution confirmed.')));
+    } else {
+      _showActionError();
+    }
   }
 
   void _showActionError() {

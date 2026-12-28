@@ -43,12 +43,12 @@ class CitizenHomeRepository {
 
       return CitizenHomeData(
         fullName: user.fullName,
-        areaName: stats?.areaName ?? nonCancelled.firstOrNull?.areaName ?? 'Your Area',
+        areaName: stats?.areaName ?? nonCancelled.firstOrNull?.areaName ?? '',
         totalReports: stats?.totalReports ?? nonCancelled.length,
         resolvedCleanups: stats?.resolvedReports ?? resolvedCount,
         activeCleanups:
             stats?.activeReports ?? (nonCancelled.length - resolvedCount),
-        recentReports: reports.take(3).toList(),
+        recentReports: nonCancelled.take(3).toList(),
       );
     }
 

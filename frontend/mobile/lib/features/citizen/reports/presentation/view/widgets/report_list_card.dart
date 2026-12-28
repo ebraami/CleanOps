@@ -3,7 +3,6 @@ import 'package:clean_ops/core/theme/app_text_styles.dart';
 import 'package:clean_ops/features/citizen/shared/data/models/citizen_report.dart';
 import 'package:clean_ops/features/citizen/shared/presentation/widgets/citizen_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class ReportListCard extends StatelessWidget {
   const ReportListCard({required this.report, required this.onTap, super.key});
@@ -186,7 +185,7 @@ class _ReportStatusLabel extends StatelessWidget {
     };
     // Unknown values use the neutral cancelled palette.
     return _ReportLabel(
-      label: status.label,
+      label: status.displayLabel,
       background: background,
       border: border,
       foreground: foreground,
@@ -241,8 +240,10 @@ class _MetadataLabel extends StatelessWidget {
         AppColors.textSecondary,
       ),
     };
+    final displayText =
+        value.isEmpty ? '' : '${value[0]}${value.substring(1).toLowerCase()}';
     return _ReportLabel(
-      label: value,
+      label: displayText,
       background: severity ? fill : AppColors.surface,
       border: border,
       foreground: foreground,
@@ -313,34 +314,6 @@ class _ReportPhoto extends StatelessWidget {
   Widget build(BuildContext context) {
     final paired = tag != null;
     final width = paired ? 48.0 : 80.0;
-    final icon = switch (status) {
-      CitizenReportStatus.analyzed =>
-        'assets/images/figma/citizen_status_analyzed.svg',
-      CitizenReportStatus.inProgress =>
-        'assets/images/figma/citizen_status_in_progress.svg',
-      CitizenReportStatus.resolved =>
-        'assets/images/figma/citizen_status_resolved.svg',
-      _ => null,
-    };
-    final caption = switch (status) {
-      CitizenReportStatus.analyzed => 'Analyzed',
-      CitizenReportStatus.pendingAi => 'Pending',
-      CitizenReportStatus.inProgress => 'In Progress',
-      _ => null,
-    };
-    final (fill, border, foreground) = switch (status) {
-      CitizenReportStatus.analyzed => (
-        const Color(0xFFE8F1FD),
-        const Color(0xFF3B82F6),
-        const Color(0xFF1D4E9E),
-      ),
-      CitizenReportStatus.inProgress => (
-        AppColors.orangeBadgeFill,
-        AppColors.orange,
-        AppColors.orangeBadgeText,
-      ),
-      _ => (AppColors.amberFill, AppColors.amberStroke, AppColors.amberTitle),
-    };
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: SizedBox(
@@ -355,7 +328,8 @@ class _ReportPhoto extends StatelessWidget {
               ),
             ),
             if (asset.trim().isNotEmpty)
-              if (CitizenImage.isNetworkUrl(asset))
+              if (CitizenImage.isNetworkUrl(asset) ||
+                  !CitizenImage.isAssetPath(asset))
                 Positioned.fill(
                   child: CitizenImage(
                     source: asset,
@@ -419,42 +393,6 @@ class _ReportPhoto extends StatelessWidget {
                     Icons.check,
                     size: 12,
                     color: AppColors.surface,
-                  ),
-                ),
-              ),
-            if (caption != null)
-              Positioned(
-                left: 3,
-                bottom: 4,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: fill,
-                    border: Border.all(color: border),
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (icon != null)
-                        SvgPicture.asset(icon, width: 10, height: 10)
-                      else
-                        Icon(Icons.schedule, size: 10, color: foreground),
-                      const SizedBox(width: 2),
-                      Text(
-                        caption,
-                        textScaler: MediaQuery.textScalerOf(
-                          context,
-                        ).clamp(maxScaleFactor: 1.2),
-                        style: AppTextStyles.badge.copyWith(
-                          fontSize: 8.5,
-                          color: foreground,
-                        ),
-                      ),
-                    ],
                   ),
                 ),
               ),

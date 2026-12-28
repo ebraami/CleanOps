@@ -11,6 +11,7 @@ class ConfirmModal extends StatelessWidget {
     required this.confirmLabel,
     required this.onConfirm,
     this.cancelLabel = 'Cancel',
+    this.isDestructive = true,
     this.isLoading = false,
     this.loadingLabel = 'Deleting…',
     this.errorMessage,
@@ -21,6 +22,7 @@ class ConfirmModal extends StatelessWidget {
   final String message;
   final String confirmLabel;
   final String cancelLabel;
+  final bool isDestructive;
   final VoidCallback? onConfirm;
   final bool isLoading;
   final String loadingLabel;
@@ -32,6 +34,7 @@ class ConfirmModal extends StatelessWidget {
     required String message,
     required String confirmLabel,
     String cancelLabel = 'Cancel',
+    bool isDestructive = true,
   }) => showDialog<bool>(
     context: context,
     barrierColor: AppColors.modalOverlay,
@@ -40,6 +43,7 @@ class ConfirmModal extends StatelessWidget {
       message: message,
       confirmLabel: confirmLabel,
       cancelLabel: cancelLabel,
+      isDestructive: isDestructive,
       onConfirm: () => Navigator.of(dialogContext).pop(true),
     ),
   );
@@ -64,7 +68,7 @@ class ConfirmModal extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const ConfirmModalIcon(),
+                  ConfirmModalIcon(isDestructive: isDestructive),
                   const SizedBox(height: 14),
                   Text(
                     title,
@@ -89,6 +93,7 @@ class ConfirmModal extends StatelessWidget {
                   ConfirmModalActions(
                     confirmLabel: confirmLabel,
                     cancelLabel: cancelLabel,
+                    isDestructive: isDestructive,
                     isLoading: isLoading,
                     loadingLabel: loadingLabel,
                     onConfirm: onConfirm,

@@ -108,8 +108,8 @@ void main() {
   ) async {
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
-    final submit = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Submit Report'),
+    final submit = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'Submit Report'),
     );
     expect(submit.onPressed, isNull);
     final reportId = await createReport(tester);
@@ -123,7 +123,7 @@ void main() {
       router.go('/citizen/reports');
       await tester.pumpWidget(testApp());
       await tester.pumpAndSettle();
-      await tester.tap(find.text('ANALYZED').first);
+      await tester.tap(find.text('Analyzed').first);
       await tester.pump();
 
       final reportsCubit = tester
@@ -305,7 +305,8 @@ void main() {
       _expectDetailsFor(tester, original.id);
       final saved = repository.getReportById(original.id)!;
       expect((saved.latitude, saved.longitude), (30.0567, 31.3308));
-      expect(saved.address, original.address);
+      // Changing coordinates clears stale address from previous location (#126).
+      expect(saved.address, isEmpty);
       expect(saved.description, original.description);
       expect(saved.beforePhotoAsset, original.beforePhotoAsset);
       expect(saved.createdAt, original.createdAt);

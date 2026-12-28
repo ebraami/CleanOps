@@ -2,22 +2,30 @@ import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class ConfirmModalIcon extends StatelessWidget {
-  const ConfirmModalIcon({super.key});
+  const ConfirmModalIcon({this.isDestructive = true, super.key});
+
+  final bool isDestructive;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: 56,
       height: 56,
-      decoration: const BoxDecoration(
-        color: AppColors.errorFill,
+      decoration: BoxDecoration(
+        color: isDestructive ? AppColors.errorFill : AppColors.orangeBadgeFill,
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
-      child: const CustomPaint(
-        size: Size(22, 22),
-        painter: _WarningOutlinePainter(),
-      ),
+      child: isDestructive
+          ? const CustomPaint(
+              size: Size(22, 22),
+              painter: _WarningOutlinePainter(),
+            )
+          : const Icon(
+              Icons.check_circle_outline_rounded,
+              size: 28,
+              color: AppColors.orange,
+            ),
     );
   }
 }

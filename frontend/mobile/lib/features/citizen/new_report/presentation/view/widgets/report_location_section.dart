@@ -138,7 +138,9 @@ class ReportLocationSection extends StatelessWidget {
                               : hasFix
                               ? (areaName?.trim().isNotEmpty == true
                                     ? areaName!.trim()
-                                    : 'GPS location locked')
+                                    : (accuracyMeters != null
+                                          ? 'GPS location locked'
+                                          : 'Pinned location'))
                               : 'Location not captured yet',
                           style: AppTextStyles.inputText.copyWith(
                             fontWeight: FontWeight.w700,
@@ -182,51 +184,68 @@ class ReportLocationSection extends StatelessWidget {
               if (showMapPreview && hasFix) ...[
                 const SizedBox(height: 12),
                 CleanOpsMapPreview(
+                  key: ValueKey((latitude, longitude)),
                   latitude: latitude!,
                   longitude: longitude!,
                   onTap: enabled && !locating ? onPickOnMap : null,
                 ),
               ],
               const SizedBox(height: 12),
-              Row(
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   if (onDetectGps != null)
-                    Expanded(
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: hasFix
-                              ? AppColors.navy
-                              : AppColors.orange,
-                        ),
-                        onPressed: enabled && !locating ? onDetectGps : null,
-                        icon: Icon(
-                          hasFix ? Icons.refresh : Icons.my_location,
-                          size: 18,
-                        ),
-                        label: Text(
-                          locating
-                              ? 'Locating…'
-                              : hasFix
-                              ? 'GPS'
-                              : 'Use GPS',
-                        ),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: hasFix
+                            ? AppColors.navy
+                            : AppColors.orange,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                      ),
+                      onPressed: enabled && !locating ? onDetectGps : null,
+                      icon: Icon(
+                        hasFix ? Icons.refresh : Icons.my_location,
+                        size: 16,
+                      ),
+                      label: Text(
+                        locating
+                            ? 'Locating…'
+                            : hasFix
+                            ? 'GPS'
+                            : 'Use GPS',
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                  if (onDetectGps != null) const SizedBox(width: 8),
                   if (onPickOnMap != null)
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: enabled && !locating ? onPickOnMap : null,
-                        icon: const Icon(Icons.map_outlined, size: 18),
-                        label: const Text('Open Map'),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                      ),
+                      onPressed: enabled && !locating ? onPickOnMap : null,
+                      icon: const Icon(Icons.map_outlined, size: 16),
+                      label: const Text(
+                        'Map',
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                  if (onPickOnMap != null) const SizedBox(width: 8),
                   OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    ),
                     onPressed: enabled && !locating
                         ? () => _openManual(context)
                         : null,
-                    child: const Text('Manual'),
+                    child: const Text(
+                      'Manual',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),

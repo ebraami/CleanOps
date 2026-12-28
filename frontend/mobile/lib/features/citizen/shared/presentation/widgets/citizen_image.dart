@@ -26,7 +26,7 @@ class CitizenImage extends StatelessWidget {
 
   static bool isNetworkUrl(String value) {
     final trimmed = value.trim().toLowerCase();
-    return trimmed.startsWith('https://') || trimmed.startsWith('http://');
+    return trimmed.startsWith('https://');
   }
 
   static bool isAssetPath(String value) {
@@ -45,6 +45,23 @@ class CitizenImage extends StatelessWidget {
         fit: fit,
         cacheWidth: cacheWidth,
         filterQuality: filterQuality,
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return SizedBox(
+            width: width,
+            height: height,
+            child: const ColoredBox(
+              color: Color(0xFFE9EDF3),
+              child: Center(
+                child: SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            ),
+          );
+        },
         errorBuilder: errorBuilder,
       );
     }

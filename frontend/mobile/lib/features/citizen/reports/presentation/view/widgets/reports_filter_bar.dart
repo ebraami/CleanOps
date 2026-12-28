@@ -72,7 +72,7 @@ class _ReportsFilterBarState extends State<ReportsFilterBar> {
                     vertical: 9,
                   ),
                   child: Text(
-                    filter?.label ?? 'All',
+                    filter?.displayLabel ?? 'All',
                     style: AppTextStyles.caption.copyWith(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,

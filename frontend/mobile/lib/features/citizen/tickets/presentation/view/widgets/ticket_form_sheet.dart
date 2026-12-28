@@ -31,7 +31,16 @@ class _TicketFormSheetState extends State<TicketFormSheet> {
   @override
   void initState() {
     super.initState();
-    _ticketType = widget.ticket?.ticketType ?? CitizenTicketType.reportIssue;
+    final hasActiveReports = context
+        .read<CitizenTicketsCubit>()
+        .state
+        .availableReports
+        .any((report) => report.status != CitizenReportStatus.cancelled);
+    _ticketType =
+        widget.ticket?.ticketType ??
+        (hasActiveReports
+            ? CitizenTicketType.reportIssue
+            : CitizenTicketType.generalAppFeedback);
     _reportId = widget.ticket?.reportId;
     _subjectController = TextEditingController(
       text: widget.ticket?.subject ?? '',
@@ -70,7 +79,7 @@ class _TicketFormSheetState extends State<TicketFormSheet> {
               for (final report in reports)
                 ListTile(
                   title: Text(report.displayTitle),
-                  subtitle: Text(report.status.label),
+                  subtitle: Text(report.status.displayLabel),
                   onTap: () => Navigator.of(context).pop(report.id),
                 ),
             ],
@@ -111,12 +120,15 @@ class _TicketFormSheetState extends State<TicketFormSheet> {
   ) => BlocBuilder<CitizenTicketsCubit, CitizenTicketsState>(
     builder: (context, state) {
       final cubit = context.read<CitizenTicketsCubit>();
+      final activeReports = state.availableReports
+          .where((report) => report.status != CitizenReportStatus.cancelled)
+          .toList(growable: false);
       final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
       return AnimatedPadding(
         duration: const Duration(milliseconds: 180),
         padding: EdgeInsets.only(bottom: bottomInset),
         child: SafeArea(
-          top: false,
+          top: true,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               maxHeight: MediaQuery.sizeOf(context).height * .9,
@@ -178,13 +190,18 @@ class _TicketFormSheetState extends State<TicketFormSheet> {
                         const _FieldLabel('TICKET TYPE · CANNOT BE CHANGED'),
                         const SizedBox(height: 8),
                         TicketTypeBadge(type: _ticketType!),
-                        const SizedBox(height: 14),
-                        const _FieldLabel('LINKED REPORT'),
-                        const SizedBox(height: 8),
-                        _ReadOnlyValue(
-                          text: _reportTitle(state.availableReports, _reportId),
-                          icon: Icons.link,
-                        ),
+                        if (_ticketType == CitizenTicketType.reportIssue) ...[
+                          const SizedBox(height: 14),
+                          const _FieldLabel('LINKED REPORT'),
+                          const SizedBox(height: 8),
+                          _ReadOnlyValue(
+                            text: _reportTitle(
+                              state.availableReports,
+                              _reportId,
+                            ),
+                            icon: Icons.link,
+                          ),
+                        ],
                         const SizedBox(height: 14),
                       ] else ...[
                         const _FieldLabel('TICKET TYPE · REQUIRED'),
@@ -197,9 +214,12 @@ class _TicketFormSheetState extends State<TicketFormSheet> {
                                 selected:
                                     _ticketType ==
                                     CitizenTicketType.reportIssue,
-                                onTap: () => setState(() {
-                                  _ticketType = CitizenTicketType.reportIssue;
-                                }),
+                                onTap: _submitting
+                                    ? null
+                                    : () => setState(() {
+                                        _ticketType =
+                                            CitizenTicketType.reportIssue;
+                                      }),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -209,11 +229,13 @@ class _TicketFormSheetState extends State<TicketFormSheet> {
                                 selected:
                                     _ticketType ==
                                     CitizenTicketType.generalAppFeedback,
-                                onTap: () => setState(() {
-                                  _ticketType =
-                                      CitizenTicketType.generalAppFeedback;
-                                  _reportId = null;
-                                }),
+                                onTap: _submitting
+                                    ? null
+                                    : () => setState(() {
+                                        _ticketType = CitizenTicketType
+                                            .generalAppFeedback;
+                                        _reportId = null;
+                                      }),
                               ),
                             ),
                           ],
@@ -230,25 +252,32 @@ class _TicketFormSheetState extends State<TicketFormSheet> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 InkWell(
-                                  onTap:
-                                      _submitting ||
-                                          state.availableReports.isEmpty
+                                  onTap: _submitting || activeReports.isEmpty
                                       ? null
-                                      : () => _chooseReport(
-                                          state.availableReports,
-                                        ),
+                                      : () => _chooseReport(activeReports),
                                   borderRadius: BorderRadius.circular(18),
                                   child: _ReadOnlyValue(
-                                    text: state.availableReports.isEmpty
+                                    text: activeReports.isEmpty
                                         ? 'No reports available'
                                         : _reportTitle(
-                                            state.availableReports,
+                                            activeReports,
                                             _reportId,
                                           ),
                                     icon: Icons.keyboard_arrow_down,
-                                    enabled: state.availableReports.isNotEmpty,
+                                    enabled: activeReports.isNotEmpty,
                                   ),
                                 ),
+                                if (activeReports.isEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      left: 12,
+                                      top: 6,
+                                    ),
+                                    child: Text(
+                                      'Submit a waste report first, or choose App Issue / General Feedback.',
+                                      style: AppTextStyles.helperMuted,
+                                    ),
+                                  ),
                                 if (field.errorText != null)
                                   _FieldError(field.errorText!),
                               ],
@@ -269,19 +298,16 @@ class _TicketFormSheetState extends State<TicketFormSheet> {
                             cubit.validateSubject(value ?? ''),
                         decoration: _inputDecoration(
                           hint: 'Short summary of the problem',
-                        ),
+                        ).copyWith(errorMaxLines: 2),
                         buildCounter:
                             (
                               context, {
                               required currentLength,
                               maxLength,
                               required isFocused,
-                            }) => Align(
-                              alignment: Alignment.centerRight,
-                              child: Text(
-                                '$currentLength/200',
-                                style: AppTextStyles.helperMuted,
-                              ),
+                            }) => Text(
+                              '$currentLength/200',
+                              style: AppTextStyles.helperMuted,
                             ),
                       ),
                       const SizedBox(height: 8),
@@ -290,6 +316,7 @@ class _TicketFormSheetState extends State<TicketFormSheet> {
                       TextFormField(
                         controller: _descriptionController,
                         enabled: !_submitting,
+                        maxLength: 5000,
                         minLines: 3,
                         maxLines: 5,
                         textCapitalization: TextCapitalization.sentences,
@@ -298,7 +325,17 @@ class _TicketFormSheetState extends State<TicketFormSheet> {
                             cubit.validateDescription(value ?? ''),
                         decoration: _inputDecoration(
                           hint: 'Describe what happened',
-                        ),
+                        ).copyWith(errorMaxLines: 2),
+                        buildCounter:
+                            (
+                              context, {
+                              required currentLength,
+                              maxLength,
+                              required isFocused,
+                            }) => Text(
+                              '$currentLength/5000',
+                              style: AppTextStyles.helperMuted,
+                            ),
                       ),
                       if (state.errorMessage != null) ...[
                         const SizedBox(height: 10),
@@ -434,7 +471,7 @@ class _TicketTypeChoice extends StatelessWidget {
 
   final CitizenTicketType type;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

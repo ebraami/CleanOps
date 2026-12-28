@@ -199,10 +199,10 @@ void main() {
     expect(find.byType(ReportsFilterBar), findsOneWidget);
     await tester.pump();
     expect(find.byType(ReportListCard), findsOneWidget);
-    await tester.ensureVisible(find.text('CANCELLED'));
-    await tester.tap(find.text('CANCELLED'));
+    await tester.ensureVisible(find.text('Cancelled'));
+    await tester.tap(find.text('Cancelled'));
     await tester.pump();
-    expect(find.text('No CANCELLED reports'), findsOneWidget);
+    expect(find.text('No Cancelled reports'), findsOneWidget);
     expect(
       find.text('Reports with this status will show up here.'),
       findsOneWidget,
@@ -248,7 +248,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(ReportsFilterBar),
-        matching: find.text('ANALYZED'),
+        matching: find.text('Analyzed'),
       ),
     );
     await tester.pump();

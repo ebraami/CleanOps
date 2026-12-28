@@ -20,6 +20,19 @@ enum CitizenReportStatus {
 
   final String label;
 
+  String get displayLabel => switch (this) {
+    submitted => 'Submitted',
+    pendingAi => 'Analyzing',
+    analyzed => 'Analyzed',
+    assigned => 'Assigned',
+    inProgress => 'In Progress',
+    pendingReview => 'Pending Review',
+    resolved => 'Resolved',
+    reopened => 'Reopened',
+    cancelled => 'Cancelled',
+    unknown => 'Unknown',
+  };
+
   static CitizenReportStatus fromWireValue(String value) => values.firstWhere(
     (status) => status != unknown && status.label == value,
     orElse: () => unknown,

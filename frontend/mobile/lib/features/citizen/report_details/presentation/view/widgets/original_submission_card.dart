@@ -43,7 +43,10 @@ class OriginalSubmissionCard extends StatelessWidget {
   Widget _photoPair(BuildContext context) {
     final after = report.afterPhotoAsset?.trim();
     final hasDistinctAfter =
-        after != null && after.isNotEmpty && after != report.beforePhotoAsset;
+        report.status == CitizenReportStatus.resolved &&
+        after != null &&
+        after.isNotEmpty &&
+        after != report.beforePhotoAsset;
     if (!hasDistinctAfter) {
       final isSameSource =
           after != null && after.isNotEmpty && after == report.beforePhotoAsset;
@@ -51,7 +54,7 @@ class OriginalSubmissionCard extends StatelessWidget {
         asset: report.beforePhotoAsset,
         label: isSameSource ? 'Report photo' : 'BEFORE',
         height: 190,
-        statusLabel: report.status.label.toUpperCase(),
+        statusLabel: report.status.displayLabel.toUpperCase(),
       );
     }
     return LayoutBuilder(
@@ -64,7 +67,7 @@ class OriginalSubmissionCard extends StatelessWidget {
                 asset: report.beforePhotoAsset,
                 label: 'BEFORE',
                 height: height,
-                statusLabel: report.status.label.toUpperCase(),
+                statusLabel: report.status.displayLabel.toUpperCase(),
               ),
             ),
             const SizedBox(width: 10),
@@ -153,7 +156,7 @@ class _ReportPhoto extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: isAfter ? AppColors.successFill : AppColors.navy,
+                color: isAfter ? AppColors.success : AppColors.navy,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -163,7 +166,7 @@ class _ReportPhoto extends StatelessWidget {
                     const Icon(
                       Icons.check_circle,
                       size: 13,
-                      color: AppColors.success,
+                      color: AppColors.white,
                     ),
                     const SizedBox(width: 4),
                   ],

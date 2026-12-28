@@ -10,11 +10,13 @@ class ConfirmModalActions extends StatelessWidget {
     required this.loadingLabel,
     required this.onConfirm,
     required this.onCancel,
+    this.isDestructive = true,
     super.key,
   });
 
   final String confirmLabel;
   final String cancelLabel;
+  final bool isDestructive;
   final bool isLoading;
   final String loadingLabel;
   final VoidCallback? onConfirm;
@@ -29,7 +31,8 @@ class ConfirmModalActions extends StatelessWidget {
           height: 50,
           child: FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.error,
+              backgroundColor:
+                  isDestructive ? AppColors.error : AppColors.orange,
               foregroundColor: AppColors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(25),

@@ -48,6 +48,8 @@ class HomeHeader extends StatelessWidget {
                     Flexible(
                       child: Text(
                         area.isEmpty ? 'Area Overview' : area,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.caption.copyWith(
                           color: AppColors.navy,
                           fontWeight: FontWeight.w600,
@@ -69,49 +71,55 @@ class HomeHeader extends StatelessWidget {
 
 // The bell is a static indicator until notifications are in scope.
 class HomeNotificationIndicator extends StatelessWidget {
-  const HomeNotificationIndicator({super.key});
+  const HomeNotificationIndicator({this.unreadCount = 0, super.key});
+
+  final int unreadCount;
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Notifications',
-    child: Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.inputBorder),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.shadow,
-            blurRadius: 6,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          Center(
-            child: SvgPicture.asset(
-              'assets/images/figma/citizen_bell.svg',
-              width: 24,
-              height: 24,
+    label: unreadCount > 0 ? '$unreadCount notifications' : 'Notifications',
+    child: Opacity(
+      opacity: unreadCount > 0 ? 1 : 0.6,
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border.all(color: AppColors.inputBorder),
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: const [
+            BoxShadow(
+              color: AppColors.shadow,
+              blurRadius: 6,
+              offset: Offset(0, 4),
             ),
-          ),
-          Positioned(
-            top: 7,
-            right: 7,
-            child: Container(
-              width: 9,
-              height: 9,
-              decoration: BoxDecoration(
-                color: AppColors.orange,
-                border: Border.all(color: AppColors.surface, width: 2),
-                borderRadius: BorderRadius.circular(5),
+          ],
+        ),
+        child: Stack(
+          children: [
+            Center(
+              child: SvgPicture.asset(
+                'assets/images/figma/citizen_bell.svg',
+                width: 24,
+                height: 24,
               ),
             ),
-          ),
-        ],
+            if (unreadCount > 0)
+              Positioned(
+                top: 7,
+                right: 7,
+                child: Container(
+                  width: 9,
+                  height: 9,
+                  decoration: BoxDecoration(
+                    color: AppColors.orange,
+                    border: Border.all(color: AppColors.surface, width: 2),
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     ),
   );
