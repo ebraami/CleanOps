@@ -50,21 +50,25 @@ class _ProofItem extends StatelessWidget {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            if (proof.reviewStatus == CleanupProofReviewStatus.approved) ...[
-              const Icon(
-                Icons.shield_outlined,
-                color: AppColors.success,
-                size: 19,
+            Icon(
+              proof.reviewStatus == CleanupProofReviewStatus.approved
+                  ? Icons.shield_outlined
+                  : Icons.groups_outlined,
+              color: proof.reviewStatus == CleanupProofReviewStatus.approved
+                  ? AppColors.success
+                  : AppColors.navy,
+              size: 19,
+            ),
+            Text(
+              proof.reviewStatus == CleanupProofReviewStatus.approved
+                  ? 'Verified Field Crew'
+                  : 'Field Crew Cleanup',
+              style: const TextStyle(
+                color: AppColors.navy,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
               ),
-              const Text(
-                'Verified Field Crew',
-                style: TextStyle(
-                  color: AppColors.navy,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+            ),
             StatusBadge(
               label: proof.reviewStatus.label,
               tone: tone,

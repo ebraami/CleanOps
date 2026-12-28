@@ -17,7 +17,7 @@ class AreaImpactSection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       HomeSectionLabel(
-        data == null
+        data == null || data!.areaName.trim().isEmpty
             ? 'AREA IMPACT'
             : 'AREA IMPACT · ${data!.areaName.toUpperCase()}',
       ),

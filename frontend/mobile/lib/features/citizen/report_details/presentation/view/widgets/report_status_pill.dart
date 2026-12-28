@@ -7,8 +7,9 @@ class ReportStatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (background, border, foreground) = switch (label) {
-      'SUBMITTED' || 'PENDING_AI' => (
+    final normalized = label.toUpperCase().replaceAll('_', ' ');
+    final (background, border, foreground) = switch (normalized) {
+      'SUBMITTED' || 'PENDING AI' => (
         const Color(0xFFFFF4E0),
         const Color(0xFFF5A623),
         const Color(0xFF7A4A00),
@@ -18,12 +19,12 @@ class ReportStatusPill extends StatelessWidget {
         const Color(0xFF3B82F6),
         const Color(0xFF1D4E9E),
       ),
-      'IN_PROGRESS' => (
+      'IN PROGRESS' => (
         const Color(0xFFFFF4E8),
         const Color(0xFFF58220),
         const Color(0xFFB85A0C),
       ),
-      'PENDING_REVIEW' => (
+      'PENDING REVIEW' => (
         const Color(0xFFEEEDFD),
         const Color(0xFF6366F1),
         const Color(0xFF3C3FA8),

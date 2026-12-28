@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clean_ops/features/citizen/shared/data/models/citizen_report.dart';
 import 'package:clean_ops/features/citizen/shared/data/repositories/citizen_reports_repository.dart';
 import 'package:clean_ops/features/citizen/tickets/data/models/citizen_ticket.dart';
 import 'package:clean_ops/features/citizen/tickets/data/repositories/citizen_tickets_repository.dart';
@@ -13,6 +14,11 @@ class CitizenTicketsCubit extends Cubit<CitizenTicketsState> {
   final CitizenTicketsRepository _repository;
   final CitizenReportsRepository _reportsRepository;
 
+  void clearError() {
+    if (isClosed || state.errorMessage == null) return;
+    emit(state.copyWith(clearError: true));
+  }
+
   String? validateTicketType(CitizenTicketType? type) =>
       _repository.validateTicketType(type);
 
@@ -20,7 +26,11 @@ class CitizenTicketsCubit extends Cubit<CitizenTicketsState> {
     final error = _repository.validateReportId(type, reportId);
     if (error != null) return error;
     if (type == CitizenTicketType.reportIssue &&
-        !state.availableReports.any((report) => report.id == reportId)) {
+        !state.availableReports.any(
+          (report) =>
+              report.id == reportId &&
+              report.status != CitizenReportStatus.cancelled,
+        )) {
       return 'Choose one of your available reports.';
     }
     return null;

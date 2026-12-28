@@ -53,17 +53,28 @@ class _ReportTextFieldsState extends State<ReportTextFields> {
     super.dispose();
   }
 
-  InputDecoration _decoration(String hint, IconData icon) => InputDecoration(
-    hintText: hint,
-    hintStyle: AppTextStyles.inputPlaceholder,
-    prefixIcon: Icon(icon, color: AppColors.muted),
-    filled: true,
-    fillColor: AppColors.surface,
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
-      borderSide: const BorderSide(color: AppColors.inputBorder),
-    ),
-  );
+  InputDecoration _decoration(String hint, IconData icon, {bool multiline = false}) =>
+      InputDecoration(
+        hintText: hint,
+        hintStyle: AppTextStyles.inputPlaceholder,
+        prefixIcon: multiline
+            ? Align(
+                alignment: Alignment.topCenter,
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 14),
+                  child: Icon(icon, color: AppColors.muted),
+                ),
+              )
+            : Icon(icon, color: AppColors.muted),
+        filled: true,
+        fillColor: AppColors.surface,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: const BorderSide(color: AppColors.inputBorder),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) => Column(
@@ -75,9 +86,9 @@ class _ReportTextFieldsState extends State<ReportTextFields> {
         maxLength: 255,
         onChanged: widget.onAddressChanged,
         decoration: _decoration(
-          'Street / Landmark Address (auto-filled by GPS)',
+          'Street / landmark (optional)',
           Icons.location_on_outlined,
-        ).copyWith(counterText: ''),
+        ),
       ),
       const SizedBox(height: 12),
       Text('ADDITIONAL NOTES (OPTIONAL)', style: AppTextStyles.sectionLabel),
@@ -88,11 +99,13 @@ class _ReportTextFieldsState extends State<ReportTextFields> {
         maxLength: 2000,
         minLines: 2,
         maxLines: 4,
+        textAlignVertical: TextAlignVertical.top,
         onChanged: widget.onDescriptionChanged,
         decoration: _decoration(
           'e.g., Overflowing bin near school gate',
           Icons.edit_outlined,
-        ).copyWith(counterText: ''),
+          multiline: true,
+        ),
       ),
     ],
   );

@@ -301,6 +301,8 @@ void main() {
       await tester.pumpWidget(app(reports: noReportsRepository));
       await tester.pumpAndSettle();
       await tap(tester, 'New Ticket');
+      // With zero active reports, the form defaults to General Feedback (#123).
+      await tap(tester, 'Issue with a Waste Report');
 
       expect(find.text('No reports available'), findsOneWidget);
       final reportSelector = find

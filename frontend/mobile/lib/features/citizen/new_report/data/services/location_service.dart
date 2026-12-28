@@ -132,15 +132,16 @@ class GeolocatorLocationService implements LocationService {
           place.subAdministrativeArea,
           place.administrativeArea,
         ]);
-        final parts = <String>[
-          if (_hasText(place.street)) place.street!.trim(),
-          if (_hasText(place.subLocality) &&
-              place.subLocality!.trim() != place.street?.trim())
-            place.subLocality!.trim(),
-          if (_hasText(place.locality) &&
-              place.locality!.trim() != place.subLocality?.trim())
-            place.locality!.trim(),
-        ];
+        final seen = <String>{};
+        final parts = <String>[];
+        for (final raw in [place.street, place.subLocality, place.locality]) {
+          final trimmed = raw?.trim() ?? '';
+          if (trimmed.isEmpty) continue;
+          final key = trimmed.toLowerCase();
+          if (seen.add(key)) {
+            parts.add(trimmed);
+          }
+        }
         if (parts.isNotEmpty) {
           address = parts.join(', ');
         }

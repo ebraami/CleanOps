@@ -318,7 +318,7 @@ void main() {
     expect(find.text('Al-Nasr Rd, near school gate'), findsNothing);
   });
 
-  testWidgets('Reports can be pushed from Home and popped back', (
+  testWidgets('View All switches from Home to Reports tab', (
     tester,
   ) async {
     addTearDown(installTestSessionToken());
@@ -333,10 +333,6 @@ void main() {
     await tester.tap(viewAll);
     await tester.pumpAndSettle();
     expect(find.byType(CitizenReportsView), findsOneWidget);
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    await finishLoading(tester);
-    expect(home, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

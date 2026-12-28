@@ -37,7 +37,8 @@ void main() {
       expect(find.text('Street alpha'), findsOneWidget);
       expect(find.text('Nasr City'), findsOneWidget);
       expect(find.text('Organic/Trash'), findsOneWidget);
-      expect(find.text('HIGH  6.40 / 10'), findsOneWidget);
+      expect(find.text('High'), findsNWidgets(2));
+      expect(find.text('6.40 / 10'), findsOneWidget);
       expect(find.text('Waste beside the park entrance.'), findsOneWidget);
       expect(find.byType(Image), findsOneWidget);
       expect(find.text('Cleanup Proof'), findsNothing);
@@ -61,7 +62,7 @@ void main() {
       await tester.pumpWidget(_app(repository, router));
       await tester.pumpAndSettle();
 
-      expect(find.text('PENDING_AI'), findsOneWidget);
+      expect(find.text('ANALYZING'), findsOneWidget);
       expect(find.text('Awaiting AI Assessment'), findsOneWidget);
       expect(find.text('Organic/Trash'), findsNothing);
       expect(find.text('Cleanup Proof'), findsNothing);
@@ -184,7 +185,10 @@ void main() {
         status == CitizenReportStatus.resolved,
         reason: status.name,
       );
-      expect(find.text(status.label.toUpperCase()), findsOneWidget);
+      expect(
+        find.text(status.displayLabel.toUpperCase()),
+        findsOneWidget,
+      );
 
       await tester.pumpWidget(const SizedBox.shrink());
       router.dispose();
@@ -235,7 +239,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('PENDING'), findsOneWidget);
       expect(find.text('REJECTED'), findsOneWidget);
-      expect(find.text('Verified Field Crew'), findsNothing);
+      expect(find.text('Field Crew Cleanup'), findsNWidgets(2));
       expect(find.text('Second demo proof'), findsOneWidget);
       expect(find.text('Reviewed'), findsNothing);
     },
@@ -408,7 +412,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(ReportsFilterBar),
-        matching: find.text('ANALYZED'),
+        matching: find.text('Analyzed'),
       ),
     );
     await tester.pumpAndSettle();

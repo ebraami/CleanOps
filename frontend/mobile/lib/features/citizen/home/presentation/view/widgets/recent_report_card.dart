@@ -84,7 +84,11 @@ class ReportStatusBadge extends StatelessWidget {
       _ => null,
     };
     if (tone != null) {
-      return StatusBadge(label: status.label, tone: tone, preserveLabel: true);
+      return StatusBadge(
+        label: status.displayLabel,
+        tone: tone,
+        preserveLabel: true,
+      );
     }
     // The shared badge has no blue, indigo or coral tones. These colors follow the Citizen spec.
     final (background, border, foreground) = switch (status) {
@@ -113,7 +117,7 @@ class ReportStatusBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        status.label,
+        status.displayLabel,
         style: AppTextStyles.badge.copyWith(color: foreground),
       ),
     );
@@ -150,19 +154,9 @@ class _ReportThumbnail extends StatelessWidget {
         ),
       );
     }
-    final icon = switch (report.status) {
-      CitizenReportStatus.analyzed =>
-        'assets/images/figma/citizen_status_analyzed.svg',
-      CitizenReportStatus.inProgress =>
-        'assets/images/figma/citizen_status_in_progress.svg',
-      CitizenReportStatus.resolved =>
-        'assets/images/figma/citizen_status_resolved.svg',
-      _ => null,
-    };
     return _PhotoTile(
       asset: report.beforePhotoAsset,
       width: 52,
-      statusIcon: icon,
     );
   }
 }
@@ -208,7 +202,8 @@ class _PhotoTile extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (CitizenImage.isNetworkUrl(asset))
+            if (CitizenImage.isNetworkUrl(asset) ||
+                !CitizenImage.isAssetPath(asset))
               Positioned.fill(
                 child: CitizenImage(
                   source: asset,

@@ -1,6 +1,7 @@
 import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/core/theme/app_text_styles.dart';
 import 'package:clean_ops/core/widgets/clean_ops_map_picker.dart';
+import 'package:clean_ops/core/widgets/primary_button.dart';
 import 'package:clean_ops/features/citizen/new_report/data/services/location_service.dart';
 import 'package:clean_ops/features/citizen/new_report/data/services/photo_picker_service.dart';
 import 'package:clean_ops/features/citizen/new_report/presentation/cubit/new_report_cubit.dart';
@@ -60,33 +61,73 @@ class _ReportContent extends StatelessWidget {
     final cubit = context.read<NewReportCubit>();
     final adjust = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Area Not Served Yet'),
-        content: Text(
-          state.error ??
-              'CleanOps does not operate in this area/region yet. Try adjusting the pin or refreshing GPS.',
+      barrierColor: AppColors.modalOverlay,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: AppColors.surface,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 32),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 326),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: const BoxDecoration(
+                    color: AppColors.amberFill,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.location_off_outlined,
+                    color: AppColors.amberTitle,
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'Area Not Served Yet',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.modalTitle,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  state.error ??
+                      'CleanOps does not operate in this area yet. Try adjusting the pin or refreshing GPS.',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.modalBody,
+                ),
+                const SizedBox(height: 24),
+                PrimaryButton(
+                  label: 'Adjust Location',
+                  height: 50,
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('Go Back'),
+                ),
+              ],
+            ),
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Go Back'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Adjust Location'),
-          ),
-        ],
       ),
     );
     if (!context.mounted) return;
     cubit.dismissAreaNotServed();
     if (adjust != true) return;
+    if (cubit.hasLocationService) {
+      await _openMapPicker(context, cubit, state);
+      return;
+    }
     final location = await ReportLocationSection.showSelection(
       context,
       latitude: state.latitude,
       longitude: state.longitude,
       areaName: state.areaName,
-      onDetectGps: cubit.hasLocationService ? cubit.detectLocation : null,
     );
     if (context.mounted && location != null) {
       cubit.selectLocation(location.lat, location.lng, areaName: location.area);
@@ -130,8 +171,9 @@ class _ReportContent extends StatelessWidget {
     BuildContext context,
   ) => BlocListener<NewReportCubit, NewReportState>(
     listenWhen: (previous, current) =>
-        current.phase == NewReportPhase.areaNotServed ||
-        (current.isEditing && current.phase == NewReportPhase.success),
+        previous.phase != current.phase &&
+        (current.phase == NewReportPhase.areaNotServed ||
+            (current.isEditing && current.phase == NewReportPhase.success)),
     listener: (context, state) {
       if (state.phase == NewReportPhase.areaNotServed) {
         _handleAreaNotServed(context, state);
@@ -142,6 +184,9 @@ class _ReportContent extends StatelessWidget {
             report.id != state.reportId) {
           return;
         }
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Report updated.')),
+        );
         if (context.canPop()) {
           context.pop();
         } else {
@@ -152,7 +197,9 @@ class _ReportContent extends StatelessWidget {
     child: BlocBuilder<NewReportCubit, NewReportState>(
       builder: (context, state) {
         final cubit = context.read<NewReportCubit>();
-        final title = state.isEditing ? 'Edit Report' : 'New Waste Report';
+        final title = state.phase == NewReportPhase.success
+            ? (state.isEditing ? 'Changes Saved' : 'Report Submitted')
+            : (state.isEditing ? 'Edit Report' : 'New Waste Report');
         return PopScope(
           canPop: !state.busy,
           child: Scaffold(
@@ -175,6 +222,7 @@ class _ReportContent extends StatelessWidget {
                     if (report == null || report.id.trim().isEmpty) return;
                     context.pushReplacement('/citizen/reports/${report.id}');
                   },
+                  onViewMyReports: () => context.go('/citizen/reports'),
                 ),
                 NewReportPhase.notFound || NewReportPhase.locked => Center(
                   child: Padding(
@@ -251,41 +299,13 @@ class _ReportContent extends StatelessWidget {
                         ),
                       ],
                       const SizedBox(height: 20),
-                      SizedBox(
-                        height: 56,
-                        child: FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.orange,
-                            foregroundColor: Colors.white,
-                            shape: const StadiumBorder(),
-                          ),
-                          onPressed: state.canSubmit ? cubit.submit : null,
-                          child: state.phase == NewReportPhase.submitting
-                              ? const Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    SizedBox.square(
-                                      dimension: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    SizedBox(width: 10),
-                                    Text('Uploading & Submitting…'),
-                                  ],
-                                )
-                              : Text(
-                                  state.isEditing
-                                      ? 'Save Changes'
-                                      : 'Submit Report',
-                                  style: AppTextStyles.secondaryButton.copyWith(
-                                    color: state.canSubmit
-                                        ? Colors.white
-                                        : AppColors.muted,
-                                  ),
-                                ),
-                        ),
+                      PrimaryButton(
+                        label: state.isEditing
+                            ? 'Save Changes'
+                            : 'Submit Report',
+                        loadingLabel: 'Uploading & Submitting…',
+                        isLoading: state.phase == NewReportPhase.submitting,
+                        onPressed: state.canSubmit ? cubit.submit : null,
                       ),
                       const SizedBox(height: 10),
                       Text(

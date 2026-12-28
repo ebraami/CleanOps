@@ -46,21 +46,98 @@ class ReportAiAssessmentCard extends StatelessWidget {
       );
     }
 
-    final rows = <(String, String)>[];
+    String titleCase(String raw) {
+      final t = raw.trim();
+      return t.isEmpty ? '' : '${t[0].toUpperCase()}${t.substring(1).toLowerCase()}';
+    }
+
+    final rows = <(String, Widget)>[];
     if (_hasText(report.categoryName)) {
-      rows.add(('Category', report.categoryName!.trim()));
+      rows.add((
+        'Category',
+        Text(
+          report.categoryName!.trim(),
+          textAlign: TextAlign.end,
+          style: AppTextStyles.inputText.copyWith(fontWeight: FontWeight.w700),
+        ),
+      ));
     }
     if (_hasText(report.severityLevel)) {
+      final rawSev = report.severityLevel!.trim();
+      final upper = rawSev.toUpperCase();
+      final sevColor = switch (upper) {
+        'CRITICAL' => AppColors.error,
+        'HIGH' => AppColors.orange,
+        'MEDIUM' => AppColors.amberStroke,
+        _ => AppColors.success,
+      };
       final score = report.severityScore;
       rows.add((
         'Severity',
-        score == null
-            ? report.severityLevel!.trim()
-            : '${report.severityLevel!.trim()}  ${score.toStringAsFixed(2)} / 10',
+        Wrap(
+          alignment: WrapAlignment.end,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 6,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: sevColor.withValues(alpha: 0.14),
+                border: Border.all(color: sevColor),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(color: sevColor, shape: BoxShape.circle),
+                  ),
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Text(
+                      titleCase(rawSev),
+                      style: AppTextStyles.badge.copyWith(color: AppColors.navy),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (score != null)
+              Text(
+                '${score.toStringAsFixed(2)} / 10',
+                style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600),
+              ),
+          ],
+        ),
       ));
     }
     if (_hasText(report.priority)) {
-      rows.add(('Priority', report.priority!.trim()));
+      final rawPri = report.priority!.trim();
+      final priColor = switch (rawPri.toUpperCase()) {
+        'URGENT' => AppColors.error,
+        'HIGH' => AppColors.orange,
+        'NORMAL' => const Color(0xFF3B82F6),
+        _ => AppColors.muted,
+      };
+      rows.add((
+        'Priority',
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            border: Border.all(color: priColor),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            titleCase(rawPri),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.badge.copyWith(color: priColor),
+          ),
+        ),
+      ));
     }
 
     return DetailsSectionCard(
@@ -76,19 +153,19 @@ class ReportAiAssessmentCard extends StatelessWidget {
                 for (final (index, row) in rows.indexed) ...[
                   if (index > 0) const Divider(height: 20),
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Expanded(
-                        child: Text(row.$1, style: AppTextStyles.caption),
-                      ),
-                      const SizedBox(width: 12),
                       Flexible(
                         child: Text(
-                          row.$2,
-                          textAlign: TextAlign.end,
-                          style: AppTextStyles.inputText.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                          row.$1,
+                          style: AppTextStyles.caption,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: row.$2,
                         ),
                       ),
                     ],

@@ -23,6 +23,11 @@ class ReportDetailsCubit extends Cubit<ReportDetailsState> {
 
   bool get canReopen => state.report?.status == CitizenReportStatus.resolved;
 
+  void clearActionError() {
+    if (isClosed || state.actionError == null) return;
+    emit(state.copyWith(actionError: null));
+  }
+
   void load() {
     if (!_repository.hasRemote) {
       _readReport();

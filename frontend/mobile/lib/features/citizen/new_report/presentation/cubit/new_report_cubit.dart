@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clean_ops/core/errors/problem_detail_parser.dart';
 import 'package:clean_ops/features/citizen/new_report/data/services/location_service.dart';
 import 'package:clean_ops/features/citizen/new_report/data/services/photo_picker_service.dart';
@@ -16,7 +18,49 @@ class NewReportCubit extends Cubit<NewReportState> {
   }) : _locationService = locationService,
        _photoPickerService = photoPickerService,
        _pause = pause ?? _defaultPause,
-       super(_initialState(_repository, reportId));
+       super(_initialState(_repository, reportId)) {
+    if (reportId != null &&
+        state.phase == NewReportPhase.notFound &&
+        _repository.hasRemote) {
+      unawaited(_loadRemoteForEdit(reportId));
+    }
+  }
+
+  Future<void> _loadRemoteForEdit(String id) async {
+    emit(NewReportState(reportId: id, phase: NewReportPhase.uploading));
+    try {
+      final report = await _repository.fetchReportByIdAsync(id);
+      if (isClosed) return;
+      if (report == null) {
+        emit(NewReportState(reportId: id, phase: NewReportPhase.notFound));
+        return;
+      }
+      if (!report.status.canEdit) {
+        emit(NewReportState(reportId: id, phase: NewReportPhase.locked));
+        return;
+      }
+      emit(
+        NewReportState(
+          reportId: id,
+          photo: report.beforePhotoAsset,
+          latitude: report.latitude,
+          longitude: report.longitude,
+          areaName: report.areaName,
+          address: report.address,
+          description: report.description ?? '',
+        ),
+      );
+    } catch (_) {
+      if (!isClosed) {
+        emit(
+          NewReportState(
+            reportId: id,
+            phase: NewReportPhase.notFound,
+          ),
+        );
+      }
+    }
+  }
 
   final CitizenReportsRepository _repository;
   final LocationService? _locationService;
@@ -212,12 +256,13 @@ class NewReportCubit extends Cubit<NewReportState> {
     }
     final unchanged =
         latitude == state.latitude && longitude == state.longitude;
-    final nextAddress =
-        (!unchanged &&
-            !_addressEditedManually &&
-            (address?.trim().isNotEmpty ?? false))
-        ? address!.trim()
-        : state.address;
+    if (!unchanged) {
+      _addressEditedManually = false;
+    }
+    final hasProvidedAddress = address != null && address.trim().isNotEmpty;
+    final nextAddress = unchanged
+        ? state.address
+        : (hasProvidedAddress ? address.trim() : '');
     emit(
       state.copyWith(
         latitude: latitude,
@@ -230,7 +275,28 @@ class NewReportCubit extends Cubit<NewReportState> {
         phase: NewReportPhase.editing,
       ),
     );
+    if (!unchanged && !hasProvidedAddress && _locationService != null) {
+      unawaited(_backfillAddress(latitude, longitude));
+    }
     return true;
+  }
+
+  Future<void> _backfillAddress(double latitude, double longitude) async {
+    final geo = await reverseGeocode(latitude, longitude);
+    if (isClosed ||
+        state.latitude != latitude ||
+        state.longitude != longitude ||
+        _addressEditedManually) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        areaName: geo.areaName ?? state.areaName,
+        address: (geo.address?.trim().isNotEmpty ?? false)
+            ? geo.address!.trim()
+            : state.address,
+      ),
+    );
   }
 
   Future<({String? areaName, String? address})> reverseGeocode(

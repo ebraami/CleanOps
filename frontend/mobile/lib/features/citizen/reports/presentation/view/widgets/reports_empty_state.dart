@@ -56,7 +56,9 @@ class ReportsEmptyState extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          filter == null ? 'No reports yet' : 'No ${filter!.label} reports',
+          filter == null
+              ? 'No reports yet'
+              : 'No ${filter!.displayLabel} reports',
           textAlign: TextAlign.center,
           style: AppTextStyles.badge.copyWith(
             fontSize: 15,

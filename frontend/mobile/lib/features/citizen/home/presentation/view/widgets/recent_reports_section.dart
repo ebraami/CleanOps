@@ -12,12 +12,14 @@ class RecentReportsSection extends StatelessWidget {
     required this.isLoading,
     required this.onViewAll,
     required this.onReportTap,
+    this.onCreateReport,
     super.key,
   });
   final List<CitizenReport> reports;
   final bool isLoading;
   final VoidCallback onViewAll;
   final ValueChanged<CitizenReport> onReportTap;
+  final VoidCallback? onCreateReport;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -68,65 +70,72 @@ class RecentReportsSection extends StatelessWidget {
           ],
         )
       else if (reports.isEmpty)
-        Container(
-          width: double.infinity,
-          constraints: const BoxConstraints(minHeight: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            border: Border.all(color: AppColors.inputBorder),
+        Material(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(18),
+          child: InkWell(
             borderRadius: BorderRadius.circular(18),
-            boxShadow: const [
-              BoxShadow(
-                color: AppColors.shadow,
-                blurRadius: 12,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: AppColors.orange.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: SvgPicture.asset(
-                  'assets/images/figma/citizen_nav_reports.svg',
-                  key: const ValueKey('recent-reports-empty-icon'),
-                  width: 32,
-                  height: 32,
-                  colorFilter: const ColorFilter.mode(
-                    AppColors.orange,
-                    BlendMode.srcIn,
+            onTap: onCreateReport,
+            child: Container(
+              width: double.infinity,
+              constraints: const BoxConstraints(minHeight: 180),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.inputBorder),
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: const [
+                  BoxShadow(
+                    color: AppColors.shadow,
+                    blurRadius: 12,
+                    offset: Offset(0, 4),
                   ),
-                ),
+                ],
               ),
-              const SizedBox(height: 16),
-              Text(
-                'No waste reports in your area yet',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.badge.copyWith(
-                  color: AppColors.navy,
-                  fontSize: 15,
-                ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: AppColors.orange.withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: SvgPicture.asset(
+                      'assets/images/figma/citizen_nav_reports.svg',
+                      key: const ValueKey('recent-reports-empty-icon'),
+                      width: 32,
+                      height: 32,
+                      colorFilter: const ColorFilter.mode(
+                        AppColors.orange,
+                        BlendMode.srcIn,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'No waste reports in your area yet',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.badge.copyWith(
+                      color: AppColors.navy,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Tap + Report Street Waste to start',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.caption.copyWith(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 6),
-              Text(
-                'Tap + Report Street Waste to start',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.caption.copyWith(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w400,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
+            ),
           ),
         )
       else

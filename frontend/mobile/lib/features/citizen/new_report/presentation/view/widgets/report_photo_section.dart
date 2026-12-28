@@ -122,6 +122,10 @@ class ReportPhotoSection extends StatelessWidget {
                   ),
                 ],
               ),
+              if (uploading) ...[
+                const SizedBox(height: 10),
+                const LinearProgressIndicator(color: AppColors.orange),
+              ],
             ],
           ),
         )
@@ -165,7 +169,12 @@ class ReportPhotoSection extends StatelessWidget {
                       color: AppColors.success,
                     ),
                     const SizedBox(width: 5),
-                    Text('Photo ready to upload', style: AppTextStyles.caption),
+                    Text(
+                      CitizenImage.isNetworkUrl(photo!)
+                          ? 'Current report photo'
+                          : 'Photo ready to upload',
+                      style: AppTextStyles.caption,
+                    ),
                   ],
                 ),
               Row(
@@ -197,10 +206,6 @@ class ReportPhotoSection extends StatelessWidget {
             ],
           ),
         ),
-      if (uploading && photo == null) ...[
-        const SizedBox(height: 6),
-        const LinearProgressIndicator(color: AppColors.orange),
-      ],
       if (errorMessage != null) ...[
         const SizedBox(height: 8),
         Text(errorMessage!, style: AppTextStyles.helperError),
