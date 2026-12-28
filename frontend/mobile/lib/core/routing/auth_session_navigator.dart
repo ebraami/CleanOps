@@ -50,6 +50,8 @@ class AuthSessionNavigator {
       role: user.role,
       accountStatus: user.accountStatus,
       authProvider: user.authProvider,
+      companyName: user.companyName,
+      teamName: user.teamName,
     );
   }
 

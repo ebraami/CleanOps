@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/core/theme/app_text_styles.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -39,6 +40,14 @@ typedef ReverseGeocoder =
 typedef CurrentPositionFetcher =
     Future<({double latitude, double longitude, String? areaName, String? address})>
     Function();
+
+typedef PlaceSearchResult = ({
+  String label,
+  double latitude,
+  double longitude,
+});
+
+typedef PlaceSearcher = Future<List<PlaceSearchResult>> Function(String query);
 
 /// Compact non-interactive OpenStreetMap preview for a locked coordinate.
 class CleanOpsMapPreview extends StatelessWidget {
@@ -181,6 +190,7 @@ class CleanOpsMapPicker extends StatefulWidget {
     this.maxRadiusKm = 15.0,
     this.reverseGeocode,
     this.fetchCurrentPosition,
+    this.searchPlaces,
     this.tileProvider,
     this.title,
     super.key,
@@ -194,6 +204,7 @@ class CleanOpsMapPicker extends StatefulWidget {
   final double maxRadiusKm;
   final ReverseGeocoder? reverseGeocode;
   final CurrentPositionFetcher? fetchCurrentPosition;
+  final PlaceSearcher? searchPlaces;
   final TileProvider? tileProvider;
   final String? title;
 
@@ -207,6 +218,7 @@ class CleanOpsMapPicker extends StatefulWidget {
     double maxRadiusKm = 15.0,
     ReverseGeocoder? reverseGeocode,
     CurrentPositionFetcher? fetchCurrentPosition,
+    PlaceSearcher? searchPlaces,
     TileProvider? tileProvider,
     String? title,
   }) => Navigator.of(context, rootNavigator: true).push<CleanOpsMapSelection>(
@@ -221,6 +233,7 @@ class CleanOpsMapPicker extends StatefulWidget {
         maxRadiusKm: maxRadiusKm,
         reverseGeocode: reverseGeocode,
         fetchCurrentPosition: fetchCurrentPosition,
+        searchPlaces: searchPlaces,
         tileProvider: tileProvider,
         title: title,
       ),
@@ -233,6 +246,17 @@ class CleanOpsMapPicker extends StatefulWidget {
 
 class _CleanOpsMapPickerState extends State<CleanOpsMapPicker> {
   final MapController _mapController = MapController();
+  final TextEditingController _searchController = TextEditingController();
+  final Dio _searchDio = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 6),
+      receiveTimeout: const Duration(seconds: 6),
+      headers: const {'User-Agent': 'CleanOps-Mobile/1.0'},
+    ),
+  );
+  List<PlaceSearchResult> _searchResults = const [];
+  bool _searching = false;
+  String? _searchError;
   late LatLng _selected = LatLng(
     widget.initialLatitude,
     widget.initialLongitude,
@@ -257,8 +281,80 @@ class _CleanOpsMapPickerState extends State<CleanOpsMapPicker> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _searchController.dispose();
+    _searchDio.close(force: true);
     _mapController.dispose();
     super.dispose();
+  }
+
+  Future<void> _runPlaceSearch() async {
+    final query = _searchController.text.trim();
+    if (query.length < 2 || _searching) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _searching = true;
+      _searchError = null;
+    });
+    try {
+      final results = widget.searchPlaces != null
+          ? await widget.searchPlaces!(query)
+          : await _searchNominatim(query);
+      if (!mounted) return;
+      setState(() {
+        _searchResults = results;
+        _searching = false;
+        if (results.isEmpty) {
+          _searchError = 'No places found for "$query".';
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _searchResults = const [];
+        _searching = false;
+        _searchError = 'Could not search places right now. Try tapping the map.';
+      });
+    }
+  }
+
+  Future<List<PlaceSearchResult>> _searchNominatim(String query) async {
+    final res = await _searchDio.get<List<dynamic>>(
+      'https://nominatim.openstreetmap.org/search',
+      queryParameters: {
+        'q': query,
+        'format': 'jsonv2',
+        'limit': 5,
+        'accept-language': 'en,ar',
+      },
+    );
+    final data = res.data ?? const [];
+    final out = <PlaceSearchResult>[];
+    for (final item in data) {
+      if (item is! Map) continue;
+      final lat = double.tryParse('${item['lat']}');
+      final lon = double.tryParse('${item['lon']}');
+      final label = '${item['display_name'] ?? ''}'.trim();
+      if (lat != null && lon != null && label.isNotEmpty) {
+        out.add((label: label, latitude: lat, longitude: lon));
+      }
+    }
+    return out;
+  }
+
+  void _selectSearchResult(PlaceSearchResult result) {
+    final point = LatLng(result.latitude, result.longitude);
+    setState(() {
+      _selected = point;
+      _areaName = result.label.split(',').first.trim();
+      _address = result.label;
+      _searchResults = const [];
+      _searchError = null;
+      _gpsError = null;
+    });
+    _mapController.move(
+      point,
+      widget.mode == CleanOpsMapMode.circle ? _zoomForRadius(_radiusKm) : 16.0,
+    );
   }
 
   void _onPick(LatLng point) {
@@ -360,6 +456,93 @@ class _CleanOpsMapPickerState extends State<CleanOpsMapPicker> {
       ),
       body: Column(
         children: [
+          Container(
+            color: AppColors.surface,
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: _searchController,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) => _runPlaceSearch(),
+                  decoration: InputDecoration(
+                    hintText: 'Search city, district, or street…',
+                    prefixIcon: const Icon(Icons.search, size: 20),
+                    suffixIcon: _searching
+                        ? const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: SizedBox.square(
+                              dimension: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.orange,
+                              ),
+                            ),
+                          )
+                        : IconButton(
+                            tooltip: 'Search',
+                            icon: const Icon(Icons.arrow_forward_rounded),
+                            onPressed: _runPlaceSearch,
+                          ),
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    filled: true,
+                    fillColor: AppColors.background,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                  ),
+                ),
+                if (_searchError != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        _searchError!,
+                        style: AppTextStyles.caption.copyWith(
+                          color: AppColors.error,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (_searchResults.isNotEmpty)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 180),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: _searchResults.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (context, idx) {
+                        final item = _searchResults[idx];
+                        return ListTile(
+                          dense: true,
+                          leading: const Icon(
+                            Icons.location_on_outlined,
+                            color: AppColors.orangeText,
+                            size: 20,
+                          ),
+                          title: Text(
+                            item.label,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.caption.copyWith(
+                              color: AppColors.navy,
+                            ),
+                          ),
+                          onTap: () => _selectSearchResult(item),
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
           Expanded(
             child: Stack(
               children: [

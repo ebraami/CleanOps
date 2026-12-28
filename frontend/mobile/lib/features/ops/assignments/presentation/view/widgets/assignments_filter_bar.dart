@@ -34,9 +34,9 @@ class AssignmentsFilterBar extends StatelessWidget {
                   : AppColors.textSecondary,
             ),
             backgroundColor: Colors.white,
-            selectedColor: AppColors.orange,
+            selectedColor: AppColors.navy,
             side: BorderSide(
-              color: selected == filter ? AppColors.orange : AppColors.border,
+              color: selected == filter ? AppColors.navy : AppColors.border,
             ),
             shape: const StadiumBorder(),
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
