@@ -32,6 +32,7 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
   final _searchController = TextEditingController();
   bool _loading = true;
   bool _actionBusy = false;
+  final _busyNotifier = ValueNotifier<bool>(false);
   ApiFailure? _error;
   List<ApplicationItem> _all = const [];
   String _selectedStatus = 'PENDING';
@@ -64,7 +65,13 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _busyNotifier.dispose();
     super.dispose();
+  }
+
+  void _setActionBusy(bool value) {
+    _actionBusy = value;
+    _busyNotifier.value = value;
   }
 
   Future<void> _load({String? selectId}) async {
@@ -146,38 +153,48 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
     });
     await showGeneralDialog<void>(
       context: context,
-      barrierDismissible: !_actionBusy,
+      barrierDismissible: true,
       barrierLabel: 'Close application detail',
       barrierColor: Colors.black38,
       transitionDuration: const Duration(milliseconds: 180),
       pageBuilder: (dialogCtx, _, _) {
-        return Align(
-          alignment: Alignment.centerRight,
-          child: Material(
-            color: AdminColors.card,
-            elevation: 8,
-            child: SizedBox(
-              width: 420,
-              height: double.infinity,
-              child: SafeArea(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
-                  child: _ApplicationDetailPanel(
-                    app: app,
-                    busy: _actionBusy,
-                    onClose: () => Navigator.of(dialogCtx).pop(),
-                    onApprove: () async {
-                      final ok = await _approve(app);
-                      if (ok && dialogCtx.mounted) {
-                        Navigator.of(dialogCtx).pop();
-                      }
-                    },
-                    onReject: () async {
-                      final ok = await _reject(app);
-                      if (ok && dialogCtx.mounted) {
-                        Navigator.of(dialogCtx).pop();
-                      }
-                    },
+        return ValueListenableBuilder<bool>(
+          valueListenable: _busyNotifier,
+          builder: (_, isBusy, _) => PopScope(
+            canPop: !isBusy,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Material(
+                color: AdminColors.card,
+                elevation: 8,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: SizedBox(
+                    height: double.infinity,
+                    child: SafeArea(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(20),
+                        child: _ApplicationDetailPanel(
+                          app: app,
+                          busy: isBusy,
+                          onClose: isBusy
+                              ? () {}
+                              : () => Navigator.of(dialogCtx).pop(),
+                          onApprove: () async {
+                            final ok = await _approve(app);
+                            if (ok && dialogCtx.mounted) {
+                              Navigator.of(dialogCtx).pop();
+                            }
+                          },
+                          onReject: () async {
+                            final ok = await _reject(app);
+                            if (ok && dialogCtx.mounted) {
+                              Navigator.of(dialogCtx).pop();
+                            }
+                          },
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -233,7 +250,7 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
     if (confirmed != true || !mounted) return false;
 
     setState(() {
-      _actionBusy = true;
+      _setActionBusy(true);
       _error = null;
     });
     try {
@@ -284,7 +301,11 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
       );
       return false;
     } finally {
-      if (mounted) setState(() => _actionBusy = false);
+      if (mounted) {
+        setState(() => _setActionBusy(false));
+      } else {
+        _busyNotifier.value = false;
+      }
     }
   }
 
@@ -417,7 +438,7 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minWidth: 880),
                       child: SizedBox(
-                        width: 1160,
+                        width: 1080,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -754,7 +775,7 @@ class _ApplicationDetailPanel extends StatelessWidget {
                             dimension: 16,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: AdminColors.navy,
                             ),
                           )
                         : const Text('Approve'),

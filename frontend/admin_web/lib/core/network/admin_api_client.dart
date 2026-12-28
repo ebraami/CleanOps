@@ -68,7 +68,7 @@ class AdminApiClient {
         '/api/v1/users/me',
         data: {
           'fullName': fullName.trim(),
-          if (cleanPhone.isNotEmpty) 'phone': cleanPhone,
+          'phone': cleanPhone,
         },
         options: _authOptions(),
       );
@@ -195,7 +195,7 @@ class AdminApiClient {
         '/api/v1/admin/categories/$categoryId',
         data: {
           if (name != null) 'name': name.trim(),
-          if (cleanDesc != null && cleanDesc.isNotEmpty) 'description': cleanDesc,
+          if (description != null) 'description': cleanDesc ?? '',
           if (active != null) 'active': active,
         },
         options: _authOptions(),

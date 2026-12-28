@@ -20,7 +20,7 @@ class TicketsScreen extends StatefulWidget {
 }
 
 class _TicketsScreenState extends State<TicketsScreen> {
-  static const _tabs = ['OPEN', 'IN_REVIEW', 'RESOLVED', 'CLOSED'];
+  static const _tabs = ['OPEN', 'IN_REVIEW', 'RESOLVED', 'CLOSED', 'CANCELLED'];
 
   bool _loading = true;
   bool _busy = false;
@@ -96,14 +96,19 @@ class _TicketsScreenState extends State<TicketsScreen> {
     try {
       final updated = await widget.session.api.claimTicket(ticket.id);
       if (!mounted) return;
+      final prevTab = _activeTab;
       setState(() {
         _activeTab = 'IN_REVIEW';
         _selected = updated;
       });
       await _load();
       if (!mounted) return;
+      if (_error != null) {
+        setState(() => _activeTab = prevTab);
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ticket claimed → IN_REVIEW')),
+        const SnackBar(content: Text('Ticket claimed → In Review')),
       );
     } on ApiFailure catch (failure) {
       if (failure.statusCode == 409) await _load();
@@ -133,14 +138,19 @@ class _TicketsScreenState extends State<TicketsScreen> {
       ),
     );
     if (updated == null || !mounted) return;
+    final prevTab = _activeTab;
     setState(() {
       _activeTab = 'RESOLVED';
       _selected = updated;
     });
     await _load();
     if (!mounted) return;
+    if (_error != null) {
+      setState(() => _activeTab = prevTab);
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Ticket resolved → RESOLVED')),
+      const SnackBar(content: Text('Ticket resolved → Resolved')),
     );
   }
 

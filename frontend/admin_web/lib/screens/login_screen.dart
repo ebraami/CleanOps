@@ -136,6 +136,14 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 24),
+                    if (widget.session.sessionExpired) ...[
+                      const ErrorBanner(
+                        title: 'Session Expired',
+                        message:
+                            'Your session has expired. Please sign in again.',
+                      ),
+                      const SizedBox(height: 18),
+                    ],
                     if (_errorCode != null && _errorMessage != null) ...[
                       ErrorBanner(title: _errorCode!, message: _errorMessage!),
                       const SizedBox(height: 18),
@@ -221,7 +229,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                     dimension: 16,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: Colors.white,
+                                      color: AdminColors.navy,
                                     ),
                                   ),
                                   SizedBox(width: 10),
