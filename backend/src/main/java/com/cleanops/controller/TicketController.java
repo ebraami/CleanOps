@@ -66,8 +66,19 @@ public class TicketController {
             @RequestParam(required = false) TicketStatus status,
             @RequestParam(required = false) TicketType ticketType) {
         User caller = currentUser(authentication);
+        java.util.Set<UUID> opsAreaIds = caller.getRole() == Role.OPERATIONS_MANAGER
+                ? areas.findAll().stream()
+                        .filter(area -> Boolean.TRUE.equals(area.getActive())
+                                && area.getTeam() != null
+                                && Boolean.TRUE.equals(area.getTeam().getActive())
+                                && (area.getCompany() == null || Boolean.TRUE.equals(area.getCompany().getActive()))
+                                && area.getTeam().getOperationsManager() != null
+                                && caller.getId().equals(area.getTeam().getOperationsManager().getId()))
+                        .map(Area::getId)
+                        .collect(java.util.stream.Collectors.toSet())
+                : java.util.Set.of();
         return tickets.findAll().stream()
-                .filter(ticket -> visibleTo(caller, ticket))
+                .filter(ticket -> visibleTo(caller, ticket, opsAreaIds))
                 .filter(ticket -> status == null || ticket.getStatus() == status)
                 .filter(ticket -> ticketType == null || ticket.getTicketType() == ticketType)
                 .sorted((a,b) -> b.getCreatedAt().compareTo(a.getCreatedAt()))
@@ -217,7 +228,7 @@ public class TicketController {
                 .orElse(false);
     }
 
-    private boolean visibleTo(User caller, Ticket ticket) {
+    private boolean visibleTo(User caller, Ticket ticket, java.util.Set<UUID> opsAreaIds) {
         return switch (caller.getRole()) {
             case CITIZEN, TEAM_MEMBER -> ticket.getCreatedBy().getId().equals(caller.getId());
             case OPERATIONS_MANAGER -> {
@@ -227,12 +238,7 @@ public class TicketController {
                         || ticket.getReport().getLocation().getArea() == null) {
                     yield false;
                 }
-                UUID reportAreaId = ticket.getReport().getLocation().getArea().getId();
-                yield areas.findAll().stream().anyMatch(area -> Boolean.TRUE.equals(area.getActive())
-                        && area.getTeam() != null
-                        && area.getTeam().getOperationsManager() != null
-                        && caller.getId().equals(area.getTeam().getOperationsManager().getId())
-                        && Objects.equals(reportAreaId, area.getId()));
+                yield opsAreaIds.contains(ticket.getReport().getLocation().getArea().getId());
             }
             case COMPANY_MANAGER -> ticket.getTicketType() == TicketType.REPORT_ISSUE
                     && (ticket.getStatus() == TicketStatus.ESCALATED

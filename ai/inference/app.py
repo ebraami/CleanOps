@@ -397,8 +397,8 @@ def validate_image_url(raw_url: str) -> str:
 
     try:
         infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
-    except socket.gaierror:
-        return cleaned
+    except socket.gaierror as exc:
+        raise ValueError("Could not resolve image host") from exc
     for info in infos:
         ip = ipaddress.ip_address(info[4][0].split("%")[0])
         _check_ip_is_public(ip)
@@ -456,10 +456,13 @@ def _format_cleanup_summary(
     duplicate: bool,
     similarity: float,
     blur_warning: bool,
+    after_blank: bool = False,
 ) -> str:
     """Build a concise human-readable audit summary without changing contract flags."""
     if duplicate:
         return f"Warning: similar before/after image detected ({similarity:.0%} match)."
+    if after_blank:
+        return "Manual review required: after photo is blank or unreadable."
     if after_count:
         noun = "item" if after_count == 1 else "items"
         base = f"Residual waste detected: {after_count} {noun} still present."
@@ -553,11 +556,13 @@ def create_app(
         version=API_VERSION,
         lifespan=lifespan,
     )
+    cors_raw = os.getenv("AI_CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:8080")
+    cors_origins = [o.strip() for o in cors_raw.split(",") if o.strip()]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_origins=cors_origins,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type", "X-CleanOps-Internal-Key"],
     )
 
     @app.get("/health", response_model=HealthResponse, responses={503: {"model": HealthResponse}}, tags=["health"])
@@ -631,7 +636,7 @@ def create_app(
 
         limit = int(settings.max_upload_mb * 1024 * 1024)
         try:
-            data = url_fetcher(raw_url, limit, 10.0)
+            data = url_fetcher(raw_url, limit, 5.0)
         except ImageDecodeError as exc:
             raise HTTPException(status_code=exc.status_code, detail=exc.detail)
 
@@ -666,8 +671,14 @@ def create_app(
 
         limit = int(settings.max_upload_mb * 1024 * 1024)
         try:
-            before, after = [decode_image(url_fetcher(url, limit, 10.0), settings.max_image_pixels)
-                             for url in urls]
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                f_before = pool.submit(url_fetcher, urls[0], limit, 5.0)
+                f_after = pool.submit(url_fetcher, urls[1], limit, 5.0)
+                before_bytes = f_before.result()
+                after_bytes = f_after.result()
+            before = decode_image(before_bytes, settings.max_image_pixels)
+            after = decode_image(after_bytes, settings.max_image_pixels)
         except ImageDecodeError as exc:
             raise HTTPException(status_code=exc.status_code, detail=exc.detail)
 
@@ -679,7 +690,9 @@ def create_app(
         after_blank = is_blank(after)
         blur_warning, _ = check_blur_and_exposure(after, settings.blur_variance_threshold)
         cleared = after_count == 0 and not duplicate and not after_blank
-        summary = _format_cleanup_summary(before_count, after_count, duplicate, similarity, blur_warning)
+        summary = _format_cleanup_summary(
+            before_count, after_count, duplicate, similarity, blur_warning, after_blank=after_blank
+        )
 
         return VerifyCleanupResponse(
             cleared=cleared, before_count=before_count, after_count=after_count,

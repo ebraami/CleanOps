@@ -100,7 +100,7 @@ def test_blank_and_blurry_after_photos_warn():
     blank_res = verify(photo(1), buf.getvalue()).json()
     assert blank_res["blur_warning"]
     assert not blank_res["cleared"]
-    assert "manual review recommended" in blank_res["audit_summary"]
+    assert "blank or unreadable" in blank_res["audit_summary"].lower()
 
     # Non-blank heavily blurred photo exercises Laplacian variance path cleanly
     blurry = Image.open(io.BytesIO(photo(2))).filter(ImageFilter.GaussianBlur(radius=8))

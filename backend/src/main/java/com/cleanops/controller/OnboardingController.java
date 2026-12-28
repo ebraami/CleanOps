@@ -240,8 +240,8 @@ public class OnboardingController {
             @Size(max = 100) String registrationNo,
             @NotBlank @Email @Size(max = 255) String contactEmail,
             @Size(max = 30) String contactPhone,
-            @Min(1) int maxOpsManagers,
-            @Min(1) int maxTeamMembers) {
+            @jakarta.validation.constraints.Min(1) @jakarta.validation.constraints.Max(500) int maxOpsManagers,
+            @jakarta.validation.constraints.Min(1) @jakarta.validation.constraints.Max(5000) int maxTeamMembers) {
         public CompanyApplicationRequest {
             fullName = fullName == null ? null : fullName.trim();
             email = email == null ? null : email.trim();

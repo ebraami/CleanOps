@@ -32,8 +32,6 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 })
 @AutoConfigureMockMvc
 class CompanyActivationGeoRoutingIntegrationTest {
-    private static final String PHOTO =
-            "https://test.supabase.co/storage/v1/object/public/cleanops-media/before.jpg";
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;
@@ -86,10 +84,10 @@ class CompanyActivationGeoRoutingIntegrationTest {
 
         // 6. Inside the radius (~0.6 km) is routed to this Area; outside (~11.7 km) is rejected
         User citizen = user("citizen@test.io", Role.CITIZEN);
-        send(citizen, post("/api/v1/reports"), reportJson("30.0500"))
+        send(citizen, post("/api/v1/reports"), reportJson("30.0500", citizen.getId()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.location.areaId").value(areaId));
-        send(citizen, post("/api/v1/reports"), reportJson("30.1500"))
+        send(citizen, post("/api/v1/reports"), reportJson("30.1500", citizen.getId()))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("AREA_NOT_SERVED"));
         send(manager, get("/api/v1/stats/company"), null)
@@ -163,8 +161,9 @@ class CompanyActivationGeoRoutingIntegrationTest {
                 + ",\"centerLongitude\":" + lon + ",\"coverageRadiusKm\":" + radius + "}";
     }
 
-    private static String reportJson(String lat) {
-        return "{\"latitude\":" + lat + ",\"longitude\":31.2357,\"photoUrl\":\"" + PHOTO + "\"}";
+    private static String reportJson(String lat, UUID ownerId) {
+        String photo = "https://test.supabase.co/storage/v1/object/public/cleanops-media/cleanops/reports/" + ownerId + "/before.jpg";
+        return "{\"latitude\":" + lat + ",\"longitude\":31.2357,\"photoUrl\":\"" + photo + "\"}";
     }
 
     private User user(String email, Role role) {

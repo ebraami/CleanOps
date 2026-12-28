@@ -268,7 +268,7 @@ def test_fetcher_is_called_with_timeout_and_size_limit():
     with client_for(THREE_DETS, fetcher=fetcher) as c:
         post_url(c)
     _, max_bytes, timeout_s = fetcher.calls[0]
-    assert timeout_s == 10.0
+    assert timeout_s == 5.0
     assert max_bytes == 10 * 1024 * 1024
 
 
