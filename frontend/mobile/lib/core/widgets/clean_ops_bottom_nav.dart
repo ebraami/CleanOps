@@ -83,6 +83,7 @@ class _NavButton extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
+      excludeSemantics: true,
       label: item.label,
       child: Material(
         color: Colors.transparent,

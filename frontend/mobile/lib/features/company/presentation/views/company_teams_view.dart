@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:clean_ops/core/constants/app_colors.dart';
 import 'package:clean_ops/core/di/service_locator.dart';
 import 'package:clean_ops/core/widgets/clean_ops_map_picker.dart';
 import 'package:clean_ops/features/citizen/new_report/data/services/location_service.dart';
@@ -971,19 +972,19 @@ class _CreateTeamButton extends StatelessWidget {
       height: 48,
       child: ElevatedButton.icon(
         onPressed: onTap,
-        icon: const Icon(Icons.add_rounded, size: 22, color: Colors.white),
+        icon: const Icon(Icons.add_rounded, size: 22, color: AppColors.navyDeep),
         label: const Text(
           'Create Team',
           style: TextStyle(
             fontFamily: 'Plus Jakarta Sans',
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: AppColors.navyDeep,
           ),
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFFF58220),
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.navyDeep,
           elevation: 5,
           shadowColor: const Color(0x59F2730D),
           shape: RoundedRectangleBorder(

@@ -102,6 +102,7 @@ class ReportPhotoSection extends StatelessWidget {
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.orange,
+                        foregroundColor: AppColors.navyDeep,
                       ),
                       onPressed: enabled
                           ? () => _handleSource(context, PhotoSource.camera)

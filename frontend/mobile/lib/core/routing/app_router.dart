@@ -274,6 +274,8 @@ abstract class AppRouter {
                                   _activeSessionUser?.accountStatus ?? 'ACTIVE',
                               authProvider:
                                   _activeSessionUser?.authProvider ?? 'LOCAL',
+                              companyName: _activeSessionUser?.companyName,
+                              teamName: _activeSessionUser?.teamName,
                             ),
                       userRepository: getIt<UserRepository>(),
                       tokenStorage: getIt<TokenStorage>(),
@@ -430,6 +432,8 @@ abstract class AppRouter {
                                   _activeSessionUser?.accountStatus ?? 'ACTIVE',
                               authProvider:
                                   _activeSessionUser?.authProvider ?? 'LOCAL',
+                              companyName: _activeSessionUser?.companyName,
+                              teamName: _activeSessionUser?.teamName,
                             ),
                       userRepository: getIt<UserRepository>(),
                       tokenStorage: getIt<TokenStorage>(),
@@ -591,6 +595,8 @@ abstract class AppRouter {
                       role: 'COMPANY_MANAGER',
                       accountStatus: _activeSessionUser?.accountStatus ?? 'ACTIVE',
                       authProvider: _activeSessionUser?.authProvider ?? 'LOCAL',
+                      companyName: _activeSessionUser?.companyName,
+                      teamName: _activeSessionUser?.teamName,
                     ),
               userRepository: getIt<UserRepository>(),
               tokenStorage: getIt<TokenStorage>(),

@@ -34,6 +34,7 @@ class CitizenUserModel {
   final String role;
   final String accountStatus;
   final String? companyId;
+  final String? companyName;
   final String? teamId;
   final String? teamName;
   final bool? teamActive;
@@ -48,6 +49,7 @@ class CitizenUserModel {
     required this.role,
     required this.accountStatus,
     this.companyId,
+    this.companyName,
     this.teamId,
     this.teamName,
     this.teamActive,
@@ -66,6 +68,7 @@ class CitizenUserModel {
       role: json['role'] as String,
       accountStatus: json['accountStatus'] as String,
       companyId: json['companyId'] as String?,
+      companyName: json['companyName'] as String?,
       teamId: json['teamId'] as String?,
       teamName: json['teamName'] as String?,
       teamActive: json['teamActive'] is bool ? json['teamActive'] as bool : null,
