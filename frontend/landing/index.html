@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CleanOps — Smart Cities. Cleaner Tomorrow.</title>
+  <meta name="description" content="CleanOps connects citizens, municipal partners, and field crews with AI-assisted waste triage, zone routing, and photo-verified street cleanups." />
+  <meta name="theme-color" content="#0B1F3B" />
+  <script>(function(){try{var t=localStorage.getItem('cleanops-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container navbar">
+      <a class="brand" href="index.html" aria-label="CleanOps Home">
+        <img src="assets/logo-icon.svg" alt="" width="34" height="34" />
+        <span class="brand-name">Clean<span>Ops</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="nav-link" href="index.html#how-it-works">How It Works</a>
+        <a class="nav-link" href="roles/index.html">Platform</a>
+        <a class="nav-link" href="partners/index.html">For Partners</a>
+        <a class="nav-link" href="download/index.html">Download</a>
+        <a class="nav-link" href="support/index.html">Support</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to night mode" title="Switch to night mode">
+          <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        </button>
+        <a class="btn btn-primary btn-sm" href="https://github.com/ebraami/CleanOps/releases/download/v1.0.0/CleanOps-v1.0.0.apk" download="CleanOps-v1.0.0.apk" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg> Download APK</a>
+      </div>
+      <div class="mobile-actions">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to night mode" title="Switch to night mode">
+          <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        </button>
+        <button class="hamburger" type="button" data-drawer-open aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" data-drawer-backdrop></div>
+  <aside id="mobile-drawer" class="mobile-drawer" data-drawer aria-hidden="true" aria-label="Mobile menu">
+    <div class="drawer-head">
+      <a class="brand" href="index.html">
+        <img src="assets/logo-icon.svg" alt="" width="30" height="30" />
+        <span class="brand-name">Clean<span>Ops</span></span>
+      </a>
+      <button class="drawer-close" type="button" data-drawer-close aria-label="Close menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <ul class="drawer-list">
+      <li><a href="index.html" aria-current="page"><span>Home</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></li>
+      <li><a href="index.html#how-it-works"><span>How It Works</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></li>
+      <li><a href="roles/index.html"><span>Platform</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></li>
+      <li><a href="partners/index.html"><span>For Partners</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></li>
+      <li><a href="download/index.html"><span>Download</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></li>
+      <li><a href="support/index.html"><span>Support</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></li>
+    </ul>
+    <div class="drawer-footer">
+      <a class="btn btn-primary btn-block" href="https://github.com/ebraami/CleanOps/releases/download/v1.0.0/CleanOps-v1.0.0.apk" download="CleanOps-v1.0.0.apk" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg> Download APK (v1.0.0)</a>
+      <a class="btn btn-secondary btn-block" href="partners/index.html">Partner With Us</a>
+    </div>
+  </aside>
+
+  <main id="main">
+
+    <!-- Executive Hero -->
+    <section class="hero-exec">
+      <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:22px">
+            <p class="eyebrow-dark" style="margin:0"><span class="eyebrow-dot" aria-hidden="true"></span>Intelligent Civic Waste Operations</p>
+            <a class="release-chip" href="https://github.com/ebraami/CleanOps/releases/tag/v1.0.0" target="_blank" rel="noopener">v1.0.0 Live &rarr;</a>
+          </div>
+          <h1>Cleaner cities start with verified action.</h1>
+          <p class="lead lead-light">CleanOps unites residents, service partners, and field crews on one modern platform &mdash; transforming street-level waste reports into prioritized, photo-verified cleanups.</p>
+          <div class="btn-row">
+            <a class="btn btn-primary btn-lg" href="https://github.com/ebraami/CleanOps/releases/download/v1.0.0/CleanOps-v1.0.0.apk" download="CleanOps-v1.0.0.apk" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg> Download APK (69.2 MB)</a>
+            <a class="btn btn-ghost-light btn-lg" href="partners/index.html">Partner With Us</a>
+          </div>
+          <div class="hero-meta">
+            <span class="hero-meta-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg> Android 7.0+ &middot; v1.0.0</span>
+            <span class="hero-meta-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3.5v5.5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6.5z"/><path d="M9 12l2 2 4-4"/></svg> Verified Before &amp; After Proof</span>
+            <span class="hero-meta-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg> Automated Zone Routing</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-tilt-inner">
+            <div class="ba-slider" data-ba-slider style="--split:48%">
+  <img class="ba-img" src="assets/images/boulevard-before.webp" alt="Urban boulevard sidewalk with scattered plastic litter before cleanup" />
+  <div class="ba-after-wrap">
+    <img class="ba-img" src="assets/images/boulevard-after.webp" alt="The same urban boulevard sidewalk swept clean after verified cleanup" />
+  </div>
+  <span class="ba-badge ba-badge-before">Before</span>
+  <span class="ba-badge ba-badge-after">After</span>
+  <div class="ba-divider" aria-hidden="true"><div class="ba-handle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div></div>
+  <input class="ba-range" type="range" min="8" max="92" value="48" aria-label="Compare boulevard before and after cleanup" />
+</div>
+            <div class="hero-intel-card" aria-label="Example automated assessment summary">
+              <div class="intel-left">
+                <div class="intel-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3z"/></svg></div>
+                <div>
+                  <div class="intel-title">AI Assessment &middot; High Priority</div>
+                  <div class="intel-sub">Plastic &amp; Street Litter &middot; Dispatched to Local Zone</div>
+                </div>
+              </div>
+              <span class="pill pill-success">Verified</span>
+            </div>
+          </div>
+          <p class="drag-hint">Drag handle to compare Before &amp; After</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Elevated Four-Pillar Strip -->
+    <section class="pillars-offset" aria-label="Core platform capabilities">
+      <div class="container">
+        <div class="pillars-grid">
+          <div class="pillar-item">
+            <div class="pillar-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3z"/></svg></div>
+            <h3>AI-Assisted Triage</h3>
+            <p>Instant waste classification and severity assessment ensure urgent street issues move first.</p>
+          </div>
+          <div class="pillar-item">
+            <div class="pillar-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
+            <h3>Precision Zone Routing</h3>
+            <p>Every pinned report is automatically directed to the service team responsible for that district.</p>
+          </div>
+          <div class="pillar-item">
+            <div class="pillar-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.5" r="3.5"/></svg></div>
+            <h3>Photo-Verified Closure</h3>
+            <p>Cleanups require side-by-side Before and After photography before a case can be marked resolved.</p>
+          </div>
+          <div class="pillar-item">
+            <div class="pillar-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3.5v5.5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6.5z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <h3>Full Accountability</h3>
+            <p>Timestamped status tracking provides transparent visibility from initial report to approved completion.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="band band-canvas">
+      <div class="container">
+        <div class="section-head center">
+          <p class="eyebrow">How It Works</p>
+          <h2>Four disciplined stages from report to resolution</h2>
+          <p class="lead">One clear operational workflow eliminates guesswork, speeds response times, and builds public trust in every neighborhood.</p>
+        </div>
+        <div class="grid-4">
+          <article class="step-card">
+            <div class="step-idx">STAGE 01</div>
+            <h3>Capture &amp; Locate</h3>
+            <p>Residents take a photo, confirm the street pin on the map, and submit a report in seconds from anywhere in the city.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-idx">STAGE 02</div>
+            <h3>Assess &amp; Prioritize</h3>
+            <p>Automated computer vision classifies the waste type and scores urgency, helping teams address critical hazards promptly.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-idx">STAGE 03</div>
+            <h3>Route &amp; Dispatch</h3>
+            <p>Reports flow directly to the dedicated district partner and operations team for clear assignment to nearby field crews.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-idx">STAGE 04</div>
+            <h3>Verify &amp; Close</h3>
+            <p>Field crews submit completion photos for supervisor review. Only approved, spotless outcomes close the report.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Platform Showcase (4 Public Roles) -->
+    <section class="band band-white">
+      <div class="container">
+        <div class="section-head center">
+          <p class="eyebrow">One Connected Platform</p>
+          <h2>Purpose-built tools for every part of urban sanitation</h2>
+          <p class="lead">Each participant receives a focused, streamlined experience tailored to their exact role in keeping neighborhoods clean.</p>
+        </div>
+
+        <div class="role-tabs" role="tablist" aria-label="CleanOps experiences">
+          <button class="role-tab" role="tab" id="tab-citizen" aria-selected="true" aria-controls="panel-citizen">Citizens</button>
+          <button class="role-tab" role="tab" id="tab-company" aria-selected="false" aria-controls="panel-company" tabindex="-1">Partner Companies</button>
+          <button class="role-tab" role="tab" id="tab-ops" aria-selected="false" aria-controls="panel-ops" tabindex="-1">Operations Teams</button>
+          <button class="role-tab" role="tab" id="tab-crew" aria-selected="false" aria-controls="panel-crew" tabindex="-1">Field Crews</button>
+        </div>
+
+        <!-- Citizens -->
+        <div id="panel-citizen" class="role-panel active" role="tabpanel" aria-labelledby="tab-citizen">
+          <div>
+            <span class="pill pill-orange mb-2">Resident Mobile App</span>
+            <h3>Report in seconds. Follow every update.</h3>
+            <p class="lead mt-1">Empower residents to flag overflowing bins, street litter, or illegal dumping with zero bureaucracy and full resolution transparency.</p>
+            <ul class="check-list">
+              <li><span class="check-dot" aria-hidden="true">&#10003;</span><span>Fast photo submission with automatic GPS location and street search</span></li>
+              <li><span class="check-dot" aria-hidden="true">&#10003;</span><span>Clear severity and priority feedback right after submission</span></li>
+              <li><span class="check-dot" aria-hidden="true">&#10003;</span><span>Live timeline visibility with verified Before &amp; After proof upon closure</span></li>
+              <li><span class="check-dot" aria-hidden="true">&#10003;</span><span>Quick Google sign-in and neighborhood activity overview</span></li>
+            </ul>
+            <div class="btn-row mt-3"><a class="btn btn-secondary btn-sm" href="roles/index.html#citizens">Explore Citizen Experience</a></div>
+          </div>
+          <div class="mockup-stage">
+            <div class="device-frame" aria-label="Citizen mobile interface preview">
+              <div class="device-screen">
+                <div class="device-notch"></div>
+                <div class="ui-top">
+                  <div>
+                    <div class="ui-greet">Good morning, Omar</div>
+                    <div class="ui-sub">Heliopolis District</div>
+                  </div>
+                  <div class="ui-avatar">OH</div>
+                </div>
+                <div class="ui-cta">+ Report Street Waste</div>
+                <div class="ui-kpi-row ui-kpi-row-3">
+                  <div class="ui-kpi"><strong>12</strong><span>Reported</span></div>
+                  <div class="ui-kpi"><strong>9</strong><span>Resolved</span></div>
+                  <div class="ui-kpi"><strong>3</strong><span>Active</span></div>
+                </div>
+                <div class="ui-card">
+                  <div class="ui-card-row">
+                    <img class="ui-thumb" src="assets/images/boulevard-thumb.webp" alt="" width="320" height="364" />
+                    <div>
+                      <div class="ui-card-title">Al-Ahram Boulevard</div>
+                      <div class="ui-card-meta">Plastic &middot; High Priority</div>
+                      <span class="ui-tag ui-tag-green">Verified Clean</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="ui-card">
+                  <div class="ui-card-row">
+                    <img class="ui-thumb" src="assets/images/corner-thumb.webp" alt="" width="320" height="364" />
+                    <div>
+                      <div class="ui-card-title">Al-Korba Corner</div>
+                      <div class="ui-card-meta">Cardboard &middot; Medium</div>
+                      <span class="ui-tag ui-tag-orange">In Progress</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="ui-nav"><span class="active">Home</span><span>Reports</span><span>Support</span><span>Profile</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Partner Companies -->
+        <div id="panel-company" class="role-panel" role="tabpanel" aria-labelledby="tab-company" hidden>
+          <div>
+            <span class="pill pill-navy mb-2">Service Partner Oversight</span>
+            <h3>Command every district with live visibility.</h3>
+            <p class="lead mt-1">Give waste-services leadership a real-time picture of resolution rates, district coverage, team readiness, and escalated inquiries.</p>
+            <ul class="check-list">
+              <li><span class="check-dot" aria-hidden="true">&#10003;</span><span>Dedicated service zones mapped cleanly to operational teams</span></li>
+              <li><span class="check-dot" aria-hidden="true">&#10003;</span><span>Centralized approval and onboarding for operations staff and crews</span></li>
+              <li><span class="check-dot" aria-hidden="true">&#10003;</span><span>Executive KPIs covering open backlog, active teams, and closure rate</span></li>
+              <li><span class="check-dot" aria-hidden="true">&#10003;</span><span>Structured escalation oversight across all managed neighborhoods</span></li>
+            </ul>
+            <div class="btn-row mt-3"><a class="btn btn-secondary btn-sm" href="partners/index.html">Explore Partner Capabilities</a></div>
+          </div>
+          <div class="mockup-stage">
+            <div class="device-frame" aria-label="Partner company dashboard preview">
+              <div class="device-screen">
+                <div class="device-notch"></div>
+                <div class="ui-top">
+                  <div>
+                    <div class="ui-greet">GreenCairo Services</div>
+                    <div class="ui-sub">Service Partner Overview</div>
+                  </div>
+                  <div class="ui-avatar">GC</div>
+                </div>
+                <div class="ui-kpi-row">
+                  <div class="ui-kpi"><strong>92%</strong><span>Resolution Rate</span></div>
+                  <div class="ui-kpi"><strong>14</strong><span>Open Backlog</span></div>
+                  <div class="ui-kpi"><strong>4</strong><span>Active Zones</span></div>
+                  <div class="ui-kpi"><strong>0</strong><span>Escalations</span></div>
+                </div>
+                <div class="ui-card">
+                  <div class="ui-card-title">District Staffing Readiness</div>
+                  <div class="ui-bar-wrap">
+                    <div class="ui-bar-head"><span>Operations Managers</span><span>4 / 4 Active</span></div>
+                    <div class="ui-bar-track"><div class="ui-bar-fill" style="width:100%"></div></div>
+                  </div>
+                  <div class="ui-bar-wrap">
+                    <div class="ui-bar-head"><span>Field Crew Capacity</span><span>18 / 24 Active</span></div>
+                    <div class="ui-bar-track"><div class="ui-bar-fill ui-bar-fill-navy" style="width:75%"></div></div>
+                  </div>
+                </div>
+                <div class="ui-card">
+                  <div class="ui-card-row" style="justify-content:space-between">
+                    <div>
+                      <div class="ui-card-title">Heliopolis Zone</div>
+                      <div class="ui-card-meta">Coverage active &middot; On target</div>
+                    </div>
+                    <span class="ui-tag ui-tag-green">Active</span>
+                  </div>
+                </div>
+                <div class="ui-nav"><span class="active">Overview</span><span>Zones</span><span>Staff</span><span>Teams</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Operations Teams -->
+        <div id="panel-ops" class="role-panel" role="tabpanel" aria-labelledby="tab-ops" hidden>
+          <div>
+            <span class="pill pill-orange mb-2">Dispatch &amp; Quality Review</span>
+            <h3>Prioritize fast. Approve only proven results.</h3>
+            <p class="lead mt-1">Equip district managers to triage incoming queues, coordinate crew schedules, and inspect photographic proof side-by-side.</p>
+            <ul class="check-list">
+              <li><span class="check-dot" aria-hidden="true">&#10003;</span><span>Priority-ranked queue filtered by severity, category, and status</span></li>
+              <li><span class="check-dot" aria-hidden="true">&#10003;</span><span>One-tap assignment with clear field instructions and map pin</span></li>
+              <li><span class="check-dot" aria-hidden="true">&#10003;</span><span>Before &amp; After proof review with structured rework requests</span></li>
+              <li><span class="check-dot" aria-hidden="true">&#10003;</span><span>Direct escalation path for complex or recurring street hazards</span></li>
+            </ul>
+            <div class="btn-row mt-3"><a class="btn btn-secondary btn-sm" href="roles/index.html#operations">Explore Operations Tools</a></div>
+          </div>
+          <div class="mockup-stage">
+            <div class="device-frame" aria-label="Operations manager dispatch preview">
+              <div class="device-screen">
+                <div class="device-notch"></div>
+                <div class="ui-top">
+                  <div>
+                    <div class="ui-greet">Operations Hub</div>
+                    <div class="ui-sub">Nasr City Zone</div>
+                  </div>
+                  <div class="ui-avatar">OM</div>
+                </div>
+                <div class="ui-kpi-row ui-kpi-row-3">
+                  <div class="ui-kpi"><strong>6</strong><span>Queue</span></div>
+                  <div class="ui-kpi"><strong>3</strong><span>Active</span></div>
+                  <div class="ui-kpi"><strong>2</strong><span>Review</span></div>
+                </div>
+                <div class="ui-card">
+                  <div class="ui-top">
+                    <span class="ui-card-title">Proof Ready for Review</span>
+                    <span class="ui-tag ui-tag-orange" style="margin:0">Pending</span>
+                  </div>
+                  <div class="ui-pair">
+                    <div class="ui-photo-slot">
+                      <img src="assets/images/bin-before.webp" alt="" />
+                      <span class="ui-photo-cap">BEFORE</span>
+                    </div>
+                    <div class="ui-photo-slot">
+                      <img src="assets/images/bin-after.webp" alt="" />
+                      <span class="ui-photo-cap ui-photo-cap-ok">AFTER</span>
+                    </div>
+                  </div>
+                  <div class="ui-card-meta">Makram Ebeid Collection Point</div>
+                  <div class="ui-cta" style="padding:8px">Approve Verified Cleanup</div>
+                </div>
+                <div class="ui-nav"><span class="active">Queue</span><span>My Zone</span><span>Reviews</span><span>Profile</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Field Crews -->
+        <div id="panel-crew" class="role-panel" role="tabpanel" aria-labelledby="tab-crew" hidden>
+          <div>
+            <span class="pill pill-orange mb-2">On-the-Ground Execution</span>
+            <h3>Clarity on every street. Proof in one tap.</h3>
+            <p class="lead mt-1">A distraction-free mobile workflow built for sanitation crews operating in busy urban environments and varying network conditions.</p>
+            <ul class="check-list">
+              <li><span class="check-dot" aria-hidden="true">&#10003;</span><span>Clear daily assignment list with exact street location and notes</span></li>
+              <li><span class="check-dot" aria-hidden="true">&#10003;</span><span>Step-by-step progress tracking from arrival to submission</span></li>
+              <li><span class="check-dot" aria-hidden="true">&#10003;</span><span>Simple camera upload for After cleanup verification photos</span></li>
+              <li><span class="check-dot" aria-hidden="true">&#10003;</span><span>Instant feedback if a supervisor requests follow-up attention</span></li>
+            </ul>
+            <div class="btn-row mt-3"><a class="btn btn-secondary btn-sm" href="roles/index.html#crews">Explore Crew Workflow</a></div>
+          </div>
+          <div class="mockup-stage">
+            <div class="device-frame" aria-label="Field crew mobile workflow preview">
+              <div class="device-screen">
+                <div class="device-notch"></div>
+                <div class="ui-top">
+                  <div>
+                    <div class="ui-greet">Today&rsquo;s Tasks</div>
+                    <div class="ui-sub">East District Crew</div>
+                  </div>
+                  <div class="ui-avatar">FC</div>
+                </div>
+                <div class="ui-card">
+                  <div class="ui-top">
+                    <span class="ui-card-title">Corner Cleanup Task</span>
+                    <span class="ui-tag ui-tag-navy" style="margin:0">In Progress</span>
+                  </div>
+                  <div class="ui-card-meta">Al-Korba Square &middot; Cardboard &amp; Paper</div>
+                  <div class="ui-pair">
+                    <div class="ui-photo-slot">
+                      <img src="assets/images/corner-before.webp" alt="" />
+                      <span class="ui-photo-cap">BEFORE</span>
+                    </div>
+                    <div class="ui-photo-slot">
+                      <img src="assets/images/corner-after.webp" alt="" />
+                      <span class="ui-photo-cap ui-photo-cap-ok">AFTER</span>
+                    </div>
+                  </div>
+                  <div class="ui-card-meta">Photo attached &middot; Ready to submit</div>
+                  <div class="ui-cta" style="padding:8px">Submit Cleanup Proof</div>
+                </div>
+                <div class="ui-nav"><span class="active">My Tasks</span><span>Support</span><span>Profile</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verified Before / After Impact Gallery -->
+    <section id="verified-impact" class="band band-canvas">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Verified Street Outcomes</p>
+          <h2>Accountability you can see across every neighborhood</h2>
+          <p class="lead">Drag any slider to inspect the transformation required before CleanOps closes a street report.</p>
+        </div>
+        <div class="grid-3">
+          <article class="case-card">
+            <div class="ba-slider ba-slider-sm" data-ba-slider style="--split:50%">
+  <img class="ba-img" src="assets/images/boulevard-before.webp" alt="Littered boulevard sidewalk before cleanup" />
+  <div class="ba-after-wrap">
+    <img class="ba-img" src="assets/images/boulevard-after.webp" alt="Clean boulevard sidewalk after cleanup" />
+  </div>
+  <span class="ba-badge ba-badge-before">Before</span>
+  <span class="ba-badge ba-badge-after">After</span>
+  <div class="ba-divider" aria-hidden="true"><div class="ba-handle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div></div>
+  <input class="ba-range" type="range" min="8" max="92" value="50" aria-label="Compare boulevard corridor cleanup" />
+</div>
+            <div class="case-body">
+              <h3>Main Boulevard Corridor</h3>
+              <p>Scattered plastic bottles and roadside litter cleared and verified clean end-to-end.</p>
+            </div>
+          </article>
+          <article class="case-card">
+            <div class="ba-slider ba-slider-sm" data-ba-slider style="--split:50%">
+  <img class="ba-img" src="assets/images/corner-before.webp" alt="Commercial street corner with stacked cardboard waste" />
+  <div class="ba-after-wrap">
+    <img class="ba-img" src="assets/images/corner-after.webp" alt="Clean commercial street corner after removal" />
+  </div>
+  <span class="ba-badge ba-badge-before">Before</span>
+  <span class="ba-badge ba-badge-after">After</span>
+  <div class="ba-divider" aria-hidden="true"><div class="ba-handle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div></div>
+  <input class="ba-range" type="range" min="8" max="92" value="50" aria-label="Compare commercial corner cleanup" />
+</div>
+            <div class="case-body">
+              <h3>Commercial Street Corner</h3>
+              <p>Accumulated packaging and debris removed with documented pavement clearance.</p>
+            </div>
+          </article>
+          <article class="case-card">
+            <div class="ba-slider ba-slider-sm" data-ba-slider style="--split:50%">
+  <img class="ba-img" src="assets/images/bin-before.webp" alt="Overflowing municipal waste bin on sidewalk" />
+  <div class="ba-after-wrap">
+    <img class="ba-img" src="assets/images/bin-after.webp" alt="Emptied municipal bin with spotless surrounding sidewalk" />
+  </div>
+  <span class="ba-badge ba-badge-before">Before</span>
+  <span class="ba-badge ba-badge-after">After</span>
+  <div class="ba-divider" aria-hidden="true"><div class="ba-handle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div></div>
+  <input class="ba-range" type="range" min="8" max="92" value="50" aria-label="Compare collection point cleanup" />
+</div>
+            <div class="case-body">
+              <h3>District Collection Point</h3>
+              <p>Overflowing curbside receptacle serviced, sanitized, and restored to public order.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing CTA Banner -->
+    <section class="band-compact band-white">
+      <div class="container">
+        <div class="cta-panel">
+          <div>
+            <h2>Ready to modernize street cleanliness in your district?</h2>
+            <p class="lead">Download CleanOps v1.0.0 directly for Android, or read the full User Guide to onboard your organization.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-primary btn-lg" href="https://github.com/ebraami/CleanOps/releases/download/v1.0.0/CleanOps-v1.0.0.apk" download="CleanOps-v1.0.0.apk" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg> Download APK</a>
+            <a class="btn btn-ghost-light btn-lg" href="https://github.com/ebraami/CleanOps/blob/main/docs/wiki/Home.md" target="_blank" rel="noopener">User Guide</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html">
+            <img src="assets/logo-icon.svg" alt="" width="34" height="34" />
+            <span class="brand-name">Clean<span>Ops</span></span>
+          </a>
+          <p class="footer-tagline">Smart Cities. Cleaner Tomorrow.</p>
+          <p class="footer-desc">A unified civic waste-operations platform connecting residents, service partners, and field crews through AI-assisted triage and photo-verified cleanup.</p>
+        </div>
+        <div class="footer-cols">
+          <div class="footer-col">
+            <h4>Platform</h4>
+            <ul>
+              <li><a href="index.html#how-it-works">How It Works</a></li>
+              <li><a href="roles/index.html">Capabilities</a></li>
+              <li><a href="index.html#verified-impact">Verified Results</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Solutions</h4>
+            <ul>
+              <li><a href="roles/index.html#citizens">For Citizens</a></li>
+              <li><a href="partners/index.html">For Municipalities &amp; Partners</a></li>
+              <li><a href="roles/index.html#operations">For Operations Teams</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Resources</h4>
+            <ul>
+              <li><a href="download/index.html">Download for Android</a></li>
+              <li><a href="https://github.com/ebraami/CleanOps/releases/tag/v1.0.0" target="_blank" rel="noopener">Release v1.0.0 Notes</a></li>
+              <li><a href="https://github.com/ebraami/CleanOps/blob/main/docs/wiki/Home.md" target="_blank" rel="noopener">User Guide &amp; Wiki</a></li>
+              <li><a href="support/index.html">Help &amp; FAQ</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Legal</h4>
+            <ul>
+              <li><a href="privacy/index.html">Privacy Policy</a></li>
+              <li><a href="terms/index.html">Terms of Service</a></li>
+              <li><a href="support/index.html#contact">Contact Us</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 CleanOps. All rights reserved.</span>
+        <span>Release v1.0.0 &middot; Built for transparent, accountable urban sanitation.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/boss.js" defer></script>
+</body>
+</html>
