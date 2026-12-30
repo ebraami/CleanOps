@@ -314,8 +314,9 @@ the mapping counts in Appendix A, from the annotation file.
 Not measured, and not claimed:
 
 - The negative **ratio** is below the card window at 6.13%; the absolute count (69) is inside 60-100. Section 5.1 explains why the two cannot both hold.
-- No model was trained or evaluated on this dataset. There is no mAP, precision
-  or recall number in this report, and none should be inferred.
+-A model was trained and evaluated on this dataset after this report was written (2026-12-26). See docs/ai/ai4c_yolov8_v3_street_report.md and ai/models/v3_street_comparison.json: Gate 1 NO-GO, mAP50 0.0855 on the pinned 601-image test split, production remains v1.
+
+
 - 11 distinct pinned source stems do not resolve to a photograph, so their
   perceptual comparison is not covered; they are covered by SHA-256 and source
   id. Every other pinned source photograph was compared by pHash twice (build
